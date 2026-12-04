@@ -559,6 +559,8 @@ for rt in cursor claude opencode kimi junie devin kiro; do
       (cd "$RTMP/$rt-app" && env PATH="$GBIN:$NODE_DIR:/usr/bin:/bin" node "$ROOT/cli/bin/asdd.mjs" install . --runtime=claude --no-interactive >/dev/null 2>&1)
       cmp -s "$RTMP/$rt-app/settings.before.json" "$RTMP/$rt-app/.claude/settings.json" || { echo "second install changed the claude hooks" >&2; diff "$RTMP/$rt-app/settings.before.json" "$RTMP/$rt-app/.claude/settings.json" >&2; exit 1; }
       rm "$RTMP/$rt-app/settings.before.json"
+      # context-pack-adoption TASK-015 (REQ-005, ADR-001): exactly one root-anchored SubagentStop → verify, after re-install too
+      node -e 'const s=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));const l=(s.hooks.SubagentStop||[]).flatMap((e)=>e.hooks||[]);if(l.length!==1||l[0].command!==process.argv[2])throw new Error(`claude SubagentStop hooks: ${JSON.stringify(l)}`)' "$RTMP/$rt-app/.claude/settings.json" "$EXPECT_CLAUDE_VERIFY"
       # claude-hook-cwd REQ-003: a hook run from a subfolder runs asdd at the project root (CLAUDE_PROJECT_DIR)
       mkdir -p "$RTMP/$rt-app/sub/dir"
       node -e 'const s=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));const cmds=Object.values(s.hooks).flat().flatMap((e)=>e.hooks).map((h)=>h.command);for (const v of ["gate","verify","observe"]){const c=cmds.find((x)=>new RegExp(` ${v}\\b`).test(x));if(!c||!c.startsWith("cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit ")) throw new Error(`claude ${v} hook does not start at the project root: ${c}`)}' "$RTMP/$rt-app/.claude/settings.json"

@@ -187,7 +187,7 @@ function installClaudeHooks(ctx) {
   const observe = claudeHook(observeCommand(ctx, 'claude'), 0);
   const dest = join(ctx.target, '.claude/settings.json');
   if (ctx.dryRun) {
-    log(`${c.dim('HOOK')}  ${dest} PreToolUse(Bash) → command-gate, Stop → verify-on-stop, PostToolUse(Read|Skill) → observe`);
+    log(`${c.dim('HOOK')}  ${dest} PreToolUse(Bash) → command-gate, Stop → verify-on-stop, SubagentStop → verify (usage), PostToolUse(Read|Skill) → observe`);
     return;
   }
   mkdirSync(join(ctx.target, '.claude'), { recursive: true });
@@ -221,6 +221,13 @@ function installClaudeHooks(ctx) {
       stopList.push({ hooks: [{ type: 'command', command: verify }] });
       data.hooks.Stop = stopList;
       log(`MERGE ${dest} (Stop → verify-on-stop)`);
+    }
+    // Sub-agent usage (context-pack-adoption ADR-001): the same verify command records a usage-only span on SubagentStop.
+    const subList = Array.isArray(data.hooks.SubagentStop) ? data.hooks.SubagentStop : [];
+    if (!subList.some((e) => (e?.hooks ?? []).some((h) => isVerifyCmd(h?.command)))) {
+      subList.push({ hooks: [{ type: 'command', command: verify }] });
+      data.hooks.SubagentStop = subList;
+      log(`MERGE ${dest} (SubagentStop → verify-on-stop, usage only)`);
     }
     // The guidance load hook (telemetry): fail-open, no failClosed (REQ-018). Cursor gets none (D-3, hookless).
     const postList = Array.isArray(data.hooks.PostToolUse) ? data.hooks.PostToolUse : [];

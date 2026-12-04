@@ -622,7 +622,7 @@
       "id": "TASK-015",
       "title": "Installer and this repo register SubagentStop to asdd verify (H-4)",
       "user_visible_behavior": "bash cli/test/install.sh passes with a single root-anchored SubagentStop verify hook after install and re-install, and .claude/settings.json has it.",
-      "status": "not_started",
+      "status": "passing",
       "priority": 7,
       "area": "context-pack-adoption",
       "req_ids": [
@@ -640,7 +640,10 @@
       "verification": [
         "bash cli/test/install.sh",
         "node -e \"const h=require('./.claude/settings.json').hooks.SubagentStop;process.exit(h&&h.length===1&&/asdd.mjs verify$/.test(h[0].hooks[0].command)?0:1)\""
-      ]
+      ],
+      "owner": "main-session",
+      "evidence": "2026-12-03 main session (claude-opus-5-5) with explicit user permission (eencinas: \"te doy permiso para agregarlo\"). RED: bash cli/test/install.sh exit 1 (new TASK-015 assertion: claude SubagentStop hooks: []). GREEN: installClaudeHooks adds one root-anchored SubagentStop -> verify entry, deduped by isVerifyCmd (cli/src/install/runtimes.mjs); bash cli/test/install.sh exit 0 (assertion runs after a second install, so no duplicate). .claude/settings.json: one SubagentStop entry added (same command as Stop), nothing else changed (git diff: +10 lines). Verification 2 exit 0. Smoke: SubagentStop payload with a missing agent_transcript_path -> asdd verify prints {} and exits 0 (fail-open). cli/runtimes/claude/README.md names the hook.",
+      "evidence_hash": "cb02ea8f1a7b6e9a87005ba251a30235e504c11aad084afbd5900cdd5814513d"
     },
     {
       "id": "TASK-020",
@@ -840,7 +843,7 @@
       "id": "TASK-031",
       "title": "Write measurement.md on the shipped profiles (H-6)",
       "user_visible_behavior": "asdd kit measure-boot --check prints gate: PASS and match: yes on the commit recorded in measurement.md.",
-      "status": "not_started",
+      "status": "passing",
       "priority": 9,
       "area": "context-pack-adoption",
       "req_ids": [
@@ -858,7 +861,10 @@
         "node -e \"process.exit(require('./.harness/state/slices/context-pack-stale-owner/manifest.json').status==='DONE'?0:1)\"",
         "node cli/bin/asdd.mjs kit measure-boot --check"
       ],
-      "notes": "Cross-slice dependency: starts only after slice context-pack-stale-owner is DONE (design H-1); the first verification command enforces it."
+      "notes": "Cross-slice dependency: starts only after slice context-pack-stale-owner is DONE (design H-1); the first verification command enforces it.",
+      "owner": "impl-w9-task-031",
+      "evidence": "RED: kit measure-boot --check printed match: n/a (no measurement.md). GREEN: Verified 2026-12-04T03:46:55.397Z: `node -e \"process.exit(require('./.harness/state/slices/context-pack-stale-owner/manifes...` exit 0; `node cli/bin/asdd.mjs kit measure-boot --check` exit 0 (match: yes). measurement.md written by kit measure-boot (write mode) at commit 774d836 (profiles clean at HEAD): before 4,647,980, after 3,749,364, reduction 19.33%, gate PASS (after <= before), 22 of 88 pairs after > before (domain, qa, refactor). Procedure note: writing measurement.md makes the Knowledge index stale and --check then measures degraded packs (first check: match no); after asdd knowledge sync, write + sync + check converged (match yes twice). QA must run --check on a fresh index.",
+      "evidence_hash": "6c2f62f7d49d54766d28f384519198653305962e33988a3894d8d17217d1175c"
     }
   ]
 }

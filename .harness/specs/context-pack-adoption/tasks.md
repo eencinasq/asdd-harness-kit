@@ -331,7 +331,7 @@ TASK-020 in wave 7 do not.
 
 ### Wave 7: Polish and REQ-001 boot text (installer SubagentStop recipe, validator timing; profile groups after context-pack-stale-owner DONE)
 
-- [ ] TASK-015: Installer and this repo register SubagentStop to asdd verify (H-4) <!-- not run: HARD STOP, edits .claude/settings.json; awaits the user explicit approval (main session) -->
+- [x] TASK-015: Installer and this repo register SubagentStop to asdd verify (H-4) <!-- done by the main session with the user explicit permission (2026-12-03); not run by this agent -->
   - **Type:** infra
   - **File(s):** `cli/src/install/runtimes.mjs`, `cli/runtimes/claude/README.md`, `cli/test/install.sh`, `.claude/settings.json`
   - **Writable scope:** exactly the tracker `scope_paths` of TASK-015 (4 paths)
@@ -412,7 +412,7 @@ TASK-020 in wave 7 do not.
 
 ### Wave 9: Measurement report (measurement.md)
 
-- [ ] TASK-031: Write measurement.md on the shipped profiles (H-6) <!-- not run: needs a clean commit of the shipped profiles (no commits in this run) and TASK-025 unblocked; QA then runs --check -->
+- [x] TASK-031: Write measurement.md on the shipped profiles (H-6) <!-- confidence 0.82; uncertainty: --check match requires a fresh Knowledge index (writing measurement.md makes it stale); 19.33% reduction vs 70% capability metric; 22 of 88 pairs after > before -->
   - **Type:** service
   - **File(s):** `.harness/specs/context-pack-adoption/measurement.md`
   - **Writable scope:** exactly the tracker `scope_paths` of TASK-031 (1 paths)
