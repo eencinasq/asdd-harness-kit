@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-boot-scope-006",
+  "timestamp": "2026-12-04T13:18:36.000Z",
+  "agent": "asdd-spec",
+  "human": "eencinas",
+  "slice_id": "context-pack-boot-scope",
+  "event_type": "phase_completed",
+  "phase": "spec",
+  "evidence": "Verdict: CONVERGED. Validation correction pass: requirements.md 1.0.1 READY (5 REQs = BEH-01..05, all MUST), spec confidence 0.88, anti-pattern score 1.0 (QG-SPC-02 PASS; re-run: AP-1 not a violation, three AP-6 resolved). Fixed per spec-validation-report 1.0.0 and PO/TL/Domain answers Q-V1..Q-V4 (eencinas, 2026-12-04): AMB-001 Appendix A per-profile table (7 rows; always kernel 6 files, phase-tagged auto files, steering named in profile text: tech.md for task-planning and implementation, quality-gates.md for domain, design, knowledge) referenced by REQ-001 AC1 and REQ-005 AC2; AMB-004 REQ-003 AC1 git diff 63f08c8..HEAD prints nothing (Q-V2); AMB-002 selection rule stated; AMB-003 design.md read permitted only for Pack item id spec:<slice>:design[#section] (Q-V1); AMB-005 degraded line exits 2 in --slice mode; CON-001 Boot-step Reference reads excluded; DOM-001..003 written consistent and pending Domain agent; target lowered to >= 25% (Q-V3; capability Q1 >= 28% superseded, capability.md alignment left to main session). LOW fixed: AMB-006 a/b, AMB-007, AMB-008, CON-002, ACT-001, ACT-002, EARS-001, TRC-002; deferred: AMB-006 c, NFR-001, TRC-001. Uncertainty factors: >= 25% gate rests on scratch estimates (28.98%-30.33%) not a tool run; Kept read/Out-of-scope steering/Kit verification threshold/per-pack limits pending Domain agent; Appendix A always column follows AGENTS.md kernel while steeringFrontMatter reads _steering-profile.md as always (Design D-4). Handoffs: asdd-domain-agent (DOM-001..003) next, then asdd-validation-agent re-validates changed criteria; main session aligns capability.md target to >= 25%. Boot step: asdd context exit 0, no degraded line. Tools: asdd context (slice + query probe), grep of steering front matter and 7 profiles, cmp 15/15 profile copies identical, sed of measure-boot-context.mjs; codegraph not used (pack and grep covered the code side).",
+  "concerns": [],
+  "context_refs": [
+    "spec:context-pack-boot-scope:spec-validation-report",
+    "spec:context-pack-boot-scope:capability",
+    "spec:context-pack-boot-scope:requirements",
+    "req:context-pack-adoption:REQ-006",
+    "file:cli/src/harness/measure-boot-context.mjs"
+  ]
+}

@@ -1,7 +1,7 @@
 # Domain Model — asdd-harness-kit
 
 > Project binding for the kit itself. Never shipped: projects get the stub from `cli/templates/docs/domain-model.md`.
-> Ubiquitous Language of the harness. Seeded by the `kit-hygiene` slice (Domain phase); Module and Gate decision added by `jev-module`. Telemetry terms added by `telemetry-emitters`; Context pack terms added by `context-pack`; Pipeline agent, boot step, `context_refs`, and Usage span added by `context-pack-adoption` (last section).
+> Ubiquitous Language of the harness. Seeded by the `kit-hygiene` slice (Domain phase); Module and Gate decision added by `jev-module`. Telemetry terms added by `telemetry-emitters`; Context pack terms added by `context-pack`; Pipeline agent, boot step, `context_refs`, and Usage span added by `context-pack-adoption`; Out-of-scope steering, Kit verification threshold, and per-pack Boot step limits added by `context-pack-boot-scope` (last section).
 
 ## Core Entities
 
@@ -11,7 +11,7 @@
 | **Session** | An append-only event file; the only writer of slice state | `event_type`, `timestamp`, `phase`, `feature_id`, `scope_paths`, `status` (checkpoint only), `evidence`, `concerns`, `context_refs` (`phase_completed` of a slice-mode Pipeline agent only; see Context pack adoption) | belongs to a Slice |
 | **Feature** | An executable projection of a task, tracked in `<slice>.features.json` | `id`, `status`, `owner`, `scope_paths`, `req_ids`, `verification`, `evidence`, `evidence_hash` (sha256 over the path and content of every file its `scope_paths` cover; stamped by `asdd sync` when `passing`, removed otherwise; the legacy `evidence_commit` key is dropped on sync) | belongs to a Slice; traces to Requirements |
 | **Requirement** | An EARS statement with a stable `REQ-*` ID and a priority | `id`, `priority` (MUST/SHOULD/COULD), `status` | belongs to a Slice; covered by Features and tests |
-| **Gate rule** | A `QG-*` acceptance criterion in `quality-gates.md`; the only home of a numeric cutoff | `id`, gate, outcome (PASS/WARN/BLOCK) | evaluated per phase of a Slice |
+| **Gate rule** | A `QG-*` acceptance criterion in `quality-gates.md`; the only home of a numeric cutoff in shipped Guidance documents (agent prompts, skills, steering). A cutoff in kit-only code or tests is a Kit verification threshold (section Context pack boot scope) | `id`, gate, outcome (PASS/WARN/BLOCK) | evaluated per phase of a Slice |
 | **Guidance document** | A file an agent reads: `AGENTS.md`, a steering file, an agent prompt, a skill, a runtime rule | path, `inclusion` (always/auto), tags | shipped to an Installed project unless kit-only |
 | **Binding** | A project-specific steering file (`product`, `structure`, `tech`, `domain-layer.project`, `quality-gates.project`, `design-system`) | slots (`…` = unfilled) | one set per project; the kit has its own set |
 | **Command gate** | The pattern allow/deny hook for shell commands | verdict (allow/deny), pattern label | called by Hook configs |
@@ -180,7 +180,7 @@ State ownership (binding: `domain-layer.project.md`): Context pack, Pack item, C
 
 | Term | Definition | Key attributes | Relationships | Source |
 |---|---|---|---|---|
-| **Boot step** | The first action of a Pipeline agent's phase: run `asdd context <slice-id>` (slice mode) or `asdd context "<query>"` (query mode), then use the Context pack in place of the Reference reads. A process, not an entity | Profile mode; replaced reads (the Reference reads); kept reads (Phase input, Write target, Gate input, and unchanged reads such as `AGENTS.md`); fallback (on an unavailable command, a non-zero exit, or a Degraded pack the agent makes the Reference reads and states the fallback and its cause in the `evidence` of its next Session, or, in query mode, in its output); limits ≤ 3 s p95 per phase and ≤ 8,000 estimated tokens | performed by a Pipeline agent; reads one Context pack; stated in each of the 13 agent profiles (Guidance documents). Required by REQ-001; no profile states it as of 2026-11-29 (`grep -c "asdd context" cli/agents/*.md`: 0 per profile) | REQ-001; glossary Domain processes; PO Q2, Q-V1, Q-V3; TL Q-V4 |
+| **Boot step** | The first action of a Pipeline agent's phase: run `asdd context <slice-id>` (slice mode) or `asdd context "<query>"` (query mode), then use the Context pack in place of the Reference reads. A slice-mode profile may also run the query-mode packs its profile names (the Knowledge agent: one, the Knowledge pack query; `context-pack-boot-scope` REQ-002). A process, not an entity | Profile mode; replaced reads (the Reference reads); kept reads (Phase input, Write target, Gate input, and unchanged reads such as `AGENTS.md`); fallback (on an unavailable command, a non-zero exit, or a Degraded pack the agent makes the Reference reads and states the fallback and its cause in the `evidence` of its next Session, or, in query mode, in its output); limits ≤ 3 s p95 per phase over all pack runs of the phase, and ≤ 8,000 estimated tokens per pack (each pack is bounded on its own; amended by `context-pack-boot-scope` DOM-003) | performed by a Pipeline agent; reads one Context pack; stated in each of the 13 agent profiles (Guidance documents). Required by REQ-001; no profile states it as of 2026-11-29 (`grep -c "asdd context" cli/agents/*.md`: 0 per profile) | REQ-001; glossary Domain processes; PO Q2, Q-V1, Q-V3; TL Q-V4 |
 | **`context_refs`** | A **Session attribute**, not an entity: the non-empty array of Knowledge-index node ids a slice-mode Pipeline agent relied on in a phase, written on its `phase_completed` Session | array of Knowledge-index node ids; ids only (no excerpt, no file content) | belongs to one `phase_completed` Session; each entry should resolve in the Knowledge index; an entry may also be the id of a Pack item, but `sym:` Pack item ids are never cited; checked by the `asdd check` context-references validator (severity and Cutover date in `.harness/config/project.json`). Required by REQ-003/REQ-004; no code reads or writes it as of 2026-11-29 (`grep -rn context_refs cli/src`: 0 hits) | REQ-003, REQ-004; glossary Business rules; DOM-002 |
 | **Knowledge index** | The generated graph of process memory under `.harness/knowledge/` (nodes for Requirements, ACs, spec sections, Features, files, slices, sessions, logs, and their edges; text chunks in `chunks.jsonl`), built by `asdd knowledge sync`; stale when `asdd knowledge sync --check` fails (KNO-07) | nodes with Knowledge-index node ids; chunks | read by the Context pack, the Slice bundle, and the context-references validator; never written by a Pipeline agent at boot | REQ-002, REQ-003, REQ-004; requirements Definitions; glossary Core entities |
 | **Usage span** | A **sub-type of Span**, not a separate entity: a Span whose `attributes.usage` holds the token usage of one Run on a Usage-exposing host | `kind:"hook"`, `attributes.usage` (per-model token counts), `slice_id`/`phase` (Run attribution, else null); never a transcript path, prompt text, or absolute path | is a Span; reports one Run (the usage of a main session excludes its sub-agent runs); read by `asdd status --metrics` (`metrics.cost.by_phase`). Current: Verify-on-Stop adds `attributes.usage` on a Claude `Stop` only (`cli/src/harness/verify-on-stop.mjs:97-106`; `cli/src/harness/cost-lib.mjs:24` `USAGE_RUNTIMES = ['claude']`); attribution today is the generic TEL-6 rule (`cli/src/harness/telemetry-lib.mjs:295`). Sub-agent Usage spans and Run attribution are required by REQ-005, not implemented | REQ-005, REQ-006; glossary Core entities (Span); DOM-002 |
@@ -200,6 +200,9 @@ State ownership (binding: `domain-layer.project.md`): Context pack, Pack item, C
   input** (the files under `.harness/specs/<slice-id>/` the profile's Inputs table names; kept) · **Write target** (a
   non-code file the profile's Operational Boundary lets it write; kept) · **Gate input** (`domain-model.md` read in full
   by the Spec, Validation, and Design agents; kept). Source: requirements Definitions; REQ-001 AC3-AC4; TL Q-V4.
+  **Kept read** is the defined complement of the replaced reads: Phase input, Write target, Gate input, and unchanged
+  reads such as `AGENTS.md`. A further outcome, **Out-of-scope steering**, is added by `context-pack-boot-scope`
+  (section Context pack boot scope): neither replaced nor kept.
 - **Degraded pack**: a Context pack whose text output has a line starting `degraded:`
   (`cli/src/harness/context-pack.mjs:832`) or whose `--json` output has a non-empty `degraded` array. Source:
   requirements Definitions; REQ-001 AC5.
@@ -228,8 +231,8 @@ State ownership (binding: `domain-layer.project.md`): Context pack, Pack item, C
   or payload; the span is written without `attributes.usage` or with null `slice_id`/`phase`. Extends TEL-4. Source:
   REQ-005 AC6.
 - **CPA-4 Measurement is reported, not gated.** `metrics.cost.by_phase` and the pre-adoption snapshot are reported in
-  `measurement.md` and never decide a gate; REQ-006 gates only on no regression (after sum ≤ before sum). Source:
-  REQ-006 AC2, AC4; PO Q-V6.
+  `measurement.md` and never decide a gate; REQ-006 gates only on no regression (after sum ≤ before sum). Scope: the
+  adoption method only; the boot-scope method gates on a reduction (CPA-5). Source: REQ-006 AC2, AC4; PO Q-V6.
 
 ### State ownership (binding: `domain-layer.project.md`)
 
@@ -249,3 +252,37 @@ State ownership (binding: `domain-layer.project.md`): Context pack, Pack item, C
   or a dropped capture) is a Span, not a Usage span.
 - **"Context refs" for Pack items**: `context_refs` is what a Session cites; a Pack item is what a Context pack lists.
   `sym:` Pack items are never `context_refs` entries.
+
+## Context pack boot scope (added by `context-pack-boot-scope`, Domain phase)
+
+> **Author:** asdd-domain-agent · **Model/Tool:** claude-opus-5-5 · 2026-12-04. Bounded contexts: **Process (shipped)**
+> for Out-of-scope steering and the Boot step amendment; **Distribution (kit-only)** for Kit verification threshold.
+> Source: `.harness/specs/context-pack-boot-scope/requirements.md` 1.0.1 (READY; Definitions, REQ-001, REQ-002,
+> REQ-005), validation report 2.0.0 DOM-001…DOM-003 (accepted by PO/TL as Q-V4). Behavior only the requirements state
+> is "required by REQ-n" and not implemented as of 2026-12-04.
+
+| Term | Definition | Key attributes | Relationships | Source |
+|---|---|---|---|---|
+| **Tag-scoped steering set** | The steering files a whole-dir profile loads: its row in requirements Appendix A, the union of (a) the `inclusion: always` files of the `AGENTS.md` INIT kernel, (b) the `inclusion: auto` files tagged with the profile's Phase, (c) the steering files the profile names, minus the Reference reads its Boot step replaces | profile, Phase, row (changes only by a spec amendment) | a Kept read set of a Pipeline agent; computed from Guidance document `inclusion` and tags. Required by REQ-001 | REQ-001; requirements Definitions |
+| **Out-of-scope steering** | A Boot read outcome: a `.harness/steering/*.md` file outside the profile's Tag-scoped steering set. Read neither at boot nor on fallback (`AGENTS.md` INIT step 4). Not a Reference read (that list is closed) and not a Kept read | profile, file path | complement of the Tag-scoped steering set within `.harness/steering/`; excluded from the after set of the boot-scope method | REQ-001, REQ-005 AC2; DOM-001 |
+| **Kit verification threshold** | A numeric cutoff in kit-only code or tests (Distribution), never in a shipped Guidance document; it cites its PO/TL decision. Cases: the always-loaded byte cap `size < 36627` (`cli/test/guidance.test.mjs:116`), the adoption gate `after_sum <= before_sum` (`cli/src/harness/measure-boot-context.mjs:749`), and the boot-scope gate `(before − after) / before ≥ 0.25` unrounded (PO Q-V3; required by REQ-005 AC5) | value, cited decision, kit-only location (a method constant, a kit test, or a kit Binding slot such as `quality-gates.project.md`; Design chooses) | not a Gate rule; outside the `checkCutoffs` scan, which covers shipped prompts and skills (`cli/src/kit/guidance.mjs:97`) | REQ-005 AC5, AC6; DOM-002 |
+
+Knowledge agent reclassification (reverses `context-pack-adoption` requirements 1.3.2 Appendix A rule 10, PO/TL F-01
+option a): `registry.json` and other slices' `design.md` move from Phase input to Reference read for the Knowledge
+agent; a design read on demand (a Pack item id `spec:<other-slice-id>:design` or `…:design#…`) stays outside the
+measured boot set. Rule 10 keeps describing the adoption method and its report. Required by REQ-002.
+
+Invariants:
+- **CPA-5 Boot-scope reduction is gated, per-pair increases are reported.** The boot-scope method gates only on the
+  total reduction (Kit verification threshold ≥ 0.25, unrounded); a pair whose after exceeds its before is listed and
+  never changes the exit code (PO Q5). Pairs with CPA-4, which stays the adoption method's rule. Source: REQ-005 AC4-AC6.
+- **CPB-1 One budget per pack.** Each Context pack of a Boot step is bounded at ≤ 8,000 estimated tokens on its own; a
+  phase with two packs is not held to 8,000 in total. Source: REQ-002; capability NFR; DOM-003.
+
+State ownership (binding: `domain-layer.project.md`): Tag-scoped steering set, Out-of-scope steering — guidance
+(profile text and requirements Appendix A; projection: no, profile text for Implementation, REQ-001). Kit verification
+threshold — kit-only configuration (projection: yes for `36627` and `after <= before`; no for 0.25, REQ-005).
+
+Terms to avoid:
+- **"Gate rule" for a kit-only cutoff**: say Kit verification threshold; a Gate rule lives in `quality-gates.md`.
+- **"8,000 per phase"**: the budget is per pack.

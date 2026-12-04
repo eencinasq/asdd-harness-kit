@@ -2,5 +2,461 @@
   "schema_version": "1.0",
   "slice_id": "context-pack-boot-scope",
   "source_tasks": ".harness/specs/context-pack-boot-scope/tasks.md",
-  "features": []
+  "features": [
+    {
+      "id": "TASK-001",
+      "title": "Red-first guidance test file for the profile changes",
+      "user_visible_behavior": "node --test --test-name-pattern=\"context-pack-boot-scope TASK-001\" cli/test/context-pack-boot-scope-guidance.test.mjs exits 0; the TASK-003..006 groups exist and fail on today's profiles (red-first).",
+      "status": "passing",
+      "priority": 1,
+      "area": "context-pack-boot-scope",
+      "req_ids": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "depends_on": [],
+      "scope_paths": [
+        "cli/test/context-pack-boot-scope-guidance.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"context-pack-boot-scope TASK-001\" cli/test/context-pack-boot-scope-guidance.test.mjs",
+        "node -e \"const s=require('fs').readFileSync('cli/test/context-pack-boot-scope-guidance.test.mjs','utf8');process.exit(['TASK-001','TASK-003','TASK-004','TASK-005','TASK-006'].every(t=>s.includes('context-pack-boot-scope '+t))?0:1)\""
+      ],
+      "owner": "impl-w1-task-001",
+      "evidence": "RED: groups TASK-003/004/005/006 failed on the 63f08c8 profiles (6/6/6/6 fail, exit 1); TASK-001 group 3/3 pass. GREEN (coordinator re-run): Verified 2026-12-04T14:12:21.677Z: `node --test --test-name-pattern=\"context-pack-boot-scope TASK-001\" cli/test/context-pack-b...` exit 0 (pass 3, fail 0); `node -e \"const s=require('fs').readFileSync('cli/test/context-pack-boot-scope-guidance.tes...` exit 0.",
+      "evidence_hash": "dd04f6bd88bb170b0c1a5014fa05d721ee4e773f5b91f49ae6da8aec6da16c0f"
+    },
+    {
+      "id": "TASK-002",
+      "title": "tagScopedSet and the Appendix A transcription with drift check",
+      "user_visible_behavior": "node --test --test-name-pattern=\"context-pack-boot-scope TASK-002\" cli/src/harness/measure-boot-context.test.mjs passes: the 7 derived rows equal Appendix A on the working tree, and a fixture steering dir with one changed tags line makes checkAppendixA throw exit code 2 naming the profile.",
+      "status": "passing",
+      "priority": 2,
+      "area": "context-pack-boot-scope",
+      "req_ids": [
+        "REQ-005"
+      ],
+      "depends_on": [],
+      "scope_paths": [
+        "cli/src/harness/measure-boot-context.mjs",
+        "cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"context-pack-boot-scope TASK-002\" cli/src/harness/measure-boot-context.test.mjs",
+        "node --test cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "owner": "impl-w1-task-002",
+      "evidence": "Wave-end re-stamp: a later task of this slice changed a shared scope file (measure-boot-context.mjs/.test.mjs or a tracker); own verification re-run unchanged. GREEN (coordinator re-run): Verified 2026-12-04T15:11:05.995Z: `node --test --test-name-pattern=\"context-pack-boot-scope TASK-002\" cli/src/harness/measure...` exit 0 (pass 5, fail 0); `node --test cli/src/harness/measure-boot-context.test.mjs` exit 0 (pass 63, fail 0). | Previous evidence: RED: test import failed (no export BOOT_SCOPE_ALWAYS), 0/1. Derived rows equal Appendix A on the working tree. GREEN (coordinator re-run): Verified 2026-12-04T14:12:33.800Z: `node --test --test-name-pattern=\"context-pack-boot-scope TASK-002\" cli/src/harness/measure...` exit 0 (pass 5, fail 0); `node --test cli/src/harness/measure-boot-context.test.mjs` exit 0 (pass 29, fail 0).",
+      "evidence_hash": "bc840546158eb67419c09ecfa9aad215744571f1a693e2aeb887c4c3a1dfcb1a"
+    },
+    {
+      "id": "TASK-003",
+      "title": "Validation and Domain profiles: tag-scoped steering row",
+      "user_visible_behavior": "node --test --test-name-pattern=\"context-pack-boot-scope TASK-003\" cli/test/context-pack-boot-scope-guidance.test.mjs exits 0.",
+      "status": "passing",
+      "priority": 3,
+      "area": "context-pack-boot-scope",
+      "req_ids": [
+        "REQ-001",
+        "REQ-004"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "scope_paths": [
+        "cli/agents/asdd-validation-agent.md",
+        ".agents/agents/asdd-validation-agent.md",
+        ".claude/agents/asdd-validation-agent.md",
+        ".cursor/agents/asdd-validation-agent.md",
+        "cli/agents/asdd-domain-agent.md",
+        ".agents/agents/asdd-domain-agent.md",
+        ".claude/agents/asdd-domain-agent.md",
+        ".cursor/agents/asdd-domain-agent.md"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"context-pack-boot-scope TASK-003\" cli/test/context-pack-boot-scope-guidance.test.mjs",
+        "cmp cli/agents/asdd-validation-agent.md .agents/agents/asdd-validation-agent.md",
+        "cmp cli/agents/asdd-domain-agent.md .agents/agents/asdd-domain-agent.md",
+        "node --input-type=module -e \"import fs from 'node:fs';import {parseAgent,RENDERERS} from './cli/src/install/agent-frontmatter.mjs';let b=0;for(const n of ['asdd-validation-agent','asdd-domain-agent'])for(const r of ['claude','cursor']){const s='.agents/agents/'+n+'.md';if(RENDERERS[r](parseAgent(fs.readFileSync(s,'utf8')),s)!==fs.readFileSync('.'+r+'/agents/'+n+'.md','utf8'))b++}process.exit(b?1:0)\"",
+        "node cli/bin/asdd.mjs kit self --check",
+        "node cli/bin/asdd.mjs kit agents-lint --only asdd-validation-agent,asdd-domain-agent",
+        "node --test cli/test/guidance.test.mjs cli/test/context-pack-adoption-guidance.test.mjs"
+      ],
+      "owner": "impl-w2-task-003",
+      "evidence": "RED: TASK-003 group 2/8 pass, exit 1 before the edit. GREEN (coordinator re-run): Verified 2026-12-04T14:14:46.441Z: `node --test --test-name-pattern=\"context-pack-boot-scope TASK-003\" cli/test/context-pack-b...` exit 0 (pass 8, fail 0); `cmp cli/agents/asdd-validation-agent.md .agents/agents/asdd-validation-agent.md` exit 0; `cmp cli/agents/asdd-domain-agent.md .agents/agents/asdd-domain-agent.md` exit 0; `node --input-type=module -e \"import fs from 'node:fs';import {parseAgent,RENDERERS} from '...` exit 0; `node cli/bin/asdd.mjs kit self --check` exit 0; `node cli/bin/asdd.mjs kit agents-lint --only asdd-validation-agent,asdd-domain-agent` exit 0; `node --test cli/test/guidance.test.mjs cli/test/context-pack-adoption-guidance.test.mjs` exit 0 (pass 21, fail 0).",
+      "evidence_hash": "b33b4423200ead628bb8212d11afe8f26898e55238c39aa950d9b24b0c57497f"
+    },
+    {
+      "id": "TASK-004",
+      "title": "Design and Task Planning profiles: tag-scoped steering row",
+      "user_visible_behavior": "node --test --test-name-pattern=\"context-pack-boot-scope TASK-004\" cli/test/context-pack-boot-scope-guidance.test.mjs exits 0.",
+      "status": "passing",
+      "priority": 4,
+      "area": "context-pack-boot-scope",
+      "req_ids": [
+        "REQ-001",
+        "REQ-004"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "scope_paths": [
+        "cli/agents/asdd-design-agent.md",
+        ".agents/agents/asdd-design-agent.md",
+        ".claude/agents/asdd-design-agent.md",
+        ".cursor/agents/asdd-design-agent.md",
+        "cli/agents/asdd-task-planning-agent.md",
+        ".agents/agents/asdd-task-planning-agent.md",
+        ".claude/agents/asdd-task-planning-agent.md",
+        ".cursor/agents/asdd-task-planning-agent.md"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"context-pack-boot-scope TASK-004\" cli/test/context-pack-boot-scope-guidance.test.mjs",
+        "cmp cli/agents/asdd-design-agent.md .agents/agents/asdd-design-agent.md",
+        "cmp cli/agents/asdd-task-planning-agent.md .agents/agents/asdd-task-planning-agent.md",
+        "node --input-type=module -e \"import fs from 'node:fs';import {parseAgent,RENDERERS} from './cli/src/install/agent-frontmatter.mjs';let b=0;for(const n of ['asdd-design-agent','asdd-task-planning-agent'])for(const r of ['claude','cursor']){const s='.agents/agents/'+n+'.md';if(RENDERERS[r](parseAgent(fs.readFileSync(s,'utf8')),s)!==fs.readFileSync('.'+r+'/agents/'+n+'.md','utf8'))b++}process.exit(b?1:0)\"",
+        "node cli/bin/asdd.mjs kit self --check",
+        "node cli/bin/asdd.mjs kit agents-lint --only asdd-design-agent,asdd-task-planning-agent",
+        "node --test cli/test/guidance.test.mjs cli/test/context-pack-adoption-guidance.test.mjs"
+      ],
+      "owner": "impl-w2-task-004",
+      "evidence": "RED: TASK-004 group exit 1 (2/8 pass) before the edit. GREEN (coordinator re-run): Verified 2026-12-04T14:15:21.275Z: `node --test --test-name-pattern=\"context-pack-boot-scope TASK-004\" cli/test/context-pack-b...` exit 0 (pass 8, fail 0); `cmp cli/agents/asdd-design-agent.md .agents/agents/asdd-design-agent.md` exit 0; `cmp cli/agents/asdd-task-planning-agent.md .agents/agents/asdd-task-planning-agent.md` exit 0; `node --input-type=module -e \"import fs from 'node:fs';import {parseAgent,RENDERERS} from '...` exit 0; `node cli/bin/asdd.mjs kit self --check` exit 0; `node cli/bin/asdd.mjs kit agents-lint --only asdd-design-agent,asdd-task-planning-agent` exit 0; `node --test cli/test/guidance.test.mjs cli/test/context-pack-adoption-guidance.test.mjs` exit 0 (pass 21, fail 0).",
+      "evidence_hash": "7eb0ce94483936c3f08a2faa4006dc3eafbf78d9f02a1ab6dc55869b9193465e"
+    },
+    {
+      "id": "TASK-005",
+      "title": "Implementation and Refactor profiles: tag-scoped steering row",
+      "user_visible_behavior": "node --test --test-name-pattern=\"context-pack-boot-scope TASK-005\" cli/test/context-pack-boot-scope-guidance.test.mjs exits 0.",
+      "status": "passing",
+      "priority": 5,
+      "area": "context-pack-boot-scope",
+      "req_ids": [
+        "REQ-001",
+        "REQ-004"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "scope_paths": [
+        "cli/agents/asdd-implementation-agent.md",
+        ".agents/agents/asdd-implementation-agent.md",
+        ".claude/agents/asdd-implementation-agent.md",
+        ".cursor/agents/asdd-implementation-agent.md",
+        "cli/agents/asdd-refactor-agent.md",
+        ".agents/agents/asdd-refactor-agent.md",
+        ".claude/agents/asdd-refactor-agent.md",
+        ".cursor/agents/asdd-refactor-agent.md"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"context-pack-boot-scope TASK-005\" cli/test/context-pack-boot-scope-guidance.test.mjs",
+        "cmp cli/agents/asdd-implementation-agent.md .agents/agents/asdd-implementation-agent.md",
+        "cmp cli/agents/asdd-refactor-agent.md .agents/agents/asdd-refactor-agent.md",
+        "node --input-type=module -e \"import fs from 'node:fs';import {parseAgent,RENDERERS} from './cli/src/install/agent-frontmatter.mjs';let b=0;for(const n of ['asdd-implementation-agent','asdd-refactor-agent'])for(const r of ['claude','cursor']){const s='.agents/agents/'+n+'.md';if(RENDERERS[r](parseAgent(fs.readFileSync(s,'utf8')),s)!==fs.readFileSync('.'+r+'/agents/'+n+'.md','utf8'))b++}process.exit(b?1:0)\"",
+        "node cli/bin/asdd.mjs kit self --check",
+        "node cli/bin/asdd.mjs kit agents-lint --only asdd-implementation-agent,asdd-refactor-agent",
+        "node --test cli/test/guidance.test.mjs cli/test/context-pack-adoption-guidance.test.mjs"
+      ],
+      "owner": "impl-w2-task-005",
+      "evidence": "RED: TASK-005 group 2/8 pass, exit 1 before the edit. GREEN (coordinator re-run): Verified 2026-12-04T14:16:35.197Z: `node --test --test-name-pattern=\"context-pack-boot-scope TASK-005\" cli/test/context-pack-b...` exit 0 (pass 8, fail 0); `cmp cli/agents/asdd-implementation-agent.md .agents/agents/asdd-implementation-agent.md` exit 0; `cmp cli/agents/asdd-refactor-agent.md .agents/agents/asdd-refactor-agent.md` exit 0; `node --input-type=module -e \"import fs from 'node:fs';import {parseAgent,RENDERERS} from '...` exit 0; `node cli/bin/asdd.mjs kit self --check` exit 0; `node cli/bin/asdd.mjs kit agents-lint --only asdd-implementation-agent,asdd-refactor-agent` exit 0; `node --test cli/test/guidance.test.mjs cli/test/context-pack-adoption-guidance.test.mjs` exit 0 (pass 21, fail 0).",
+      "evidence_hash": "8f98d8110322cda4b19c51685026f94135acb18e66524695fcc459ad1b99f810"
+    },
+    {
+      "id": "TASK-006",
+      "title": "Knowledge profile: two-pack Boot step, on-demand designs, fallback, Inputs rows",
+      "user_visible_behavior": "node --test --test-name-pattern=\"context-pack-boot-scope TASK-006\" cli/test/context-pack-boot-scope-guidance.test.mjs exits 0.",
+      "status": "passing",
+      "priority": 6,
+      "area": "context-pack-boot-scope",
+      "req_ids": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-004"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "scope_paths": [
+        "cli/agents/asdd-knowledge-agent.md",
+        ".agents/agents/asdd-knowledge-agent.md",
+        ".claude/agents/asdd-knowledge-agent.md",
+        ".cursor/agents/asdd-knowledge-agent.md"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"context-pack-boot-scope TASK-006\" cli/test/context-pack-boot-scope-guidance.test.mjs",
+        "cmp cli/agents/asdd-knowledge-agent.md .agents/agents/asdd-knowledge-agent.md",
+        "node --input-type=module -e \"import fs from 'node:fs';import {parseAgent,RENDERERS} from './cli/src/install/agent-frontmatter.mjs';let b=0;for(const n of ['asdd-knowledge-agent'])for(const r of ['claude','cursor']){const s='.agents/agents/'+n+'.md';if(RENDERERS[r](parseAgent(fs.readFileSync(s,'utf8')),s)!==fs.readFileSync('.'+r+'/agents/'+n+'.md','utf8'))b++}process.exit(b?1:0)\"",
+        "node cli/bin/asdd.mjs kit self --check",
+        "node cli/bin/asdd.mjs kit agents-lint --only asdd-knowledge-agent",
+        "node --test cli/test/guidance.test.mjs cli/test/context-pack-adoption-guidance.test.mjs"
+      ],
+      "owner": "impl-w2-task-006",
+      "evidence": "RED: TASK-006 group 1/7 pass, exit 1 before the edit. GREEN (coordinator re-run): Verified 2026-12-04T14:13:59.536Z: `node --test --test-name-pattern=\"context-pack-boot-scope TASK-006\" cli/test/context-pack-b...` exit 0 (pass 7, fail 0); `cmp cli/agents/asdd-knowledge-agent.md .agents/agents/asdd-knowledge-agent.md` exit 0; `node --input-type=module -e \"import fs from 'node:fs';import {parseAgent,RENDERERS} from '...` exit 0; `node cli/bin/asdd.mjs kit self --check` exit 0; `node cli/bin/asdd.mjs kit agents-lint --only asdd-knowledge-agent` exit 0; `node --test cli/test/guidance.test.mjs cli/test/context-pack-adoption-guidance.test.mjs` exit 0 (pass 21, fail 0).",
+      "evidence_hash": "202c781e87b63836375599179695d3fcd754ec07c1fa40a139bc19db3cdcf39e"
+    },
+    {
+      "id": "TASK-007",
+      "title": "MEASURE_METHODS table with the adoption method as default entry",
+      "user_visible_behavior": "node --test --test-name-pattern=\"context-pack-boot-scope TASK-007\" cli/src/harness/measure-boot-context.test.mjs passes, including the adoption parity test: on the same root, stub contextRunner and fixture slices, the new module adoption-method result deep-equals the 63f08c8 module result (loaded from git show 63f08c8 into a temp file) and both renderReport outputs are byte-identical (REQ-005 AC6, TL decision (c)); the live adoption --check is QA probe QA-004.",
+      "status": "passing",
+      "priority": 7,
+      "area": "context-pack-boot-scope",
+      "req_ids": [
+        "REQ-005"
+      ],
+      "depends_on": [
+        "TASK-002"
+      ],
+      "scope_paths": [
+        "cli/src/harness/measure-boot-context.mjs",
+        "cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"context-pack-boot-scope TASK-007\" cli/src/harness/measure-boot-context.test.mjs",
+        "node --test cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "owner": "impl-w2-task-007b",
+      "evidence": "Wave-end re-stamp: a later task of this slice changed a shared scope file (measure-boot-context.mjs/.test.mjs or a tracker); own verification re-run unchanged. GREEN (coordinator re-run): Verified 2026-12-04T15:11:32.535Z: `node --test --test-name-pattern=\"context-pack-boot-scope TASK-007\" cli/src/harness/measure...` exit 0 (pass 6, fail 0); `node --test cli/src/harness/measure-boot-context.test.mjs` exit 0 (pass 63, fail 0). | Previous evidence: RED: module import failed (no export DEFAULT_METHOD), 0/1. TL decision (c), tasks.md 1.1.0: AC6 by deterministic parity with the 63f08c8 module (measure deepStrictEqual apart from the new method field, renderReport byte-identical, writeMeasurement/checkMeasurement equal; negative control: non-default method render differs). Live adoption --check moved to QA-004. GREEN (coordinator re-run): Verified 2026-12-04T14:30:46.123Z: `node --test --test-name-pattern=\"context-pack-boot-scope TASK-007\" cli/src/harness/measure...` exit 0 (pass 6, fail 0); `node --test cli/src/harness/measure-boot-context.test.mjs` exit 0 (pass 35, fail 0).",
+      "evidence_hash": "bc840546158eb67419c09ecfa9aad215744571f1a693e2aeb887c4c3a1dfcb1a"
+    },
+    {
+      "id": "TASK-008",
+      "title": "Boot-scope entry: after-set predicate",
+      "user_visible_behavior": "node --test --test-name-pattern=\"context-pack-boot-scope TASK-008\" cli/src/harness/measure-boot-context.test.mjs passes: on a fixture, a whole-dir profile's after set holds only its Appendix A steering files and Knowledge's after set has no registry.json and no other slice's design.md, while the adoption method's after set is unchanged.",
+      "status": "passing",
+      "priority": 8,
+      "area": "context-pack-boot-scope",
+      "req_ids": [
+        "REQ-005"
+      ],
+      "depends_on": [
+        "TASK-007"
+      ],
+      "scope_paths": [
+        "cli/src/harness/measure-boot-context.mjs",
+        "cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"context-pack-boot-scope TASK-008\" cli/src/harness/measure-boot-context.test.mjs",
+        "node --test cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "owner": "impl-w3-task-008",
+      "evidence": "Wave-end re-stamp: a later task of this slice changed a shared scope file (measure-boot-context.mjs/.test.mjs or a tracker); own verification re-run unchanged. GREEN (coordinator re-run): Verified 2026-12-04T15:11:56.847Z: `node --test --test-name-pattern=\"context-pack-boot-scope TASK-008\" cli/src/harness/measure...` exit 0 (pass 6, fail 0); `node --test cli/src/harness/measure-boot-context.test.mjs` exit 0 (pass 63, fail 0). | Previous evidence: RED: 4 of 6 TASK-008 tests failed (no boot-scope entry). Boot-scope isAfterRead = adoption predicate, then steering kept only in the bootScopeRow, Knowledge drops registry.json and other slices' design.md; measure() runs checkAppendixA first (drift exits 2 before any context run). The TASK-007 key-list assertion was widened to include the new key. GREEN (coordinator re-run): Verified 2026-12-04T14:48:19.674Z: `node --test --test-name-pattern=\"context-pack-boot-scope TASK-008\" cli/src/harness/measure...` exit 0 (pass 6, fail 0); `node --test cli/src/harness/measure-boot-context.test.mjs` exit 0 (pass 41, fail 0).",
+      "evidence_hash": "bc840546158eb67419c09ecfa9aad215744571f1a693e2aeb887c4c3a1dfcb1a"
+    },
+    {
+      "id": "TASK-009",
+      "title": "Register the guidance test in npm test and re-stamp telemetry-phase2 TASK-005",
+      "user_visible_behavior": "scripts.test includes cli/test/context-pack-boot-scope-guidance.test.mjs and npm test exits 0.",
+      "status": "passing",
+      "priority": 9,
+      "area": "context-pack-boot-scope",
+      "req_ids": [
+        "REQ-004"
+      ],
+      "depends_on": [
+        "TASK-001",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006"
+      ],
+      "scope_paths": [
+        "package.json",
+        ".harness/features/telemetry-phase2.features.json"
+      ],
+      "verification": [
+        "node -e \"process.exit(require('./package.json').scripts.test.includes('cli/test/context-pack-boot-scope-guidance.test.mjs')?0:1)\"",
+        "node --test cli/test/context-pack-boot-scope-guidance.test.mjs",
+        "npm test"
+      ],
+      "owner": "impl-w3-task-009",
+      "evidence": "Wave-end re-stamp: scope file .harness/features/telemetry-phase2.features.json changed by the planned telemetry-phase2 TASK-001 re-stamp; own verification re-run unchanged. GREEN (coordinator re-run): Verified 2026-12-04T15:15:02.381Z: `node -e \"process.exit(require('./package.json').scripts.test.includes('cli/test/context-pa...` exit 0; `node --test cli/test/context-pack-boot-scope-guidance.test.mjs` exit 0 (pass 34, fail 0); `npm test` exit 0 (pass 836, fail 0). | Previous evidence: RED: scripts.test check exited 1 before the edit. Re-stamped after the telemetry-phase2 TASK-005 re-stamp (scope file .harness/features/telemetry-phase2.features.json). GREEN (coordinator re-run): Verified 2026-12-04T14:25:42.958Z: `node -e \"process.exit(require('./package.json').scripts.test.includes('cli/test/context-pa...` exit 0; `node --test cli/test/context-pack-boot-scope-guidance.test.mjs` exit 0 (pass 34, fail 0); `npm test` exit 0 (pass 807, fail 0).",
+      "evidence_hash": "4817edb39264f6c13b72bd0d8ebca5274bfbff27c28bf5764448949629a65072"
+    },
+    {
+      "id": "TASK-010",
+      "title": "Boot-scope entry: Knowledge query pack in the after set",
+      "user_visible_behavior": "node --test --test-name-pattern=\"context-pack-boot-scope TASK-010\" cli/src/harness/measure-boot-context.test.mjs passes: with a stub runner the Knowledge after set of each baseline slice includes the query-pack stdout with its tokens, and the other 10 profiles' after sets do not.",
+      "status": "passing",
+      "priority": 10,
+      "area": "context-pack-boot-scope",
+      "req_ids": [
+        "REQ-005"
+      ],
+      "depends_on": [
+        "TASK-008"
+      ],
+      "scope_paths": [
+        "cli/src/harness/measure-boot-context.mjs",
+        "cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"context-pack-boot-scope TASK-010\" cli/src/harness/measure-boot-context.test.mjs",
+        "node --test cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "owner": "impl-w4-task-010",
+      "evidence": "Wave-end re-stamp: a later task of this slice changed a shared scope file (measure-boot-context.mjs/.test.mjs or a tracker); own verification re-run unchanged. GREEN (coordinator re-run): Verified 2026-12-04T15:12:21.644Z: `node --test --test-name-pattern=\"context-pack-boot-scope TASK-010\" cli/src/harness/measure...` exit 0 (pass 4, fail 0); `node --test cli/src/harness/measure-boot-context.test.mjs` exit 0 (pass 63, fail 0). | Previous evidence: RED: 0/4 TASK-010 tests (no extraPacks). Query pack 'design decision ADR <slice>' counted only in the Knowledge after set, labelled per design; runner never called with it for the adoption method; non-zero exit -> exit 2. TASK-008 extraPacks assertion updated to the query pack (by design). GREEN (coordinator re-run): Verified 2026-12-04T14:51:13.815Z: `node --test --test-name-pattern=\"context-pack-boot-scope TASK-010\" cli/src/harness/measure...` exit 0 (pass 4, fail 0); `node --test cli/src/harness/measure-boot-context.test.mjs` exit 0 (pass 45, fail 0).",
+      "evidence_hash": "bc840546158eb67419c09ecfa9aad215744571f1a693e2aeb887c4c3a1dfcb1a"
+    },
+    {
+      "id": "TASK-011",
+      "title": "Registry --slice flag, [out] help, README line; re-stamp open-slice registry features",
+      "user_visible_behavior": "node cli/bin/asdd.mjs kit measure-boot --help lists --slice and node --test cli/test/registry.test.mjs exits 0.",
+      "status": "passing",
+      "priority": 11,
+      "area": "context-pack-boot-scope",
+      "req_ids": [
+        "REQ-005"
+      ],
+      "depends_on": [
+        "TASK-007",
+        "TASK-009"
+      ],
+      "scope_paths": [
+        "cli/registry/contribution-points.json",
+        ".harness/config/contribution-points.json",
+        "cli/README.md",
+        "cli/test/registry.test.mjs"
+      ],
+      "verification": [
+        "node --test cli/test/registry.test.mjs",
+        "cmp cli/registry/contribution-points.json .harness/config/contribution-points.json",
+        "node cli/bin/asdd.mjs kit measure-boot --help | grep -- --slice",
+        "node cli/bin/asdd.mjs kit self --check"
+      ],
+      "owner": "impl-w4-task-011",
+      "evidence": "RED: kit measure-boot --help listed no --slice (grep exit 1). Registry flag slice (string, value id) + out help; .harness/config copy via kit self (its side rewrites of installed-versions.json and project.json installed_at reverted: outside scope; kit self/versions/vendor --check exit 0 after revert); cli/README.md:115 row; registry.test.mjs unchanged (no count change). Planning correction (coordinator, 2026-12-04): shared state paths removed from scope_paths (validators/features.mjs:153); other-slice re-stamps are coordinator actions recorded in evidence. GREEN (coordinator re-run): Verified 2026-12-04T14:47:35.599Z: `node --test cli/test/registry.test.mjs` exit 0 (pass 35, fail 0); `cmp cli/registry/contribution-points.json .harness/config/contribution-points.json` exit 0; `node cli/bin/asdd.mjs kit measure-boot --help | grep -- --slice` exit 0; `node cli/bin/asdd.mjs kit self --check` exit 0.",
+      "evidence_hash": "4fe9a114e958f9eff08b2cc8dcb61bd557b9cc026e50d1f007f81265edd93651"
+    },
+    {
+      "id": "TASK-012",
+      "title": "Boot-scope report content: ratio, steering rows, labelled increases",
+      "user_visible_behavior": "node --test --test-name-pattern=\"context-pack-boot-scope TASK-012\" cli/src/harness/measure-boot-context.test.mjs passes: a rendered boot-scope report round-trips through parseReport (totals, per-pair tokens, method) and labels QA increases, while the adoption report bytes are unchanged.",
+      "status": "passing",
+      "priority": 12,
+      "area": "context-pack-boot-scope",
+      "req_ids": [
+        "REQ-005"
+      ],
+      "depends_on": [
+        "TASK-010"
+      ],
+      "scope_paths": [
+        "cli/src/harness/measure-boot-context.mjs",
+        "cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"context-pack-boot-scope TASK-012\" cli/src/harness/measure-boot-context.test.mjs",
+        "node --test cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "owner": "impl-w5-task-012",
+      "evidence": "Wave-end re-stamp: a later task of this slice changed a shared scope file (measure-boot-context.mjs/.test.mjs or a tracker); own verification re-run unchanged. GREEN (coordinator re-run): Verified 2026-12-04T15:12:45.339Z: `node --test --test-name-pattern=\"context-pack-boot-scope TASK-012\" cli/src/harness/measure...` exit 0 (pass 4, fail 0); `node --test cli/src/harness/measure-boot-context.test.mjs` exit 0 (pass 63, fail 0). | Previous evidence: RED: 3 of 4 TASK-012 tests failed. Boot-scope report: Method line, unrounded ratio line, Tag-scoped steering sets (7 rows), regressions table with label (asdd-qa-agent: known increase (PO Q5)); round-trips through parseReport; adoption bytes unchanged (parity test). GREEN (coordinator re-run): Verified 2026-12-04T15:05:34.960Z: `node --test --test-name-pattern=\"context-pack-boot-scope TASK-012\" cli/src/harness/measure...` exit 0 (pass 4, fail 0); `node --test cli/src/harness/measure-boot-context.test.mjs` exit 0 (pass 49, fail 0).",
+      "evidence_hash": "bc840546158eb67419c09ecfa9aad215744571f1a693e2aeb887c4c3a1dfcb1a"
+    },
+    {
+      "id": "TASK-013",
+      "title": "Boot-scope gate: unrounded reduction ≥ 0.25",
+      "user_visible_behavior": "node --test --test-name-pattern=\"context-pack-boot-scope TASK-013\" cli/src/harness/measure-boot-context.test.mjs passes: ratio exactly 0.25 → PASS; a ratio that prints 25.00% but is below 0.25 → FAIL (exit 1); before_sum 0 → FAIL.",
+      "status": "passing",
+      "priority": 13,
+      "area": "context-pack-boot-scope",
+      "req_ids": [
+        "REQ-005"
+      ],
+      "depends_on": [
+        "TASK-012"
+      ],
+      "scope_paths": [
+        "cli/src/harness/measure-boot-context.mjs",
+        "cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"context-pack-boot-scope TASK-013\" cli/src/harness/measure-boot-context.test.mjs",
+        "node --test cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "owner": "impl-w6-task-013",
+      "evidence": "Wave-end re-stamp: a later task of this slice changed a shared scope file (measure-boot-context.mjs/.test.mjs or a tracker); own verification re-run unchanged. GREEN (coordinator re-run): Verified 2026-12-04T15:13:10.253Z: `node --test --test-name-pattern=\"context-pack-boot-scope TASK-013\" cli/src/harness/measure...` exit 0 (pass 7, fail 0); `node --test cli/src/harness/measure-boot-context.test.mjs` exit 0 (pass 63, fail 0). | Previous evidence: RED: module failed to load (no export BOOT_SCOPE_MIN_REDUCTION). Gate (before-after)/before >= 0.25 unrounded; boundary 400/300 PASS, 1000000/750001 (prints 25.00%) FAIL, 0/0 FAIL; per-pair QA increase keeps exit 0 (CPA-5); adoption gate line unchanged. GREEN (coordinator re-run): Verified 2026-12-04T15:07:45.105Z: `node --test --test-name-pattern=\"context-pack-boot-scope TASK-013\" cli/src/harness/measure...` exit 0 (pass 7, fail 0); `node --test cli/src/harness/measure-boot-context.test.mjs` exit 0 (pass 56, fail 0).",
+      "evidence_hash": "bc840546158eb67419c09ecfa9aad215744571f1a693e2aeb887c4c3a1dfcb1a"
+    },
+    {
+      "id": "TASK-014",
+      "title": "run(): --slice method selection and exit 2 guards",
+      "user_visible_behavior": "node --test --test-name-pattern=\"context-pack-boot-scope TASK-014\" cli/src/harness/measure-boot-context.test.mjs passes: unknown --slice → exit 2, no file; degraded slice or query pack → exit 2, no file; [out] honored with and without --slice; run() without --slice prints and writes byte-identical output to the 63f08c8 module run() on the same stub inputs (TL decision (c)).",
+      "status": "passing",
+      "priority": 14,
+      "area": "context-pack-boot-scope",
+      "req_ids": [
+        "REQ-005"
+      ],
+      "depends_on": [
+        "TASK-011",
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "cli/src/harness/measure-boot-context.mjs",
+        "cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"context-pack-boot-scope TASK-014\" cli/src/harness/measure-boot-context.test.mjs",
+        "node --test cli/src/harness/measure-boot-context.test.mjs",
+        "node cli/bin/asdd.mjs kit measure-boot --slice no-such-slice --check; test $? -eq 2",
+        "node --test --test-name-pattern=\"context-pack-boot-scope TASK-007\" cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "owner": "impl-w7-task-014",
+      "evidence": "RED: 5 of 7 TASK-014 tests failed. run(): --slice lookup via Object.hasOwn on fixed keys, unknown id exit 2 before any git/pack/write; [out] overrides reportPath in both modes; boot-scope degraded slice or query pack -> exit 2, no report; --json adds method and ratio; adoption parity: run() write and --check output identical to the 63f08c8 module on stub inputs. GREEN (coordinator re-run): Verified 2026-12-04T15:10:33.145Z: `node --test --test-name-pattern=\"context-pack-boot-scope TASK-014\" cli/src/harness/measure...` exit 0 (pass 7, fail 0); `node --test cli/src/harness/measure-boot-context.test.mjs` exit 0 (pass 63, fail 0); `node cli/bin/asdd.mjs kit measure-boot --slice no-such-slice --check; test $? -eq 2` exit 0; `node --test --test-name-pattern=\"context-pack-boot-scope TASK-007\" cli/src/harness/measure...` exit 0 (pass 6, fail 0).",
+      "evidence_hash": "bc840546158eb67419c09ecfa9aad215744571f1a693e2aeb887c4c3a1dfcb1a"
+    },
+    {
+      "id": "TASK-015",
+      "title": "Run the boot-scope measurement and gate it",
+      "user_visible_behavior": "node cli/bin/asdd.mjs kit measure-boot --slice context-pack-boot-scope --check exits 0 (gate PASS, match yes).",
+      "status": "not_started",
+      "priority": 15,
+      "area": "context-pack-boot-scope",
+      "req_ids": [
+        "REQ-005",
+        "REQ-001",
+        "REQ-002"
+      ],
+      "depends_on": [
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-014"
+      ],
+      "scope_paths": [
+        ".harness/specs/context-pack-boot-scope/measurement.md"
+      ],
+      "verification": [
+        "node cli/bin/asdd.mjs kit measure-boot --slice context-pack-boot-scope --check",
+        "test -s .harness/specs/context-pack-boot-scope/measurement.md"
+      ]
+    },
+    {
+      "id": "TASK-016",
+      "title": "Back pointer from adoption rule 10 to this slice (OQ-3 default, pending TL)",
+      "user_visible_behavior": "grep -n \"context-pack-boot-scope\" docs/knowledge-base/slices/context-pack-adoption.md prints the back-pointer line.",
+      "status": "passing",
+      "priority": 16,
+      "area": "context-pack-boot-scope",
+      "req_ids": [
+        "REQ-002"
+      ],
+      "depends_on": [
+        "TASK-006"
+      ],
+      "scope_paths": [
+        "docs/knowledge-base/slices/context-pack-adoption.md"
+      ],
+      "verification": [
+        "grep -n \"context-pack-boot-scope\" docs/knowledge-base/slices/context-pack-adoption.md"
+      ],
+      "owner": "impl-w8-task-016",
+      "evidence": "RED: no line in the file cited REQ-002 or rule 10 (the 3 existing context-pack-boot-scope matches were the intent pointer and the dissent-log line). Back pointer at line 59 (TL OQ-3 confirmed 2026-12-04). GREEN (coordinator re-run): Verified 2026-12-04T14:17:43.131Z: `grep -n \"context-pack-boot-scope\" docs/knowledge-base/slices/context-pack-adoption.md` exit 0.",
+      "evidence_hash": "03effe28b317bbe6bb944d2752788036e66ef6ee5723e841d39b736a530f3eb9"
+    }
+  ]
 }

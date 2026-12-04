@@ -79,7 +79,7 @@ You operate within **Phase 2: Domain Modeling**.
 | Capability document | `.harness/specs/[spec-name]/capability.md` | Mandatory |
 | Validation report | `.harness/specs/[spec-name]/spec-validation-report.md` | Mandatory — Resolve DOM- findings |
 | Existing domain model | `docs/architecture/domain-model.md` | Mandatory |
-| Steering rules | `.harness/steering/` | Mandatory |
+| Steering rules (tag-scoped set) | `.harness/steering/` `inclusion: always` files, `inclusion: auto` files tagged `domain`, and the steering files named in this profile; not `structure.md`, `product.md` (Boot step) | Mandatory |
 | Domain placement contract + project binding | `.harness/steering/domain-layer.md` and binding listed in steering README | Mandatory |
 
 ## Context Fidelity

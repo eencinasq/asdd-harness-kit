@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-boot-scope-013",
+  "timestamp": "2026-12-04T15:17:14.895Z",
+  "agent": "asdd-implementation",
+  "human": "eencinas",
+  "slice_id": "context-pack-boot-scope",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "features_path": ".harness/features/context-pack-boot-scope.features.json",
+  "context_refs": [
+    "spec:context-pack-boot-scope:requirements",
+    "spec:context-pack-boot-scope:design",
+    "spec:context-pack-boot-scope:tasks",
+    "req:context-pack-boot-scope:REQ-001",
+    "req:context-pack-boot-scope:REQ-002",
+    "req:context-pack-boot-scope:REQ-003",
+    "req:context-pack-boot-scope:REQ-004",
+    "req:context-pack-boot-scope:REQ-005",
+    "feature:context-pack-boot-scope:TASK-007",
+    "feature:context-pack-boot-scope:TASK-011",
+    "feature:context-pack-boot-scope:TASK-014",
+    "feature:context-pack-boot-scope:TASK-015",
+    "feature:microkernel-polish:TASK-001",
+    "feature:microkernel-polish:TASK-004",
+    "feature:telemetry-phase2:TASK-001",
+    "file:cli/src/harness/measure-boot-context.mjs",
+    "file:cli/registry/contribution-points.json"
+  ],
+  "evidence": "Progress checkpoint (Author: asdd-implementation-agent, Model/Tool: claude-opus-5-5). Resumed after TL decision (c) (tasks.md 1.1.0, session 012). 15 of 16 features passing (.harness/features/context-pack-boot-scope.features.json; tasks.md [x] marks with confidence and uncertainty comments). TASK-007 unblocked: AC6 by a deterministic parity test against the 63f08c8 module (measure deepStrictEqual apart from the method field, renderReport byte-identical; negative control). TASK-008 boot-scope after-set predicate (RED 2/6 -> 6/6), TASK-010 Knowledge query pack (0/4 -> 4/4), TASK-011 registry --slice flag + out help + README (help grep RED exit 1 -> 0; registry.test 35/35), TASK-012 report sections (1/4 -> 4/4), TASK-013 unrounded >= 0.25 gate (load fail -> 7/7; 400/300 PASS, 1000000/750001 FAIL), TASK-014 run() --slice, unknown id exit 2, degraded exit 2, [out] override, run() parity with 63f08c8 (2/7 -> 7/7). measure-boot-context.test.mjs 63/63. Planning corrections applied by the coordinator: TASK-011 scope_paths lost the shared state paths (validators/features.mjs:153); TASK-015 lost the live adoption --check (TL decision eencinas 2026-12-04, QA-004). kit self side rewrites of .harness/config/installed-versions.json and project.json installed_at were reverted (outside scope; kit self/versions/vendor --check exit 0). Re-stamps by own verification: microkernel-polish TASK-001..004, telemetry-phase2 TASK-001 and TASK-005; this slice TASK-002/007/008/009/010/012/013 at wave end (shared module). Final: npm test exit 0 (836 pass, 0 fail); asdd sync exit 0; asdd drift --slice context-pack-boot-scope --base HEAD clean; asdd check exit 0; cli/src/harness/context-pack.mjs unchanged since 63f08c8; AGENTS.md and .harness/steering untouched; .claude/settings.json byte-identical (cmp). Pending: TASK-015 (HARD STOP: needs a user-requested commit of the profile and tool changes). Implementation confidence 0.85. Uncertainty factors: (1) the >= 0.25 boot-scope gate is unproven until TASK-015 runs on a commit; (2) adoption parity is proven on stub inputs, the live adoption --check is QA-004; (3) two TASK-013 checkMeasurement tests depend on real repo content (side of 0.25 asserted explicitly). Tools: asdd context, asdd knowledge slice/trace, codegraph (sub-agents), node --test, kit self/versions/vendor/agents-lint/regen --check, asdd sync/learn/knowledge sync/drift/check.",
+  "concerns": [
+    "TASK-015 needs a user-requested commit of the profile changes (TASK-003..006) and the tool (TASK-007..014) before the boot-scope measurement can run.",
+    "Follow-up (TL option b, not a task): resolve measurement set globs against the recorded commit and pin per-slice pack tokens so the live adoption --check reproduces (QA-004 expects match: no until then)."
+  ]
+}

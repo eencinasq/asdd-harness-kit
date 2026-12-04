@@ -42,7 +42,12 @@
         {
           "at": "2026-12-04T12:20:41.617Z",
           "slice_id": "agents-use-scripts",
-          "last_at": "2026-12-04T12:52:21.315Z"
+          "last_at": "2026-12-04T13:34:45.293Z"
+        },
+        {
+          "at": "2026-12-04T14:07:30.429Z",
+          "slice_id": "agents-use-scripts",
+          "last_at": "2026-12-04T14:46:58.585Z"
         }
       ],
       "examples": [
@@ -88,7 +93,12 @@
         {
           "at": "2026-12-04T12:20:41.617Z",
           "slice_id": null,
-          "last_at": "2026-12-04T12:52:21.315Z"
+          "last_at": "2026-12-04T13:34:45.293Z"
+        },
+        {
+          "at": "2026-12-04T14:07:30.429Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T14:46:58.585Z"
         }
       ],
       "examples": [
@@ -134,7 +144,12 @@
         {
           "at": "2026-12-04T12:20:41.617Z",
           "slice_id": null,
-          "last_at": "2026-12-04T12:52:21.315Z"
+          "last_at": "2026-12-04T13:34:45.293Z"
+        },
+        {
+          "at": "2026-12-04T14:07:30.429Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T14:46:58.585Z"
         }
       ],
       "examples": [
@@ -152,11 +167,16 @@
         {
           "at": "2026-12-04T02:34:24.630Z",
           "slice_id": null
+        },
+        {
+          "at": "2026-12-04T14:46:58.585Z",
+          "slice_id": null
         }
       ],
       "examples": [
         "DRIFT-02 passing feature TASK-004 changed after its verification (scope_paths no longer match evidence_hash); set it back to in_progress and rerun verification",
-        "DRIFT-02 passing feature TASK-001 changed after its verification (scope_paths no longer match evidence_hash); set it back to in_progress and rerun verification"
+        "DRIFT-02 passing feature TASK-001 changed after its verification (scope_paths no longer match evidence_hash); set it back to in_progress and rerun verification",
+        "DRIFT-02 passing feature TASK-002 changed after its verification (scope_paths no longer match evidence_hash); set it back to in_progress and rerun verification"
       ]
     },
     "warn:CTX-REFS slice \"*\" N-phase_completed-spec.json: no context_refs (record an overr": {
@@ -170,6 +190,18 @@
       ],
       "examples": [
         "CTX-REFS slice \"context-pack-adoption\" 022-phase_completed-spec.json: no context_refs (record an override session with context_refs, move drift.context_refs_cutover, or lower drift.context_refs)"
+      ]
+    },
+    "sensor:<path>: feature TASK-N cannot own shared harness state path \"*\"": {
+      "source": "sensor",
+      "episodes": [
+        {
+          "at": "2026-12-04T14:46:58.585Z",
+          "slice_id": null
+        }
+      ],
+      "examples": [
+        ".harness/features/context-pack-boot-scope.features.json: feature TASK-011 cannot own shared harness state path \".harness/features/microkernel-polish.features.json\""
       ]
     }
   }

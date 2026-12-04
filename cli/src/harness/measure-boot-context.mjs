@@ -427,6 +427,75 @@ export function resolveBeforeSet(root, sliceId, profile) {
   return resolveBeforeSetDetailed(root, sliceId, profile).files;
 }
 
+// ---------------------------------------------------------------- context-pack-boot-scope TASK-002 (REQ-005, ADR-004)
+
+/** Appendix A column (a): `inclusion: always` steering files, identical for every row. */
+export const BOOT_SCOPE_ALWAYS = Object.freeze(['README.md', 'controls.md', 'manifest.md', 'security-rules.md', 'session-loop.md', 'skills.md']);
+
+const scopeRow = (phase, auto, named) => Object.freeze({ phase, auto: Object.freeze(auto), named: Object.freeze(named) });
+
+/** Appendix A: per profile, its phase tag, (b) auto files tagged with it, (c) files the profile names. */
+export const BOOT_SCOPE_STEERING = Object.freeze({
+  'asdd-validation-agent': scopeRow('validation', ['knowledge.md', 'quality-gates.md', 'quality-gates.phases.md', 'quality-gates.project.md'], []),
+  'asdd-domain-agent': scopeRow('domain', ['domain-layer.md', 'domain-layer.project.md', 'quality-gates.phases.md'], ['quality-gates.md']),
+  'asdd-design-agent': scopeRow('design', ['design-system.md', 'domain-layer.md', 'domain-layer.project.md', 'quality-gates.phases.md', 'tech.md'], ['quality-gates.md']),
+  'asdd-task-planning-agent': scopeRow(
+    'task_planning',
+    ['domain-layer.md', 'domain-layer.project.md', 'knowledge.md', 'quality-gates.exec.md', 'quality-gates.md', 'quality-gates.phases.md', 'quality-gates.project.md'],
+    ['tech.md'],
+  ),
+  'asdd-implementation-agent': scopeRow(
+    'implementation',
+    ['domain-layer.md', 'domain-layer.project.md', 'knowledge.md', 'quality-gates.exec.md', 'quality-gates.md', 'quality-gates.project.md', 'spec-drift.md'],
+    ['tech.md'],
+  ),
+  'asdd-refactor-agent': scopeRow(
+    'refactor',
+    ['domain-layer.md', 'domain-layer.project.md', 'knowledge.md', 'quality-gates.exec.md', 'quality-gates.md', 'quality-gates.project.md', 'spec-drift.md'],
+    [],
+  ),
+  'asdd-knowledge-agent': scopeRow('knowledge', ['knowledge.md', 'quality-gates.learn.md'], ['quality-gates.md']),
+});
+
+/** Full transcribed row (a ∪ b ∪ c), sorted. */
+export function bootScopeRow(profile) {
+  const row = BOOT_SCOPE_STEERING[profile];
+  if (!row) throw codeError(`measure-boot-context: unknown boot-scope profile "${profile}"`);
+  return [...new Set([...BOOT_SCOPE_ALWAYS, ...row.auto, ...row.named])].sort();
+}
+
+const BOOT_SCOPE_EXCLUDED = new Set(['structure.md', 'product.md']);
+
+/** Steering files in scope for a phase: always ∪ auto tagged `phase` ∪ named, minus structure.md and product.md. */
+export function tagScopedSet(root, phase, named = []) {
+  const out = new Set(named);
+  for (const rel of directMarkdown(root, STEERING)) {
+    const { inclusion, tags } = steeringFrontMatter(readText(root, rel));
+    if (inclusion === 'always' || (inclusion === 'auto' && tags.includes(phase))) out.add(rel.slice(STEERING.length + 1));
+  }
+  for (const n of BOOT_SCOPE_EXCLUDED) out.delete(n);
+  return [...out].sort();
+}
+
+/** Re-derive every Appendix A row from the working tree; throw (exit 2) on any drift. */
+export function checkAppendixA(root) {
+  const rows = [];
+  for (const [profile, row] of Object.entries(BOOT_SCOPE_STEERING)) {
+    const expected = bootScopeRow(profile);
+    const derived = tagScopedSet(root, row.phase, row.named);
+    const extra = derived.filter((n) => !expected.includes(n));
+    const missing = expected.filter((n) => !derived.includes(n));
+    const profileRel = `cli/agents/${profile}.md`;
+    const text = isFile(root, profileRel) ? readText(root, profileRel) : '';
+    missing.push(...row.named.filter((n) => !text.includes(n)).map((n) => `${n} (anchor in ${profileRel})`));
+    if (extra.length || missing.length) {
+      throw codeError(`Appendix A drift: ${profile} extra [${extra.join(', ')}] missing [${missing.join(', ')}]; amend the spec`, 2);
+    }
+    rows.push({ profile, phase: row.phase, files: derived });
+  }
+  return rows;
+}
+
 // ---------------------------------------------------------------- TASK-012: after set and report
 
 export const CONTEXT_BUDGET = 8000;
@@ -460,6 +529,82 @@ export function isReferenceRead(rel, sliceId, profile) {
   const spec = /^\.harness\/specs\/([^/]+)\//.exec(rel);
   return Boolean(spec && spec[1] !== sliceId);
 }
+
+/**
+ * context-pack-boot-scope TASK-007 (REQ-005, ADR-001): measurement methods keyed by slice id.
+ * A method names its report path, extra packs, degraded policy, after-set predicate and gate.
+ * The adoption method is the default and reproduces the context-pack-adoption measurement unchanged.
+ */
+const ADOPTION_METHOD = Object.freeze({
+  id: 'context-pack-adoption',
+  reportPath: DEFAULT_OUT,
+  extraPacks: () => [],
+  failOnDegraded: false,
+  isAfterRead: (rel, sliceId, profile) => !isReferenceRead(rel, sliceId, profile),
+  gate: (r) => r.after_sum <= r.before_sum,
+  gateLabel: () => 'after <= before',
+  totalsHeading: 'after sum <= before sum',
+});
+
+/**
+ * context-pack-boot-scope TASK-013 (REQ-005 AC5, ADR-002): the boot-scope gate threshold. PO Q-V3 set the target at a
+ * reduction of at least 25% of the before sum, compared on the unrounded ratio. CPA-5: a per-pair increase is
+ * reported and never gates. The threshold lives only here.
+ */
+export const BOOT_SCOPE_MIN_REDUCTION = 0.25;
+const reductionRatio = (r) => (r.before_sum > 0 ? (r.before_sum - r.after_sum) / r.before_sum : 0);
+
+/*
+ * context-pack-boot-scope readings (TASK-008, REQ-005 AC1-AC3, ADR-001, design 3.3). The boot-scope after-set
+ * predicate applies, in order:
+ * - C1. The adoption predicate first: a reference read (reading B1, with rule 10 for Knowledge) is dropped.
+ * - C2. For a profile of BOOT_SCOPE_STEERING (6 whole-dir profiles + Knowledge), a direct child
+ *   `.harness/steering/<f>.md` is kept only when `<f>` is in `bootScopeRow(profile)` (Appendix A tag-scoped set).
+ * - C3. For asdd-knowledge-agent only, rule 10 is reversed: `.harness/state/registry.json` and every
+ *   `.harness/specs/<id>/design.md` with `<id>` other than the baseline slice are dropped; the slice's own design.md
+ *   stays. This reversal lives only here; isReferenceRead and the adoption method keep rule 10.
+ * - C4. Profiles outside BOOT_SCOPE_STEERING get the adoption after set. Before set, pairs, PINNED_COMMIT and the
+ *   reading B4 pinning are shared with the adoption method; kept reads count on both sides (rule 8).
+ * - C5. measure() runs checkAppendixA(root) first for a method with `checkAppendixA: true`: drift throws exit 2
+ *   before any pack run and no report is written.
+ */
+const STEERING_CHILD = /^\.harness\/steering\/([^/]+\.md)$/;
+const SLICE_DESIGN = /^\.harness\/specs\/([^/]+)\/design\.md$/;
+
+function isBootScopeAfterRead(rel, sliceId, profile) {
+  if (isReferenceRead(rel, sliceId, profile)) return false; // C1
+  if (Object.hasOwn(BOOT_SCOPE_STEERING, profile)) {
+    const steering = STEERING_CHILD.exec(rel);
+    if (steering && !bootScopeRow(profile).includes(steering[1])) return false; // C2
+  }
+  if (profile === 'asdd-knowledge-agent') {
+    if (rel === '.harness/state/registry.json') return false; // C3
+    const design = SLICE_DESIGN.exec(rel);
+    if (design && design[1] !== sliceId) return false; // C3
+  }
+  return true;
+}
+
+const BOOT_SCOPE_METHOD = Object.freeze({
+  id: 'context-pack-boot-scope',
+  reportPath: '.harness/specs/context-pack-boot-scope/measurement.md',
+  // TASK-010 (REQ-005 AC3, design 3.3): the Knowledge query pack, counted in the after set of the listed profiles only
+  extraPacks: (slice) => [{ arg: `design decision ADR ${slice}`, profiles: ['asdd-knowledge-agent'] }],
+  failOnDegraded: true, // TASK-014: a degraded: line in a slice or query pack throws exit 2 (measure), no report
+  checkAppendixA: true, // C5
+  // TASK-012 (REQ-005 AC1/AC4, design 3.3/4.1): report the unrounded ratio and the tag-scoped steering sets, and label
+  // a per-pair increase; a label never affects the gate
+  reportSections: true,
+  knownIncrease: (pair) => (pair.profile === 'asdd-qa-agent' ? 'known increase (PO Q5)' : null),
+  isAfterRead: isBootScopeAfterRead,
+  // TASK-013: integer sums, no rounding; a before sum of 0 fails
+  gate: (r) => r.before_sum > 0 && (r.before_sum - r.after_sum) / r.before_sum >= BOOT_SCOPE_MIN_REDUCTION,
+  gateLabel: (r) => `reduction >= 25%, ratio ${reductionRatio(r).toFixed(6)} unrounded`,
+  totalsHeading: 'reduction >= 25%, unrounded',
+});
+
+export const MEASURE_METHODS = Object.freeze({ [ADOPTION_METHOD.id]: ADOPTION_METHOD, [BOOT_SCOPE_METHOD.id]: BOOT_SCOPE_METHOD });
+export const DEFAULT_METHOD = ADOPTION_METHOD;
 
 /** Estimated tokens: ceil(UTF-8 bytes / 4). */
 export const estimateTokens = (text) => Math.ceil(Buffer.byteLength(text, 'utf8') / 4);
@@ -527,6 +672,13 @@ const sumTokens = (files) => files.reduce((a, f) => a + f.tokens, 0);
  * @returns {{ commit, budget, pairs: object[], before_sum, after_sum, reduction_pct, regressions: object[],
  *   pinned: { path, bytes }[], unpinned: string[] }}
  */
+/** TASK-014 (REQ-005 AC7, design 3.5): a degraded pack would undercount the after set, so the method refuses it. */
+function assertNotDegraded(arg, stdout) {
+  if (/^degraded:/m.test(String(stdout))) {
+    throw codeError(`measure-boot-context: asdd context ${arg} printed a degraded: line; re-sync the knowledge index (asdd knowledge sync)`, 2);
+  }
+}
+
 export function measure({
   root,
   contextRunner = defaultContextRunner,
@@ -536,7 +688,9 @@ export function measure({
   pinned = null,
   slices = BASELINE_SLICES,
   profiles = SLICE_MODE_PROFILES,
+  method = DEFAULT_METHOD,
 }) {
+  const steeringRows = method.checkAppendixA ? checkAppendixA(root) : null; // C5: drift -> exit 2 before any pack run
   for (const sliceId of slices) {
     if (!existsSync(join(root, '.harness/specs', sliceId))) {
       throw codeError(`measure-boot-context: baseline slice spec directory .harness/specs/${sliceId}/ is missing`);
@@ -554,7 +708,18 @@ export function measure({
       const cause = String(r?.stderr || r?.error?.message || '').trim() || `exit ${r?.status}`;
       throw codeError(`measure-boot-context: asdd context ${sliceId} --budget ${CONTEXT_BUDGET} failed: ${cause}`);
     }
+    if (method.failOnDegraded) assertNotDegraded(sliceId, r.stdout);
     const pack = { path: `asdd context ${sliceId} --budget ${CONTEXT_BUDGET} (stdout)`, tokens: estimateTokens(String(r.stdout)) };
+    const extras = []; // TASK-010: { profiles, file } per extra pack of the method
+    for (const { arg, profiles: packProfiles } of method.extraPacks(sliceId)) {
+      const x = contextRunner(root, arg, CONTEXT_BUDGET);
+      if (!x || x.error || x.status !== 0) {
+        const cause = String(x?.stderr || x?.error?.message || '').trim() || `exit ${x?.status}`;
+        throw codeError(`measure-boot-context: asdd context "${arg}" --budget ${CONTEXT_BUDGET} failed: ${cause}`);
+      }
+      if (method.failOnDegraded) assertNotDegraded(arg, x.stdout);
+      extras.push({ profiles: packProfiles, file: { path: `asdd context "${arg}" --budget ${CONTEXT_BUDGET} (stdout)`, tokens: estimateTokens(String(x.stdout)) } });
+    }
     for (const profile of profiles) {
       const { files, missing } = resolveBeforeSetDetailed(root, sliceId, profile);
       for (const rel of files) {
@@ -567,15 +732,16 @@ export function measure({
           }
         }
       }
-      raw.push({ sliceId, profile, missing, pack, kept: files });
+      const extraFiles = extras.filter((e) => e.profiles.includes(profile)).map((e) => e.file);
+      raw.push({ sliceId, profile, missing, pack, extraFiles, kept: files });
     }
   }
   const texts = tree.read([...toRead].sort());
   const tokensOf = new Map([...texts].map(([rel, text]) => [rel, estimateTokens(text)]));
   for (const [rel, bytes] of pinnedOut) tokensOf.set(rel, Math.ceil(bytes / 4));
-  const pairs = raw.map(({ sliceId, profile, missing, pack, kept }) => {
+  const pairs = raw.map(({ sliceId, profile, missing, pack, extraFiles, kept }) => {
     const before = kept.map((rel) => ({ path: rel, tokens: tokensOf.get(rel) }));
-    const after = [pack, ...before.filter((f) => !isReferenceRead(f.path, sliceId, profile))];
+    const after = [pack, ...extraFiles, ...before.filter((f) => method.isAfterRead(f.path, sliceId, profile))];
     return {
       slice: sliceId,
       profile,
@@ -590,9 +756,11 @@ export function measure({
   const regressions = pairs
     .filter((p) => p.after.tokens > p.before.tokens)
     .map((p) => ({ slice: p.slice, profile: p.profile, before: p.before.tokens, after: p.after.tokens }));
-  return { commit, budget: CONTEXT_BUDGET, pairs, before_sum, after_sum, reduction_pct, regressions,
+  return { method: method.id, commit, budget: CONTEXT_BUDGET, pairs, before_sum, after_sum, reduction_pct, regressions,
     pinned: [...pinnedOut.keys()].sort().map((path) => ({ path, bytes: pinnedOut.get(path) })),
     unpinned: [...unpinned].sort(),
+    // TASK-012: only for a method with reportSections, so the adoption result stays unchanged
+    ...(method.reportSections ? { steering_rows: steeringRows, ratio: before_sum > 0 ? (before_sum - after_sum) / before_sum : 0 } : {}),
   };
 }
 
@@ -607,22 +775,34 @@ function costTable(rows) {
 
 /** Render the measurement.md text (REQ-006 AC1-AC4). */
 export function renderReport(result, extras = {}) {
-  const { byPhase = null, byPhaseError = null, generatedAt = new Date().toISOString() } = extras;
+  const { byPhase = null, byPhaseError = null, generatedAt = new Date().toISOString(), method = DEFAULT_METHOD } = extras;
   const out = [];
   out.push('# Boot-context measurement (context-pack-adoption REQ-006)', '');
   out.push(`- Commit: \`${result.commit}\` (\`git rev-parse HEAD\`)`);
+  if (method.id !== DEFAULT_METHOD.id) out.push(`- Method: \`${method.id}\``); // TASK-007: adoption report stays byte-identical
   out.push(`- Generated: ${generatedAt}`);
   out.push(`- Pairs: ${result.pairs.length} (baseline slices x slice-mode profiles)`);
   out.push(`- After set: \`asdd context <slice> --budget ${result.budget}\` stdout + kept reads (Appendix A rule 8)`);
   out.push('- Estimated tokens: ceil(UTF-8 bytes / 4) per file (reading B4/F-02 option b: tracked files at the commit, untracked files by pinned bytes), summed per pair', '');
-  out.push('## Totals (gated: after sum <= before sum)', '');
+  out.push(`## Totals (gated: ${method.totalsHeading})`, '');
   out.push(`- Before sum: ${result.before_sum}`);
   out.push(`- After sum: ${result.after_sum}`);
   out.push(`- Actual reduction: ${result.reduction_pct}%`);
-  out.push(`- Gate: ${result.after_sum <= result.before_sum ? 'PASS' : 'FAIL'} (after <= before)`, '');
+  if (method.reportSections) out.push(`- Ratio (unrounded): ${String(result.ratio)}`); // TASK-012
+  out.push(`- Gate: ${method.gate(result) ? 'PASS' : 'FAIL'} (${method.gateLabel(result)})`, '');
+  if (method.reportSections) {
+    // TASK-012: the 7 Appendix A rows used for the after set
+    out.push('## Tag-scoped steering sets', '', '| profile | phase | files |', '|---|---|---|');
+    for (const row of result.steering_rows || []) out.push(`| ${row.profile} | ${row.phase} | ${row.files.join(', ')} |`);
+    out.push('');
+  }
   out.push('## Profiles whose after exceeds before', '');
   if (result.regressions.length === 0) out.push('None.');
-  else {
+  else if (method.knownIncrease) {
+    // TASK-012: a labelled increase is reported, never gated
+    out.push('| slice | profile | before | after | label |', '|---|---|---|---|---|');
+    for (const r of result.regressions) out.push(`| ${r.slice} | ${r.profile} | ${r.before} | ${r.after} | ${method.knownIncrease(r) ?? ''} |`);
+  } else {
     out.push('| slice | profile | before | after |', '|---|---|---|---|');
     for (const r of result.regressions) out.push(`| ${r.slice} | ${r.profile} | ${r.before} | ${r.after} |`);
   }
@@ -677,9 +857,9 @@ export function writeReport(result, outPath, extras = {}) {
 }
 
 /** Default (write) mode: measure, read current cost.by_phase, then write the report. */
-export function writeMeasurement({ root, outPath = join(root, DEFAULT_OUT), metricsRunner = defaultMetricsRunner, ...opts }) {
-  const result = measure({ root, ...opts });
-  const extras = {};
+export function writeMeasurement({ root, method = DEFAULT_METHOD, outPath = join(root, method.reportPath), metricsRunner = defaultMetricsRunner, ...opts }) {
+  const result = measure({ root, ...opts, method });
+  const extras = { method };
   try {
     const cost = metricsRunner(root);
     extras.byPhase = cost?.by_phase ?? null;
@@ -710,6 +890,7 @@ export function parseReport(text) {
     if (row) pairs.push({ slice: row[1], profile: row[2], before: Number(row[3]), after: Number(row[4]) });
   }
   const commit = /^- Commit: `([^`\s]+)`/m.exec(text);
+  const method = /^- Method: `([^`]+)`/m.exec(text); // TASK-007: absent -> the adoption method
   const pinnedSec = /^## Pinned \(not tracked at the measured commit\)\s*$([\s\S]*?)(?=^## |$(?![\s\S]))/m.exec(text);
   const pinned = new Map();
   for (const line of (pinnedSec ? pinnedSec[1] : '').split(/\r?\n/)) {
@@ -718,6 +899,7 @@ export function parseReport(text) {
   }
   return {
     commit: commit ? commit[1] : null,
+    method: method ? method[1] : DEFAULT_METHOD.id,
     pinned,
     before_sum: num(/^- Before sum: (-?\d+)\s*$/m),
     after_sum: num(/^- After sum: (-?\d+)\s*$/m),
@@ -727,6 +909,7 @@ export function parseReport(text) {
 
 /** True when a report's gated totals and per-pair tokens equal the computed result's. */
 export function reportMatches(result, parsed) {
+  if ((result.method ?? DEFAULT_METHOD.id) !== (parsed.method ?? DEFAULT_METHOD.id)) return false; // TASK-007
   if (parsed.before_sum !== result.before_sum || parsed.after_sum !== result.after_sum) return false;
   if (parsed.pairs.length !== result.pairs.length) return false;
   return result.pairs.every((p, i) => {
@@ -736,23 +919,24 @@ export function reportMatches(result, parsed) {
 }
 
 /**
- * `--check` (design 3.5, ADR-005): measure, write nothing; gate after_sum <= before_sum; match against the report.
+ * `--check` (design 3.5, ADR-005): measure, write nothing; gate with `method.gate`; match against the report.
+ * TASK-013 (CPA-5): only the method gate and the match set the exit code; a per-pair increase never does.
  * Reading C2: with no report at the path, match is `n/a` and the exit code follows the gate alone (exit 0 on PASS);
  * a present report must also match for exit 0.
  */
-export function checkMeasurement({ root, outPath = join(root, DEFAULT_OUT), ...opts }) {
+export function checkMeasurement({ root, method = DEFAULT_METHOD, outPath = join(root, method.reportPath), ...opts }) {
   const reportPath = resolve(root, outPath);
   const parsed = existsSync(reportPath) && statSync(reportPath).isFile() ? parseReport(readFileSync(reportPath, 'utf8')) : null;
   // reading B4/F-02: measure at the commit the report records (HEAD when there is no report or no recorded commit)
   // option b: with a report, untracked set files use its Pinned byte counts (missing rows are read live, noted)
-  const result = measure({ root, ...opts, ...(parsed?.commit ? { commit: parsed.commit } : {}), pinned: parsed ? parsed.pinned : null });
-  const gate = result.after_sum <= result.before_sum ? 'PASS' : 'FAIL';
+  const result = measure({ root, ...opts, method, ...(parsed?.commit ? { commit: parsed.commit } : {}), pinned: parsed ? parsed.pinned : null });
+  const gate = method.gate(result) ? 'PASS' : 'FAIL';
   const match = parsed ? (reportMatches(result, parsed) ? 'yes' : 'no') : 'n/a';
   const exitCode = gate === 'PASS' && match !== 'no' ? 0 : 1;
   return { ...result, check: { gate, match, report: reportPath, exitCode } };
 }
 
-// asdd CLI: `asdd kit measure-boot [out] [--check] [--json]` (kit-only; registry commands.kit.measure-boot).
+// asdd CLI: `asdd kit measure-boot [out] [--slice <id>] [--check] [--json]` (kit-only; registry commands.kit.measure-boot).
 import { parseCommand, runMain } from './commands.mjs';
 
 const KIT_REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -765,20 +949,29 @@ const KIT_REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..
 export function run(argv = [], deps = {}) {
   const { root = KIT_REPO_ROOT, log = (s) => process.stdout.write(`${s}\n`), error = (s) => process.stderr.write(`${s}\n`), ...opts } = deps;
   const { values, args } = parseCommand('kit measure-boot', argv);
-  const outPath = resolve(root, args.out || DEFAULT_OUT);
+  // TASK-014 (REQ-005 AC6, ADR-003): the method is looked up by a fixed key only, never used as a path component;
+  // an unknown id exits 2 before any git or pack run and before any write
+  const id = values.slice ?? DEFAULT_METHOD.id;
+  if (!Object.hasOwn(MEASURE_METHODS, id)) {
+    error(`measure-boot: no registered method for slice ${id}; registered: ${Object.keys(MEASURE_METHODS).join(', ')}`);
+    return 2;
+  }
+  const method = MEASURE_METHODS[id];
+  const outPath = resolve(root, args.out || method.reportPath); // [out] overrides the method's report path
   const totals = (r) => `before ${r.before_sum} after ${r.after_sum} reduction ${r.reduction_pct}%`;
+  const json = (r) => JSON.stringify({ ...r, method: method.id, ratio: reductionRatio(r) }, null, 2); // not a parity surface
   try {
     if (!values.check) {
-      const r = writeMeasurement({ root, outPath, ...opts });
-      log(values.json ? JSON.stringify(r, null, 2) : `${totals(r)}\nwrote ${outPath}`);
+      const r = writeMeasurement({ root, ...opts, method, outPath });
+      log(values.json ? json(r) : `${totals(r)}\nwrote ${outPath}`);
       return 0;
     }
-    const r = checkMeasurement({ root, outPath, ...opts });
+    const r = checkMeasurement({ root, ...opts, method, outPath });
     for (const rel of r.unpinned) error(`note: ${rel} is not tracked at ${r.commit} and not in the Pinned table of the report; read live from the working tree`);
-    if (values.json) log(JSON.stringify(r, null, 2));
+    if (values.json) log(json(r));
     else {
       log(totals(r));
-      log(`gate: ${r.check.gate} (after <= before)`);
+      log(`gate: ${r.check.gate} (${method.gateLabel(r)})`); // TASK-013: method-driven
       log(r.check.match === 'n/a' ? 'match: n/a (no measurement.md)' : `match: ${r.check.match}`);
     }
     return r.check.exitCode;

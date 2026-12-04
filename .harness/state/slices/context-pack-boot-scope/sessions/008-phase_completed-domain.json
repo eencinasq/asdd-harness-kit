@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-boot-scope-008",
+  "timestamp": "2026-12-04T13:22:11.000Z",
+  "agent": "asdd-domain",
+  "human": "eencinas",
+  "slice_id": "context-pack-boot-scope",
+  "event_type": "phase_completed",
+  "phase": "domain",
+  "evidence": "Verdict: CONVERGED. Entry gate QG-DEC-09: validation PASS (session 007). Boot step: asdd context context-pack-boot-scope exit 0, no degraded line. docs/architecture/domain-model.md amended (no rename, no delete, no BREAKING_CHANGE): DOM-001 resolved (Kept read confirmed as complement of replaced reads; Out-of-scope steering and Tag-scoped steering set added); DOM-002 resolved (Gate rule scoped to shipped Guidance documents; Kit verification threshold added with 36627 at cli/test/guidance.test.mjs:116, after_sum <= before_sum at cli/src/harness/measure-boot-context.mjs:749, and the 0.25 boot-scope gate; checkCutoffs scans prompts and skills only, cli/src/kit/guidance.mjs:97; CPA-4 scoped to the adoption method; CPA-5 added); DOM-003 resolved (Boot step limits: <= 8,000 estimated tokens per pack, <= 3 s p95 over all pack runs of a phase; CPB-1 added). Reversal of context-pack-adoption Appendix A rule 10 recorded (registry.json and other slices' design.md: Phase input -> Reference read for the Knowledge agent). QG-DMN: confidence 0.88. Uncertainty factors: (1) Kit verification threshold location (method constant vs quality-gates.project.md slot) left to Design; (2) the 0.25 projection does not exist yet (REQ-005). Handoff to asdd-design-agent: VAL2-001 (Design note D-4 is wrong: _steering-profile.md has no front matter, steeringFrontMatter returns inclusion null, no special case needed) and AMB-006c (relation of positional [out] to --slice report path). Tools: asdd context, asdd knowledge search, codegraph explore, grep/sed, asdd sync/check.",
+  "concerns": [],
+  "context_refs": [
+    "spec:context-pack-boot-scope:requirements",
+    "spec:context-pack-boot-scope:capability",
+    "spec:context-pack-boot-scope:glossary",
+    "req:context-pack-boot-scope:REQ-001",
+    "req:context-pack-boot-scope:REQ-002",
+    "req:context-pack-boot-scope:REQ-005",
+    "file:cli/src/harness/measure-boot-context.mjs",
+    "file:cli/test/guidance.test.mjs",
+    "file:cli/src/kit/guidance.mjs"
+  ]
+}

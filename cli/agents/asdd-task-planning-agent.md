@@ -101,7 +101,7 @@ Read the following before producing any output:
 | Architecture design | `.harness/specs/[spec-name]/design.md` | Mandatory — must be status READY |
 | Validated requirements | `.harness/specs/[spec-name]/requirements.md` | Mandatory |
 | Domain model | `docs/architecture/domain-model.md` | Mandatory |
-| Steering rules | `.harness/steering/` | Mandatory |
+| Steering rules (tag-scoped set) | `.harness/steering/` `inclusion: always` files, `inclusion: auto` files tagged `task_planning`, and the steering files named in this profile; not `structure.md`, `product.md` (Boot step) | Mandatory |
 | Domain placement contract + project binding | `.harness/steering/domain-layer.md` and binding listed in steering README | Mandatory |
 | Existing codebase | Repository source | Read before planning |
 | Existing tasks (if exists) | `.harness/specs/[spec-name]/tasks.md` | Read if resuming |

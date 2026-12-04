@@ -56,6 +56,10 @@ How the number changed:
   (`.harness/specs/context-pack-boot-scope/intent.md:24-28`) records the Knowledge reads carried from F-01 (option c).
   It leaves the new target to the PO ("a measured, gated reduction target set by the PO", :21-22). The original ≥ 70%
   is recorded only in capability.md:38, marked superseded. Discovery for boot-scope should restate it or replace it.
+- **Rule 10 reversed for the Knowledge agent.** `context-pack-boot-scope` REQ-002 reverses Appendix A rule 10 of
+  `.harness/specs/context-pack-adoption/requirements.md`: `registry.json` and other slices' `design.md` leave the
+  Knowledge boot. It boots from the slice pack plus `asdd context "design decision ADR <slice-id>"`. It reads another
+  design only on demand, by Pack item id. It reads `registry.json` and all designs only on boot fallback.
 
 ### L-2 — Generated, gitignored state makes a measurement non-reproducible (F-02)
 

@@ -1794,10 +1794,15 @@
         "args": [
           {
             "name": "out",
-            "help": "report path (default .harness/specs/context-pack-adoption/measurement.md)"
+            "help": "report path (default: the method's report; without --slice .harness/specs/context-pack-adoption/measurement.md)"
           }
         ],
         "flags": {
+          "slice": {
+            "type": "string",
+            "value": "id",
+            "help": "measure with the method registered for this slice (default context-pack-adoption)"
+          },
           "check": {
             "type": "boolean",
             "help": "write nothing; print totals, gate and match against the report; exit 1 on FAIL or mismatch"

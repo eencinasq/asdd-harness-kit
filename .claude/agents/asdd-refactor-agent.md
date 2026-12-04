@@ -90,7 +90,7 @@ Read the following before producing any output:
 |---|---|---|
 | Implemented code | Repository source | Mandatory |
 | Architecture design | `.harness/specs/[spec-name]/design.md` | Mandatory |
-| Steering rules | `.harness/steering/` | Mandatory |
+| Steering rules (tag-scoped set) | `.harness/steering/` `inclusion: always` files, `inclusion: auto` files tagged `refactor`, and the steering files named in this profile; not `structure.md`, `product.md` (Boot step) | Mandatory |
 | Domain placement contract + project binding | `.harness/steering/domain-layer.md` and binding listed in steering README | Mandatory |
 | Requirements | `.harness/specs/[spec-name]/requirements.md` | Mandatory |
 | Existing tests | Repository tests | Mandatory |

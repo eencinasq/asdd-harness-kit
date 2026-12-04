@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-boot-scope-007",
+  "timestamp": "2026-12-04T13:20:35.000Z",
+  "agent": "asdd-validation",
+  "human": "eencinas",
+  "slice_id": "context-pack-boot-scope",
+  "event_type": "phase_completed",
+  "phase": "validation",
+  "evidence": "Verdict: CONVERGED. spec-validation-report.md 2.0.0 (.harness/specs/context-pack-boot-scope/spec-validation-report.md) run 2: PASSED (QG-VAL-04) on requirements.md 1.0.1 READY, REQ-001..005 (all MUST) + Appendix A. Entry gate QG-DEC-09: spec PASS (session 006). 0 BLOCKING / 0 HIGH / 0 MEDIUM / 1 new LOW (VAL2-001: Design note D-4 is wrong; steeringFrontMatter returns inclusion null for _steering-profile.md, so no special case is needed). All 16 run-1 findings resolved or deferred: AMB-006c to Design, NFR-001 to QA/D-3, TRC-001 needs TL; DOM-001..003 routed to the Domain agent (Q-V4). QG-VAL-05: no prior BLOCKING. Appendix A checked row by row against steering front matter and profile text grep (7/7 consistent). REQ-003 base 63f08c8 = HEAD, diff empty. REQ-004 15/15 copies is a fact correction, no finding. Target >= 25% (PO Q-V3), capability aligned. Validation confidence 0.86. Uncertainty factors: (1) 25% target rests on what-if runs 28.98-30.33%, not a tool run (margin about 4 points); (2) DOM-001..003 not yet in domain-model.md. Boot step: asdd context exit 0, no degraded line.",
+  "concerns": [],
+  "context_refs": [
+    "spec:context-pack-boot-scope:requirements",
+    "spec:context-pack-boot-scope:capability",
+    "req:context-pack-boot-scope:REQ-001",
+    "req:context-pack-boot-scope:REQ-002",
+    "req:context-pack-boot-scope:REQ-003",
+    "req:context-pack-boot-scope:REQ-004",
+    "req:context-pack-boot-scope:REQ-005",
+    "file:cli/src/harness/measure-boot-context.mjs",
+    "file:cli/agents/asdd-knowledge-agent.md",
+    "file:cli/src/harness/context-pack.mjs"
+  ]
+}
