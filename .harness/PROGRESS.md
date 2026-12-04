@@ -22,7 +22,7 @@
 | cli-args | escalated | knowledge | DONE | 0 |
 | cli-harness | escalated | knowledge | ABANDONED | 0 |
 | context-pack | full | knowledge | DONE | 0 |
-| context-pack-adoption | full | qa | in_progress | 0 |
+| context-pack-adoption | full | knowledge | DONE | 0 |
 | context-pack-boot-scope | full | discovery | in_progress | 0 |
 | context-pack-stale-owner | lite | knowledge | DONE | 0 |
 | cost-metrics | escalated | knowledge | DONE | 0 |

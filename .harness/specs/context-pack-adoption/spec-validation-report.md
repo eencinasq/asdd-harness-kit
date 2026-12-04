@@ -1,41 +1,83 @@
 # Spec Validation Report: context-pack-adoption
 
 **Author:** asdd-validation-agent
-**Model/Tool:** claude-opus-5-5 (Claude Code sub-agent; `codegraph explore`, `codegraph status`,
-`node cli/bin/asdd.mjs knowledge trace|search|sync`, `node cli/bin/asdd.mjs check`, targeted reads and greps of the
-working tree)
+**Model/Tool:** claude-opus-5-5 (Claude Code sub-agent; `node cli/bin/asdd.mjs knowledge trace|sync`,
+`node cli/bin/asdd.mjs check`, targeted reads and greps of the working tree; codegraph MCP not connected this run)
 
 | Field | Value |
 |---|---|
-| Report version | 3.0.0 (run 3; runs 2 and 1 kept below as history) |
-| Date | 2026-11-29 |
-| Requirements validated | `requirements.md` 1.3.1, Status READY, REQ-001…REQ-006 (all MUST). Run 3 covers only the changed criteria: REQ-001 AC5, AC6; REQ-005 AC1, AC2, AC8; REQ-006 AC1, AC2, AC4, AC5; SM-1 |
+| Report version | 4.0.0 (run 4; runs 3, 2, and 1 kept below as history) |
+| Date | 2026-12-04 |
+| Requirements validated | `requirements.md` 1.3.2, Status READY, REQ-001…REQ-006 (all MUST). Run 4 covers only the 1.3.2 amendment made during QA: the Definitions "Reference reads" and "Phase input", Appendix A rule (10) and its knowledge row, REQ-001 AC6, and REQ-005 AC3 |
 | Slice | `context-pack-adoption` |
 | Gate decision | PASSED (`QG-VAL-04`) |
 | Risk assessment | LOW |
-| Validation confidence score | 0.85 |
-| Auto-approval eligible | No (governance PEER-REVIEW-ONLY; 1 MEDIUM finding needs Tech Lead sign-off) |
-| Blocking / High / Medium / Low | 0 / 0 / 1 / 2 new in run 3; still deferred: DOM-002 (Domain), CON-002, RSK-002, RSK-003 (Design) |
+| Validation confidence score | 0.88 |
+| Auto-approval eligible | No (governance PEER-REVIEW-ONLY) |
+| Blocking / High / Medium / Low | 0 / 0 / 0 / 1 new in run 4 |
 
-Entry gate (`QG-DEC-09`): the spec gate is PASS (session 012).
+Entry gate (`QG-DEC-09`): the spec gate is PASS (session 022).
 
 Uncertainty factors:
-1. Run 3 is scoped to the criteria changed in 1.3.1, as instructed. I did not re-read the criteria that 1.3.1 says
-   are unchanged; run 2 validated them.
-2. ACT-004 assumes the measurement tool writes only to `measurement.md`. Design may give it a print-only mode, which
-   would remove the finding.
-3. I did not re-run the `anti-pattern-detection` skill; I relied on the Spec agent's run for 1.3.1.
+1. Run 4 is scoped to the amendment, as instructed. The criteria that 1.3.2 leaves unchanged were validated in runs
+   2 and 3.
+2. REQ-005 AC3 now takes its meaning from `design.md` §3.3. If that design section is later edited, the requirement's
+   meaning changes without a new spec version.
 
 ## Gate Decision
 
-PASSED. Run 3 finds no BLOCKING and no HIGH finding in any MUST requirement, and the validation confidence is 0.85
-(≥ 0.75), so `QG-VAL-04` applies. `QG-VAL-01` and `QG-VAL-02` do not apply. `QG-VAL-05`: no earlier run had a BLOCKING
-finding. The run-2 HIGH (ACT-003) is resolved. One finding remains open: ACT-004, MEDIUM, which should be fixed;
-Design may proceed with Tech Lead sign-off. Because it needs that sign-off, ACT-004 is the only item in the session
-`concerns`. That makes the manifest gate WARN, and the Tech Lead's `override` is the sign-off. The LOW findings, the
-deferred items, and the handoffs are recorded in the session `evidence`.
+PASSED. Run 4 finds no BLOCKING and no HIGH finding, and the validation confidence is 0.88 (≥ 0.75), so `QG-VAL-04`
+applies. `QG-VAL-05`: no run had a BLOCKING finding. The run-3 findings AMB-011 and CON-004 are resolved, and ACT-004
+was resolved in Design. The one new LOW finding (CON-005) is logged for the next revision. It is not a concern.
 
-## Run 3 (requirements.md 1.3.1, 2026-11-29)
+## Run 4 (requirements.md 1.3.2, 2026-12-04)
+
+### Summary
+
+The F-01 (a) change agrees with itself and with the rest of the spec. With `registry.json` and every
+`.harness/specs/*/design.md` reclassified as phase inputs for the Knowledge agent:
+- the "Reference reads" exception, the "Phase input" definition, rule (10), and the knowledge row all say the same
+  thing;
+- REQ-001 AC3 keeps reading phase inputs in full, so the Knowledge agent keeps both;
+- rule (8) counts both files on both sides of REQ-006, so the Knowledge profile's after total will exceed its before
+  total by the size of the pack. REQ-006 AC3 lists such profiles, and the pass decision stays on the sum, so this is
+  not a defect.
+
+The shipped Knowledge profile already matches: `cli/agents/asdd-knowledge-agent.md:61` says "still read
+`registry.json` … in full", and its Inputs table marks `registry.json` and `.harness/specs/*/design.md` Mandatory
+(`:102`, `:104`). The other profiles are unchanged; rule (10) says so in its last sentence.
+
+### Run-3 Finding Resolution Check
+
+| Run-3 ID | Severity | Status | Evidence |
+|---|---|---|---|
+| ACT-004 | MEDIUM | RESOLVED (Design) | `design.md` §3.5 and line 63: `measure-boot-context.mjs` has "a write mode and a print-only `--check` mode" |
+| AMB-011 | LOW | RESOLVED | REQ-001 AC6: "the Pipeline agent shall make the reference reads its profile lists as replaced (REQ-001 AC7)" |
+| CON-004 | LOW | RESOLVED (residual CON-005) | REQ-005 AC3: "cannot be determined, meaning exactly one of the failure outcomes F1…F6 of `design.md` §3.3 … after the run's first session-file append, a null is correct only for those outcomes" |
+
+Findings still deferred: DOM-002 (Domain) and CON-002, RSK-002, RSK-003 (Design). The manifest shows `domain` and
+`design` PASS, so those phases have handled them.
+
+### Findings
+
+**CON-005 — LOW — REQ-005 AC3 vs `design.md` §3.3 F6 and REQ-005 AC5**
+Evidence: AC3 says "meaning exactly one of the failure outcomes F1…F6 … then the kit shall write `slice_id` and
+`phase` as null". `design.md:153` defines F6 as "host not usage-exposing (no transcript): rule 1 or null (AC5)", and
+REQ-005 AC5 says "with `slice_id` and `phase` attributed by the same rule or null". Under F6, the design and AC5 allow
+a non-null slice through rule 1 (`HARNESS_SLICE_ID`), but AC3 requires null. The conflict only touches the hook span
+on Cursor and Devin, which carries no usage, and it does not affect SM-1. "Exactly one of" also reads as if two
+outcomes at once were excluded.
+Correction: "…meaning one of the failure outcomes F1…F5 of `design.md` §3.3 (F6 follows AC5)…". Alternatively, keep
+F6 in the list and add "except F6, where AC5's rule 1 applies".
+
+No other defects in the amended text. No DUP, DOM, EARS, NFR, or TRC findings. All amended ACs remain When/If…shall
+statements, and the Changelog 1.3.2 entry traces both changes to F-01 (a) and Q-D3.
+
+---
+
+## Run 3 (requirements.md 1.3.1, 2026-11-29) — history
+
+Run 3 header: report 3.0.0, gate PASSED (`QG-VAL-04`), confidence 0.85, new 0 BLOCKING / 0 HIGH / 1 MEDIUM (ACT-004) / 2 LOW.
 
 ### Summary
 

@@ -28,7 +28,21 @@
         },
         {
           "at": "2026-12-04T03:43:57.628Z",
+          "slice_id": "agents-use-scripts",
+          "last_at": "2026-12-04T03:49:29.565Z"
+        },
+        {
+          "at": "2026-12-04T04:39:12.348Z",
           "slice_id": "agents-use-scripts"
+        },
+        {
+          "at": "2026-12-04T11:47:32.032Z",
+          "slice_id": "agents-use-scripts"
+        },
+        {
+          "at": "2026-12-04T12:20:41.617Z",
+          "slice_id": "agents-use-scripts",
+          "last_at": "2026-12-04T12:52:21.315Z"
         }
       ],
       "examples": [
@@ -60,7 +74,21 @@
         },
         {
           "at": "2026-12-04T03:43:57.628Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T03:49:29.565Z"
+        },
+        {
+          "at": "2026-12-04T04:39:12.348Z",
           "slice_id": null
+        },
+        {
+          "at": "2026-12-04T11:47:32.032Z",
+          "slice_id": null
+        },
+        {
+          "at": "2026-12-04T12:20:41.617Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T12:52:21.315Z"
         }
       ],
       "examples": [
@@ -92,7 +120,21 @@
         },
         {
           "at": "2026-12-04T03:43:57.628Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T03:49:29.565Z"
+        },
+        {
+          "at": "2026-12-04T04:39:12.348Z",
           "slice_id": null
+        },
+        {
+          "at": "2026-12-04T11:47:32.032Z",
+          "slice_id": null
+        },
+        {
+          "at": "2026-12-04T12:20:41.617Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T12:52:21.315Z"
         }
       ],
       "examples": [
@@ -115,6 +157,19 @@
       "examples": [
         "DRIFT-02 passing feature TASK-004 changed after its verification (scope_paths no longer match evidence_hash); set it back to in_progress and rerun verification",
         "DRIFT-02 passing feature TASK-001 changed after its verification (scope_paths no longer match evidence_hash); set it back to in_progress and rerun verification"
+      ]
+    },
+    "warn:CTX-REFS slice \"*\" N-phase_completed-spec.json: no context_refs (record an overr": {
+      "source": "warn",
+      "episodes": [
+        {
+          "at": "2026-12-04T12:28:24.460Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T12:29:38.440Z"
+        }
+      ],
+      "examples": [
+        "CTX-REFS slice \"context-pack-adoption\" 022-phase_completed-spec.json: no context_refs (record an override session with context_refs, move drift.context_refs_cutover, or lower drift.context_refs)"
       ]
     }
   }

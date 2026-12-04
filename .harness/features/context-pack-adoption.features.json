@@ -31,8 +31,8 @@
         "node --test cli/src/harness/run-attribution.test.mjs cli/src/harness/validators/context-refs.test.mjs cli/src/harness/measure-boot-context.test.mjs cli/test/context-pack-adoption-guidance.test.mjs"
       ],
       "owner": "impl-w1-task-001",
-      "evidence": "RED: verification 1 exited 1 before the change. GREEN (coordinator re-run): Verified 2026-12-03T23:30:45.306Z: `node -e \"const s=require('./package.json').scripts.test;const f=['cli/src/harness/run-a...` exit 0; `node --test cli/src/harness/run-attribution.test.mjs cli/src/harness/validators/context...` exit 0 (pass 0, fail 0, todo 14) | Re-verified 2026-12-04T03:05:57.808Z after the TASK-025 rework: own verification re-run unchanged, all exit 0.",
-      "evidence_hash": "4528b59fb91b6a0d7068d06b759a46280d4a9f4ea7a7fd55f4be325f1839d7fa"
+      "evidence": "RED: verification 1 exited 1 before the change. GREEN (coordinator re-run): Verified 2026-12-03T23:30:45.306Z: `node -e \"const s=require('./package.json').scripts.test;const f=['cli/src/harness/run-a...` exit 0; `node --test cli/src/harness/run-attribution.test.mjs cli/src/harness/validators/context...` exit 0 (pass 0, fail 0, todo 14) | Re-verified 2026-12-04T03:05:57.808Z after the TASK-025 rework: own verification re-run unchanged, all exit 0. | Re-verified 2026-12-04 after the TASK-008/TASK-016 follow-up edits to measure-boot-context.test.mjs: Verified 2026-12-04T12:35:04.048Z: `node -e \"const s=require('./package.json').scripts.test;const f=['cli/src/harness/run-a...` exit 0; `node --test cli/src/harness/run-attribution.test.mjs cli/src/harness/validators/context...` exit 0 (pass 98, fail 0, todo 0)",
+      "evidence_hash": "a703eefedb417e0a7c40027a2941c69c617633ade19659725cb4fd969daaa647"
     },
     {
       "id": "TASK-002",
@@ -212,9 +212,10 @@
       "verification": [
         "node --test --test-name-pattern=\"context-pack-adoption TASK-008\" cli/src/harness/measure-boot-context.test.mjs"
       ],
-      "owner": "impl-w2-task-008",
-      "evidence": "RED: TASK-008 tests failed with ERR_MODULE_NOT_FOUND (module moved aside; sub-agent wrote the module before the tests, so RED was a missing-module failure, not an assertion failure). GREEN: Verified 2026-12-04T02:08:25.953Z: `node --test --test-name-pattern=\"context-pack-adoption TASK-008\" cli/src/harness/measur...` exit 0 (pass 4, fail 0, todo 0). Readings A1-A7 in the module header (Appendix A table as source, mandatory rows only when the file exists, missing list).",
-      "evidence_hash": "25a1ffc0b2643c73fb132c44d037c83cfdb303b96f62208626f9cfc24c818124"
+      "owner": "impl-fu-task-008",
+      "evidence": "RED: TASK-008 tests failed with ERR_MODULE_NOT_FOUND (module moved aside; sub-agent wrote the module before the tests, so RED was a missing-module failure, not an assertion failure). GREEN: Verified 2026-12-04T02:08:25.953Z: `node --test --test-name-pattern=\"context-pack-adoption TASK-008\" cli/src/harness/measur...` exit 0 (pass 4, fail 0, todo 0). Readings A1-A7 in the module header (Appendix A table as source, mandatory rows only when the file exists, missing list). | Rule 10 rework 2026-12-04: RED 19/20 (knowledge after set dropped registry.json/design.md); GREEN Verified 2026-12-04T12:30:46.189Z: `node --test --test-name-pattern=\"context-pack-adoption TASK-008\" cli/src/harness/measur...` exit 0 (pass 6, fail 0, todo 0); whole file 20/20 (one TASK-012 assertion moved to the implementation profile). | Re-verified 2026-12-04T12:34:23.973Z after the TASK-016 F-02 change to the same module: own verification exit 0; whole file 23/23.",
+      "notes": "Reopened 2026-12-04 (QA F-01, PO/TL a+c, requirements 1.3.2): Appendix A rule (10) registry.json and .harness/specs/*/design.md are phase inputs (P) for the Knowledge profile.",
+      "evidence_hash": "3396aba7bbcd81d316c086c39900e18c24090cae93b4608b5d22f04effc386a6"
     },
     {
       "id": "TASK-009",
@@ -318,8 +319,8 @@
         "node --test --test-name-pattern=\"context-pack-adoption TASK-012\" cli/src/harness/measure-boot-context.test.mjs"
       ],
       "owner": "impl-w3-task-012",
-      "evidence": "RED: test file failed on missing exports (measure/writeReport). GREEN: Verified 2026-12-04T02:13:01.300Z: `node --test --test-name-pattern=\"context-pack-adoption TASK-012\" cli/src/harness/measur...` exit 0 (pass 7, fail 0, todo 0). Scratch real run: before 4,618,700 / after 3,722,676 tokens (19.4% reduction, gate after<=before PASS); 22 of 88 pairs after>before (Domain, QA, Refactor). Readings B1-B3 in module header (Domain keeps domain-model.md as write target; missing mandatory files listed not fatal; metrics failure reported).",
-      "evidence_hash": "25a1ffc0b2643c73fb132c44d037c83cfdb303b96f62208626f9cfc24c818124"
+      "evidence": "RED: test file failed on missing exports (measure/writeReport). GREEN: Verified 2026-12-04T02:13:01.300Z: `node --test --test-name-pattern=\"context-pack-adoption TASK-012\" cli/src/harness/measur...` exit 0 (pass 7, fail 0, todo 0). Scratch real run: before 4,618,700 / after 3,722,676 tokens (19.4% reduction, gate after<=before PASS); 22 of 88 pairs after>before (Domain, QA, Refactor). Readings B1-B3 in module header (Domain keeps domain-model.md as write target; missing mandatory files listed not fatal; metrics failure reported). | Re-verified 2026-12-04T12:34:23.973Z after the TASK-016 F-02 change to the same module: own verification exit 0; whole file 23/23.",
+      "evidence_hash": "3396aba7bbcd81d316c086c39900e18c24090cae93b4608b5d22f04effc386a6"
     },
     {
       "id": "TASK-022",
@@ -479,10 +480,10 @@
         "node cli/bin/asdd.mjs kit measure-boot --help",
         "cmp cli/registry/contribution-points.json .harness/config/contribution-points.json"
       ],
-      "owner": "impl-w4-task-016",
-      "notes": "Coordinator 2026-12-04: scope widened by cli/test/registry.test.mjs (KIT_COMMANDS count 9 -> 10 asserted by this task's own verification node --test cli/test/registry.test.mjs; planning gap, TL acknowledgement requested).",
-      "evidence": "RED: test file failed at import (new exports missing). GREEN: Verified 2026-12-04T02:16:23.088Z: `node --test --test-name-pattern=\"context-pack-adoption TASK-016\" cli/src/harness/measur...` exit 0 (pass 7, fail 0, todo 0); `node --test cli/test/registry.test.mjs` exit 0 (pass 35, fail 0, todo 0); `node cli/bin/asdd.mjs kit measure-boot --help` exit 0 (  -h, --help  show this help); `cmp cli/registry/contribution-points.json .harness/config/contribution-points.json` exit 0. registry.test KIT_COMMANDS 9->10 (scope widened, RED 34/1 -> GREEN 35/0). --check parses Before/After sums and the Per-pair tokens table; no report -> match n/a, exit on gate.",
-      "evidence_hash": "4f856d1d9c35511ef68d96cca201942641601a6217cd510198555d177ee5b27e"
+      "owner": "impl-fu-task-016-b",
+      "notes": "Coordinator 2026-12-04: scope widened by cli/test/registry.test.mjs (KIT_COMMANDS count 9 -> 10 asserted by this task's own verification node --test cli/test/registry.test.mjs; planning gap, TL acknowledgement requested). Reopened 2026-12-04 (QA F-02): --check must match after an asdd sync that only regenerates gitignored/generated files. Blocked 2026-12-04T12:34:23.973Z (signature design:measurement-generated-state-exclusion-flips-gate): F-02 implemented as decided (tracked set files read from the measured commit via git cat-file; untracked/generated files excluded from both sides and listed); tests RED 3/3 -> GREEN, whole file 23/23, registry.test 35/35. But excluding .harness/state/registry.json and 8 slice manifest.json flips the real REQ-006 gate: before 3,927,820, after 4,100,913, reduction -4.41%, gate FAIL. TL/PO decision needed before TASK-031 re-measure. PO/TL 2026-12-04 (eencinas, si): option (b) pin untracked/generated set files by byte counts recorded in measurement.md.",
+      "evidence": "RED: test file failed at import (new exports missing). GREEN: Verified 2026-12-04T02:16:23.088Z: `node --test --test-name-pattern=\"context-pack-adoption TASK-016\" cli/src/harness/measur...` exit 0 (pass 7, fail 0, todo 0); `node --test cli/test/registry.test.mjs` exit 0 (pass 35, fail 0, todo 0); `node cli/bin/asdd.mjs kit measure-boot --help` exit 0 (  -h, --help  show this help); `cmp cli/registry/contribution-points.json .harness/config/contribution-points.json` exit 0. registry.test KIT_COMMANDS 9->10 (scope widened, RED 34/1 -> GREEN 35/0). --check parses Before/After sums and the Per-pair tokens table; no report -> match n/a, exit on gate. | F-02 option (b) rework 2026-12-04: RED 21 pass / 3 fail (pin tests vs exclusion code); GREEN whole file 24/24, registry.test 35/35; Verified 2026-12-04T12:41:43.600Z: `node --test --test-name-pattern=\"context-pack-adoption TASK-016\" cli/src/harness/measur...` exit 0 (pass 11, fail 0, todo 0); `node --test cli/test/registry.test.mjs` exit 0 (pass 35, fail 0, todo 0); `node cli/bin/asdd.mjs kit measure-boot --help` exit 0 (  -h, --help  show this help); `cmp cli/registry/contribution-points.json .harness/config/contribution-points.json` exit 0. Tracked set files read from the measured commit (git cat-file); untracked generated files pinned by byte counts recorded in the Pinned section, reused by --check.",
+      "evidence_hash": "d9d151f3414a1c0e4ecd49c0105ba9dc0fddb3e20c0c7cbfbf7fc015320492e7"
     },
     {
       "id": "TASK-017",
@@ -861,10 +862,10 @@
         "node -e \"process.exit(require('./.harness/state/slices/context-pack-stale-owner/manifest.json').status==='DONE'?0:1)\"",
         "node cli/bin/asdd.mjs kit measure-boot --check"
       ],
-      "notes": "Cross-slice dependency: starts only after slice context-pack-stale-owner is DONE (design H-1); the first verification command enforces it.",
-      "owner": "impl-w9-task-031",
-      "evidence": "RED: kit measure-boot --check printed match: n/a (no measurement.md). GREEN: Verified 2026-12-04T03:46:55.397Z: `node -e \"process.exit(require('./.harness/state/slices/context-pack-stale-owner/manifes...` exit 0; `node cli/bin/asdd.mjs kit measure-boot --check` exit 0 (match: yes). measurement.md written by kit measure-boot (write mode) at commit 774d836 (profiles clean at HEAD): before 4,647,980, after 3,749,364, reduction 19.33%, gate PASS (after <= before), 22 of 88 pairs after > before (domain, qa, refactor). Procedure note: writing measurement.md makes the Knowledge index stale and --check then measures degraded packs (first check: match no); after asdd knowledge sync, write + sync + check converged (match yes twice). QA must run --check on a fresh index.",
-      "evidence_hash": "6c2f62f7d49d54766d28f384519198653305962e33988a3894d8d17217d1175c"
+      "notes": "Cross-slice dependency: starts only after slice context-pack-stale-owner is DONE (design H-1); the first verification command enforces it. Reopened 2026-12-04: re-measure at HEAD 2d7484b with rule 10 and pinned generated files (QA F-01/F-02).",
+      "owner": "impl-fu-task-031",
+      "evidence": "RED: --check against the stale 774d836 report: before 4648148 after 4358145, gate PASS, match no (exit 1). GREEN (re-measure 2026-12-04, requirements 1.3.2 rule 10 + F-02 pinning): measurement.md written at HEAD 2d7484b (profiles committed, clean); after knowledge sync + asdd sync (regenerated registry.json and manifests): Verified 2026-12-04T12:45:32.238Z: `node -e \"process.exit(require('./.harness/state/slices/context-pack-stale-owner/manifes...` exit 0; `node cli/bin/asdd.mjs kit measure-boot --check` exit 0 (match: yes). Report: before 4,648,148, after 4,356,055, reduction 6.28%, gate PASS (after <= before); 29 of 88 pairs after > before (domain, qa, refactor, knowledge); 9 pinned untracked files (registry.json 38,627 B + 8 slice manifests).",
+      "evidence_hash": "1e869d31459e24ab7e4b7935ddd30b177f5401f970b01f9e0f61e94f9acfc450"
     }
   ]
 }

@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-adoption-021",
+  "timestamp": "2026-12-04T12:00:00.000Z",
+  "agent": "asdd-qa",
+  "human": "eencinas",
+  "slice_id": "context-pack-adoption",
+  "event_type": "phase_completed",
+  "phase": "qa",
+  "features_path": ".harness/features/context-pack-adoption.features.json",
+  "context_refs": [
+    "spec:context-pack-adoption:requirements",
+    "spec:context-pack-adoption:design",
+    "spec:context-pack-adoption:tasks",
+    "req:context-pack-adoption:REQ-001",
+    "req:context-pack-adoption:REQ-002",
+    "req:context-pack-adoption:REQ-003",
+    "req:context-pack-adoption:REQ-004",
+    "req:context-pack-adoption:REQ-005",
+    "req:context-pack-adoption:REQ-006",
+    "file:cli/agents/asdd-knowledge-agent.md",
+    "file:cli/src/harness/measure-boot-context.mjs"
+  ],
+  "evidence": "Verdict: CONVERGED (Author: asdd-qa-agent, Model/Tool: claude-opus-5-5). Coverage gate PASSED (.harness/specs/context-pack-adoption/spec-coverage-report.md): QG-SPEC-03..06 no BLOCK, QG-SPEC-07 n/a (no SHOULD), QG-SPEC-08 spec coverage 6/6, QG-DOM-06 no HIGH. MUST REQ-001..006 6/6 covered, EARS 36/36, 0 UNCOV. Slice tests 155/155 in 7 files (context-refs 40, run-attribution 23, measure-boot-context 18, guidance 12, cost-lib 13, verify-on-stop 13, telemetry-observe 36); npm test exit 0, 757 pass, 0 fail, 0 skipped. REQ-001 AC8 p95 992 ms standalone / 1817 ms in npm test, 7649 tokens. REQ-006 AC5 re-run after knowledge sync: before 4647812 (measurement.md 4647980), after 3749364 identical, 19.33%, gate PASS, 22 regressions, match: no; cause: gitignored regenerated registry.json 9654->9651 tokens in 56 pairs (=168). asdd mutate unconfigured (INFO); drift --requirements PASS clean; kit vendor --check OK; imports stay in layer. Findings: F-01 MEDIUM Knowledge profile keeps registry.json + other slices design.md (reference reads per REQ-001 Definitions); measurement after set omits them, shipped-profile estimate after 4356007 (6.28%), gate still PASS; F-02 MEDIUM measure-boot not reproducible (generated state in before set); F-03 LOW 3-byte always-loaded headroom; F-04 LOW readUsageSpans runtime regex (pinned, intended); F-05 LOW AC5/AC6 fallback location not test-asserted (profiles correct by grep); F-06 LOW SubagentStop payload verified on 2.1.283 strings only; OBS-001 LOW semgrep arch.no-global-manifest false positive at measure-boot-context.mjs:19 (comment; not in boundary gate). Boot: asdd context exit 0, no degraded line. Tools: asdd context, knowledge sync, kit measure-boot --check/--json, mutate, drift, kit vendor --check, node --test per file, npm test, semgrep, grep (codegraph MCP not used).",
+  "concerns": [
+    "F-01 decision needed (TL/PO): Knowledge profile cross-slice reads vs REQ-001 AC3 Definitions; options (a) amend requirements 1.3.2 and re-measure with shipped Knowledge reads, (b) rework the profile, (c) defer to context-pack-boot-scope; recommendation (a)+(c)",
+    "F-02: kit measure-boot --check reports match: no after any asdd sync because the before set reads gitignored .harness/state/registry.json"
+  ]
+}

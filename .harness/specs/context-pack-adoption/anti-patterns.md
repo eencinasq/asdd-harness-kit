@@ -2,10 +2,11 @@
 
 **Author:** asdd-spec-agent
 **Model/Tool:** claude-opus-5-5 (skill `anti-pattern-detection`)
-**Date:** 2026-11-29 (Spec phase, re-run on 1.3.1 after validation run 2 and Q-V6…Q-V8; replaces the earlier Spec runs and
+**Date:** 2026-12-04 (Spec amendment during QA, re-run on 1.3.2 after QA F-01 (a + c) and Q-D3; replaces the earlier Spec runs and
 the Discovery run, summarized at the end)
 
-Draft: `requirements.md` 1.3.1 (REQ-001…REQ-006; changed in 1.3.1: REQ-001 AC5–AC6, REQ-005 AC1, AC2, AC8,
+Draft: `requirements.md` 1.3.2 (REQ-001…REQ-006; changed in 1.3.2: REQ-001 AC6, REQ-005 AC3, Definitions "Reference
+reads" and "Phase input", Appendix A rule 10 and knowledge row. Changed in 1.3.1: REQ-001 AC5–AC6, REQ-005 AC1, AC2, AC8,
 REQ-006 Description, Actor, AC1, AC2, AC4, new AC5, SM-1, header factor (3). Changed in 1.3.0: REQ-006 Description, AC1–AC3, Traceability;
 Definitions "Kept reads"/"After set"; Appendix A rule 8; scope header; Coverage. 1.2.0 changes judged in the previous
 run are kept below). Glossary: `glossary.md`,
@@ -42,6 +43,14 @@ None unresolved. Occurrences fixed in this pass (each from the validation report
 
 ## Matches judged not a violation
 
+- **AP-1, REQ-005 AC3 "the failure outcomes F1…F6 of `design.md` §3.3" (1.3.2):** counter-case: a requirement that
+  cites a design section borrows a design choice. It holds as not a violation: the PO/TL pinned that reading (Q-D3,
+  CON-004) to make "cannot be determined" decidable; the outcomes are observable conditions (missing transcript,
+  module failure, more than one slice), not a mechanism.
+- **AP-4, "Phase input" for the Knowledge agent (1.3.2):** named files (`registry.json`, `.harness/specs/*/design.md`),
+  Appendix A rule 10; decidable for REQ-001 AC3 and REQ-006.
+- **AP-8, REQ-001 AC6 (1.3.2):** the garbled 1.3.1 wording is replaced by an active sentence with the actor named.
+
 - **AP-3, REQ-006 (1.3.1):** actors now match their profiles' boundaries: Implementation agent builds the tool and
   writes `measurement.md`; the QA agent re-runs it and writes only `spec-coverage-report.md` (ACT-003, Q-V7 a).
 - **AP-6, REQ-005 AC1 "may write them as null in spans emitted before that append" (1.3.1):** a permission, not a
@@ -66,11 +75,12 @@ None unresolved. Occurrences fixed in this pass (each from the validation report
 
 ## Spec assumptions
 
-All PO/TL decisions closed (Q-S1…Q-S3, Q-V1…Q-V8). No `PENDING_DEFINITION` or `ASSUMPTION` marker in
-`requirements.md` 1.3.1.
+All PO/TL decisions closed (Q-S1…Q-S3, Q-V1…Q-V8, F-01 a + c, Q-D3). No `PENDING_DEFINITION` or `ASSUMPTION`
+marker in `requirements.md` 1.3.2.
 
 ## History
 
+- Spec 1.3.1 (2026-11-29): score 1.0; validation run 2 (CON-003, ACT-003, AMB-009, AMB-010, TRC-003).
 - Spec 1.3.0 (2026-11-29): score 1.0; Q-V5 (b)/(c) applied.
 - Spec 1.2.0 (2026-11-29): score 1.0; validation run 1 findings fixed (AMB-001…TRC-002).
 - Spec 1.0.0/1.1.0 (2026-11-29): score 1.0; AP-4 "related specs" and AP-6 after-side count fixed by Q-S1.

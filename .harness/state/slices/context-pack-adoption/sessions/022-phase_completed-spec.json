@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-adoption-022",
+  "timestamp": "2026-12-04T12:27:43.000Z",
+  "agent": "asdd-spec",
+  "human": "eencinas",
+  "slice_id": "context-pack-adoption",
+  "event_type": "phase_completed",
+  "phase": "spec",
+  "evidence": "Spec amendment during QA (requirements.md 1.3.2 READY), PO/TL eencinas 2026-12-04 'a + c' on QA F-01, plus Q-D3. Spec Gate PASS (QG-SPC-04): REQ-001..006 all MUST, every AC EARS; confidence 0.87; anti-pattern score 1.0 re-run on 1.3.2 (QG-SPC-02 PASS, 0 unresolved); QG-SPC-03 PASS (pending terms flagged). F-01 (a): Knowledge agent's .harness/state/registry.json and every .harness/specs/*/design.md are phase inputs, not reference reads (cli/agents/asdd-knowledge-agent.md:61,102,104); changed Definitions 'Reference reads' and 'Phase input', Appendix A new rule (10), knowledge row marks both (P); kept on both sides of REQ-006 for that profile by rule (8); other profiles unchanged. Expected REQ-006 reduction drops from 19.33% to ~6% (QA estimate 6.28%), no-regression gate (Q-V6) still holds; Implementation re-measures (measure-boot-context.mjs mirrors rule 10; code and measurement.md not touched by Spec). F-01 (c): Knowledge-read reduction moved to context-pack-boot-scope (its intent records it). Q-D3: REQ-001 AC6 = AMB-011 reading (reference reads its profile lists as replaced, fallback in output); REQ-005 AC3 = CON-004 reading (cannot be determined = failure outcomes F1..F6 of design.md 3.3; after first append null only for those). AC wording changed only in REQ-001 AC6 and REQ-005 AC3. Event: phase_completed/spec as the Spec profile prescribes; sync re-derives the slice phase to validation. Uncertainty factors: (1) pending domain terms Pipeline agent, context_refs, usage span, boot step; (2) sub-agent capture verified only on the Claude Code path designed; (3) real reduction small (~6%), target in context-pack-boot-scope. Handoffs (evidence only): Implementation adjusts measure-boot-context.mjs to Appendix A rule 10 and re-measures measurement.md; QA re-runs REQ-006 AC5 and updates spec-coverage-report.md (F-01, F-02); Validation may confirm the two reworded ACs.",
+  "concerns": []
+}

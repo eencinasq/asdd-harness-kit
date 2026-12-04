@@ -4,7 +4,7 @@
 **Model/Tool:** claude-opus-5-5 (Claude Code sub-agent; skills `domain-language-extraction`, `anti-pattern-detection`;
 `node cli/bin/asdd.mjs knowledge search|context`, `codegraph explore`, `node cli/bin/asdd.mjs check`)
 
-Spec version: 1.3.1
+Spec version: 1.3.2
 Status: READY
 Scope: ad-hoc / `context-pack-adoption` (must_have)
 Governance Mode: PEER-REVIEW-ONLY
@@ -16,7 +16,7 @@ slice-determining signal and the sub-agent usage path are a Design decision and 
 (`verify-on-stop.mjs:98` reads only the payload `transcript_path`; `.claude/settings.json` registers `Stop` only).
 (3) REQ-006: capability aligned to Q-V5 (b)/(c) and Q-V6 on
 2026-11-29; the real reduction is unmeasured (Spec estimate ≈ 5%).
-Last updated: 2026-11-29
+Last updated: 2026-12-04
 Owner: Tech Lead (squad)
 
 Source: `.harness/specs/context-pack-adoption/capability.md` CAP-002, BEH-01…BEH-06, Non-Functional Requirements,
@@ -32,6 +32,21 @@ Features of finished slices.
 
 ## Changelog
 
+- **1.3.2 (2026-12-04, spec amendment during QA; PO/TL eencinas "a + c" on QA F-01; Q-D3):**
+  - QA F-01 option (a): for the Knowledge agent profile, `.harness/state/registry.json` and every slice's
+    `design.md` (`.harness/specs/*/design.md`) are **phase inputs**, not reference reads (mandatory inputs of its
+    phase, `cli/agents/asdd-knowledge-agent.md:61,102,104`). Changed: Definitions "Reference reads" and "Phase
+    input"; Appendix A new rule (10) and the knowledge row marks both (P). REQ-001 AC3 and the REQ-006 before/after
+    sets therefore keep them on both sides for that profile. No AC text changed for this item.
+  - Expected effect on the REQ-006 measurement: the measured reduction drops from 19.33% to about 6% (QA estimate
+    6.28%, `spec-coverage-report.md` F-01); the no-regression gate (Q-V6) still holds. Implementation re-measures.
+  - QA F-01 option (c): the reduction of the Knowledge agent's boot reads (registry, all-slice designs) moves to slice
+    `context-pack-boot-scope`, whose intent already records it.
+  - Q-D3 / AMB-011: REQ-001 AC6 reworded to the design.md reading ("shall make the reference reads its profile
+    lists as replaced (REQ-001 AC7)"; 1.3.1 had a garbled "make the reads of the reference reads").
+  - Q-D3 / CON-004: REQ-005 AC3 pins "cannot be determined" to the failure outcomes F1…F6 of `design.md` §3.3;
+    after a run's first session-file append, a null is correct only for those outcomes.
+  - AC wording changed only in REQ-001 AC6 and REQ-005 AC3.
 - **1.3.1 (2026-11-29, validation run 2 correction pass, PO/TL eencinas "si"):**
   - CON-003 / Q-V6 (PO): the REQ-006 gate "no regression (summed after ≤ summed before)" is a PO decision; the
     "main-session interpretation" wording is removed (REQ-006 AC2, this Changelog's 1.3.0 note stays as history).
@@ -106,11 +121,14 @@ Features of finished slices.
   `asdd-spike-researcher.md` (no slice, no session file). Together: the 13 profiles (capability Success Metrics).
 - **Reference reads:** whole-file reads of `.harness/steering/structure.md`, `.harness/steering/product.md`,
   `.harness/state/registry.json`, `docs/architecture/domain-model.md` read as reference, and spec files of other
-  slices (`.harness/specs/<other-slice-id>/**`) (capability BEH-01). The whole-file read of `domain-model.md` by the
+  slices (`.harness/specs/<other-slice-id>/**`) (capability BEH-01), except the Knowledge agent's phase inputs
+  (`registry.json`, `.harness/specs/*/design.md`; PO/TL F-01 a, 1.3.2). The whole-file read of `domain-model.md` by the
   Spec, Validation and Design agents is a **gate input**, not a reference read (TL, Q-V4); for the Domain agent it is
   its write target.
 - **Phase input:** the files under `.harness/specs/<slice-id>/` that the profile's Inputs table (or, for Lite, its
-  Project Context list) names for its phase (e.g. `intent.md` for Discovery, `capability.md` for Spec). **Write
+  Project Context list) names for its phase (e.g. `intent.md` for Discovery, `capability.md` for Spec); for the
+  Knowledge agent also `.harness/state/registry.json` and every slice's `design.md` (`.harness/specs/*/design.md`),
+  the cross-slice inputs its phase curates (PO/TL F-01 a, 1.3.2). **Write
   target:** a non-code file the profile's Operational Boundary lets it write (e.g. `domain-model.md` for the Domain
   agent). Reads that are neither reference reads, gate inputs, phase inputs, nor write targets (e.g. the slice's own
   `manifest.json`, `AGENTS.md`) are unchanged by this slice.
@@ -168,10 +186,9 @@ pack in place of its reference reads, keeping its phase input, write target, and
   slice-mode Pipeline agent shall make the reference reads its profile lists as replaced (REQ-001 AC7) and shall
   state the fallback and its
   cause in the `evidence` of its next session file, not in `concerns` (PO Q-V1, TL Q-V3).
-- If the same boot condition occurs for a query-mode Pipeline agent, then the Pipeline agent shall make the reads of
-  the reference reads its profile lists as replaced (REQ-001 AC7) and shall state the fallback and its cause in its
-  output (the Shaping agent's tracker
-  output, the Spike researcher's report).
+- If the same boot condition occurs for a query-mode Pipeline agent, then the Pipeline agent shall make the reference
+  reads its profile lists as replaced (REQ-001 AC7) and shall state the fallback and its cause in its output (the
+  Shaping agent's tracker output, the Spike researcher's report) (Q-D3, AMB-011).
 - When the boot step ships, each of the 13 profiles under `cli/agents/` and its copy under `.agents/agents/` shall
   state the boot step, the replaced reference reads, the kept reads, and the fallback (13 of 13: 11 slice mode,
   2 query mode).
@@ -289,8 +306,9 @@ Success Metrics (0 findings at or after the cutover date); validation AMB-005, A
 - When a usage-exposing host ends a sub-agent run, the kit shall record that sub-agent run's token usage in a usage
   span under the same rule: `slice_id` and `phase` of the slice when the span is emitted at or after the sub-agent
   run's first session-file append, null allowed before it (TL, Q-V8).
-- If the slice a run worked on cannot be determined, then the kit shall write `slice_id` and `phase` as null in its
-  usage span and shall not guess them.
+- If the slice a run worked on cannot be determined, meaning exactly one of the failure outcomes F1…F6 of
+  `design.md` §3.3, then the kit shall write `slice_id` and `phase` as null in its usage span and shall not guess
+  them; after the run's first session-file append, a null is correct only for those outcomes (Q-D3, CON-004).
 - When the kit records the usage of a main session, the kit shall not include the token usage of its sub-agent runs
   in that span (DERIVED from "records that run's token usage").
 - When Verify-on-Stop runs on a host that is not usage-exposing (Cursor, Devin), the kit shall write its `hook` span
@@ -393,6 +411,9 @@ Observed only after other slices run with the boot step, so neither QA nor Knowl
 - **1.3.1 (eencinas, 2026-11-29, "si"):** Q-V6 (PO) no-regression gate for REQ-006 confirmed; Q-V7 (TL, a)
   Implementation builds the tool and writes `measurement.md`, QA re-runs and compares; Q-V8 (TL) per-span
   attribution rule from the run's first session-file append.
+- **1.3.2 (eencinas, 2026-12-04, "a + c"):** QA F-01 (a) Knowledge agent's `registry.json` and all `design.md` are
+  phase inputs (Appendix A rule 10); (c) reduction of those reads moves to `context-pack-boot-scope`; Q-D3 readings
+  of AMB-011 and CON-004 folded into REQ-001 AC6 and REQ-005 AC3.
 - Entry gates: discovery override (session 005), spec override (session 007).
 
 ## Notes for Design (not requirements)
@@ -422,6 +443,11 @@ tree", test results, and command output (`codegraph`, `asdd learn`, `asdd knowle
 read) are counted in the before set and in the after set (Q-V5 b). (9) A file counted twice by
 two rows counts once. The measurement records the resolved list (REQ-006 AC1).
 
+(10) **Knowledge profile (1.3.2, PO/TL F-01 a):** `.harness/state/registry.json` and every `.harness/specs/*/design.md`
+(the slice's own and every other slice's) are phase input (P) of the Knowledge agent, not reference reads; by rule (8)
+they are counted in both the before set and the after set of that profile. For every other profile, rules (1)–(9)
+are unchanged (`registry.json` and other slices' spec files stay reference reads).
+
 | Profile | Before set (P = phase input, W = write target, G = gate input) |
 |---|---|
 | discovery | `AGENTS.md`; steering always + `discovery`-tagged; `intent.md` (P); `registry.json`; slice `manifest.json`; pitch linked from `intent.md` (when present); `domain-model.md` (Optional); `spec-validation-report.md` (Optional); `.harness/features/<slice-id>.features.json` (when present); `capability.md`, `glossary.md`, `anti-patterns.md` (W, when present) |
@@ -434,4 +460,4 @@ two rows counts once. The measurement records the resolved list (REQ-006 AC1).
 | implementation | `AGENTS.md`; `session-loop.md`; `.harness/steering/*.md`; `domain-layer.md` + binding; `tasks.md`, `design.md`, `requirements.md` (P); `registry.json`; slice `manifest.json`; `domain-model.md`; `.harness/features/<slice-id>.features.json`, `docs/agent-failure-log.md` (W) |
 | qa | `AGENTS.md`; `quality-gates.md` + `quality-gates.project.md`; `domain-layer.md` + binding; `requirements.md`, `design.md`, `tasks.md` (P); `spec-coverage-report.md` (W, when present) |
 | refactor | `AGENTS.md`; `.harness/steering/*.md`; `domain-layer.md` + binding; `design.md`, `requirements.md` (P); the accepted steering proposal the slice names (when present) |
-| knowledge | `AGENTS.md`; `.harness/steering/*.md` (includes `quality-gates.md`); `registry.json`; slice `manifest.json`; `.harness/specs/*/design.md`; `docs/agent-failure-log.md`; `docs/dissent-log.md`; `docs/knowledge-base/steering-proposals/SP-*.md`; `docs/knowledge-base/*.md`; `docs/knowledge-base/slices/<slice-id>.md` (W, when present) |
+| knowledge | `AGENTS.md`; `.harness/steering/*.md` (includes `quality-gates.md`); `registry.json` (P, rule 10); slice `manifest.json`; `.harness/specs/*/design.md` (P, rule 10); `docs/agent-failure-log.md`; `docs/dissent-log.md`; `docs/knowledge-base/steering-proposals/SP-*.md`; `docs/knowledge-base/*.md`; `docs/knowledge-base/slices/<slice-id>.md` (W, when present) |

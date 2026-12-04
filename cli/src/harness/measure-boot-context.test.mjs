@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +18,8 @@ import {
 } from './measure-boot-context.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+const HEAD = git(ROOT, 'rev-parse', 'HEAD').trim();
 
 test('context-pack-adoption TASK-008 qa before set for context-pack follows Appendix A', () => {
   // Hand-written from Appendix A qa row + `git show 6783123:cli/agents/asdd-qa-agent.md`:
@@ -83,7 +86,7 @@ test('context-pack-adoption TASK-008 exports the 8 baseline slices and 11 slice-
 const PACK = 'x'.repeat(400); // 400 B -> 100 estimated tokens
 const okContext = () => ({ status: 0, stdout: PACK, stderr: '' });
 const stubMetrics = () => ({ by_phase: [{ phase: 'knowledge', input_tokens: 1, output_tokens: 2, cache_read_tokens: 3, cache_write_tokens: 4, usd: null }] });
-const stubs = { contextRunner: okContext, metricsRunner: stubMetrics, headRunner: () => 'abc1234' };
+const stubs = { contextRunner: okContext, metricsRunner: stubMetrics, headRunner: () => HEAD };
 
 let measured;
 const measuredOnce = () => (measured ??= measure({ root: ROOT, ...stubs }));
@@ -94,7 +97,8 @@ test('context-pack-adoption TASK-012 reference reads follow design 3.1 step 3', 
   assert.equal(isReferenceRead('.harness/steering/product.md', s, 'asdd-lite-agent'), true);
   assert.equal(isReferenceRead('.harness/state/registry.json', s, 'asdd-spec-agent'), true);
   assert.equal(isReferenceRead('docs/architecture/domain-model.md', s, 'asdd-implementation-agent'), true);
-  assert.equal(isReferenceRead('.harness/specs/context-pack/design.md', s, 'asdd-knowledge-agent'), true);
+  // other slices' specs stay reference reads for every profile but Knowledge (Appendix A rule 10)
+  assert.equal(isReferenceRead('.harness/specs/context-pack/design.md', s, 'asdd-implementation-agent'), true);
   // kept: own slice spec, gate input domain-model for Spec/Validation/Design, steering, AGENTS.md
   assert.equal(isReferenceRead('.harness/specs/cost-metrics/design.md', s, 'asdd-knowledge-agent'), false);
   for (const p of ['asdd-spec-agent', 'asdd-validation-agent', 'asdd-design-agent']) {
@@ -107,11 +111,11 @@ test('context-pack-adoption TASK-012 reference reads follow design 3.1 step 3', 
 test('context-pack-adoption TASK-012 measure pairs 8 slices x 11 profiles with ceil(bytes/4) tokens', () => {
   const r = measuredOnce();
   assert.equal(r.pairs.length, 88);
-  assert.equal(r.commit, 'abc1234');
+  assert.equal(r.commit, HEAD);
   const qa = r.pairs.find((p) => p.slice === 'context-pack' && p.profile === 'asdd-qa-agent');
   assert.deepEqual(qa.before.files.map((f) => f.path), resolveBeforeSet(ROOT, 'context-pack', 'asdd-qa-agent'));
   const agents = qa.before.files.find((f) => f.path === 'AGENTS.md');
-  assert.equal(agents.tokens, Math.ceil(Buffer.byteLength(readFileSync(join(ROOT, 'AGENTS.md'), 'utf8'), 'utf8') / 4));
+  assert.equal(agents.tokens, Math.ceil(Buffer.byteLength(git(ROOT, 'show', `${HEAD}:AGENTS.md`), 'utf8') / 4)); // B4: read at the commit
   assert.equal(qa.before.tokens, qa.before.files.reduce((a, f) => a + f.tokens, 0));
   // qa makes no reference read: after = pack (100) + the whole before set
   assert.equal(qa.after.tokens, qa.before.tokens + 100);
@@ -124,6 +128,34 @@ test('context-pack-adoption TASK-012 measure pairs 8 slices x 11 profiles with c
   assert.equal(r.before_sum, r.pairs.reduce((a, p) => a + p.before.tokens, 0));
   assert.equal(r.after_sum, r.pairs.reduce((a, p) => a + p.after.tokens, 0));
   assert.ok(r.regressions.some((p) => p.profile === 'asdd-qa-agent'));
+});
+
+// Rule 10 is about set membership, not F-02: a tree reader that treats every working-tree file as tracked keeps the
+// gitignored registry.json in the sets (in a real run it is pinned by byte count, reading B4/F-02 option b).
+const allTracked = { treeReader: (root) => ({ tracked: { has: () => true }, read: (paths) => new Map(paths.map((rel) => [rel, readFileSync(join(root, rel), 'utf8')])) }) };
+
+test('context-pack-adoption TASK-008 rule 10 knowledge after set keeps registry.json and every design.md of the before set', () => {
+  const r = measure({ root: ROOT, ...stubs, ...allTracked, slices: ['cost-metrics'], profiles: ['asdd-knowledge-agent'] });
+  const [k] = r.pairs;
+  const before = k.before.files.map((f) => f.path);
+  const after = k.after.files.map((f) => f.path);
+  const designs = (list) => list.filter((rel) => /^\.harness\/specs\/[^/]+\/design\.md$/.test(rel));
+  assert.ok(before.includes('.harness/state/registry.json'));
+  assert.ok(after.includes('.harness/state/registry.json'));
+  assert.ok(designs(before).length > 1, 'before set lists several slices\' design.md');
+  assert.deepEqual(designs(after), designs(before));
+  assert.equal(isReferenceRead('.harness/specs/context-pack/design.md', 'cost-metrics', 'asdd-knowledge-agent'), false);
+  assert.equal(isReferenceRead('.harness/state/registry.json', 'cost-metrics', 'asdd-knowledge-agent'), false);
+});
+
+test('context-pack-adoption TASK-008 rule 10 other profiles still drop registry.json from the after set', () => {
+  const r = measure({ root: ROOT, ...stubs, ...allTracked, slices: ['cost-metrics'], profiles: ['asdd-qa-agent', 'asdd-implementation-agent'] });
+  for (const p of r.pairs) {
+    assert.ok(!p.after.files.some((f) => f.path === '.harness/state/registry.json'), p.profile);
+  }
+  const impl = r.pairs.find((p) => p.profile === 'asdd-implementation-agent');
+  assert.ok(impl.before.files.some((f) => f.path === '.harness/state/registry.json'));
+  assert.equal(isReferenceRead('.harness/state/registry.json', 'cost-metrics', 'asdd-qa-agent'), true);
 });
 
 test('context-pack-adoption TASK-012 calls asdd context once per baseline slice with budget 8000', () => {
@@ -142,7 +174,7 @@ test('context-pack-adoption TASK-012 writes the report on a temp path with 88 pa
     assert.match(text, /Before sum: \d+/);
     assert.match(text, /After sum: \d+/);
     assert.match(text, /reported, not gated/);
-    assert.match(text, /abc1234/);
+    assert.match(text, new RegExp(HEAD));
     assert.match(text, /64 MiB/);
     assert.match(text, /665341521/);
     assert.match(text, /2026-11-29T23:52Z/);
@@ -250,7 +282,7 @@ test('context-pack-adoption TASK-016 --check ignores by_phase and generated-at d
   const dir = mkdtempSync(join(tmpdir(), 'measure-boot-'));
   try {
     const out = join(dir, 'measurement.md');
-    writeReport({ ...measure({ root: ROOT, ...quick }), commit: 'old0000' }, out, { byPhaseError: 'gone', generatedAt: '1999-01-01T00:00:00Z' });
+    writeReport(measure({ root: ROOT, ...quick }), out, { byPhaseError: 'gone', generatedAt: '1999-01-01T00:00:00Z' });
     const io = capture();
     run(['--check', out], { root: ROOT, ...quick, log: io.log });
     assert.match(io.text(), /^match: yes$/m);
@@ -320,5 +352,110 @@ test('context-pack-adoption TASK-016 measure errors exit 2 and write nothing', (
     assert.deepEqual(readdirSync(dir), []);
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// F-02 fixture: a shared local clone of the kit at HEAD (objects borrowed, ~0.5 s), so gitignored files can be
+// written and tracked files edited without touching the real working tree. `asdd context` stays stubbed.
+function cloneFixture() {
+  const dir = mkdtempSync(join(tmpdir(), 'measure-boot-f02-'));
+  const repo = join(dir, 'repo');
+  git(dir, 'clone', '-q', '--shared', ROOT, repo);
+  git(repo, 'checkout', '-q', '--detach', HEAD);
+  const put = (rel, text) => {
+    mkdirSync(dirname(join(repo, rel)), { recursive: true });
+    writeFileSync(join(repo, rel), text);
+  };
+  put('.harness/state/registry.json', '{"slices":[]}\n');
+  put('.harness/state/slices/context-pack/manifest.json', '{"slice":"context-pack"}\n');
+  return { dir, repo, put };
+}
+const f02 = { contextRunner: okContext, metricsRunner: stubMetrics, slices: ['context-pack'] };
+const GENERATED = ['.harness/state/registry.json', '.harness/state/slices/context-pack/manifest.json'];
+
+const KNOWLEDGE = 'asdd-knowledge-agent';
+const REGISTRY = '.harness/state/registry.json';
+const pinnedSection = (text) => /^## Pinned \(not tracked at the measured commit\)\s*$([\s\S]*?)(?=^## |$(?![\s\S]))/m.exec(text);
+
+test('context-pack-adoption TASK-016 F-02 (b) untracked files rewritten after the report are pinned: match yes and registry.json counted', () => {
+  const fx = cloneFixture();
+  try {
+    const out = join(fx.dir, 'measurement.md');
+    const regBytes = readFileSync(join(fx.repo, REGISTRY)).length;
+    assert.equal(run([out], { root: fx.repo, ...f02, log: () => {} }), 0);
+    fx.put(REGISTRY, `{"slices":[${'"x",'.repeat(5000)}"y"]}\n`); // asdd sync rewrites it
+    fx.put('.harness/state/slices/context-pack/manifest.json', '{"slice":"context-pack","rewritten":true}\n'.repeat(50));
+    const io = capture();
+    assert.equal(run(['--check', '--json', out], { root: fx.repo, ...f02, log: io.log }), 0);
+    const r = JSON.parse(io.text());
+    assert.equal(r.check.match, 'yes');
+    const k = r.pairs.find((p) => p.profile === KNOWLEDGE);
+    for (const side of [k.before, k.after]) {
+      const reg = side.files.find((f) => f.path === REGISTRY);
+      assert.ok(reg, 'registry.json counted on both knowledge sides');
+      assert.equal(reg.tokens, Math.ceil(regBytes / 4), 'pinned bytes, not the rewritten working tree');
+    }
+    const io2 = capture();
+    run(['--check', out], { root: fx.repo, ...f02, log: io2.log });
+    assert.match(io2.text(), /^match: yes$/m);
+  } finally {
+    rmSync(fx.dir, { recursive: true, force: true });
+  }
+});
+
+test('context-pack-adoption TASK-016 F-02 (b) the Pinned section lists each untracked set file with its byte count', () => {
+  const fx = cloneFixture();
+  try {
+    for (const rel of GENERATED) assert.equal(git(fx.repo, 'ls-files', rel), '', `${rel} untracked at HEAD`);
+    const r = measure({ root: fx.repo, ...f02 });
+    const out = join(fx.dir, 'measurement.md');
+    writeReport(r, out, {});
+    const text = readFileSync(out, 'utf8');
+    assert.doesNotMatch(text, /^## Excluded/m);
+    const section = pinnedSection(text);
+    assert.ok(section, 'Pinned section present');
+    assert.match(section[1], /--check reuses these counts/);
+    const rows = [...section[1].matchAll(/^\| `?([^|`]+?)`? \| (\d+) \|$/gm)].map((m) => [m[1], Number(m[2])]);
+    for (const rel of GENERATED) {
+      const row = rows.find(([p]) => p === rel);
+      assert.ok(row, rel);
+      assert.equal(row[1], readFileSync(join(fx.repo, rel)).length);
+    }
+    assert.deepEqual(rows.map(([p]) => p), rows.map(([p]) => p).sort());
+    assert.equal(parseReport(text).pinned.get(REGISTRY), readFileSync(join(fx.repo, REGISTRY)).length);
+  } finally {
+    rmSync(fx.dir, { recursive: true, force: true });
+  }
+});
+
+test('context-pack-adoption TASK-016 F-02 (b) an untracked set file missing from the Pinned table is read live with a note', () => {
+  const fx = cloneFixture();
+  try {
+    const out = join(fx.dir, 'measurement.md');
+    assert.equal(run([out], { root: fx.repo, ...f02, log: () => {} }), 0);
+    const text = readFileSync(out, 'utf8').replace(/^\| `?\.harness\/state\/registry\.json`? \| \d+ \|\n/m, '');
+    writeFileSync(out, text);
+    fx.put(REGISTRY, `{"slices":[${'"x",'.repeat(5000)}"y"]}\n`);
+    const io = capture();
+    assert.equal(run(['--check', out], { root: fx.repo, ...f02, log: io.log, error: io.log }), 1);
+    assert.match(io.text(), /registry\.json.*not in the Pinned table/);
+    assert.match(io.text(), /^match: no$/m);
+  } finally {
+    rmSync(fx.dir, { recursive: true, force: true });
+  }
+});
+
+test('context-pack-adoption TASK-016 F-02 a tracked file edited in the working tree after the commit does not change the totals', () => {
+  const fx = cloneFixture();
+  try {
+    const r1 = measure({ root: fx.repo, ...f02 });
+    fx.put('AGENTS.md', 'x'.repeat(400_000));
+    const r2 = measure({ root: fx.repo, ...f02 });
+    assert.equal(r2.before_sum, r1.before_sum);
+    assert.equal(r2.after_sum, r1.after_sum);
+    const agents = r2.pairs[0].before.files.find((f) => f.path === 'AGENTS.md');
+    assert.equal(agents.tokens, Math.ceil(Buffer.byteLength(git(fx.repo, 'show', `${HEAD}:AGENTS.md`), 'utf8') / 4));
+  } finally {
+    rmSync(fx.dir, { recursive: true, force: true });
   }
 });

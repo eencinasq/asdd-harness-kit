@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-adoption-028",
+  "timestamp": "2026-12-04T14:00:00.000Z",
+  "agent": "asdd-knowledge",
+  "human": "eencinas",
+  "slice_id": "context-pack-adoption",
+  "event_type": "phase_completed",
+  "phase": "knowledge",
+  "context_refs": [
+    "spec:context-pack-adoption:requirements",
+    "spec:context-pack-adoption:design",
+    "spec:context-pack-adoption:capability",
+    "spec:context-pack-adoption:spec-coverage-report",
+    "req:context-pack-adoption:REQ-004",
+    "req:context-pack-adoption:REQ-005",
+    "req:context-pack-adoption:REQ-006",
+    "feature:context-pack-adoption:TASK-015",
+    "feature:context-pack-adoption:TASK-016",
+    "feature:context-pack-adoption:TASK-031",
+    "file:cli/src/harness/measure-boot-context.mjs",
+    "file:cli/src/harness/validators/context-refs.mjs",
+    "file:cli/src/harness/cost-lib.mjs",
+    "file:cli/src/install/runtimes.mjs"
+  ],
+  "evidence": "Verdict: CONVERGED (Author: asdd-knowledge-agent, Model/Tool: claude-opus-5-5). Knowledge Gate: slice notes docs/knowledge-base/slices/context-pack-adoption.md. Boot: asdd context exit 0, no degraded line. Outcome recorded: boot step in 13 profiles; CTX-REFS sensor live, first real catch Spec session 022 (no context_refs, agent started before its profile had the rule) -> TL override 025; run attribution incl. SubagentStop (TASK-015 by main session with user permission after classifier block); 64 MiB scan window (cost-lib.mjs:25); kit measure-boot. Measured boot reduction 6.28% (4,648,148 -> 4,356,055), gate no regression (Q-V6) PASS; 29/88 pairs read more. Lessons: L-1 state the method (paired, kept reads both sides, generated files pinned) before quoting a reduction (83% -> ~5% -> 19.33% -> 6.28%); L-2 generated gitignored state made the measurement non-reproducible, exclusion flipped gate to -4.41%, pinning by recorded byte count fixed it; process: watchdog stalls (<=2 parallel sub-agents, timeouts, incremental writes), turn-limit stops on Design/Task Planning, QA-time spec amendment re-ran validation/implementation/QA, handoffs in concerns forced overrides (SP-014/SP-017); planning:scope-missing-mechanical-consequence now 2 signed entries (below threshold, no pattern). Learning loop: asdd learn 62 patterns, 5 open (LP-eb7bb53b, LP-b05001e2, LP-7cfcb3eb, LP-c5d0eb9a, LP-e19c5fd7), all slices [] -> none contributed by this slice, QG-LEARN-04 satisfied; this slice's patterns LP-b1ebd24a/SP-014, LP-bade7092/SP-016, LP-d819de62/SP-017, LP-c1649146/SP-018 all proposed, await TL (not decided). No new proposal, no ADR (no new architectural decision), dissent log empty, no cross-slice conflict. Confidence watchdog (INFO): Validation 0.80->0.88, Implementation dips at blocks (0.84, 0.80), root cause measurement method and sub-agent capture path open until Implementation/QA. Open LOW: CON-005, F-03 (3 bytes headroom), F-04, F-05, F-06, OBS-001. Next steps (evidence only): context-pack-boot-scope Discovery restates or replaces the superseded >=70% target (capability.md:38; intent leaves the target to the PO) and decides the Knowledge reads (F-01 c); CON-005 corrected in the next spec revision of REQ-005 AC3; OBS-001 comment reword via Refactor. Tools: asdd context, asdd learn, asdd knowledge status, grep/sed, asdd sync, asdd check.",
+  "concerns": []
+}

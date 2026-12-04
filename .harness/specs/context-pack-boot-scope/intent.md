@@ -21,6 +21,12 @@ targeted lookups, to replace more of what agents read at boot.
 3. A measured, gated reduction target set by the PO, using the adoption slice's paired per-profile method
    (before and after both count kept reads).
 
+**Carried from `context-pack-adoption` QA F-01 (PO 2026-12-04, option c).** The Knowledge agent profile
+(`cli/agents/asdd-knowledge-agent.md:61,102,104`) still reads `.harness/state/registry.json` and every slice's
+`design.md` at boot. Adoption requirements 1.3.2 classify them as Knowledge phase inputs (option a), which leaves the
+measured boot reduction at about 6% instead of 19%. This slice decides whether the pack (slice or query mode) or
+targeted lookups can replace those reads for the Knowledge agent, and re-measures with `asdd kit measure-boot`.
+
 **Out of scope.** The boot step mechanism, the sensor, and span attribution (`context-pack-adoption`); owner
 attribution of `stale` (`context-pack-stale-owner`).
 

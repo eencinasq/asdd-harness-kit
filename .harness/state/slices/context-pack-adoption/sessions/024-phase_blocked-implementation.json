@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-adoption-024",
+  "timestamp": "2026-12-04T12:34:39.183Z",
+  "agent": "asdd-implementation",
+  "human": "eencinas",
+  "slice_id": "context-pack-adoption",
+  "event_type": "phase_blocked",
+  "phase": "implementation",
+  "features_path": ".harness/features/context-pack-adoption.features.json",
+  "context_refs": [
+    "req:context-pack-adoption:REQ-006",
+    "spec:context-pack-adoption:requirements",
+    "spec:context-pack-adoption:design",
+    "spec:context-pack-adoption:spec-coverage-report",
+    "feature:context-pack-adoption:TASK-008",
+    "feature:context-pack-adoption:TASK-016",
+    "feature:context-pack-adoption:TASK-031",
+    "file:cli/src/harness/measure-boot-context.mjs"
+  ],
+  "evidence": "Verdict: BLOCKED (Author: asdd-implementation-agent, Model/Tool: claude-opus-5-5). QA follow-up (F-01 a+c, F-02; requirements 1.3.2). Done: TASK-008 reopened for Appendix A rule (10): the Knowledge profile keeps registry.json and every .harness/specs/*/design.md on both sides (RED 19/20 -> GREEN 20/20). TASK-016 reopened for F-02: set files tracked at the measured commit are read through git cat-file; untracked, generated files are excluded from both sides and listed (RED 3/3 -> GREEN; measure-boot-context.test 23/23, registry.test 35/35). Blocked: the exclusion drops .harness/state/registry.json and 8 slice manifest.json (gitignored), and the real REQ-006 gate flips: before 3,927,820, after 4,100,913, reduction -4.41%, gate FAIL (was 19.33% on working-tree reads with the old rules; QA estimate with rule 10 about 6.28%). TASK-031 not re-run; measurement.md unchanged (774d836 numbers). Implementation confidence 0.80. Uncertainty factors: (1) which generated-state policy REQ-006 intends; (2) the pinned-size option is not yet tested; (3) the after set still includes a live asdd context run.",
+  "concerns": [
+    "TL/PO decision on generated state in the REQ-006 measurement: (a) exclude (current code, gate FAIL -4.41%), (b) pin untracked files by the byte counts recorded in measurement.md at write time (registry.json counted on both sides, reproducible after asdd sync, about 6% expected), (c) revert to working-tree reads (F-02 open). Recommendation: (b). See docs/agent-failure-log.md signature design:measurement-generated-state-exclusion-flips-gate"
+  ]
+}

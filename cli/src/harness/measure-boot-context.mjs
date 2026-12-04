@@ -41,6 +41,21 @@
  *   `asdd context` exit != 0 is fatal (exitCode 2).
  * - B3. `asdd status --metrics --json` failing is not fatal: `cost.by_phase` is reported, not gated,
  *   so the report states it as unavailable with the cause.
+ * - A8/rule 10 (requirements 1.3.2, PO/TL F-01 a). For asdd-knowledge-agent only, `.harness/state/registry.json`
+ *   and every slice's `.harness/specs/<id>/design.md` (own and other slices') are phase inputs (P), so they are kept reads
+ *   counted on both sides (rule 8). Every other profile keeps reading B1 (they stay reference reads).
+ * - B4/F-02 (option b, PO/TL 2026-12-04): tracked files from the commit; untracked generated files pinned by recorded
+ *   byte count. The measured commit is the one the report records (`git rev-parse HEAD` when writing; on `--check`,
+ *   the report's recorded commit when present, else HEAD). A set file tracked at that commit is read with
+ *   `git cat-file --batch` (`<commit>:<path>`), never from the working tree, which `asdd sync` regenerates. A set file
+ *   not tracked there (gitignored/generated, e.g. `.harness/state/registry.json`,
+ *   `.harness/state/slices/<id>/manifest.json`) is counted per the rules like any other (rule 10: registry.json is a
+ *   kept read for Knowledge, a reference read for the others): write mode reads its working-tree bytes once and
+ *   records them in the report's "Pinned (not tracked at the measured commit)" table; `--check` reuses those byte
+ *   counts instead of the working tree. On `--check`, an untracked set file missing from the table is read live with
+ *   a note (it can make match: no); with no report, untracked files are read live. The tracked set is one
+ *   `git ls-tree -r --name-only -z <commit>` per run. Set resolution (which files exist) still reads the working
+ *   tree; the `asdd context` stdout part of the after set stays a live run.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -434,8 +449,12 @@ const WINDOW_LIMIT =
 const REFERENCE_FILES = new Set(['.harness/steering/structure.md', '.harness/steering/product.md', '.harness/state/registry.json']);
 const DOMAIN_MODEL_KEEPERS = new Set(['asdd-spec-agent', 'asdd-validation-agent', 'asdd-design-agent', 'asdd-domain-agent']);
 
+/** Reading A8/rule 10: Knowledge agent phase inputs (registry.json and every slice's design.md). */
+const isKnowledgePhaseInput = (rel) => rel === '.harness/state/registry.json' || /^\.harness\/specs\/[^/]+\/design\.md$/.test(rel);
+
 /** Reading B1: true when `rel` is a reference read the boot step drops for this slice and profile. */
 export function isReferenceRead(rel, sliceId, profile) {
+  if (profile === 'asdd-knowledge-agent' && isKnowledgePhaseInput(rel)) return false; // reading A8/rule 10
   if (REFERENCE_FILES.has(rel)) return true;
   if (rel === 'docs/architecture/domain-model.md') return !DOMAIN_MODEL_KEEPERS.has(profile);
   const spec = /^\.harness\/specs\/([^/]+)\//.exec(rel);
@@ -469,23 +488,66 @@ function defaultHeadRunner(root) {
   }
 }
 
-const fileEntry = (root, rel) => ({ path: rel, tokens: estimateTokens(readText(root, rel)) });
+/** Reading B4/F-02: the tracked file list at `commit` (one ls-tree) and a batch reader of blobs at that commit. */
+export function defaultTreeReader(root, commit) {
+  const gitOut = (args, input) => {
+    try {
+      return execFileSync('git', args, { cwd: root, input, maxBuffer: 256 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe'] });
+    } catch (e) {
+      const detail = e.code === 'ENOENT' ? 'git not found' : String(e.stderr || e.message).trim();
+      throw codeError(`measure-boot-context: git ${args.slice(0, 2).join(' ')} ${commit} failed: ${detail}`);
+    }
+  };
+  const tracked = new Set(gitOut(['ls-tree', '-r', '--name-only', '-z', commit]).toString('utf8').split('\0').filter(Boolean));
+  const read = (paths) => {
+    const texts = new Map();
+    if (paths.length === 0) return texts;
+    const buf = gitOut(['cat-file', '--batch'], paths.map((rel) => `${commit}:${rel}\n`).join(''));
+    let pos = 0;
+    for (const rel of paths) {
+      const eol = buf.indexOf(0x0a, pos);
+      const header = buf.toString('utf8', pos, eol).split(' ');
+      if (header[1] !== 'blob') throw codeError(`measure-boot-context: ${commit}:${rel} is not a blob (${header.join(' ')})`);
+      const size = Number(header[2]);
+      texts.set(rel, buf.toString('utf8', eol + 1, eol + 1 + size));
+      pos = eol + 1 + size + 1;
+    }
+    return texts;
+  };
+  return { tracked, read };
+}
+
 const sumTokens = (files) => files.reduce((a, f) => a + f.tokens, 0);
 
 /**
  * Before and after sets for every (baseline slice x slice-mode profile) pair.
  * @param {{ root: string, contextRunner?: Function, headRunner?: Function, slices?: string[], profiles?: string[] }} opts
  *   contextRunner(root, sliceId, budget) -> { status, stdout, stderr, error? } (default spawns the CLI).
- * @returns {{ commit, budget, pairs: object[], before_sum, after_sum, reduction_pct, regressions: object[] }}
+ *   pinned: Map path -> bytes of untracked set files recorded in a report (`--check`); null reads them live.
+ * @returns {{ commit, budget, pairs: object[], before_sum, after_sum, reduction_pct, regressions: object[],
+ *   pinned: { path, bytes }[], unpinned: string[] }}
  */
-export function measure({ root, contextRunner = defaultContextRunner, headRunner = defaultHeadRunner, slices = BASELINE_SLICES, profiles = SLICE_MODE_PROFILES }) {
+export function measure({
+  root,
+  contextRunner = defaultContextRunner,
+  headRunner = defaultHeadRunner,
+  treeReader = defaultTreeReader,
+  commit: measuredCommit = null,
+  pinned = null,
+  slices = BASELINE_SLICES,
+  profiles = SLICE_MODE_PROFILES,
+}) {
   for (const sliceId of slices) {
     if (!existsSync(join(root, '.harness/specs', sliceId))) {
       throw codeError(`measure-boot-context: baseline slice spec directory .harness/specs/${sliceId}/ is missing`);
     }
   }
-  const commit = headRunner(root);
-  const pairs = [];
+  const commit = measuredCommit || headRunner(root);
+  const tree = treeReader(root, commit); // reading B4/F-02
+  const raw = [];
+  const pinnedOut = new Map(); // untracked set file -> bytes used (recorded value on --check, else working tree)
+  const unpinned = new Set(); // untracked set files absent from a provided pinned table (read live)
+  const toRead = new Set();
   for (const sliceId of slices) {
     const r = contextRunner(root, sliceId, CONTEXT_BUDGET);
     if (!r || r.error || r.status !== 0) {
@@ -495,24 +557,43 @@ export function measure({ root, contextRunner = defaultContextRunner, headRunner
     const pack = { path: `asdd context ${sliceId} --budget ${CONTEXT_BUDGET} (stdout)`, tokens: estimateTokens(String(r.stdout)) };
     for (const profile of profiles) {
       const { files, missing } = resolveBeforeSetDetailed(root, sliceId, profile);
-      const before = files.map((rel) => fileEntry(root, rel));
-      const after = [pack, ...before.filter((f) => !isReferenceRead(f.path, sliceId, profile))];
-      pairs.push({
-        slice: sliceId,
-        profile,
-        missing,
-        before: { files: before, tokens: sumTokens(before) },
-        after: { files: after, tokens: sumTokens(after) },
-      });
+      for (const rel of files) {
+        if (tree.tracked.has(rel)) toRead.add(rel);
+        else if (!pinnedOut.has(rel)) {
+          if (pinned && pinned.has(rel)) pinnedOut.set(rel, pinned.get(rel));
+          else {
+            if (pinned) unpinned.add(rel);
+            pinnedOut.set(rel, readFileSync(join(root, rel)).length);
+          }
+        }
+      }
+      raw.push({ sliceId, profile, missing, pack, kept: files });
     }
   }
+  const texts = tree.read([...toRead].sort());
+  const tokensOf = new Map([...texts].map(([rel, text]) => [rel, estimateTokens(text)]));
+  for (const [rel, bytes] of pinnedOut) tokensOf.set(rel, Math.ceil(bytes / 4));
+  const pairs = raw.map(({ sliceId, profile, missing, pack, kept }) => {
+    const before = kept.map((rel) => ({ path: rel, tokens: tokensOf.get(rel) }));
+    const after = [pack, ...before.filter((f) => !isReferenceRead(f.path, sliceId, profile))];
+    return {
+      slice: sliceId,
+      profile,
+      missing,
+      before: { files: before, tokens: sumTokens(before) },
+      after: { files: after, tokens: sumTokens(after) },
+    };
+  });
   const before_sum = pairs.reduce((a, p) => a + p.before.tokens, 0);
   const after_sum = pairs.reduce((a, p) => a + p.after.tokens, 0);
   const reduction_pct = before_sum === 0 ? 0 : Math.round(((before_sum - after_sum) / before_sum) * 10000) / 100;
   const regressions = pairs
     .filter((p) => p.after.tokens > p.before.tokens)
     .map((p) => ({ slice: p.slice, profile: p.profile, before: p.before.tokens, after: p.after.tokens }));
-  return { commit, budget: CONTEXT_BUDGET, pairs, before_sum, after_sum, reduction_pct, regressions };
+  return { commit, budget: CONTEXT_BUDGET, pairs, before_sum, after_sum, reduction_pct, regressions,
+    pinned: [...pinnedOut.keys()].sort().map((path) => ({ path, bytes: pinnedOut.get(path) })),
+    unpinned: [...unpinned].sort(),
+  };
 }
 
 const COST_COLS = ['input_tokens', 'output_tokens', 'cache_read_tokens', 'cache_write_tokens', 'usd'];
@@ -533,7 +614,7 @@ export function renderReport(result, extras = {}) {
   out.push(`- Generated: ${generatedAt}`);
   out.push(`- Pairs: ${result.pairs.length} (baseline slices x slice-mode profiles)`);
   out.push(`- After set: \`asdd context <slice> --budget ${result.budget}\` stdout + kept reads (Appendix A rule 8)`);
-  out.push('- Estimated tokens: ceil(UTF-8 bytes / 4) per file, summed per pair', '');
+  out.push('- Estimated tokens: ceil(UTF-8 bytes / 4) per file (reading B4/F-02 option b: tracked files at the commit, untracked files by pinned bytes), summed per pair', '');
   out.push('## Totals (gated: after sum <= before sum)', '');
   out.push(`- Before sum: ${result.before_sum}`);
   out.push(`- After sum: ${result.after_sum}`);
@@ -553,7 +634,18 @@ export function renderReport(result, extras = {}) {
   out.push(`Current \`asdd status --metrics --json\` \`cost.by_phase\` at ${generatedAt}, reported, not gated:`, '');
   if (Array.isArray(byPhase)) out.push(costTable(byPhase));
   else out.push(`Unavailable: ${byPhaseError || 'no cost.by_phase in the status output'}`);
-  out.push('', WINDOW_LIMIT, '', '## Per-pair file lists', '');
+  out.push('', WINDOW_LIMIT, '', '## Pinned (not tracked at the measured commit)', '');
+  out.push(
+    'Rule (reading B4/F-02 option b): a set file not tracked at the measured commit is counted from these recorded bytes; --check reuses these counts instead of reading the working tree.',
+    '',
+  );
+  const pinned = result.pinned || [];
+  if (pinned.length === 0) out.push('None.');
+  else {
+    out.push('| path | bytes |', '|---|---|');
+    for (const { path, bytes } of pinned) out.push(`| \`${path}\` | ${bytes} |`);
+  }
+  out.push('', '## Per-pair file lists', '');
   for (const p of result.pairs) {
     out.push(`### ${p.slice} x ${p.profile}`, '');
     out.push(`Before (${p.before.tokens} tokens):`, '');
@@ -617,7 +709,20 @@ export function parseReport(text) {
     const row = /^\|\s*([^|\s]+)\s*\|\s*([^|\s]+)\s*\|\s*(-?\d+)\s*\|\s*(-?\d+)\s*\|\s*$/.exec(line);
     if (row) pairs.push({ slice: row[1], profile: row[2], before: Number(row[3]), after: Number(row[4]) });
   }
-  return { before_sum: num(/^- Before sum: (-?\d+)\s*$/m), after_sum: num(/^- After sum: (-?\d+)\s*$/m), pairs };
+  const commit = /^- Commit: `([^`\s]+)`/m.exec(text);
+  const pinnedSec = /^## Pinned \(not tracked at the measured commit\)\s*$([\s\S]*?)(?=^## |$(?![\s\S]))/m.exec(text);
+  const pinned = new Map();
+  for (const line of (pinnedSec ? pinnedSec[1] : '').split(/\r?\n/)) {
+    const row = /^\|\s*`?([^|`]+?)`?\s*\|\s*(\d+)\s*\|\s*$/.exec(line);
+    if (row) pinned.set(row[1], Number(row[2]));
+  }
+  return {
+    commit: commit ? commit[1] : null,
+    pinned,
+    before_sum: num(/^- Before sum: (-?\d+)\s*$/m),
+    after_sum: num(/^- After sum: (-?\d+)\s*$/m),
+    pairs,
+  };
 }
 
 /** True when a report's gated totals and per-pair tokens equal the computed result's. */
@@ -636,13 +741,13 @@ export function reportMatches(result, parsed) {
  * a present report must also match for exit 0.
  */
 export function checkMeasurement({ root, outPath = join(root, DEFAULT_OUT), ...opts }) {
-  const result = measure({ root, ...opts });
-  const gate = result.after_sum <= result.before_sum ? 'PASS' : 'FAIL';
   const reportPath = resolve(root, outPath);
-  let match = 'n/a';
-  if (existsSync(reportPath) && statSync(reportPath).isFile()) {
-    match = reportMatches(result, parseReport(readFileSync(reportPath, 'utf8'))) ? 'yes' : 'no';
-  }
+  const parsed = existsSync(reportPath) && statSync(reportPath).isFile() ? parseReport(readFileSync(reportPath, 'utf8')) : null;
+  // reading B4/F-02: measure at the commit the report records (HEAD when there is no report or no recorded commit)
+  // option b: with a report, untracked set files use its Pinned byte counts (missing rows are read live, noted)
+  const result = measure({ root, ...opts, ...(parsed?.commit ? { commit: parsed.commit } : {}), pinned: parsed ? parsed.pinned : null });
+  const gate = result.after_sum <= result.before_sum ? 'PASS' : 'FAIL';
+  const match = parsed ? (reportMatches(result, parsed) ? 'yes' : 'no') : 'n/a';
   const exitCode = gate === 'PASS' && match !== 'no' ? 0 : 1;
   return { ...result, check: { gate, match, report: reportPath, exitCode } };
 }
@@ -669,6 +774,7 @@ export function run(argv = [], deps = {}) {
       return 0;
     }
     const r = checkMeasurement({ root, outPath, ...opts });
+    for (const rel of r.unpinned) error(`note: ${rel} is not tracked at ${r.commit} and not in the Pinned table of the report; read live from the working tree`);
     if (values.json) log(JSON.stringify(r, null, 2));
     else {
       log(totals(r));

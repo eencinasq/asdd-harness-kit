@@ -193,3 +193,11 @@
 - **Signature:** design:always-loaded-steering-budget-exceeded
 - **Failure:** TASK-025 documented `context_refs` in `cli/steering/manifest.md` (`inclusion: always`, +~376 bytes) as design 2 / tasks.md required. `cli/test/guidance.test.mjs:114` (kit-hygiene REQ-013) caps always-loaded steering plus AGENTS.md below 36,627 bytes; it is now 36,988 (headroom before this slice was ~15 bytes), so `npm test` fails. No always-loaded wording of the attribute fits.
 - **Remediation:** Escalated to Design/TL; not worked around (no trimming of other steering, no budget change). Options: (a) move the attribute's documentation to an `auto` steering file (e.g. `knowledge.md`, next to KNO-08) and keep manifest.md unchanged; (b) TL raises the REQ-013 budget via a kit-hygiene amendment; (c) shorten other always-loaded text under a separate slice. TASK-025 set to blocked.
+
+- **Date:** 2026-12-04
+- **Slice:** context-pack-adoption
+- **Agent:** asdd-implementation
+- **Phase:** implementation
+- **Signature:** design:measurement-generated-state-exclusion-flips-gate
+- **Failure:** QA F-02 fix (TASK-016 reopened): `asdd kit measure-boot` now reads every set file that is tracked at the measured commit through `git cat-file`, and drops untracked, generated files from both sides (listed in a new measurement.md section). The excluded files are `.harness/state/registry.json` and the 8 baseline slices' `manifest.json`, all gitignored. `registry.json` is the largest reference read that 10 profiles drop, so excluding it removes most of the measured saving: before 3,927,820, after 4,100,913, reduction -4.41%, REQ-006 gate FAIL. Earlier runs, which read the working tree: 19.33% (old rules), about 6.28% with rule 10 (QA estimate).
+- **Remediation:** Escalated to TL/PO; TASK-016 blocked, TASK-031 not re-run, and measurement.md left as it was. Options: (a) keep the exclusion and accept a gate FAIL; (b) pin generated files: write mode records each untracked file's byte count in measurement.md, and `--check` reuses the recorded count, so registry.json still counts on both sides and the totals reproduce after `asdd sync`; (c) revert to working-tree reads and leave F-02 open.

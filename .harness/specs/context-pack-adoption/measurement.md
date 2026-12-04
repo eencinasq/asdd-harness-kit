@@ -1,16 +1,16 @@
 # Boot-context measurement (context-pack-adoption REQ-006)
 
-- Commit: `774d836e50a0e8c2c46091768fdd3c8bbd927484` (`git rev-parse HEAD`)
-- Generated: 2026-12-04T03:46:33.967Z
+- Commit: `2d7484b2995d66c66816419732369ac4ded34ff6` (`git rev-parse HEAD`)
+- Generated: 2026-12-04T12:42:48.344Z
 - Pairs: 88 (baseline slices x slice-mode profiles)
 - After set: `asdd context <slice> --budget 8000` stdout + kept reads (Appendix A rule 8)
-- Estimated tokens: ceil(UTF-8 bytes / 4) per file, summed per pair
+- Estimated tokens: ceil(UTF-8 bytes / 4) per file (reading B4/F-02 option b: tracked files at the commit, untracked files by pinned bytes), summed per pair
 
 ## Totals (gated: after sum <= before sum)
 
-- Before sum: 4647980
-- After sum: 3749364
-- Actual reduction: 19.33%
+- Before sum: 4648148
+- After sum: 4356055
+- Actual reduction: 6.28%
 - Gate: PASS (after <= before)
 
 ## Profiles whose after exceeds before
@@ -20,118 +20,125 @@
 | context-pack | asdd-domain-agent | 51205 | 56900 |
 | context-pack | asdd-qa-agent | 35718 | 43472 |
 | context-pack | asdd-refactor-agent | 45648 | 51343 |
+| context-pack | asdd-knowledge-agent | 139543 | 145238 |
 | mutation-testing | asdd-domain-agent | 38842 | 44773 |
 | mutation-testing | asdd-qa-agent | 9398 | 17388 |
 | mutation-testing | asdd-refactor-agent | 30523 | 36454 |
+| mutation-testing | asdd-knowledge-agent | 133539 | 139470 |
 | cli-args | asdd-domain-agent | 36088 | 41983 |
 | cli-args | asdd-qa-agent | 6139 | 14093 |
 | cli-args | asdd-refactor-agent | 28320 | 34215 |
+| cli-args | asdd-knowledge-agent | 131988 | 137883 |
 | telemetry-emitters | asdd-domain-agent | 70148 | 75653 |
 | telemetry-emitters | asdd-qa-agent | 56851 | 64415 |
 | telemetry-emitters | asdd-refactor-agent | 59546 | 65051 |
+| telemetry-emitters | asdd-knowledge-agent | 139113 | 144618 |
 | platform-contract | asdd-qa-agent | 5842 | 6421 |
 | kit-hygiene | asdd-domain-agent | 39687 | 45594 |
 | kit-hygiene | asdd-qa-agent | 11737 | 19703 |
 | kit-hygiene | asdd-refactor-agent | 31499 | 37406 |
+| kit-hygiene | asdd-knowledge-agent | 134976 | 140883 |
 | cost-metrics | asdd-domain-agent | 35881 | 41759 |
 | cost-metrics | asdd-qa-agent | 6659 | 14596 |
 | cost-metrics | asdd-refactor-agent | 28795 | 34673 |
+| cost-metrics | asdd-knowledge-agent | 132639 | 138517 |
 | tracker-binding | asdd-domain-agent | 35930 | 37520 |
 | tracker-binding | asdd-qa-agent | 6455 | 10104 |
 | tracker-binding | asdd-refactor-agent | 28643 | 30233 |
+| tracker-binding | asdd-knowledge-agent | 132534 | 134124 |
 
 ## Per-pair tokens
 
 | slice | profile | before | after |
 |---|---|---|---|
-| context-pack | asdd-discovery-agent | 58082 | 46447 |
-| context-pack | asdd-lite-agent | 55455 | 43820 |
-| context-pack | asdd-spec-agent | 52712 | 50812 |
-| context-pack | asdd-validation-agent | 66649 | 62690 |
+| context-pack | asdd-discovery-agent | 58085 | 46447 |
+| context-pack | asdd-lite-agent | 55458 | 43820 |
+| context-pack | asdd-spec-agent | 52715 | 50812 |
+| context-pack | asdd-validation-agent | 66652 | 62690 |
 | context-pack | asdd-domain-agent | 51205 | 56900 |
-| context-pack | asdd-design-agent | 74446 | 70487 |
+| context-pack | asdd-design-agent | 74449 | 70487 |
 | context-pack | asdd-task-planning-agent | 69907 | 67926 |
-| context-pack | asdd-implementation-agent | 88528 | 76893 |
+| context-pack | asdd-implementation-agent | 88531 | 76893 |
 | context-pack | asdd-qa-agent | 35718 | 43472 |
 | context-pack | asdd-refactor-agent | 45648 | 51343 |
-| context-pack | asdd-knowledge-agent | 139540 | 76802 |
-| mutation-testing | asdd-discovery-agent | 39603 | 28204 |
-| mutation-testing | asdd-lite-agent | 32093 | 20694 |
-| mutation-testing | asdd-spec-agent | 35382 | 33718 |
-| mutation-testing | asdd-validation-agent | 50896 | 47173 |
+| context-pack | asdd-knowledge-agent | 139543 | 145238 |
+| mutation-testing | asdd-discovery-agent | 39606 | 28204 |
+| mutation-testing | asdd-lite-agent | 32096 | 20694 |
+| mutation-testing | asdd-spec-agent | 35385 | 33718 |
+| mutation-testing | asdd-validation-agent | 50899 | 47173 |
 | mutation-testing | asdd-domain-agent | 38842 | 44773 |
-| mutation-testing | asdd-design-agent | 51716 | 47993 |
+| mutation-testing | asdd-design-agent | 51719 | 47993 |
 | mutation-testing | asdd-task-planning-agent | 39548 | 37803 |
-| mutation-testing | asdd-implementation-agent | 54588 | 43189 |
+| mutation-testing | asdd-implementation-agent | 54591 | 43189 |
 | mutation-testing | asdd-qa-agent | 9398 | 17388 |
 | mutation-testing | asdd-refactor-agent | 30523 | 36454 |
-| mutation-testing | asdd-knowledge-agent | 133536 | 60842 |
-| cli-args | asdd-discovery-agent | 36678 | 25243 |
-| cli-args | asdd-lite-agent | 29629 | 18194 |
-| cli-args | asdd-spec-agent | 31064 | 29364 |
-| cli-args | asdd-validation-agent | 46734 | 42975 |
+| mutation-testing | asdd-knowledge-agent | 133539 | 139470 |
+| cli-args | asdd-discovery-agent | 36681 | 25243 |
+| cli-args | asdd-lite-agent | 29632 | 18194 |
+| cli-args | asdd-spec-agent | 31067 | 29364 |
+| cli-args | asdd-validation-agent | 46737 | 42975 |
 | cli-args | asdd-domain-agent | 36088 | 41983 |
-| cli-args | asdd-design-agent | 46549 | 42790 |
+| cli-args | asdd-design-agent | 46552 | 42790 |
 | cli-args | asdd-task-planning-agent | 37997 | 36216 |
-| cli-args | asdd-implementation-agent | 51486 | 40051 |
+| cli-args | asdd-implementation-agent | 51489 | 40051 |
 | cli-args | asdd-qa-agent | 6139 | 14093 |
 | cli-args | asdd-refactor-agent | 28320 | 34215 |
-| cli-args | asdd-knowledge-agent | 131985 | 57844 |
-| telemetry-emitters | asdd-discovery-agent | 71655 | 59830 |
-| telemetry-emitters | asdd-lite-agent | 65877 | 54052 |
-| telemetry-emitters | asdd-spec-agent | 74506 | 72416 |
-| telemetry-emitters | asdd-validation-agent | 87591 | 83442 |
+| cli-args | asdd-knowledge-agent | 131988 | 137883 |
+| telemetry-emitters | asdd-discovery-agent | 71658 | 59830 |
+| telemetry-emitters | asdd-lite-agent | 65880 | 54052 |
+| telemetry-emitters | asdd-spec-agent | 74509 | 72416 |
+| telemetry-emitters | asdd-validation-agent | 87594 | 83442 |
 | telemetry-emitters | asdd-domain-agent | 70148 | 75653 |
-| telemetry-emitters | asdd-design-agent | 95802 | 91653 |
+| telemetry-emitters | asdd-design-agent | 95805 | 91653 |
 | telemetry-emitters | asdd-task-planning-agent | 86349 | 84178 |
-| telemetry-emitters | asdd-implementation-agent | 106963 | 95138 |
+| telemetry-emitters | asdd-implementation-agent | 106966 | 95138 |
 | telemetry-emitters | asdd-qa-agent | 56851 | 64415 |
 | telemetry-emitters | asdd-refactor-agent | 59546 | 65051 |
-| telemetry-emitters | asdd-knowledge-agent | 139110 | 81922 |
-| platform-contract | asdd-discovery-agent | 36545 | 17735 |
-| platform-contract | asdd-lite-agent | 29766 | 10956 |
-| platform-contract | asdd-spec-agent | 30934 | 21859 |
-| platform-contract | asdd-validation-agent | 46639 | 35505 |
+| telemetry-emitters | asdd-knowledge-agent | 139113 | 144618 |
+| platform-contract | asdd-discovery-agent | 36548 | 17735 |
+| platform-contract | asdd-lite-agent | 29769 | 10956 |
+| platform-contract | asdd-spec-agent | 30937 | 21859 |
+| platform-contract | asdd-validation-agent | 46642 | 35505 |
 | platform-contract | asdd-domain-agent | 35530 | 34050 |
-| platform-contract | asdd-design-agent | 46546 | 35412 |
+| platform-contract | asdd-design-agent | 46549 | 35412 |
 | platform-contract | asdd-task-planning-agent | 37231 | 28075 |
-| platform-contract | asdd-implementation-agent | 51183 | 32373 |
+| platform-contract | asdd-implementation-agent | 51186 | 32373 |
 | platform-contract | asdd-qa-agent | 5842 | 6421 |
 | platform-contract | asdd-refactor-agent | 27854 | 26374 |
-| platform-contract | asdd-knowledge-agent | 132448 | 50932 |
-| kit-hygiene | asdd-discovery-agent | 43290 | 31867 |
-| kit-hygiene | asdd-lite-agent | 36007 | 24584 |
-| kit-hygiene | asdd-spec-agent | 38098 | 36410 |
-| kit-hygiene | asdd-validation-agent | 53321 | 49574 |
+| platform-contract | asdd-knowledge-agent | 132451 | 130971 |
+| kit-hygiene | asdd-discovery-agent | 43293 | 31867 |
+| kit-hygiene | asdd-lite-agent | 36010 | 24584 |
+| kit-hygiene | asdd-spec-agent | 38101 | 36410 |
+| kit-hygiene | asdd-validation-agent | 53324 | 49574 |
 | kit-hygiene | asdd-domain-agent | 39687 | 45594 |
-| kit-hygiene | asdd-design-agent | 53361 | 49614 |
+| kit-hygiene | asdd-design-agent | 53364 | 49614 |
 | kit-hygiene | asdd-task-planning-agent | 43630 | 41861 |
-| kit-hygiene | asdd-implementation-agent | 60107 | 48684 |
+| kit-hygiene | asdd-implementation-agent | 60110 | 48684 |
 | kit-hygiene | asdd-qa-agent | 11737 | 19703 |
 | kit-hygiene | asdd-refactor-agent | 31499 | 37406 |
-| kit-hygiene | asdd-knowledge-agent | 134973 | 62697 |
-| cost-metrics | asdd-discovery-agent | 36274 | 24822 |
-| cost-metrics | asdd-lite-agent | 30638 | 19186 |
-| cost-metrics | asdd-spec-agent | 31049 | 29332 |
-| cost-metrics | asdd-validation-agent | 47178 | 43402 |
+| kit-hygiene | asdd-knowledge-agent | 134976 | 140883 |
+| cost-metrics | asdd-discovery-agent | 36277 | 24822 |
+| cost-metrics | asdd-lite-agent | 30641 | 19186 |
+| cost-metrics | asdd-spec-agent | 31052 | 29332 |
+| cost-metrics | asdd-validation-agent | 47181 | 43402 |
 | cost-metrics | asdd-domain-agent | 35881 | 41759 |
-| cost-metrics | asdd-design-agent | 47675 | 43899 |
+| cost-metrics | asdd-design-agent | 47678 | 43899 |
 | cost-metrics | asdd-task-planning-agent | 37790 | 35992 |
-| cost-metrics | asdd-implementation-agent | 51930 | 40478 |
+| cost-metrics | asdd-implementation-agent | 51933 | 40478 |
 | cost-metrics | asdd-qa-agent | 6659 | 14596 |
 | cost-metrics | asdd-refactor-agent | 28795 | 34673 |
-| cost-metrics | asdd-knowledge-agent | 132636 | 59291 |
-| tracker-binding | asdd-discovery-agent | 35925 | 20185 |
-| tracker-binding | asdd-lite-agent | 30401 | 14661 |
-| tracker-binding | asdd-spec-agent | 30993 | 24988 |
-| tracker-binding | asdd-validation-agent | 47122 | 39058 |
+| cost-metrics | asdd-knowledge-agent | 132639 | 138517 |
+| tracker-binding | asdd-discovery-agent | 35928 | 20185 |
+| tracker-binding | asdd-lite-agent | 30404 | 14661 |
+| tracker-binding | asdd-spec-agent | 30996 | 24988 |
+| tracker-binding | asdd-validation-agent | 47125 | 39058 |
 | tracker-binding | asdd-domain-agent | 35930 | 37520 |
-| tracker-binding | asdd-design-agent | 47418 | 39354 |
+| tracker-binding | asdd-design-agent | 47421 | 39354 |
 | tracker-binding | asdd-task-planning-agent | 37356 | 31270 |
-| tracker-binding | asdd-implementation-agent | 51391 | 35651 |
+| tracker-binding | asdd-implementation-agent | 51394 | 35651 |
 | tracker-binding | asdd-qa-agent | 6455 | 10104 |
 | tracker-binding | asdd-refactor-agent | 28643 | 30233 |
-| tracker-binding | asdd-knowledge-agent | 132531 | 54683 |
+| tracker-binding | asdd-knowledge-agent | 132534 | 134124 |
 
 ## Cost by phase (reported, not gated)
 
@@ -143,21 +150,39 @@ Pre-adoption snapshot (2026-11-29T23:52Z, discovery gate evidence), reported, no
 | knowledge | 154 | 44456 | 17468417 | 369418 | null |
 | totals | 3664 | 1293874 | 682809938 | 8266696 | null |
 
-Current `asdd status --metrics --json` `cost.by_phase` at 2026-12-04T03:46:33.967Z, reported, not gated:
+Current `asdd status --metrics --json` `cost.by_phase` at 2026-12-04T12:42:48.344Z, reported, not gated:
 
 | phase | input | output | cache_read | cache_write | usd |
 |---|---|---|---|---|---|
-| null | 4148 | 1419713 | 721205640 | 10093646 | null |
+| null | 4438 | 1515368 | 740011730 | 11259473 | null |
+| discovery | 144 | 33592 | 23348761 | 486806 | null |
 | knowledge | 154 | 44456 | 17468417 | 369418 | null |
-| discovery | 72 | 20084 | 12529097 | 48844 | null |
+| validation | 110 | 38368 | 4710913 | 416112 | null |
+| qa | 82 | 27945 | 2024516 | 345483 | null |
 
 Usage window limit: `cost.by_phase` counts only usage in the last 64 MiB of `.harness/state/telemetry/spans.jsonl` (design ADR-006, about 160 active days at the 2026-11 rate of at most 0.4 MB/day); older usage is not counted.
+
+## Pinned (not tracked at the measured commit)
+
+Rule (reading B4/F-02 option b): a set file not tracked at the measured commit is counted from these recorded bytes; --check reuses these counts instead of reading the working tree.
+
+| path | bytes |
+|---|---|
+| `.harness/state/registry.json` | 38627 |
+| `.harness/state/slices/cli-args/manifest.json` | 3594 |
+| `.harness/state/slices/context-pack/manifest.json` | 24122 |
+| `.harness/state/slices/cost-metrics/manifest.json` | 6198 |
+| `.harness/state/slices/kit-hygiene/manifest.json` | 15547 |
+| `.harness/state/slices/mutation-testing/manifest.json` | 9797 |
+| `.harness/state/slices/platform-contract/manifest.json` | 5447 |
+| `.harness/state/slices/telemetry-emitters/manifest.json` | 32096 |
+| `.harness/state/slices/tracker-binding/manifest.json` | 5777 |
 
 ## Per-pair file lists
 
 ### context-pack x asdd-discovery-agent
 
-Before (58082 tokens):
+Before (58085 tokens):
 
 - `.harness/features/context-pack.features.json` 7319
 - `.harness/specs/context-pack/anti-patterns.md` 949
@@ -165,7 +190,7 @@ Before (58082 tokens):
 - `.harness/specs/context-pack/glossary.md` 1283
 - `.harness/specs/context-pack/intent.md` 909
 - `.harness/specs/context-pack/spec-validation-report.md` 5437
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/context-pack/manifest.json` 6031
 - `.harness/steering/README.md` 654
 - `.harness/steering/controls.md` 1429
@@ -208,12 +233,12 @@ After (46447 tokens):
 
 ### context-pack x asdd-lite-agent
 
-Before (55455 tokens):
+Before (55458 tokens):
 
 - `.harness/specs/context-pack/design.md` 11603
 - `.harness/specs/context-pack/intent.md` 909
 - `.harness/specs/context-pack/tasks.md` 9264
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/context-pack/manifest.json` 6031
 - `.harness/steering/asdd-lite.md` 1694
 - `.harness/steering/domain-layer.md` 1052
@@ -241,7 +266,7 @@ After (43820 tokens):
 
 ### context-pack x asdd-spec-agent
 
-Before (52712 tokens):
+Before (52715 tokens):
 
 - `.harness/specs/context-pack/anti-patterns.md` 949
 - `.harness/specs/context-pack/capability.md` 2764
@@ -249,7 +274,7 @@ Before (52712 tokens):
 - `.harness/specs/context-pack/intent.md` 909
 - `.harness/specs/context-pack/requirements.md` 6191
 - `.harness/specs/context-pack/spec-validation-report.md` 5437
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/context-pack/manifest.json` 6031
 - `.harness/steering/README.md` 654
 - `.harness/steering/controls.md` 1429
@@ -285,13 +310,13 @@ After (50812 tokens):
 
 ### context-pack x asdd-validation-agent
 
-Before (66649 tokens):
+Before (66652 tokens):
 
 - `.harness/specs/context-pack/anti-patterns.md` 949
 - `.harness/specs/context-pack/capability.md` 2764
 - `.harness/specs/context-pack/requirements.md` 6191
 - `.harness/specs/context-pack/spec-validation-report.md` 5437
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/context-pack/manifest.json` 6031
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -416,12 +441,12 @@ After (56900 tokens):
 
 ### context-pack x asdd-design-agent
 
-Before (74446 tokens):
+Before (74449 tokens):
 
 - `.harness/specs/context-pack/design.md` 11603
 - `.harness/specs/context-pack/requirements.md` 6191
 - `.harness/specs/context-pack/spec-validation-report.md` 5437
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/context-pack/manifest.json` 6031
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -542,13 +567,13 @@ After (67926 tokens):
 
 ### context-pack x asdd-implementation-agent
 
-Before (88528 tokens):
+Before (88531 tokens):
 
 - `.harness/features/context-pack.features.json` 7319
 - `.harness/specs/context-pack/design.md` 11603
 - `.harness/specs/context-pack/requirements.md` 6191
 - `.harness/specs/context-pack/tasks.md` 9264
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/context-pack/manifest.json` 6031
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -693,7 +718,7 @@ After (51343 tokens):
 
 ### context-pack x asdd-knowledge-agent
 
-Before (139540 tokens):
+Before (139543 tokens):
 
 - `.harness/specs/agents-spec/design.md` 1663
 - `.harness/specs/agents-use-scripts/design.md` 399
@@ -743,7 +768,7 @@ Before (139540 tokens):
 - `.harness/specs/tracker-binding/design.md` 598
 - `.harness/specs/ui-gate-decisions/design.md` 1047
 - `.harness/specs/ui-insights/design.md` 555
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/context-pack/manifest.json` 6031
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -791,10 +816,58 @@ Before (139540 tokens):
 - `docs/knowledge-base/steering-proposals/SP-017.md` 830
 - `docs/knowledge-base/steering-proposals/SP-018.md` 1936
 
-After (76802 tokens):
+After (145238 tokens):
 
 - `asdd context context-pack --budget 8000 (stdout)` 7754
+- `.harness/specs/agents-spec/design.md` 1663
+- `.harness/specs/agents-use-scripts/design.md` 399
+- `.harness/specs/asdd-p0/design.md` 252
+- `.harness/specs/asdd-p1/design.md` 369
+- `.harness/specs/asdd-p2/design.md` 338
+- `.harness/specs/asdd-p3/design.md` 353
+- `.harness/specs/asdd-p4/design.md` 418
+- `.harness/specs/asdd-roadmap/design.md` 68
+- `.harness/specs/asdd-ui/design.md` 843
+- `.harness/specs/context-pack-adoption/design.md` 9470
+- `.harness/specs/context-pack-stale-owner/design.md` 648
 - `.harness/specs/context-pack/design.md` 11603
+- `.harness/specs/cost-metrics/design.md` 813
+- `.harness/specs/docs-p5-wave1/design.md` 205
+- `.harness/specs/egm-shaping/design.md` 827
+- `.harness/specs/grounded-shaping/design.md` 851
+- `.harness/specs/intent-intake/design.md` 741
+- `.harness/specs/jev-gate-nest/design.md` 256
+- `.harness/specs/jev-module/design.md` 1670
+- `.harness/specs/kit-hygiene/design.md` 1853
+- `.harness/specs/kit-playbook/design.md` 106
+- `.harness/specs/knowledge-nest/design.md` 302
+- `.harness/specs/learn-eval-gate/design.md` 964
+- `.harness/specs/mcp-standalone/design.md` 423
+- `.harness/specs/microkernel-polish/design.md` 669
+- `.harness/specs/mutation-testing/design.md` 1411
+- `.harness/specs/po-readonly-gate/design.md` 176
+- `.harness/specs/review-quality/design.md` 827
+- `.harness/specs/rule-coverage/design.md` 830
+- `.harness/specs/security-review/design.md` 1393
+- `.harness/specs/sensor-fixes/design.md` 469
+- `.harness/specs/shaping-agent/design.md` 397
+- `.harness/specs/shaping-cloud-setup/design.md` 560
+- `.harness/specs/skill-eval-portable/design.md` 505
+- `.harness/specs/skill-eval/design.md` 1144
+- `.harness/specs/skills-spec/design.md` 1144
+- `.harness/specs/spec-drift-adoption/design.md` 808
+- `.harness/specs/spec-drift-apps/design.md` 912
+- `.harness/specs/spec-drift-demand/design.md` 786
+- `.harness/specs/spec-drift-depth/design.md` 1128
+- `.harness/specs/spec-drift-empty/design.md` 740
+- `.harness/specs/spec-drift-merge/design.md` 619
+- `.harness/specs/steering-conformance/design.md` 397
+- `.harness/specs/telemetry-emitters/design.md` 17343
+- `.harness/specs/telemetry-phase2/design.md` 489
+- `.harness/specs/tracker-binding/design.md` 598
+- `.harness/specs/ui-gate-decisions/design.md` 1047
+- `.harness/specs/ui-insights/design.md` 555
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/context-pack/manifest.json` 6031
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -842,14 +915,14 @@ After (76802 tokens):
 
 ### mutation-testing x asdd-discovery-agent
 
-Before (39603 tokens):
+Before (39606 tokens):
 
 - `.harness/features/mutation-testing.features.json` 1237
 - `.harness/specs/mutation-testing/capability.md` 498
 - `.harness/specs/mutation-testing/glossary.md` 143
 - `.harness/specs/mutation-testing/intent.md` 472
 - `.harness/specs/mutation-testing/spec-validation-report.md` 1413
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/mutation-testing/manifest.json` 2450
 - `.harness/steering/README.md` 654
 - `.harness/steering/controls.md` 1429
@@ -891,12 +964,12 @@ After (28204 tokens):
 
 ### mutation-testing x asdd-lite-agent
 
-Before (32093 tokens):
+Before (32096 tokens):
 
 - `.harness/specs/mutation-testing/design.md` 1411
 - `.harness/specs/mutation-testing/intent.md` 472
 - `.harness/specs/mutation-testing/tasks.md` 112
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/mutation-testing/manifest.json` 2450
 - `.harness/steering/asdd-lite.md` 1694
 - `.harness/steering/domain-layer.md` 1052
@@ -924,14 +997,14 @@ After (20694 tokens):
 
 ### mutation-testing x asdd-spec-agent
 
-Before (35382 tokens):
+Before (35385 tokens):
 
 - `.harness/specs/mutation-testing/capability.md` 498
 - `.harness/specs/mutation-testing/glossary.md` 143
 - `.harness/specs/mutation-testing/intent.md` 472
 - `.harness/specs/mutation-testing/requirements.md` 1258
 - `.harness/specs/mutation-testing/spec-validation-report.md` 1413
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/mutation-testing/manifest.json` 2450
 - `.harness/steering/README.md` 654
 - `.harness/steering/controls.md` 1429
@@ -966,12 +1039,12 @@ After (33718 tokens):
 
 ### mutation-testing x asdd-validation-agent
 
-Before (50896 tokens):
+Before (50899 tokens):
 
 - `.harness/specs/mutation-testing/capability.md` 498
 - `.harness/specs/mutation-testing/requirements.md` 1258
 - `.harness/specs/mutation-testing/spec-validation-report.md` 1413
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/mutation-testing/manifest.json` 2450
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -1095,12 +1168,12 @@ After (44773 tokens):
 
 ### mutation-testing x asdd-design-agent
 
-Before (51716 tokens):
+Before (51719 tokens):
 
 - `.harness/specs/mutation-testing/design.md` 1411
 - `.harness/specs/mutation-testing/requirements.md` 1258
 - `.harness/specs/mutation-testing/spec-validation-report.md` 1413
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/mutation-testing/manifest.json` 2450
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -1221,13 +1294,13 @@ After (37803 tokens):
 
 ### mutation-testing x asdd-implementation-agent
 
-Before (54588 tokens):
+Before (54591 tokens):
 
 - `.harness/features/mutation-testing.features.json` 1237
 - `.harness/specs/mutation-testing/design.md` 1411
 - `.harness/specs/mutation-testing/requirements.md` 1258
 - `.harness/specs/mutation-testing/tasks.md` 112
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/mutation-testing/manifest.json` 2450
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -1372,7 +1445,7 @@ After (36454 tokens):
 
 ### mutation-testing x asdd-knowledge-agent
 
-Before (133536 tokens):
+Before (133539 tokens):
 
 - `.harness/specs/agents-spec/design.md` 1663
 - `.harness/specs/agents-use-scripts/design.md` 399
@@ -1422,7 +1495,7 @@ Before (133536 tokens):
 - `.harness/specs/tracker-binding/design.md` 598
 - `.harness/specs/ui-gate-decisions/design.md` 1047
 - `.harness/specs/ui-insights/design.md` 555
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/mutation-testing/manifest.json` 2450
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -1469,10 +1542,58 @@ Before (133536 tokens):
 - `docs/knowledge-base/steering-proposals/SP-017.md` 830
 - `docs/knowledge-base/steering-proposals/SP-018.md` 1936
 
-After (60842 tokens):
+After (139470 tokens):
 
 - `asdd context mutation-testing --budget 8000 (stdout)` 7990
+- `.harness/specs/agents-spec/design.md` 1663
+- `.harness/specs/agents-use-scripts/design.md` 399
+- `.harness/specs/asdd-p0/design.md` 252
+- `.harness/specs/asdd-p1/design.md` 369
+- `.harness/specs/asdd-p2/design.md` 338
+- `.harness/specs/asdd-p3/design.md` 353
+- `.harness/specs/asdd-p4/design.md` 418
+- `.harness/specs/asdd-roadmap/design.md` 68
+- `.harness/specs/asdd-ui/design.md` 843
+- `.harness/specs/context-pack-adoption/design.md` 9470
+- `.harness/specs/context-pack-stale-owner/design.md` 648
+- `.harness/specs/context-pack/design.md` 11603
+- `.harness/specs/cost-metrics/design.md` 813
+- `.harness/specs/docs-p5-wave1/design.md` 205
+- `.harness/specs/egm-shaping/design.md` 827
+- `.harness/specs/grounded-shaping/design.md` 851
+- `.harness/specs/intent-intake/design.md` 741
+- `.harness/specs/jev-gate-nest/design.md` 256
+- `.harness/specs/jev-module/design.md` 1670
+- `.harness/specs/kit-hygiene/design.md` 1853
+- `.harness/specs/kit-playbook/design.md` 106
+- `.harness/specs/knowledge-nest/design.md` 302
+- `.harness/specs/learn-eval-gate/design.md` 964
+- `.harness/specs/mcp-standalone/design.md` 423
+- `.harness/specs/microkernel-polish/design.md` 669
 - `.harness/specs/mutation-testing/design.md` 1411
+- `.harness/specs/po-readonly-gate/design.md` 176
+- `.harness/specs/review-quality/design.md` 827
+- `.harness/specs/rule-coverage/design.md` 830
+- `.harness/specs/security-review/design.md` 1393
+- `.harness/specs/sensor-fixes/design.md` 469
+- `.harness/specs/shaping-agent/design.md` 397
+- `.harness/specs/shaping-cloud-setup/design.md` 560
+- `.harness/specs/skill-eval-portable/design.md` 505
+- `.harness/specs/skill-eval/design.md` 1144
+- `.harness/specs/skills-spec/design.md` 1144
+- `.harness/specs/spec-drift-adoption/design.md` 808
+- `.harness/specs/spec-drift-apps/design.md` 912
+- `.harness/specs/spec-drift-demand/design.md` 786
+- `.harness/specs/spec-drift-depth/design.md` 1128
+- `.harness/specs/spec-drift-empty/design.md` 740
+- `.harness/specs/spec-drift-merge/design.md` 619
+- `.harness/specs/steering-conformance/design.md` 397
+- `.harness/specs/telemetry-emitters/design.md` 17343
+- `.harness/specs/telemetry-phase2/design.md` 489
+- `.harness/specs/tracker-binding/design.md` 598
+- `.harness/specs/ui-gate-decisions/design.md` 1047
+- `.harness/specs/ui-insights/design.md` 555
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/mutation-testing/manifest.json` 2450
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -1519,12 +1640,12 @@ After (60842 tokens):
 
 ### cli-args x asdd-discovery-agent
 
-Before (36678 tokens):
+Before (36681 tokens):
 
 - `.harness/features/cli-args.features.json` 1838
 - `.harness/specs/cli-args/capability.md` 92
 - `.harness/specs/cli-args/intent.md` 459
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/cli-args/manifest.json` 899
 - `.harness/steering/README.md` 654
 - `.harness/steering/controls.md` 1429
@@ -1564,12 +1685,12 @@ After (25243 tokens):
 
 ### cli-args x asdd-lite-agent
 
-Before (29629 tokens):
+Before (29632 tokens):
 
 - `.harness/specs/cli-args/intent.md` 459
 - `.harness/specs/cli-args/spec.md` 460
 - `.harness/specs/cli-args/tasks.md` 163
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/cli-args/manifest.json` 899
 - `.harness/steering/asdd-lite.md` 1694
 - `.harness/steering/domain-layer.md` 1052
@@ -1597,12 +1718,12 @@ After (18194 tokens):
 
 ### cli-args x asdd-spec-agent
 
-Before (31064 tokens):
+Before (31067 tokens):
 
 - `.harness/specs/cli-args/capability.md` 92
 - `.harness/specs/cli-args/intent.md` 459
 - `.harness/specs/cli-args/requirements.md` 466
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/cli-args/manifest.json` 899
 - `.harness/steering/README.md` 654
 - `.harness/steering/controls.md` 1429
@@ -1635,11 +1756,11 @@ After (29364 tokens):
 
 ### cli-args x asdd-validation-agent
 
-Before (46734 tokens):
+Before (46737 tokens):
 
 - `.harness/specs/cli-args/capability.md` 92
 - `.harness/specs/cli-args/requirements.md` 466
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/cli-args/manifest.json` 899
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -1762,10 +1883,10 @@ Missing mandatory files (not counted on either side):
 
 ### cli-args x asdd-design-agent
 
-Before (46549 tokens):
+Before (46552 tokens):
 
 - `.harness/specs/cli-args/requirements.md` 466
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/cli-args/manifest.json` 899
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -1890,12 +2011,12 @@ Missing mandatory files (not counted on either side):
 
 ### cli-args x asdd-implementation-agent
 
-Before (51486 tokens):
+Before (51489 tokens):
 
 - `.harness/features/cli-args.features.json` 1838
 - `.harness/specs/cli-args/requirements.md` 466
 - `.harness/specs/cli-args/tasks.md` 163
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/cli-args/manifest.json` 899
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -2045,7 +2166,7 @@ Missing mandatory files (not counted on either side):
 
 ### cli-args x asdd-knowledge-agent
 
-Before (131985 tokens):
+Before (131988 tokens):
 
 - `.harness/specs/agents-spec/design.md` 1663
 - `.harness/specs/agents-use-scripts/design.md` 399
@@ -2095,7 +2216,7 @@ Before (131985 tokens):
 - `.harness/specs/tracker-binding/design.md` 598
 - `.harness/specs/ui-gate-decisions/design.md` 1047
 - `.harness/specs/ui-insights/design.md` 555
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/cli-args/manifest.json` 899
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -2142,9 +2263,58 @@ Before (131985 tokens):
 - `docs/knowledge-base/steering-proposals/SP-017.md` 830
 - `docs/knowledge-base/steering-proposals/SP-018.md` 1936
 
-After (57844 tokens):
+After (137883 tokens):
 
 - `asdd context cli-args --budget 8000 (stdout)` 7954
+- `.harness/specs/agents-spec/design.md` 1663
+- `.harness/specs/agents-use-scripts/design.md` 399
+- `.harness/specs/asdd-p0/design.md` 252
+- `.harness/specs/asdd-p1/design.md` 369
+- `.harness/specs/asdd-p2/design.md` 338
+- `.harness/specs/asdd-p3/design.md` 353
+- `.harness/specs/asdd-p4/design.md` 418
+- `.harness/specs/asdd-roadmap/design.md` 68
+- `.harness/specs/asdd-ui/design.md` 843
+- `.harness/specs/context-pack-adoption/design.md` 9470
+- `.harness/specs/context-pack-stale-owner/design.md` 648
+- `.harness/specs/context-pack/design.md` 11603
+- `.harness/specs/cost-metrics/design.md` 813
+- `.harness/specs/docs-p5-wave1/design.md` 205
+- `.harness/specs/egm-shaping/design.md` 827
+- `.harness/specs/grounded-shaping/design.md` 851
+- `.harness/specs/intent-intake/design.md` 741
+- `.harness/specs/jev-gate-nest/design.md` 256
+- `.harness/specs/jev-module/design.md` 1670
+- `.harness/specs/kit-hygiene/design.md` 1853
+- `.harness/specs/kit-playbook/design.md` 106
+- `.harness/specs/knowledge-nest/design.md` 302
+- `.harness/specs/learn-eval-gate/design.md` 964
+- `.harness/specs/mcp-standalone/design.md` 423
+- `.harness/specs/microkernel-polish/design.md` 669
+- `.harness/specs/mutation-testing/design.md` 1411
+- `.harness/specs/po-readonly-gate/design.md` 176
+- `.harness/specs/review-quality/design.md` 827
+- `.harness/specs/rule-coverage/design.md` 830
+- `.harness/specs/security-review/design.md` 1393
+- `.harness/specs/sensor-fixes/design.md` 469
+- `.harness/specs/shaping-agent/design.md` 397
+- `.harness/specs/shaping-cloud-setup/design.md` 560
+- `.harness/specs/skill-eval-portable/design.md` 505
+- `.harness/specs/skill-eval/design.md` 1144
+- `.harness/specs/skills-spec/design.md` 1144
+- `.harness/specs/spec-drift-adoption/design.md` 808
+- `.harness/specs/spec-drift-apps/design.md` 912
+- `.harness/specs/spec-drift-demand/design.md` 786
+- `.harness/specs/spec-drift-depth/design.md` 1128
+- `.harness/specs/spec-drift-empty/design.md` 740
+- `.harness/specs/spec-drift-merge/design.md` 619
+- `.harness/specs/steering-conformance/design.md` 397
+- `.harness/specs/telemetry-emitters/design.md` 17343
+- `.harness/specs/telemetry-phase2/design.md` 489
+- `.harness/specs/tracker-binding/design.md` 598
+- `.harness/specs/ui-gate-decisions/design.md` 1047
+- `.harness/specs/ui-insights/design.md` 555
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/cli-args/manifest.json` 899
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -2191,7 +2361,7 @@ After (57844 tokens):
 
 ### telemetry-emitters x asdd-discovery-agent
 
-Before (71655 tokens):
+Before (71658 tokens):
 
 - `.harness/features/telemetry-emitters.features.json` 7256
 - `.harness/specs/telemetry-emitters/anti-patterns.md` 1725
@@ -2199,7 +2369,7 @@ Before (71655 tokens):
 - `.harness/specs/telemetry-emitters/glossary.md` 2053
 - `.harness/specs/telemetry-emitters/intent.md` 991
 - `.harness/specs/telemetry-emitters/spec-validation-report.md` 10902
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/telemetry-emitters/manifest.json` 8024
 - `.harness/steering/README.md` 654
 - `.harness/steering/controls.md` 1429
@@ -2242,12 +2412,12 @@ After (59830 tokens):
 
 ### telemetry-emitters x asdd-lite-agent
 
-Before (65877 tokens):
+Before (65880 tokens):
 
 - `.harness/specs/telemetry-emitters/design.md` 17343
 - `.harness/specs/telemetry-emitters/intent.md` 991
 - `.harness/specs/telemetry-emitters/tasks.md` 11871
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/telemetry-emitters/manifest.json` 8024
 - `.harness/steering/asdd-lite.md` 1694
 - `.harness/steering/domain-layer.md` 1052
@@ -2275,7 +2445,7 @@ After (54052 tokens):
 
 ### telemetry-emitters x asdd-spec-agent
 
-Before (74506 tokens):
+Before (74509 tokens):
 
 - `.harness/specs/telemetry-emitters/anti-patterns.md` 1725
 - `.harness/specs/telemetry-emitters/capability.md` 7314
@@ -2283,7 +2453,7 @@ Before (74506 tokens):
 - `.harness/specs/telemetry-emitters/intent.md` 991
 - `.harness/specs/telemetry-emitters/requirements.md` 14349
 - `.harness/specs/telemetry-emitters/spec-validation-report.md` 10902
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/telemetry-emitters/manifest.json` 8024
 - `.harness/steering/README.md` 654
 - `.harness/steering/controls.md` 1429
@@ -2319,13 +2489,13 @@ After (72416 tokens):
 
 ### telemetry-emitters x asdd-validation-agent
 
-Before (87591 tokens):
+Before (87594 tokens):
 
 - `.harness/specs/telemetry-emitters/anti-patterns.md` 1725
 - `.harness/specs/telemetry-emitters/capability.md` 7314
 - `.harness/specs/telemetry-emitters/requirements.md` 14349
 - `.harness/specs/telemetry-emitters/spec-validation-report.md` 10902
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/telemetry-emitters/manifest.json` 8024
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -2450,12 +2620,12 @@ After (75653 tokens):
 
 ### telemetry-emitters x asdd-design-agent
 
-Before (95802 tokens):
+Before (95805 tokens):
 
 - `.harness/specs/telemetry-emitters/design.md` 17343
 - `.harness/specs/telemetry-emitters/requirements.md` 14349
 - `.harness/specs/telemetry-emitters/spec-validation-report.md` 10902
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/telemetry-emitters/manifest.json` 8024
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -2576,13 +2746,13 @@ After (84178 tokens):
 
 ### telemetry-emitters x asdd-implementation-agent
 
-Before (106963 tokens):
+Before (106966 tokens):
 
 - `.harness/features/telemetry-emitters.features.json` 7256
 - `.harness/specs/telemetry-emitters/design.md` 17343
 - `.harness/specs/telemetry-emitters/requirements.md` 14349
 - `.harness/specs/telemetry-emitters/tasks.md` 11871
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/telemetry-emitters/manifest.json` 8024
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -2727,7 +2897,7 @@ After (65051 tokens):
 
 ### telemetry-emitters x asdd-knowledge-agent
 
-Before (139110 tokens):
+Before (139113 tokens):
 
 - `.harness/specs/agents-spec/design.md` 1663
 - `.harness/specs/agents-use-scripts/design.md` 399
@@ -2777,7 +2947,7 @@ Before (139110 tokens):
 - `.harness/specs/tracker-binding/design.md` 598
 - `.harness/specs/ui-gate-decisions/design.md` 1047
 - `.harness/specs/ui-insights/design.md` 555
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/telemetry-emitters/manifest.json` 8024
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -2824,10 +2994,58 @@ Before (139110 tokens):
 - `docs/knowledge-base/steering-proposals/SP-017.md` 830
 - `docs/knowledge-base/steering-proposals/SP-018.md` 1936
 
-After (81922 tokens):
+After (144618 tokens):
 
 - `asdd context telemetry-emitters --budget 8000 (stdout)` 7564
+- `.harness/specs/agents-spec/design.md` 1663
+- `.harness/specs/agents-use-scripts/design.md` 399
+- `.harness/specs/asdd-p0/design.md` 252
+- `.harness/specs/asdd-p1/design.md` 369
+- `.harness/specs/asdd-p2/design.md` 338
+- `.harness/specs/asdd-p3/design.md` 353
+- `.harness/specs/asdd-p4/design.md` 418
+- `.harness/specs/asdd-roadmap/design.md` 68
+- `.harness/specs/asdd-ui/design.md` 843
+- `.harness/specs/context-pack-adoption/design.md` 9470
+- `.harness/specs/context-pack-stale-owner/design.md` 648
+- `.harness/specs/context-pack/design.md` 11603
+- `.harness/specs/cost-metrics/design.md` 813
+- `.harness/specs/docs-p5-wave1/design.md` 205
+- `.harness/specs/egm-shaping/design.md` 827
+- `.harness/specs/grounded-shaping/design.md` 851
+- `.harness/specs/intent-intake/design.md` 741
+- `.harness/specs/jev-gate-nest/design.md` 256
+- `.harness/specs/jev-module/design.md` 1670
+- `.harness/specs/kit-hygiene/design.md` 1853
+- `.harness/specs/kit-playbook/design.md` 106
+- `.harness/specs/knowledge-nest/design.md` 302
+- `.harness/specs/learn-eval-gate/design.md` 964
+- `.harness/specs/mcp-standalone/design.md` 423
+- `.harness/specs/microkernel-polish/design.md` 669
+- `.harness/specs/mutation-testing/design.md` 1411
+- `.harness/specs/po-readonly-gate/design.md` 176
+- `.harness/specs/review-quality/design.md` 827
+- `.harness/specs/rule-coverage/design.md` 830
+- `.harness/specs/security-review/design.md` 1393
+- `.harness/specs/sensor-fixes/design.md` 469
+- `.harness/specs/shaping-agent/design.md` 397
+- `.harness/specs/shaping-cloud-setup/design.md` 560
+- `.harness/specs/skill-eval-portable/design.md` 505
+- `.harness/specs/skill-eval/design.md` 1144
+- `.harness/specs/skills-spec/design.md` 1144
+- `.harness/specs/spec-drift-adoption/design.md` 808
+- `.harness/specs/spec-drift-apps/design.md` 912
+- `.harness/specs/spec-drift-demand/design.md` 786
+- `.harness/specs/spec-drift-depth/design.md` 1128
+- `.harness/specs/spec-drift-empty/design.md` 740
+- `.harness/specs/spec-drift-merge/design.md` 619
+- `.harness/specs/steering-conformance/design.md` 397
 - `.harness/specs/telemetry-emitters/design.md` 17343
+- `.harness/specs/telemetry-phase2/design.md` 489
+- `.harness/specs/tracker-binding/design.md` 598
+- `.harness/specs/ui-gate-decisions/design.md` 1047
+- `.harness/specs/ui-insights/design.md` 555
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/telemetry-emitters/manifest.json` 8024
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -2874,11 +3092,11 @@ After (81922 tokens):
 
 ### platform-contract x asdd-discovery-agent
 
-Before (36545 tokens):
+Before (36548 tokens):
 
 - `.harness/features/platform-contract.features.json` 1369
 - `.harness/specs/platform-contract/intent.md` 424
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/platform-contract/manifest.json` 1362
 - `.harness/steering/README.md` 654
 - `.harness/steering/controls.md` 1429
@@ -2917,11 +3135,11 @@ After (17735 tokens):
 
 ### platform-contract x asdd-lite-agent
 
-Before (29766 tokens):
+Before (29769 tokens):
 
 - `.harness/specs/platform-contract/intent.md` 424
 - `.harness/specs/platform-contract/tasks.md` 332
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/platform-contract/manifest.json` 1362
 - `.harness/steering/asdd-lite.md` 1694
 - `.harness/steering/domain-layer.md` 1052
@@ -2948,10 +3166,10 @@ After (10956 tokens):
 
 ### platform-contract x asdd-spec-agent
 
-Before (30934 tokens):
+Before (30937 tokens):
 
 - `.harness/specs/platform-contract/intent.md` 424
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/platform-contract/manifest.json` 1362
 - `.harness/steering/README.md` 654
 - `.harness/steering/controls.md` 1429
@@ -2986,9 +3204,9 @@ Missing mandatory files (not counted on either side):
 
 ### platform-contract x asdd-validation-agent
 
-Before (46639 tokens):
+Before (46642 tokens):
 
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/platform-contract/manifest.json` 1362
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -3112,9 +3330,9 @@ Missing mandatory files (not counted on either side):
 
 ### platform-contract x asdd-design-agent
 
-Before (46546 tokens):
+Before (46549 tokens):
 
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/platform-contract/manifest.json` 1362
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -3238,11 +3456,11 @@ Missing mandatory files (not counted on either side):
 
 ### platform-contract x asdd-implementation-agent
 
-Before (51183 tokens):
+Before (51186 tokens):
 
 - `.harness/features/platform-contract.features.json` 1369
 - `.harness/specs/platform-contract/tasks.md` 332
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/platform-contract/manifest.json` 1362
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -3390,7 +3608,7 @@ Missing mandatory files (not counted on either side):
 
 ### platform-contract x asdd-knowledge-agent
 
-Before (132448 tokens):
+Before (132451 tokens):
 
 - `.harness/specs/agents-spec/design.md` 1663
 - `.harness/specs/agents-use-scripts/design.md` 399
@@ -3440,7 +3658,7 @@ Before (132448 tokens):
 - `.harness/specs/tracker-binding/design.md` 598
 - `.harness/specs/ui-gate-decisions/design.md` 1047
 - `.harness/specs/ui-insights/design.md` 555
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/platform-contract/manifest.json` 1362
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -3487,9 +3705,58 @@ Before (132448 tokens):
 - `docs/knowledge-base/steering-proposals/SP-017.md` 830
 - `docs/knowledge-base/steering-proposals/SP-018.md` 1936
 
-After (50932 tokens):
+After (130971 tokens):
 
 - `asdd context platform-contract --budget 8000 (stdout)` 579
+- `.harness/specs/agents-spec/design.md` 1663
+- `.harness/specs/agents-use-scripts/design.md` 399
+- `.harness/specs/asdd-p0/design.md` 252
+- `.harness/specs/asdd-p1/design.md` 369
+- `.harness/specs/asdd-p2/design.md` 338
+- `.harness/specs/asdd-p3/design.md` 353
+- `.harness/specs/asdd-p4/design.md` 418
+- `.harness/specs/asdd-roadmap/design.md` 68
+- `.harness/specs/asdd-ui/design.md` 843
+- `.harness/specs/context-pack-adoption/design.md` 9470
+- `.harness/specs/context-pack-stale-owner/design.md` 648
+- `.harness/specs/context-pack/design.md` 11603
+- `.harness/specs/cost-metrics/design.md` 813
+- `.harness/specs/docs-p5-wave1/design.md` 205
+- `.harness/specs/egm-shaping/design.md` 827
+- `.harness/specs/grounded-shaping/design.md` 851
+- `.harness/specs/intent-intake/design.md` 741
+- `.harness/specs/jev-gate-nest/design.md` 256
+- `.harness/specs/jev-module/design.md` 1670
+- `.harness/specs/kit-hygiene/design.md` 1853
+- `.harness/specs/kit-playbook/design.md` 106
+- `.harness/specs/knowledge-nest/design.md` 302
+- `.harness/specs/learn-eval-gate/design.md` 964
+- `.harness/specs/mcp-standalone/design.md` 423
+- `.harness/specs/microkernel-polish/design.md` 669
+- `.harness/specs/mutation-testing/design.md` 1411
+- `.harness/specs/po-readonly-gate/design.md` 176
+- `.harness/specs/review-quality/design.md` 827
+- `.harness/specs/rule-coverage/design.md` 830
+- `.harness/specs/security-review/design.md` 1393
+- `.harness/specs/sensor-fixes/design.md` 469
+- `.harness/specs/shaping-agent/design.md` 397
+- `.harness/specs/shaping-cloud-setup/design.md` 560
+- `.harness/specs/skill-eval-portable/design.md` 505
+- `.harness/specs/skill-eval/design.md` 1144
+- `.harness/specs/skills-spec/design.md` 1144
+- `.harness/specs/spec-drift-adoption/design.md` 808
+- `.harness/specs/spec-drift-apps/design.md` 912
+- `.harness/specs/spec-drift-demand/design.md` 786
+- `.harness/specs/spec-drift-depth/design.md` 1128
+- `.harness/specs/spec-drift-empty/design.md` 740
+- `.harness/specs/spec-drift-merge/design.md` 619
+- `.harness/specs/steering-conformance/design.md` 397
+- `.harness/specs/telemetry-emitters/design.md` 17343
+- `.harness/specs/telemetry-phase2/design.md` 489
+- `.harness/specs/tracker-binding/design.md` 598
+- `.harness/specs/ui-gate-decisions/design.md` 1047
+- `.harness/specs/ui-insights/design.md` 555
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/platform-contract/manifest.json` 1362
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -3536,13 +3803,13 @@ After (50932 tokens):
 
 ### kit-hygiene x asdd-discovery-agent
 
-Before (43290 tokens):
+Before (43293 tokens):
 
 - `.harness/features/kit-hygiene.features.json` 2742
 - `.harness/specs/kit-hygiene/capability.md` 1720
 - `.harness/specs/kit-hygiene/intent.md` 906
 - `.harness/specs/kit-hygiene/spec-validation-report.md` 645
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/kit-hygiene/manifest.json` 3887
 - `.harness/steering/README.md` 654
 - `.harness/steering/controls.md` 1429
@@ -3583,12 +3850,12 @@ After (31867 tokens):
 
 ### kit-hygiene x asdd-lite-agent
 
-Before (36007 tokens):
+Before (36010 tokens):
 
 - `.harness/specs/kit-hygiene/design.md` 1853
 - `.harness/specs/kit-hygiene/intent.md` 906
 - `.harness/specs/kit-hygiene/tasks.md` 1713
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/kit-hygiene/manifest.json` 3887
 - `.harness/steering/asdd-lite.md` 1694
 - `.harness/steering/domain-layer.md` 1052
@@ -3616,13 +3883,13 @@ After (24584 tokens):
 
 ### kit-hygiene x asdd-spec-agent
 
-Before (38098 tokens):
+Before (38101 tokens):
 
 - `.harness/specs/kit-hygiene/capability.md` 1720
 - `.harness/specs/kit-hygiene/intent.md` 906
 - `.harness/specs/kit-hygiene/requirements.md` 1792
 - `.harness/specs/kit-hygiene/spec-validation-report.md` 645
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/kit-hygiene/manifest.json` 3887
 - `.harness/steering/README.md` 654
 - `.harness/steering/controls.md` 1429
@@ -3656,12 +3923,12 @@ After (36410 tokens):
 
 ### kit-hygiene x asdd-validation-agent
 
-Before (53321 tokens):
+Before (53324 tokens):
 
 - `.harness/specs/kit-hygiene/capability.md` 1720
 - `.harness/specs/kit-hygiene/requirements.md` 1792
 - `.harness/specs/kit-hygiene/spec-validation-report.md` 645
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/kit-hygiene/manifest.json` 3887
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -3783,12 +4050,12 @@ After (45594 tokens):
 
 ### kit-hygiene x asdd-design-agent
 
-Before (53361 tokens):
+Before (53364 tokens):
 
 - `.harness/specs/kit-hygiene/design.md` 1853
 - `.harness/specs/kit-hygiene/requirements.md` 1792
 - `.harness/specs/kit-hygiene/spec-validation-report.md` 645
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/kit-hygiene/manifest.json` 3887
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -3909,13 +4176,13 @@ After (41861 tokens):
 
 ### kit-hygiene x asdd-implementation-agent
 
-Before (60107 tokens):
+Before (60110 tokens):
 
 - `.harness/features/kit-hygiene.features.json` 2742
 - `.harness/specs/kit-hygiene/design.md` 1853
 - `.harness/specs/kit-hygiene/requirements.md` 1792
 - `.harness/specs/kit-hygiene/tasks.md` 1713
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/kit-hygiene/manifest.json` 3887
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -4060,7 +4327,7 @@ After (37406 tokens):
 
 ### kit-hygiene x asdd-knowledge-agent
 
-Before (134973 tokens):
+Before (134976 tokens):
 
 - `.harness/specs/agents-spec/design.md` 1663
 - `.harness/specs/agents-use-scripts/design.md` 399
@@ -4110,7 +4377,7 @@ Before (134973 tokens):
 - `.harness/specs/tracker-binding/design.md` 598
 - `.harness/specs/ui-gate-decisions/design.md` 1047
 - `.harness/specs/ui-insights/design.md` 555
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/kit-hygiene/manifest.json` 3887
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -4157,10 +4424,58 @@ Before (134973 tokens):
 - `docs/knowledge-base/steering-proposals/SP-017.md` 830
 - `docs/knowledge-base/steering-proposals/SP-018.md` 1936
 
-After (62697 tokens):
+After (140883 tokens):
 
 - `asdd context kit-hygiene --budget 8000 (stdout)` 7966
+- `.harness/specs/agents-spec/design.md` 1663
+- `.harness/specs/agents-use-scripts/design.md` 399
+- `.harness/specs/asdd-p0/design.md` 252
+- `.harness/specs/asdd-p1/design.md` 369
+- `.harness/specs/asdd-p2/design.md` 338
+- `.harness/specs/asdd-p3/design.md` 353
+- `.harness/specs/asdd-p4/design.md` 418
+- `.harness/specs/asdd-roadmap/design.md` 68
+- `.harness/specs/asdd-ui/design.md` 843
+- `.harness/specs/context-pack-adoption/design.md` 9470
+- `.harness/specs/context-pack-stale-owner/design.md` 648
+- `.harness/specs/context-pack/design.md` 11603
+- `.harness/specs/cost-metrics/design.md` 813
+- `.harness/specs/docs-p5-wave1/design.md` 205
+- `.harness/specs/egm-shaping/design.md` 827
+- `.harness/specs/grounded-shaping/design.md` 851
+- `.harness/specs/intent-intake/design.md` 741
+- `.harness/specs/jev-gate-nest/design.md` 256
+- `.harness/specs/jev-module/design.md` 1670
 - `.harness/specs/kit-hygiene/design.md` 1853
+- `.harness/specs/kit-playbook/design.md` 106
+- `.harness/specs/knowledge-nest/design.md` 302
+- `.harness/specs/learn-eval-gate/design.md` 964
+- `.harness/specs/mcp-standalone/design.md` 423
+- `.harness/specs/microkernel-polish/design.md` 669
+- `.harness/specs/mutation-testing/design.md` 1411
+- `.harness/specs/po-readonly-gate/design.md` 176
+- `.harness/specs/review-quality/design.md` 827
+- `.harness/specs/rule-coverage/design.md` 830
+- `.harness/specs/security-review/design.md` 1393
+- `.harness/specs/sensor-fixes/design.md` 469
+- `.harness/specs/shaping-agent/design.md` 397
+- `.harness/specs/shaping-cloud-setup/design.md` 560
+- `.harness/specs/skill-eval-portable/design.md` 505
+- `.harness/specs/skill-eval/design.md` 1144
+- `.harness/specs/skills-spec/design.md` 1144
+- `.harness/specs/spec-drift-adoption/design.md` 808
+- `.harness/specs/spec-drift-apps/design.md` 912
+- `.harness/specs/spec-drift-demand/design.md` 786
+- `.harness/specs/spec-drift-depth/design.md` 1128
+- `.harness/specs/spec-drift-empty/design.md` 740
+- `.harness/specs/spec-drift-merge/design.md` 619
+- `.harness/specs/steering-conformance/design.md` 397
+- `.harness/specs/telemetry-emitters/design.md` 17343
+- `.harness/specs/telemetry-phase2/design.md` 489
+- `.harness/specs/tracker-binding/design.md` 598
+- `.harness/specs/ui-gate-decisions/design.md` 1047
+- `.harness/specs/ui-insights/design.md` 555
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/kit-hygiene/manifest.json` 3887
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -4207,11 +4522,11 @@ After (62697 tokens):
 
 ### cost-metrics x asdd-discovery-agent
 
-Before (36274 tokens):
+Before (36277 tokens):
 
 - `.harness/features/cost-metrics.features.json` 1111
 - `.harness/specs/cost-metrics/capability.md` 223
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/cost-metrics/manifest.json` 1550
 - `.harness/steering/README.md` 654
 - `.harness/steering/controls.md` 1429
@@ -4254,12 +4569,12 @@ Missing mandatory files (not counted on either side):
 
 ### cost-metrics x asdd-lite-agent
 
-Before (30638 tokens):
+Before (30641 tokens):
 
 - `.harness/specs/cost-metrics/design.md` 813
 - `.harness/specs/cost-metrics/spec.md` 419
 - `.harness/specs/cost-metrics/tasks.md` 208
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/cost-metrics/manifest.json` 1550
 - `.harness/steering/asdd-lite.md` 1694
 - `.harness/steering/domain-layer.md` 1052
@@ -4291,11 +4606,11 @@ Missing mandatory files (not counted on either side):
 
 ### cost-metrics x asdd-spec-agent
 
-Before (31049 tokens):
+Before (31052 tokens):
 
 - `.harness/specs/cost-metrics/capability.md` 223
 - `.harness/specs/cost-metrics/requirements.md` 128
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/cost-metrics/manifest.json` 1550
 - `.harness/steering/README.md` 654
 - `.harness/steering/controls.md` 1429
@@ -4331,11 +4646,11 @@ Missing mandatory files (not counted on either side):
 
 ### cost-metrics x asdd-validation-agent
 
-Before (47178 tokens):
+Before (47181 tokens):
 
 - `.harness/specs/cost-metrics/capability.md` 223
 - `.harness/specs/cost-metrics/requirements.md` 128
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/cost-metrics/manifest.json` 1550
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -4458,11 +4773,11 @@ Missing mandatory files (not counted on either side):
 
 ### cost-metrics x asdd-design-agent
 
-Before (47675 tokens):
+Before (47678 tokens):
 
 - `.harness/specs/cost-metrics/design.md` 813
 - `.harness/specs/cost-metrics/requirements.md` 128
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/cost-metrics/manifest.json` 1550
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -4586,13 +4901,13 @@ After (35992 tokens):
 
 ### cost-metrics x asdd-implementation-agent
 
-Before (51930 tokens):
+Before (51933 tokens):
 
 - `.harness/features/cost-metrics.features.json` 1111
 - `.harness/specs/cost-metrics/design.md` 813
 - `.harness/specs/cost-metrics/requirements.md` 128
 - `.harness/specs/cost-metrics/tasks.md` 208
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/cost-metrics/manifest.json` 1550
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -4735,7 +5050,7 @@ After (34673 tokens):
 
 ### cost-metrics x asdd-knowledge-agent
 
-Before (132636 tokens):
+Before (132639 tokens):
 
 - `.harness/specs/agents-spec/design.md` 1663
 - `.harness/specs/agents-use-scripts/design.md` 399
@@ -4785,7 +5100,7 @@ Before (132636 tokens):
 - `.harness/specs/tracker-binding/design.md` 598
 - `.harness/specs/ui-gate-decisions/design.md` 1047
 - `.harness/specs/ui-insights/design.md` 555
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/cost-metrics/manifest.json` 1550
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -4832,10 +5147,58 @@ Before (132636 tokens):
 - `docs/knowledge-base/steering-proposals/SP-017.md` 830
 - `docs/knowledge-base/steering-proposals/SP-018.md` 1936
 
-After (59291 tokens):
+After (138517 tokens):
 
 - `asdd context cost-metrics --budget 8000 (stdout)` 7937
+- `.harness/specs/agents-spec/design.md` 1663
+- `.harness/specs/agents-use-scripts/design.md` 399
+- `.harness/specs/asdd-p0/design.md` 252
+- `.harness/specs/asdd-p1/design.md` 369
+- `.harness/specs/asdd-p2/design.md` 338
+- `.harness/specs/asdd-p3/design.md` 353
+- `.harness/specs/asdd-p4/design.md` 418
+- `.harness/specs/asdd-roadmap/design.md` 68
+- `.harness/specs/asdd-ui/design.md` 843
+- `.harness/specs/context-pack-adoption/design.md` 9470
+- `.harness/specs/context-pack-stale-owner/design.md` 648
+- `.harness/specs/context-pack/design.md` 11603
 - `.harness/specs/cost-metrics/design.md` 813
+- `.harness/specs/docs-p5-wave1/design.md` 205
+- `.harness/specs/egm-shaping/design.md` 827
+- `.harness/specs/grounded-shaping/design.md` 851
+- `.harness/specs/intent-intake/design.md` 741
+- `.harness/specs/jev-gate-nest/design.md` 256
+- `.harness/specs/jev-module/design.md` 1670
+- `.harness/specs/kit-hygiene/design.md` 1853
+- `.harness/specs/kit-playbook/design.md` 106
+- `.harness/specs/knowledge-nest/design.md` 302
+- `.harness/specs/learn-eval-gate/design.md` 964
+- `.harness/specs/mcp-standalone/design.md` 423
+- `.harness/specs/microkernel-polish/design.md` 669
+- `.harness/specs/mutation-testing/design.md` 1411
+- `.harness/specs/po-readonly-gate/design.md` 176
+- `.harness/specs/review-quality/design.md` 827
+- `.harness/specs/rule-coverage/design.md` 830
+- `.harness/specs/security-review/design.md` 1393
+- `.harness/specs/sensor-fixes/design.md` 469
+- `.harness/specs/shaping-agent/design.md` 397
+- `.harness/specs/shaping-cloud-setup/design.md` 560
+- `.harness/specs/skill-eval-portable/design.md` 505
+- `.harness/specs/skill-eval/design.md` 1144
+- `.harness/specs/skills-spec/design.md` 1144
+- `.harness/specs/spec-drift-adoption/design.md` 808
+- `.harness/specs/spec-drift-apps/design.md` 912
+- `.harness/specs/spec-drift-demand/design.md` 786
+- `.harness/specs/spec-drift-depth/design.md` 1128
+- `.harness/specs/spec-drift-empty/design.md` 740
+- `.harness/specs/spec-drift-merge/design.md` 619
+- `.harness/specs/steering-conformance/design.md` 397
+- `.harness/specs/telemetry-emitters/design.md` 17343
+- `.harness/specs/telemetry-phase2/design.md` 489
+- `.harness/specs/tracker-binding/design.md` 598
+- `.harness/specs/ui-gate-decisions/design.md` 1047
+- `.harness/specs/ui-insights/design.md` 555
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/cost-metrics/manifest.json` 1550
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -4882,11 +5245,11 @@ After (59291 tokens):
 
 ### tracker-binding x asdd-discovery-agent
 
-Before (35925 tokens):
+Before (35928 tokens):
 
 - `.harness/features/tracker-binding.features.json` 881
 - `.harness/specs/tracker-binding/capability.md` 209
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/tracker-binding/manifest.json` 1445
 - `.harness/steering/README.md` 654
 - `.harness/steering/controls.md` 1429
@@ -4929,12 +5292,12 @@ Missing mandatory files (not counted on either side):
 
 ### tracker-binding x asdd-lite-agent
 
-Before (30401 tokens):
+Before (30404 tokens):
 
 - `.harness/specs/tracker-binding/design.md` 598
 - `.harness/specs/tracker-binding/spec.md` 554
 - `.harness/specs/tracker-binding/tasks.md` 156
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/tracker-binding/manifest.json` 1445
 - `.harness/steering/asdd-lite.md` 1694
 - `.harness/steering/domain-layer.md` 1052
@@ -4966,11 +5329,11 @@ Missing mandatory files (not counted on either side):
 
 ### tracker-binding x asdd-spec-agent
 
-Before (30993 tokens):
+Before (30996 tokens):
 
 - `.harness/specs/tracker-binding/capability.md` 209
 - `.harness/specs/tracker-binding/requirements.md` 191
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/tracker-binding/manifest.json` 1445
 - `.harness/steering/README.md` 654
 - `.harness/steering/controls.md` 1429
@@ -5006,11 +5369,11 @@ Missing mandatory files (not counted on either side):
 
 ### tracker-binding x asdd-validation-agent
 
-Before (47122 tokens):
+Before (47125 tokens):
 
 - `.harness/specs/tracker-binding/capability.md` 209
 - `.harness/specs/tracker-binding/requirements.md` 191
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/tracker-binding/manifest.json` 1445
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -5133,11 +5496,11 @@ Missing mandatory files (not counted on either side):
 
 ### tracker-binding x asdd-design-agent
 
-Before (47418 tokens):
+Before (47421 tokens):
 
 - `.harness/specs/tracker-binding/design.md` 598
 - `.harness/specs/tracker-binding/requirements.md` 191
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/tracker-binding/manifest.json` 1445
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -5261,13 +5624,13 @@ After (31270 tokens):
 
 ### tracker-binding x asdd-implementation-agent
 
-Before (51391 tokens):
+Before (51394 tokens):
 
 - `.harness/features/tracker-binding.features.json` 881
 - `.harness/specs/tracker-binding/design.md` 598
 - `.harness/specs/tracker-binding/requirements.md` 191
 - `.harness/specs/tracker-binding/tasks.md` 156
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/tracker-binding/manifest.json` 1445
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -5410,7 +5773,7 @@ After (30233 tokens):
 
 ### tracker-binding x asdd-knowledge-agent
 
-Before (132531 tokens):
+Before (132534 tokens):
 
 - `.harness/specs/agents-spec/design.md` 1663
 - `.harness/specs/agents-use-scripts/design.md` 399
@@ -5460,7 +5823,7 @@ Before (132531 tokens):
 - `.harness/specs/tracker-binding/design.md` 598
 - `.harness/specs/ui-gate-decisions/design.md` 1047
 - `.harness/specs/ui-insights/design.md` 555
-- `.harness/state/registry.json` 9654
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/tracker-binding/manifest.json` 1445
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801
@@ -5507,10 +5870,58 @@ Before (132531 tokens):
 - `docs/knowledge-base/steering-proposals/SP-017.md` 830
 - `docs/knowledge-base/steering-proposals/SP-018.md` 1936
 
-After (54683 tokens):
+After (134124 tokens):
 
 - `asdd context tracker-binding --budget 8000 (stdout)` 3649
+- `.harness/specs/agents-spec/design.md` 1663
+- `.harness/specs/agents-use-scripts/design.md` 399
+- `.harness/specs/asdd-p0/design.md` 252
+- `.harness/specs/asdd-p1/design.md` 369
+- `.harness/specs/asdd-p2/design.md` 338
+- `.harness/specs/asdd-p3/design.md` 353
+- `.harness/specs/asdd-p4/design.md` 418
+- `.harness/specs/asdd-roadmap/design.md` 68
+- `.harness/specs/asdd-ui/design.md` 843
+- `.harness/specs/context-pack-adoption/design.md` 9470
+- `.harness/specs/context-pack-stale-owner/design.md` 648
+- `.harness/specs/context-pack/design.md` 11603
+- `.harness/specs/cost-metrics/design.md` 813
+- `.harness/specs/docs-p5-wave1/design.md` 205
+- `.harness/specs/egm-shaping/design.md` 827
+- `.harness/specs/grounded-shaping/design.md` 851
+- `.harness/specs/intent-intake/design.md` 741
+- `.harness/specs/jev-gate-nest/design.md` 256
+- `.harness/specs/jev-module/design.md` 1670
+- `.harness/specs/kit-hygiene/design.md` 1853
+- `.harness/specs/kit-playbook/design.md` 106
+- `.harness/specs/knowledge-nest/design.md` 302
+- `.harness/specs/learn-eval-gate/design.md` 964
+- `.harness/specs/mcp-standalone/design.md` 423
+- `.harness/specs/microkernel-polish/design.md` 669
+- `.harness/specs/mutation-testing/design.md` 1411
+- `.harness/specs/po-readonly-gate/design.md` 176
+- `.harness/specs/review-quality/design.md` 827
+- `.harness/specs/rule-coverage/design.md` 830
+- `.harness/specs/security-review/design.md` 1393
+- `.harness/specs/sensor-fixes/design.md` 469
+- `.harness/specs/shaping-agent/design.md` 397
+- `.harness/specs/shaping-cloud-setup/design.md` 560
+- `.harness/specs/skill-eval-portable/design.md` 505
+- `.harness/specs/skill-eval/design.md` 1144
+- `.harness/specs/skills-spec/design.md` 1144
+- `.harness/specs/spec-drift-adoption/design.md` 808
+- `.harness/specs/spec-drift-apps/design.md` 912
+- `.harness/specs/spec-drift-demand/design.md` 786
+- `.harness/specs/spec-drift-depth/design.md` 1128
+- `.harness/specs/spec-drift-empty/design.md` 740
+- `.harness/specs/spec-drift-merge/design.md` 619
+- `.harness/specs/steering-conformance/design.md` 397
+- `.harness/specs/telemetry-emitters/design.md` 17343
+- `.harness/specs/telemetry-phase2/design.md` 489
 - `.harness/specs/tracker-binding/design.md` 598
+- `.harness/specs/ui-gate-decisions/design.md` 1047
+- `.harness/specs/ui-insights/design.md` 555
+- `.harness/state/registry.json` 9657
 - `.harness/state/slices/tracker-binding/manifest.json` 1445
 - `.harness/steering/README.md` 654
 - `.harness/steering/_steering-profile.md` 1801

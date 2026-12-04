@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-adoption-025",
+  "timestamp": "2026-12-04T12:35:22.000Z",
+  "agent": "human",
+  "human": "eencinas",
+  "slice_id": "context-pack-adoption",
+  "event_type": "override",
+  "phase": "spec",
+  "note": "TL override 2026-12-04 (eencinas, written by the main session on the TL's instruction): supplies the context_refs that Spec session 022 (requirements 1.3.2) omitted; the Spec agent started before its profile carried the context_refs rule. Clears the CTX-REFS warning per context-pack-adoption ADR-004 (Q-D2). No gate decision changes.",
+  "evidence": "override by eencinas; context_refs cited by the Spec agent's report and checked to resolve",
+  "context_refs": ["spec:context-pack-adoption:requirements", "spec:context-pack-adoption:spec-coverage-report", "spec:context-pack-adoption:design", "file:cli/agents/asdd-knowledge-agent.md"],
+  "concerns": []
+}
