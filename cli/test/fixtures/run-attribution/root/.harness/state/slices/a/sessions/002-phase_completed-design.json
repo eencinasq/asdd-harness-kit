@@ -1,0 +1,7 @@
+{
+  "slice_id": "a",
+  "event_type": "phase_completed",
+  "phase": "design",
+  "timestamp": "2026-11-29T11:00:00.000Z",
+  "evidence": "fixture"
+}

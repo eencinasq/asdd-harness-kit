@@ -1,0 +1,83 @@
+diff --git a/.harness/config/contribution-points.json b/.harness/config/contribution-points.json
+index 3aba46f..34adf3e 100644
+--- a/.harness/config/contribution-points.json
++++ b/.harness/config/contribution-points.json
+@@ -1402,6 +1402,30 @@
+           }
+         }
+       },
++      "context": {
++        "script": "context-pack.mjs",
++        "help": "budgeted spec-vs-code context pack for a slice or a query",
++        "args": [
++          {
++            "name": "target",
++            "required": true,
++            "variadic": true,
++            "help": "a slice id, or search words"
++          }
++        ],
++        "flags": {
++          "budget": {
++            "type": "string",
++            "value": "n",
++            "default": "8000",
++            "help": "estimated-token budget"
++          },
++          "json": {
++            "type": "boolean",
++            "help": "print JSON instead of text"
++          }
++        }
++      },
+       "learn": {
+         "script": "learn.mjs",
+         "help": "learning patterns: derive, list, export, propose",
+diff --git a/.harness/config/installed-versions.json b/.harness/config/installed-versions.json
+index 90b0331..31661ca 100644
+--- a/.harness/config/installed-versions.json
++++ b/.harness/config/installed-versions.json
+@@ -437,7 +437,7 @@
+     ".cursor/agents/asdd-validation-agent.md": "cefaec2198cc56772a63cbe71c840e9642c89c4c564e7f58692aa6ae9f5f0141",
+     ".cursor/rules/asdd-steering.mdc": "02ccb9326a33f4649eae563556c524242c1c62b83e5bb59fcb0d89b153aa8217",
+     ".harness/audits/README.md": "1436dc40e1a304f7e2b3cf7cf60d8b1106b9ed5568612a9f2b35917a41073efa",
+-    ".harness/config/contribution-points.json": "29bd00be0d0ceeff995ce13b605f28ff78e093d8d4486c2234a239cb11c368a6",
++    ".harness/config/contribution-points.json": "58823d5fe13caea92d051a3685ca3d02efa9dd40cbdfab9cf89db9416f24d7eb",
+     ".harness/config/models.json": "9fd864d2ba73b1cf82918f992152c5d0e2c4ec1858219c87256a15d8f4099bb7",
+     ".harness/config/project.schema.json": "6c7f1f4019ffdadb524f5b8d7a4dd8682df08f83ff67a8e65373ca3727c2f492",
+     ".harness/config/README.md": "fda5dfc0f151de695a3be72d64b65e3f5c1fce7e9da2fd21dd721cd6ed45006d",
+diff --git a/cli/registry/contribution-points.json b/cli/registry/contribution-points.json
+index 3aba46f..34adf3e 100644
+--- a/cli/registry/contribution-points.json
++++ b/cli/registry/contribution-points.json
+@@ -1402,6 +1402,30 @@
+           }
+         }
+       },
++      "context": {
++        "script": "context-pack.mjs",
++        "help": "budgeted spec-vs-code context pack for a slice or a query",
++        "args": [
++          {
++            "name": "target",
++            "required": true,
++            "variadic": true,
++            "help": "a slice id, or search words"
++          }
++        ],
++        "flags": {
++          "budget": {
++            "type": "string",
++            "value": "n",
++            "default": "8000",
++            "help": "estimated-token budget"
++          },
++          "json": {
++            "type": "boolean",
++            "help": "print JSON instead of text"
++          }
++        }
++      },
+       "learn": {
+         "script": "learn.mjs",
+         "help": "learning patterns: derive, list, export, propose",

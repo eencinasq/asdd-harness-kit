@@ -42,6 +42,8 @@ You guarantee that every requirement in `requirements.md` is one EARS sentence t
 
 ## Pre-Flight Reading & Ground Truth
 
+**Boot step:** after the exempt reads (this profile, runtime-loaded files, the `QG-DEC-09` manifest check), run `node <asdd> context <slice-id>` (`asdd context <slice-id>`). On exit 0 with no `degraded:` line, do not read `structure.md`, `product.md`, `registry.json`, `domain-model.md` as reference, or other slices' specs (replaces the Tier 3 history reads); still read `capability.md` (phase input) and `requirements.md` (write target) in full, and read `docs/architecture/domain-model.md` in full as gate input. Otherwise (command missing, exit ≠ 0, or a `degraded:` line) make exactly those reference reads and state "boot fallback: <cause>" in the next session's `evidence`.
+
 Load context in this precedence; on a conflict the higher tier wins (current code over documents for current behavior):
 
 1. **Tier 1 (Normative Authority):** `AGENTS.md`, `.harness/steering/` (spec-tagged), `capability.md`, and the current working tree.
@@ -66,7 +68,7 @@ Load context in this precedence; on a conflict the higher tier wins (current cod
 
 Use the `codegraph` skill (`.agents/skills/codegraph/SKILL.md`): `codegraph explore` to align terms with code and `domain-model.md` before writing REQs. List tools/commands in your final output.
 
-**Knowledge (mandatory):** `asdd knowledge search` for duplicate REQs and prior AC wording across slices; `asdd knowledge slice <id>` for prior-slice context packs. Contract: `.harness/steering/knowledge.md`.
+**Knowledge (mandatory):** `asdd knowledge search` for duplicate REQs and prior AC wording across slices; `asdd knowledge slice <id>` for prior-slice slice bundles. Contract: `.harness/steering/knowledge.md`.
 
 ## Project Context
 
@@ -169,7 +171,7 @@ Owner: [Tech Lead name]
 4. **Draft:** Write EARS-compliant requirements with traceability.
 5. **Quality Gate:** Activate `anti-pattern-detection` skill. Run detection pipeline on all drafted requirements. Apply fixes for violations. Apply `QG-SPC-02` (status `DRAFT` on BLOCK).
 6. **Score:** Calculate confidence score (adjusted by anti-pattern and domain language findings).
-7. **Output:** Write `requirements.md`, then a session file (`phase_completed`, `phase: "spec"`, confidence score in `evidence`) and run `asdd sync`.
+7. **Output:** Write `requirements.md`, then a session file (`phase_completed`, `phase: "spec"`, confidence score in `evidence`) and run `asdd sync`. Add `context_refs` to the `phase_completed` session: the `req:`/`ac:`/`spec:`/`feature:`/`file:` ids you relied on (pack or `asdd knowledge` ids), never `chunk:`/`sym:`/`slice:`/`session:`/`log:` ids or text.
 
 ## Success Criteria
 

@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-025",
+  "timestamp": "2026-12-03T23:28:06.000Z",
+  "agent": "main-session",
+  "human": "eencinas",
+  "slice_id": "context-pack",
+  "event_type": "phase_completed",
+  "phase": "knowledge",
+  "evidence": "Amendment 2026-12-03 (session 024, .harness/specs/context-pack/amendments/2026-12-03T23-26-31-384Z.md) closed. Applied by the main session (claude-opus-5-5) on PO/TL instruction (eencinas, 'si'): requirements.md 1.4.0 REQ-013 documents the stale owner attribution built by slice context-pack-stale-owner; design.md section 6.2 text and JSON contract (stale from / stale_from, stale_from_count); STALE_OWNER_LIMIT 20 -> 5 in cli/src/harness/context-pack.mjs, limit test RED at 20 and GREEN at 5; node --test cli/src/harness/context-pack.test.mjs 113/113; real repo asdd context context-pack 7850 estimated tokens, 41 kept (was 33). Feature TASK-016 added; TASK-002..014 re-stamped by their own unchanged verification after the context-pack-stale-owner edits (TL standing rule); context-pack-stale-owner TASK-001/002 re-stamped likewise. OBS-001 follow-up (1) delivered by context-pack-stale-owner (DONE). Not re-validated by the Validation agent (1.4.0).",
+  "concerns": []
+}

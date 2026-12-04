@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-018",
+  "timestamp": "2026-11-29T12:00:00.000Z",
+  "agent": "asdd-implementation",
+  "human": "squad",
+  "slice_id": "context-pack",
+  "event_type": "phase_blocked",
+  "phase": "implementation",
+  "features_path": ".harness/features/context-pack.features.json",
+  "evidence": "Verdict: BLOCKED. Author: asdd-implementation-agent; Model/Tool: claude-opus-5-5. Resumed after PO/TL decision 2026-11-29 ('Sí, ambas'). TASK-001 passing: kit vendor applied (6 tools/ copies), sync-knowledge.test.mjs 14/14, TASK-001 pattern 7/7, sync-knowledge --check exit 0 after knowledge sync, kit vendor --check exit 0. TASK-002 passing on REQ-012 1.2.0: TASK-002 pattern 2/2, 0 skipped, adapter env none. Reopened finished-slice features re-verified with their own unchanged commands (all exit 0, incl. npm test 538/0 and asdd check) and re-stamped by asdd sync: agents-spec TASK-005, cost-metrics TASK-001, microkernel-polish TASK-001, pipeline-e2e TASK-001, shaping-cloud-setup TASK-001, telemetry-phase2 TASK-005, tracker-binding TASK-001. TASK-003 blocked on scope: TASK-003 pattern 25/25, but node --test cli/test/registry.test.mjs exit 1 (line 366 count 30 vs 31). Artifacts: .harness/specs/context-pack/tasks.md, .harness/features/context-pack.features.json, docs/agent-failure-log.md. Implementation confidence 0.85 (2/15 passing). Uncertainty factors: (1) REQ-012 1.2.0 not re-validated by Validation (TL-approved); (2) tasks.md REQ-012 AC numbers predate 1.2.0.",
+  "concerns": [
+    "TASK-003 needs TL scope approval for 3 paths outside scope_paths: cli/test/registry.test.mjs:366 (HARNESS_COMMANDS count 30 -> 31), cli/test/full-pipeline.sh (step 3 requires a RUNS or SKIP entry for every registry command; context exits 1 not-implemented until TASK-013, so SKIP now and a RUNS smoke in TASK-013, or both in TASK-013), and .harness/config/installed-versions.json (rewritten by kit self). Also re-stamp authorization for the passing finished-slice features the registry/config edits reopen (cli-args TASK-001, grounded-shaping TASK-004, microkernel-polish TASK-001/002/004, mutation-testing TASK-001, platform-contract TASK-001..006, shaping-agent TASK-001, telemetry-phase2 TASK-001) and those listing registry.test.mjs or full-pipeline.sh. TASK-004..015 depend on TASK-003.",
+    "Working tree: npm test exit 1 (stops at cli/test/full-pipeline.sh step 3: context: no smoke run declared; the node --test suite alone fails 1/563, registry.test.mjs D-9 30 vs 31). asdd check exit 1: DRIFT-02 on 4 passing features of finished slices reopened by cli/registry/contribution-points.json and .harness/config/installed-versions.json. kit vendor --check exit 0. TASK-003 work kept in place for a fast resume.",
+    "QA note: tasks.md cites REQ-012 AC numbers from 1.1.0; in 1.2.0 old AC2..AC5 are AC3..AC6 and AC2 is new."
+  ]
+}

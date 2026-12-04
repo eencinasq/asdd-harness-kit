@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-adoption-003",
+  "timestamp": "2026-11-29T23:53:18.048Z",
+  "agent": "asdd-discovery",
+  "human": "eencinas",
+  "slice_id": "context-pack-adoption",
+  "event_type": "phase_completed",
+  "phase": "discovery",
+  "evidence": "Discovery Gate PASS (QG-DIS-04): confidence 0.86, anti-pattern score 1.0 (F-1 AP-6 BEH-06, F-2 AP-4 BEH-01 resolved). PO accepted Q1-Q5 and the assumptions as written ('acepto', eencinas, 2026-11-29, relayed by coordinator). capability.md CAP-002 BEH-01..06: boot step (reference reads replaced, phase input + write target kept, fallback in concerns, query mode for shaping/spike-researcher; depends on OBS-001 prerequisite), one knowledge rule + KNO-07/KNO-03 wording, context_refs node ids (no chunk, no sym), sensor (project.json severity default warn + cutover date, every writer, closed slices exempt, one INFO with no index), span attribution incl. sub-agent usage (signal in Design, unknown null), measurement >=70% fewer estimated boot-context tokens on the 8 baseline slices, by_phase reported not gated over >=5 slices. Pre-adoption by_phase snapshot 2026-11-29T23:52Z: null {input 3510, output 1249418, cache_read 665341521, cache_write 7897278}; knowledge {input 154, output 44456, cache_read 17468417, cache_write 369418}; totals {input 3664, output 1293874, cache_read 682809938, cache_write 8266696}; usd null; 152/154 usage spans unattributed. Uncertainty factors: BEH-05 signal and sub-agent capture path unproven (Claude Code subagents/agent-*.jsonl, no SubagentStop hook today); BEH-01 waits on a prerequisite slice not yet created; baseline re-measurement is a script, not a repo test.",
+  "concerns": [
+    "Handoff coordinator/product-delivery: create the OBS-001 prerequisite (owner attribution of stale in asdd context) as an intent or context-pack spec amendment; BEH-01 depends on it",
+    "Design: choose the slice-determining signal for BEH-05 and verify the sub-agent usage path at the runtime code path",
+    "Domain agent: context_refs, usage span, boot step terms; slice bundle rename in KNO-03 and spec/implementation profiles"
+  ]
+}

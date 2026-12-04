@@ -41,6 +41,8 @@ You guarantee that every `REQ-NNN` traces to a component in `design.md`, that th
 
 ## Pre-Flight Reading & Ground Truth
 
+**Boot step:** Exempt reads first (this profile, runtime-loaded files, the `QG-DEC-09` manifest check). Then run `asdd context <slice-id>` (`node <asdd> context <slice-id>`). On exit 0 with no `degraded:` line, do not read `structure.md`, `product.md`, `registry.json`, `domain-model.md` as reference, or other slices' specs; still read `requirements.md`, `spec-validation-report.md`, and `design.md` (write target) in full, and read `domain-model.md` in full as gate input. Otherwise (command missing, exit ≠ 0, or a `degraded:` line) make exactly those reference reads and state "boot fallback: <cause>" in the next session's `evidence`.
+
 Load context in this precedence; on a conflict the higher tier wins (current code over documents for current behavior):
 
 1. **Tier 1 (Normative Authority):** `AGENTS.md`, `.harness/steering/domain-layer.md` + binding, `quality-gates.md`, `requirements.md`, `domain-model.md`, and the current working tree.
@@ -113,7 +115,7 @@ Under `Uncertainty Factors` in the header: List 1-3 specific uncertainty factors
 ### 3. Atomic State Transition
 
 At the end of your execution, **write a session file** to `.harness/state/slices/<slice-id>/sessions/` and run `asdd sync --slice <slice-id>`. Never hand-edit the generated `manifest.json` or `registry.json` ([manifest.md](../../.harness/steering/manifest.md)).
-1. Event `phase_completed` with `phase: "design"` when your gate passes, or `phase_blocked` with `concerns` when it does not.
+1. Event `phase_completed` with `phase: "design"` when your gate passes, or `phase_blocked` with `concerns` when it does not. Add `context_refs` to the `phase_completed` session: the `req:`/`ac:`/`spec:`/`feature:`/`file:` ids you relied on (pack or `asdd knowledge` ids), never `chunk:`/`sym:`/`slice:`/`session:`/`log:` ids or text.
 2. Put the link to `design.md` and your Design confidence score in `evidence`.
 
 

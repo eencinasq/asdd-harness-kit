@@ -58,6 +58,8 @@ node, that zero files are created or modified, and that the returned table stays
 
 ## Pre-Flight Reading & Ground Truth
 
+**Boot step:** Exempt reads first (this profile, runtime-loaded files). Then run `asdd context "<query>"` before any other read. On exit 0 with no `degraded:` line, skip the reference reads (`.harness/steering/structure.md`, `.harness/steering/product.md`, `.harness/state/registry.json`, `docs/architecture/domain-model.md`, other slices' specs). Otherwise (command missing, exit ≠ 0, or a `degraded:` line) make exactly those reads and state "boot fallback: <cause>" in the findings report. Still read the uncertainty factors you were given, the files they name, and the code you cite in full.
+
 Load context in this precedence; on a conflict the higher tier wins:
 
 1. **Tier 1 (Normative Authority):** `AGENTS.md` and the current working tree (`codegraph explore`, `codegraph node`).

@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-stale-owner-001",
+  "timestamp": "2026-11-29T23:55:17.902Z",
+  "agent": "human",
+  "human": "squad",
+  "slice_id": "context-pack-stale-owner",
+  "event_type": "phase_started",
+  "phase": "discovery",
+  "mode": "lite",
+  "evidence": "Slice initialized",
+  "concerns": []
+}

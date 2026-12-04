@@ -153,3 +153,43 @@
 - **Failure:** jev-module QA coverage tests in scripts/test-install-into.sh reopened kit-hygiene TASK-001/005/006/008 through DRIFT-02.
 - **Remediation:** Re-verified at 5eb0933.
 
+
+- **Date:** 2026-11-28
+- **Slice:** context-pack
+- **Agent:** asdd-implementation
+- **Phase:** implementation
+- **Signature:** design:vendor-closure-premise-false
+- **Failure:** TASK-001 extracted `checkKnowledgeIndex` into `cli/src/harness/knowledge-check.mjs` as ADR-002 decided, but `sync-knowledge.mjs` is itself vendored into tools/spec-drift, tools/jev-gate and tools/knowledge. `asdd kit vendor --check` exits 1 (knowledge-check.mjs missing, sync-knowledge.mjs stale). ADR-002 D4 rated the option "not in any closure".
+- **Remediation:** Escalated to TL: approve `asdd kit vendor` (6 tools/ files) or revise ADR-002. Feature left blocked.
+
+- **Date:** 2026-11-28
+- **Slice:** context-pack
+- **Agent:** asdd-implementation
+- **Phase:** implementation
+- **Signature:** codegraph:cli-transient-wal-writes-under-read-only-req
+- **Failure:** TASK-002 H-4 probe: codegraph 1.6.2 `status|files|query|context` open `.codegraph/codegraph.db` writable in WAL mode and create+delete `-wal`/`-shm` on each call (dir mtime changes), so REQ-012 AC1 ("create, modify, or delete no file in .codegraph/") fails with the daemon stopped. CODEGRAPH_NO_DAEMON=1 and other env switches do not help.
+- **Remediation:** Escalated under REQ-012 AC1 per H-4; requirement not weakened. Options for PO/TL: read the SQLite index read-only in-process (ADR-003 change), or amend REQ-012 AC1 to exclude transient SQLite sidecars. Feature left blocked.
+
+- **Date:** 2026-11-29
+- **Slice:** context-pack
+- **Agent:** asdd-implementation
+- **Phase:** implementation
+- **Signature:** planning:scope-missing-mechanical-consequence
+- **Failure:** TASK-003 added `commands.harness.context`; `cli/test/registry.test.mjs:366` hard-codes 30 harness commands (now 31), and `asdd kit self` rewrites `.harness/config/installed-versions.json`. Neither path is in TASK-003 `scope_paths` (the plan listed only `.harness/config/contribution-points.json` as the generated copy).
+- **Remediation:** Escalated to TL for scope approval of both paths; TASK-003 left blocked with its implementation in the working tree.
+
+- **Date:** 2026-12-04
+- **Slice:** context-pack-adoption
+- **Agent:** asdd-implementation
+- **Phase:** implementation
+- **Signature:** planning:scope-missing-mechanical-consequence
+- **Failure:** TASK-016 registered `kit.measure-boot`; `cli/test/registry.test.mjs:367` hard-codes 9 kit commands (now 10). TASK-002 added `cli/test/fixtures/telemetry/claude/subagentstop-2.1.283.json`, which `cli/src/harness/telemetry-observe.test.mjs` enumerates and needs an `EXPECTED` entry for. Neither test file was in the task `scope_paths`.
+- **Remediation:** Coordinator widened TASK-016 and TASK-002 `scope_paths` by the one test file each (notes on the features) and fixed the expectation mechanically; TL acknowledgement requested.
+
+- **Date:** 2026-12-04
+- **Slice:** context-pack-adoption
+- **Agent:** asdd-implementation
+- **Phase:** implementation
+- **Signature:** design:always-loaded-steering-budget-exceeded
+- **Failure:** TASK-025 documented `context_refs` in `cli/steering/manifest.md` (`inclusion: always`, +~376 bytes) as design 2 / tasks.md required. `cli/test/guidance.test.mjs:114` (kit-hygiene REQ-013) caps always-loaded steering plus AGENTS.md below 36,627 bytes; it is now 36,988 (headroom before this slice was ~15 bytes), so `npm test` fails. No always-loaded wording of the attribute fits.
+- **Remediation:** Escalated to Design/TL; not worked around (no trimming of other steering, no budget change). Options: (a) move the attribute's documentation to an `auto` steering file (e.g. `knowledge.md`, next to KNO-08) and keep manifest.md unchanged; (b) TL raises the REQ-013 budget via a kit-hygiene amendment; (c) shorten other always-loaded text under a separate slice. TASK-025 set to blocked.

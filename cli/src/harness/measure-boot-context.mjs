@@ -1,0 +1,686 @@
+/**
+ * Boot-context measurement (context-pack-adoption REQ-006, design 3.5, ADR-005) — kit-only.
+ *
+ * TASK-008: resolves the "before set" of requirements.md Appendix A (rules 1-9) for one
+ * baseline slice and one slice-mode profile into a sorted, unique list of repo-relative files.
+ *
+ * Rule 1 is pinned: the profile text is read with `git show 6783123:cli/agents/<profile>.md`,
+ * never from the working tree. The resolvers are pure reads (git + harness files).
+ *
+ * TASK-012: `measure()` pairs each baseline slice with each slice-mode profile: after set = the
+ * stdout of `asdd context <slice> --budget 8000` (one call per slice, reused for its 11 profiles)
+ * + the kept reads; `writeReport()` / `writeMeasurement()` write `measurement.md` atomically
+ * (temp file + rename) and only after every value is computed, so a failure writes nothing.
+ * git missing or failing -> Error with `exitCode = 2` (design 3.5).
+ *
+ * Reading of Appendix A chosen here (ambiguities, documented once):
+ * - A1. The Appendix A table is the authoritative, PO-resolved application of rule 1 to the pinned
+ *   profiles (it adds write targets the Inputs tables do not list, e.g. QA's spec-coverage-report.md,
+ *   and maps Lite's `.harness/state/manifest.json` step to the registry). So the per-profile rows
+ *   below transcribe the table; each row carries an `anchor` that must occur in the pinned profile
+ *   text, which ties the transcription to rule 1 (a missing anchor is a drift error, exitCode 2).
+ * - A2. Mandatory rows count only when the file exists for the slice; a missing mandatory file is
+ *   reported in `missing` (resolveBeforeSetDetailed) instead of being listed (it has no bytes to
+ *   measure). Conditional / Optional / "when present" rows count only when the file exists.
+ * - A3. Rule 3 counts every `.md` directly in `.harness/steering/` (README.md and the `_*.md`
+ *   profiles included; `templates/` excluded).
+ * - A4. Rule 5 phase tags use the steering spelling (`discovery`, `spec`); front matter is read
+ *   from the working tree.
+ * - A5. "pitch linked from intent.md": none when the intent's `Pitch ID` says `ad-hoc`; otherwise
+ *   every existing repo file the intent's `## Source` section links (backticks or markdown link).
+ * - A6. "the accepted steering proposal the slice names": each `SP-NNN` named in the slice's
+ *   intent.md whose file exists and whose front matter has `status: accepted`.
+ * - A7. Rule 7 exclusions (source, tests, working tree, test results, command output) are simply
+ *   not transcribed as rows.
+ * - B1. Reference reads (design 3.1 step 3, dropped from the after set): `structure.md`,
+ *   `product.md`, `registry.json`, other slices' `.harness/specs/<id>/` files, and `domain-model.md`
+ *   except for Spec, Validation, Design (gate input, Q-V4) and Domain (its write target; step 3
+ *   keeps the write target). Every other before-set file is a kept read (Appendix A rule 8).
+ * - B2. Missing mandatory files (resolveBeforeSetDetailed `missing`) are listed in the report per
+ *   pair, not fatal: they have no bytes on either side. A missing baseline slice spec directory or
+ *   `asdd context` exit != 0 is fatal (exitCode 2).
+ * - B3. `asdd status --metrics --json` failing is not fatal: `cost.by_phase` is reported, not gated,
+ *   so the report states it as unavailable with the cause.
+ */
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+export const PINNED_COMMIT = '6783123';
+
+/** The 8 baseline slices (requirements.md Definitions, "Baseline slices"). */
+export const BASELINE_SLICES = Object.freeze([
+  'context-pack',
+  'mutation-testing',
+  'cli-args',
+  'telemetry-emitters',
+  'platform-contract',
+  'kit-hygiene',
+  'cost-metrics',
+  'tracker-binding',
+]);
+
+/** The 11 slice-mode profiles (requirements.md Definitions, "Slice-mode profile"). */
+export const SLICE_MODE_PROFILES = Object.freeze([
+  'asdd-discovery-agent',
+  'asdd-lite-agent',
+  'asdd-spec-agent',
+  'asdd-validation-agent',
+  'asdd-domain-agent',
+  'asdd-design-agent',
+  'asdd-task-planning-agent',
+  'asdd-implementation-agent',
+  'asdd-qa-agent',
+  'asdd-refactor-agent',
+  'asdd-knowledge-agent',
+]);
+
+const STEERING = '.harness/steering';
+
+/** Mandatory row. */
+const m = (ref, anchor) => ({ ref, anchor, present: false });
+/** Conditional / Optional / "when present" row (rule 1). */
+const c = (ref, anchor) => ({ ref, anchor, present: true });
+
+const AGENTS = m('AGENTS.md', 'AGENTS.md');
+const REGISTRY = m('.harness/state/registry.json', 'registry.json');
+const SLICE_MANIFEST = m('slice-manifest', '<slice-id>/manifest.json');
+const DOMAIN_MODEL = m('docs/architecture/domain-model.md', 'domain-model.md');
+const STEERING_DIR = m('steering-dir', '`.harness/steering/`');
+const DOMAIN_LAYER = [
+  m(`${STEERING}/domain-layer.md`, 'domain-layer.md'),
+  m('binding:domain_layer', 'binding listed in steering README'),
+];
+
+/** Appendix A table, one row list per profile (reading A1). */
+const APPENDIX_A = {
+  'asdd-discovery-agent': [
+    AGENTS,
+    m('steering-tagged', 'always files + discovery-tagged'),
+    m('spec:intent.md', 'intent.md'),
+    REGISTRY,
+    SLICE_MANIFEST,
+    c('pitch', 'Linked from `intent.md`'),
+    c('docs/architecture/domain-model.md', 'domain-model.md'),
+    c('spec:spec-validation-report.md', 'spec-validation-report.md'),
+    c('features', 'features'),
+    c('spec:capability.md', 'capability.md'),
+    c('spec:glossary.md', 'glossary.md'),
+    c('spec:anti-patterns.md', 'anti-patterns.md'),
+  ],
+  'asdd-lite-agent': [
+    AGENTS,
+    m(`${STEERING}/asdd-lite.md`, 'asdd-lite.md'),
+    m(`${STEERING}/session-loop.md`, 'session-loop.md'),
+    m(`${STEERING}/structure.md`, 'structure.md'),
+    m(`${STEERING}/product.md`, 'product.md'),
+    m(`${STEERING}/manifest.md`, '`manifest.md`'),
+    m(`${STEERING}/domain-layer.md`, 'domain placement contract'),
+    m('binding:domain_layer', 'project binding listed in `.harness/steering/README.md`'),
+    m('.harness/state/registry.json', '(global index)'),
+    SLICE_MANIFEST,
+    DOMAIN_MODEL,
+    m('spec:intent.md', 'the intent'),
+    c('spec:spec.md', 'spec.md'),
+    c('spec:design.md', 'design.md'),
+    c('spec:tasks.md', 'tasks.md'),
+  ],
+  'asdd-spec-agent': [
+    AGENTS,
+    m('steering-tagged', 'spec-tagged'),
+    m('spec:capability.md', 'capability.md'),
+    m('spec:intent.md', 'intent.md'),
+    REGISTRY,
+    SLICE_MANIFEST,
+    DOMAIN_MODEL,
+    c('spec:requirements.md', 'requirements.md'),
+    c('spec:spec-validation-report.md', 'spec-validation-report.md'),
+    c('spec:anti-patterns.md', 'anti-patterns.md'),
+    c('spec:glossary.md', 'glossary.md'),
+  ],
+  'asdd-validation-agent': [
+    AGENTS,
+    STEERING_DIR,
+    m(`${STEERING}/quality-gates.md`, 'quality-gates.md'),
+    m('binding:quality_gates', 'binding'),
+    m('spec:requirements.md', 'requirements.md'),
+    m('spec:capability.md', 'capability.md'),
+    REGISTRY,
+    SLICE_MANIFEST,
+    DOMAIN_MODEL,
+    c('spec:spec-validation-report.md', 'spec-validation-report.md'),
+    c('docs/dissent-log.md', 'dissent-log.md'),
+    c('spec:anti-patterns.md', 'anti-patterns.md'),
+  ],
+  'asdd-domain-agent': [
+    AGENTS,
+    STEERING_DIR,
+    ...DOMAIN_LAYER,
+    m('spec:requirements.md', 'requirements.md'),
+    m('spec:capability.md', 'capability.md'),
+    m('spec:spec-validation-report.md', 'spec-validation-report.md'),
+    DOMAIN_MODEL,
+    c('spec:glossary.md', 'glossary.md'),
+  ],
+  'asdd-design-agent': [
+    AGENTS,
+    STEERING_DIR,
+    ...DOMAIN_LAYER,
+    m(`${STEERING}/quality-gates.md`, 'quality-gates.md'),
+    m('spec:requirements.md', 'requirements.md'),
+    m('spec:spec-validation-report.md', 'spec-validation-report.md'),
+    REGISTRY,
+    SLICE_MANIFEST,
+    DOMAIN_MODEL,
+    m('glob:docs/architecture/*.md', 'docs/architecture/'),
+    c('spec:design.md', 'design.md'),
+  ],
+  'asdd-task-planning-agent': [
+    AGENTS,
+    m(`${STEERING}/session-loop.md`, 'session-loop.md'),
+    STEERING_DIR,
+    ...DOMAIN_LAYER,
+    m('spec:design.md', 'design.md'),
+    m('spec:requirements.md', 'requirements.md'),
+    DOMAIN_MODEL,
+    c('spec:tasks.md', 'tasks.md'),
+    c('features', 'features'),
+  ],
+  'asdd-implementation-agent': [
+    AGENTS,
+    m(`${STEERING}/session-loop.md`, 'session-loop.md'),
+    STEERING_DIR,
+    ...DOMAIN_LAYER,
+    m('spec:tasks.md', 'tasks.md'),
+    m('spec:design.md', 'design.md'),
+    m('spec:requirements.md', 'requirements.md'),
+    REGISTRY,
+    SLICE_MANIFEST,
+    DOMAIN_MODEL,
+    m('features', 'features'),
+    m('docs/agent-failure-log.md', 'agent-failure-log.md'),
+  ],
+  'asdd-qa-agent': [
+    AGENTS,
+    m(`${STEERING}/quality-gates.md`, 'quality-gates.md'),
+    m('binding:quality_gates', 'quality-gates.project.md'),
+    ...DOMAIN_LAYER,
+    m('spec:requirements.md', 'requirements.md'),
+    m('spec:design.md', 'design.md'),
+    m('spec:tasks.md', 'tasks.md'),
+    c('spec:spec-coverage-report.md', 'spec-coverage-report.md'),
+  ],
+  'asdd-refactor-agent': [
+    AGENTS,
+    STEERING_DIR,
+    ...DOMAIN_LAYER,
+    m('spec:design.md', 'design.md'),
+    m('spec:requirements.md', 'requirements.md'),
+    c('accepted-proposal', 'Accepted steering proposal'),
+  ],
+  'asdd-knowledge-agent': [
+    AGENTS,
+    STEERING_DIR,
+    m(`${STEERING}/quality-gates.md`, 'quality-gates.md'),
+    REGISTRY,
+    SLICE_MANIFEST,
+    m('glob:.harness/specs/*/design.md', '.harness/specs/*/design.md'),
+    m('docs/agent-failure-log.md', 'agent-failure-log.md'),
+    m('docs/dissent-log.md', 'dissent-log.md'),
+    m('glob:docs/knowledge-base/steering-proposals/SP-*.md', 'steering-proposals/SP-*.md'),
+    m('glob:docs/knowledge-base/*.md', 'docs/knowledge-base/'),
+    c('kb-slice', 'docs/knowledge-base/'),
+  ],
+};
+
+/** Rule-5 phase tag per profile that uses "always + <phase>-tagged". */
+const PHASE_TAG = { 'asdd-discovery-agent': 'discovery', 'asdd-spec-agent': 'spec' };
+
+function codeError(message, exitCode = 2) {
+  const err = new Error(message);
+  err.exitCode = exitCode;
+  return err;
+}
+
+/** Rule 1: the pinned pre-adoption profile text. */
+export function readPinnedProfile(root, profile) {
+  try {
+    return execFileSync('git', ['show', `${PINNED_COMMIT}:cli/agents/${profile}.md`], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+  } catch (e) {
+    const detail = e.code === 'ENOENT' ? 'git not found' : String(e.stderr || e.message).trim();
+    throw codeError(`measure-boot-context: git show ${PINNED_COMMIT}:cli/agents/${profile}.md failed: ${detail}`);
+  }
+}
+
+const isFile = (root, rel) => {
+  try {
+    return statSync(join(root, rel)).isFile();
+  } catch {
+    return false;
+  }
+};
+
+const readText = (root, rel) => readFileSync(join(root, rel), 'utf8');
+
+/** Minimal front matter reader: `inclusion` and `tags` (inline `[a, b]` or `- a` list). */
+export function steeringFrontMatter(text) {
+  const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
+  if (!match) return { inclusion: null, tags: [] };
+  const lines = match[1].split(/\r?\n/);
+  let inclusion = null;
+  const tags = [];
+  for (let i = 0; i < lines.length; i++) {
+    const inc = /^inclusion:\s*(\S+)/.exec(lines[i]);
+    if (inc) inclusion = inc[1].replace(/['"]/g, '');
+    const tg = /^tags:\s*(.*)$/.exec(lines[i]);
+    if (!tg) continue;
+    const inline = tg[1].trim();
+    if (inline.startsWith('[')) {
+      tags.push(...inline.replace(/[[\]'"]/g, '').split(',').map((s) => s.trim()).filter(Boolean));
+      continue;
+    }
+    for (let j = i + 1; j < lines.length && /^\s*-\s+/.test(lines[j]); j++) {
+      tags.push(lines[j].replace(/^\s*-\s+/, '').replace(/['"]/g, '').trim());
+    }
+  }
+  return { inclusion, tags };
+}
+
+/** Rule 3: `.md` files directly in a directory. */
+function directMarkdown(root, dirRel) {
+  const abs = join(root, dirRel);
+  if (!existsSync(abs)) return [];
+  return readdirSync(abs)
+    .filter((n) => n.endsWith('.md') && isFile(root, `${dirRel}/${n}`))
+    .map((n) => `${dirRel}/${n}`);
+}
+
+/** Rule 4: segment-wise glob (`*` matches within one path segment). */
+function expandGlob(root, pattern) {
+  let current = [''];
+  for (const seg of pattern.split('/')) {
+    const next = [];
+    for (const base of current) {
+      if (!seg.includes('*')) {
+        next.push(base ? `${base}/${seg}` : seg);
+        continue;
+      }
+      const re = new RegExp(`^${seg.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*')}$`);
+      const dir = join(root, base);
+      if (!existsSync(dir)) continue;
+      for (const name of readdirSync(dir)) if (re.test(name)) next.push(base ? `${base}/${name}` : name);
+    }
+    current = next;
+  }
+  return current.filter((rel) => isFile(root, rel));
+}
+
+/** Rule 6: binding path through `.harness/config/project.json` `bindings`. */
+function bindingPath(root, key) {
+  const rel = '.harness/config/project.json';
+  if (!isFile(root, rel)) return null;
+  const bindings = JSON.parse(readText(root, rel)).bindings || {};
+  return typeof bindings[key] === 'string' ? bindings[key] : null;
+}
+
+/** Reading A5. */
+function linkedPitch(root, sliceId) {
+  const intent = `.harness/specs/${sliceId}/intent.md`;
+  if (!isFile(root, intent)) return [];
+  const text = readText(root, intent);
+  const source = /^## Source\s*$([\s\S]*?)(?=^## |$(?![\s\S]))/m.exec(text);
+  if (!source) return [];
+  const pitchId = /Pitch ID:\*{0,2}\s*(.*)$/m.exec(source[1]);
+  if (!pitchId || /ad-hoc/i.test(pitchId[1])) return [];
+  const refs = [...source[1].matchAll(/`([^`\s]+)`|\]\(([^)\s#]+)\)/g)].map((x) => x[1] || x[2]);
+  return refs.filter((rel) => isFile(root, rel));
+}
+
+/** Reading A6. */
+function acceptedProposals(root, sliceId) {
+  const intent = `.harness/specs/${sliceId}/intent.md`;
+  if (!isFile(root, intent)) return [];
+  const ids = new Set(readText(root, intent).match(/\bSP-\d{3,}\b/g) || []);
+  return [...ids]
+    .map((id) => `docs/knowledge-base/steering-proposals/${id}.md`)
+    .filter((rel) => isFile(root, rel) && /^status:\s*accepted\s*$/m.test(readText(root, rel)));
+}
+
+/** Resolve one row to candidate repo-relative files (rules 2-6). */
+function resolveRef(root, sliceId, profile, ref) {
+  if (ref.startsWith('spec:')) return [`.harness/specs/${sliceId}/${ref.slice(5)}`];
+  if (ref.startsWith('binding:')) {
+    const p = bindingPath(root, ref.slice(8));
+    return p ? [p] : [];
+  }
+  if (ref.startsWith('glob:')) return expandGlob(root, ref.slice(5));
+  switch (ref) {
+    case 'slice-manifest':
+      return [`.harness/state/slices/${sliceId}/manifest.json`];
+    case 'features':
+      return [`.harness/features/${sliceId}.features.json`];
+    case 'kb-slice':
+      return [`docs/knowledge-base/slices/${sliceId}.md`];
+    case 'steering-dir':
+      return directMarkdown(root, STEERING);
+    case 'steering-tagged': {
+      const phase = PHASE_TAG[profile];
+      return directMarkdown(root, STEERING).filter((rel) => {
+        const fm = steeringFrontMatter(readText(root, rel));
+        return fm.inclusion === 'always' || fm.tags.includes(phase);
+      });
+    }
+    case 'pitch':
+      return linkedPitch(root, sliceId);
+    case 'accepted-proposal':
+      return acceptedProposals(root, sliceId);
+    default:
+      return [ref];
+  }
+}
+
+/**
+ * Before set with diagnostics.
+ * @returns {{ files: string[], missing: string[] }} `missing`: mandatory files absent for the slice.
+ */
+export function resolveBeforeSetDetailed(root, sliceId, profile) {
+  const rows = APPENDIX_A[profile];
+  if (!rows) throw codeError(`measure-boot-context: unknown slice-mode profile "${profile}"`);
+  if (!/^[a-z0-9-]+$/.test(sliceId)) throw codeError(`measure-boot-context: invalid slice id "${sliceId}"`);
+  const pinned = readPinnedProfile(root, profile);
+  const files = new Set();
+  const missing = new Set();
+  for (const row of rows) {
+    if (!pinned.includes(row.anchor)) {
+      throw codeError(`measure-boot-context: ${profile}@${PINNED_COMMIT} does not name "${row.anchor}" (Appendix A row ${row.ref})`);
+    }
+    for (const rel of resolveRef(root, sliceId, profile, row.ref)) {
+      if (isFile(root, rel)) files.add(rel); // rule 9: Set dedupes
+      else if (!row.present) missing.add(rel);
+    }
+  }
+  return { files: [...files].sort(), missing: [...missing].sort() };
+}
+
+/** Sorted unique repo-relative before-set files (Appendix A rules 1-9). */
+export function resolveBeforeSet(root, sliceId, profile) {
+  return resolveBeforeSetDetailed(root, sliceId, profile).files;
+}
+
+// ---------------------------------------------------------------- TASK-012: after set and report
+
+export const CONTEXT_BUDGET = 8000;
+export const DEFAULT_OUT = '.harness/specs/context-pack-adoption/measurement.md';
+
+/** Pre-adoption snapshot: capability.md Business Context / discovery gate evidence (2026-11-29T23:52Z). */
+export const PRE_ADOPTION_SNAPSHOT = Object.freeze({
+  taken_at: '2026-11-29T23:52Z',
+  by_phase: [
+    { phase: null, input_tokens: 3510, output_tokens: 1249418, cache_read_tokens: 665341521, cache_write_tokens: 7897278, usd: null },
+    { phase: 'knowledge', input_tokens: 154, output_tokens: 44456, cache_read_tokens: 17468417, cache_write_tokens: 369418, usd: null },
+  ],
+  totals: { input_tokens: 3664, output_tokens: 1293874, cache_read_tokens: 682809938, cache_write_tokens: 8266696, usd: null },
+});
+
+const WINDOW_LIMIT =
+  'Usage window limit: `cost.by_phase` counts only usage in the last 64 MiB of `.harness/state/telemetry/spans.jsonl` ' +
+  '(design ADR-006, about 160 active days at the 2026-11 rate of at most 0.4 MB/day); older usage is not counted.';
+
+const REFERENCE_FILES = new Set(['.harness/steering/structure.md', '.harness/steering/product.md', '.harness/state/registry.json']);
+const DOMAIN_MODEL_KEEPERS = new Set(['asdd-spec-agent', 'asdd-validation-agent', 'asdd-design-agent', 'asdd-domain-agent']);
+
+/** Reading B1: true when `rel` is a reference read the boot step drops for this slice and profile. */
+export function isReferenceRead(rel, sliceId, profile) {
+  if (REFERENCE_FILES.has(rel)) return true;
+  if (rel === 'docs/architecture/domain-model.md') return !DOMAIN_MODEL_KEEPERS.has(profile);
+  const spec = /^\.harness\/specs\/([^/]+)\//.exec(rel);
+  return Boolean(spec && spec[1] !== sliceId);
+}
+
+/** Estimated tokens: ceil(UTF-8 bytes / 4). */
+export const estimateTokens = (text) => Math.ceil(Buffer.byteLength(text, 'utf8') / 4);
+
+const CLI = join(dirname(fileURLToPath(import.meta.url)), '../../bin/asdd.mjs');
+
+function defaultContextRunner(root, sliceId, budget) {
+  return spawnSync(process.execPath, [CLI, 'context', sliceId, '--budget', String(budget)], {
+    cwd: root,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  });
+}
+
+function defaultMetricsRunner(root) {
+  const r = spawnSync(process.execPath, [CLI, 'status', '--metrics', '--json'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  if (r.error || r.status !== 0) throw new Error(String(r.stderr || r.error?.message || `exit ${r.status}`).trim());
+  return JSON.parse(r.stdout).cost;
+}
+
+function defaultHeadRunner(root) {
+  try {
+    return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  } catch (e) {
+    throw codeError(`measure-boot-context: git rev-parse HEAD failed: ${String(e.stderr || e.message).trim()}`);
+  }
+}
+
+const fileEntry = (root, rel) => ({ path: rel, tokens: estimateTokens(readText(root, rel)) });
+const sumTokens = (files) => files.reduce((a, f) => a + f.tokens, 0);
+
+/**
+ * Before and after sets for every (baseline slice x slice-mode profile) pair.
+ * @param {{ root: string, contextRunner?: Function, headRunner?: Function, slices?: string[], profiles?: string[] }} opts
+ *   contextRunner(root, sliceId, budget) -> { status, stdout, stderr, error? } (default spawns the CLI).
+ * @returns {{ commit, budget, pairs: object[], before_sum, after_sum, reduction_pct, regressions: object[] }}
+ */
+export function measure({ root, contextRunner = defaultContextRunner, headRunner = defaultHeadRunner, slices = BASELINE_SLICES, profiles = SLICE_MODE_PROFILES }) {
+  for (const sliceId of slices) {
+    if (!existsSync(join(root, '.harness/specs', sliceId))) {
+      throw codeError(`measure-boot-context: baseline slice spec directory .harness/specs/${sliceId}/ is missing`);
+    }
+  }
+  const commit = headRunner(root);
+  const pairs = [];
+  for (const sliceId of slices) {
+    const r = contextRunner(root, sliceId, CONTEXT_BUDGET);
+    if (!r || r.error || r.status !== 0) {
+      const cause = String(r?.stderr || r?.error?.message || '').trim() || `exit ${r?.status}`;
+      throw codeError(`measure-boot-context: asdd context ${sliceId} --budget ${CONTEXT_BUDGET} failed: ${cause}`);
+    }
+    const pack = { path: `asdd context ${sliceId} --budget ${CONTEXT_BUDGET} (stdout)`, tokens: estimateTokens(String(r.stdout)) };
+    for (const profile of profiles) {
+      const { files, missing } = resolveBeforeSetDetailed(root, sliceId, profile);
+      const before = files.map((rel) => fileEntry(root, rel));
+      const after = [pack, ...before.filter((f) => !isReferenceRead(f.path, sliceId, profile))];
+      pairs.push({
+        slice: sliceId,
+        profile,
+        missing,
+        before: { files: before, tokens: sumTokens(before) },
+        after: { files: after, tokens: sumTokens(after) },
+      });
+    }
+  }
+  const before_sum = pairs.reduce((a, p) => a + p.before.tokens, 0);
+  const after_sum = pairs.reduce((a, p) => a + p.after.tokens, 0);
+  const reduction_pct = before_sum === 0 ? 0 : Math.round(((before_sum - after_sum) / before_sum) * 10000) / 100;
+  const regressions = pairs
+    .filter((p) => p.after.tokens > p.before.tokens)
+    .map((p) => ({ slice: p.slice, profile: p.profile, before: p.before.tokens, after: p.after.tokens }));
+  return { commit, budget: CONTEXT_BUDGET, pairs, before_sum, after_sum, reduction_pct, regressions };
+}
+
+const COST_COLS = ['input_tokens', 'output_tokens', 'cache_read_tokens', 'cache_write_tokens', 'usd'];
+const cell = (v) => (v === null || v === undefined ? 'null' : String(v));
+
+function costTable(rows) {
+  const lines = ['| phase | input | output | cache_read | cache_write | usd |', '|---|---|---|---|---|---|'];
+  for (const row of rows) lines.push(`| ${cell(row.phase)} | ${COST_COLS.map((k) => cell(row[k])).join(' | ')} |`);
+  return lines.join('\n');
+}
+
+/** Render the measurement.md text (REQ-006 AC1-AC4). */
+export function renderReport(result, extras = {}) {
+  const { byPhase = null, byPhaseError = null, generatedAt = new Date().toISOString() } = extras;
+  const out = [];
+  out.push('# Boot-context measurement (context-pack-adoption REQ-006)', '');
+  out.push(`- Commit: \`${result.commit}\` (\`git rev-parse HEAD\`)`);
+  out.push(`- Generated: ${generatedAt}`);
+  out.push(`- Pairs: ${result.pairs.length} (baseline slices x slice-mode profiles)`);
+  out.push(`- After set: \`asdd context <slice> --budget ${result.budget}\` stdout + kept reads (Appendix A rule 8)`);
+  out.push('- Estimated tokens: ceil(UTF-8 bytes / 4) per file, summed per pair', '');
+  out.push('## Totals (gated: after sum <= before sum)', '');
+  out.push(`- Before sum: ${result.before_sum}`);
+  out.push(`- After sum: ${result.after_sum}`);
+  out.push(`- Actual reduction: ${result.reduction_pct}%`);
+  out.push(`- Gate: ${result.after_sum <= result.before_sum ? 'PASS' : 'FAIL'} (after <= before)`, '');
+  out.push('## Profiles whose after exceeds before', '');
+  if (result.regressions.length === 0) out.push('None.');
+  else {
+    out.push('| slice | profile | before | after |', '|---|---|---|---|');
+    for (const r of result.regressions) out.push(`| ${r.slice} | ${r.profile} | ${r.before} | ${r.after} |`);
+  }
+  out.push('', '## Per-pair tokens', '', '| slice | profile | before | after |', '|---|---|---|---|');
+  for (const p of result.pairs) out.push(`| ${p.slice} | ${p.profile} | ${p.before.tokens} | ${p.after.tokens} |`);
+  out.push('', '## Cost by phase (reported, not gated)', '');
+  out.push(`Pre-adoption snapshot (${PRE_ADOPTION_SNAPSHOT.taken_at}, discovery gate evidence), reported, not gated:`, '');
+  out.push(costTable([...PRE_ADOPTION_SNAPSHOT.by_phase, { phase: 'totals', ...PRE_ADOPTION_SNAPSHOT.totals }]), '');
+  out.push(`Current \`asdd status --metrics --json\` \`cost.by_phase\` at ${generatedAt}, reported, not gated:`, '');
+  if (Array.isArray(byPhase)) out.push(costTable(byPhase));
+  else out.push(`Unavailable: ${byPhaseError || 'no cost.by_phase in the status output'}`);
+  out.push('', WINDOW_LIMIT, '', '## Per-pair file lists', '');
+  for (const p of result.pairs) {
+    out.push(`### ${p.slice} x ${p.profile}`, '');
+    out.push(`Before (${p.before.tokens} tokens):`, '');
+    for (const f of p.before.files) out.push(`- \`${f.path}\` ${f.tokens}`);
+    out.push('', `After (${p.after.tokens} tokens):`, '');
+    for (const f of p.after.files) out.push(`- \`${f.path}\` ${f.tokens}`);
+    if (p.missing.length) {
+      out.push('', 'Missing mandatory files (not counted on either side):', '');
+      for (const rel of p.missing) out.push(`- \`${rel}\``);
+    }
+    out.push('');
+  }
+  return out.join('\n');
+}
+
+/** Atomic write: temp file in the target directory, then rename (never a partial report). */
+export function writeReport(result, outPath, extras = {}) {
+  const text = renderReport(result, extras);
+  mkdirSync(dirname(outPath), { recursive: true });
+  const tmp = `${outPath}.tmp-${process.pid}`;
+  try {
+    writeFileSync(tmp, text);
+    renameSync(tmp, outPath);
+  } catch (e) {
+    rmSync(tmp, { force: true });
+    throw e;
+  }
+  return outPath;
+}
+
+/** Default (write) mode: measure, read current cost.by_phase, then write the report. */
+export function writeMeasurement({ root, outPath = join(root, DEFAULT_OUT), metricsRunner = defaultMetricsRunner, ...opts }) {
+  const result = measure({ root, ...opts });
+  const extras = {};
+  try {
+    const cost = metricsRunner(root);
+    extras.byPhase = cost?.by_phase ?? null;
+  } catch (e) {
+    extras.byPhaseError = String(e.message || e); // reading B3
+  }
+  writeReport(result, resolve(root, outPath), extras);
+  return result;
+}
+
+// ---------------------------------------------------------------- TASK-016: --check and the CLI
+
+/**
+ * Gated values of a written measurement.md (reading C1): parsed from the report's own `Before sum` / `After sum`
+ * lines and its `## Per-pair tokens` table, so an edit to any of them is seen. Commit, Generated, the regressions
+ * list, `cost.by_phase` and the file lists are not read (they change with time or repeat the gated values).
+ * @returns {{ before_sum: number|null, after_sum: number|null, pairs: { slice, profile, before, after }[] }}
+ */
+export function parseReport(text) {
+  const num = (re) => {
+    const x = re.exec(text);
+    return x ? Number(x[1]) : null;
+  };
+  const section = /^## Per-pair tokens\s*$([\s\S]*?)(?=^## |$(?![\s\S]))/m.exec(text);
+  const pairs = [];
+  for (const line of (section ? section[1] : '').split(/\r?\n/)) {
+    const row = /^\|\s*([^|\s]+)\s*\|\s*([^|\s]+)\s*\|\s*(-?\d+)\s*\|\s*(-?\d+)\s*\|\s*$/.exec(line);
+    if (row) pairs.push({ slice: row[1], profile: row[2], before: Number(row[3]), after: Number(row[4]) });
+  }
+  return { before_sum: num(/^- Before sum: (-?\d+)\s*$/m), after_sum: num(/^- After sum: (-?\d+)\s*$/m), pairs };
+}
+
+/** True when a report's gated totals and per-pair tokens equal the computed result's. */
+export function reportMatches(result, parsed) {
+  if (parsed.before_sum !== result.before_sum || parsed.after_sum !== result.after_sum) return false;
+  if (parsed.pairs.length !== result.pairs.length) return false;
+  return result.pairs.every((p, i) => {
+    const q = parsed.pairs[i];
+    return q.slice === p.slice && q.profile === p.profile && q.before === p.before.tokens && q.after === p.after.tokens;
+  });
+}
+
+/**
+ * `--check` (design 3.5, ADR-005): measure, write nothing; gate after_sum <= before_sum; match against the report.
+ * Reading C2: with no report at the path, match is `n/a` and the exit code follows the gate alone (exit 0 on PASS);
+ * a present report must also match for exit 0.
+ */
+export function checkMeasurement({ root, outPath = join(root, DEFAULT_OUT), ...opts }) {
+  const result = measure({ root, ...opts });
+  const gate = result.after_sum <= result.before_sum ? 'PASS' : 'FAIL';
+  const reportPath = resolve(root, outPath);
+  let match = 'n/a';
+  if (existsSync(reportPath) && statSync(reportPath).isFile()) {
+    match = reportMatches(result, parseReport(readFileSync(reportPath, 'utf8'))) ? 'yes' : 'no';
+  }
+  const exitCode = gate === 'PASS' && match !== 'no' ? 0 : 1;
+  return { ...result, check: { gate, match, report: reportPath, exitCode } };
+}
+
+// asdd CLI: `asdd kit measure-boot [out] [--check] [--json]` (kit-only; registry commands.kit.measure-boot).
+import { parseCommand, runMain } from './commands.mjs';
+
+const KIT_REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+
+/**
+ * @param {string[]} argv
+ * @param {object} deps tests inject runners, `root`, `slices`/`profiles`, and `log`/`error` sinks.
+ * @returns {number} 0 PASS (and match), 1 gate FAIL or match no, 2 environment error (exitCode 2 from measure).
+ */
+export function run(argv = [], deps = {}) {
+  const { root = KIT_REPO_ROOT, log = (s) => process.stdout.write(`${s}\n`), error = (s) => process.stderr.write(`${s}\n`), ...opts } = deps;
+  const { values, args } = parseCommand('kit measure-boot', argv);
+  const outPath = resolve(root, args.out || DEFAULT_OUT);
+  const totals = (r) => `before ${r.before_sum} after ${r.after_sum} reduction ${r.reduction_pct}%`;
+  try {
+    if (!values.check) {
+      const r = writeMeasurement({ root, outPath, ...opts });
+      log(values.json ? JSON.stringify(r, null, 2) : `${totals(r)}\nwrote ${outPath}`);
+      return 0;
+    }
+    const r = checkMeasurement({ root, outPath, ...opts });
+    if (values.json) log(JSON.stringify(r, null, 2));
+    else {
+      log(totals(r));
+      log(`gate: ${r.check.gate} (after <= before)`);
+      log(r.check.match === 'n/a' ? 'match: n/a (no measurement.md)' : `match: ${r.check.match}`);
+    }
+    return r.check.exitCode;
+  } catch (e) {
+    if (e.exitCode === undefined) throw e;
+    error(e.message);
+    return e.exitCode;
+  }
+}
+
+await runMain(import.meta.url, run, 'kit measure-boot');

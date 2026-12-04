@@ -1,0 +1,20 @@
+{
+  "provenance": {
+    "runtime": "claude-code",
+    "runtime_version": "2.1.283",
+    "captured_at": "2026-11-29",
+    "captured_by": "context-pack-adoption TASK-002 (design probe, binary strings)",
+    "method": "reconstructed"
+  },
+  "payload": {
+    "session_id": "00000000-0000-4000-8000-000000000042",
+    "transcript_path": "${HOME}/.claude/projects/<redacted>/<session>.jsonl",
+    "cwd": "${REPO}",
+    "hook_event_name": "SubagentStop",
+    "stop_hook_active": false,
+    "agent_id": "a0000000000000042",
+    "agent_transcript_path": "${HOME}/.claude/projects/<redacted>/<session>/subagents/agent-a0000000000000042.jsonl",
+    "agent_type": "general-purpose",
+    "last_assistant_message": "done"
+  }
+}

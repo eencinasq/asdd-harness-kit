@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-016",
+  "timestamp": "2026-11-29T00:02:14.248Z",
+  "agent": "human",
+  "human": "eencinas",
+  "slice_id": "context-pack",
+  "event_type": "override",
+  "phase": "task_planning",
+  "note": "TL override 2026-11-28: approved two paths outside the mapped list. package.json (one scripts.test line, TASK-002) so npm test runs the new tests, and .harness/config/contribution-points.json (generated copy, TASK-003) so asdd kit self --check passes.",
+  "evidence": "gate-decide by eencinas",
+  "concerns": []
+}

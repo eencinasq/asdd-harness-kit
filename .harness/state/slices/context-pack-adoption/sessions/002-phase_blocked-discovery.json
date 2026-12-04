@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-adoption-002",
+  "timestamp": "2026-11-29T23:50:13.000Z",
+  "agent": "asdd-discovery",
+  "human": "eencinas",
+  "slice_id": "context-pack-adoption",
+  "event_type": "phase_blocked",
+  "phase": "discovery",
+  "evidence": "Discovery Gate BLOCK (QG-DIS-01): confidence 0.70 < 0.85; anti-pattern score 0.75 (QG-DIS-03 WARN, no CRITICAL; AP-4 BEH-01, AP-6 BEH-06 unclear). capability.md CAP-002 BEH-01..06 written as DRAFT with glossary.md and anti-patterns.md. Uncertainty factors: Q1 OBS-001 stale-owner prerequisite; Q2 boot-step replace/keep semantics differ per profile; Q3 sensor would warn on 44 immutable phase_completed sessions in 6 in-progress slices; Q4 attribute() nulls with 7 in_progress slices and sub-agent transcripts are outside every usage span; Q5 no reduction target. Evidence: 152/154 usage spans null slice/phase; telemetry-lib.mjs:295 attribute rule 2; verify-on-stop.mjs:98-101 main transcript only; spans.jsonl 1,040,835 B vs 1 MiB cost window; asdd context context-pack-adoption exit 0, 0.98 s, 454 est. tokens, 0 spec items, 1 hub-file stale.",
+  "concerns": [
+    "Q1 OBS-001 owner attribution of stale: prerequisite intent, accept noise, or pull in scope",
+    "Q2 which boot reads the pack replaces per agent; fallback when asdd context missing or exit 2",
+    "Q3 sensor cutover for pre-adoption sessions, writer scope, missing knowledge index",
+    "Q4 active-slice signal with several in_progress slices; sub-agent usage not captured by the Stop hook",
+    "Q5 reduction target % and the metric it is stated on; cost window losing baseline spans"
+  ]
+}

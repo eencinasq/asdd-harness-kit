@@ -46,6 +46,8 @@ const EXPECTED = {
   'posttooluse-skill-installed': { tool: 'Skill', target: '.agents/skills/codegraph/SKILL.md' },
   'posttooluse-read-nonguidance': null,
   'posttooluse-skill-namespaced': null,
+  // SubagentStop payload (verify-on-stop contract fixture, not PostToolUse): observe records nothing for it.
+  'subagentstop-2.1.283': null,
 };
 
 /** Temp repo root (realpath, so it equals a child's process.cwd()) with the two fixture skills installed. */

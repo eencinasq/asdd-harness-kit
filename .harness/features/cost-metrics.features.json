@@ -19,13 +19,13 @@
       "verification": [
         "node --test cli/src/harness/cost-lib.test.mjs"
       ],
-      "evidence": "2026-11-17: node --test cli/src/harness/cost-lib.test.mjs 7/7 (transcript dedup by message id, file guards, 8-model cap, snapshot deltas per slice/phase/model/runtime with reset baseline, USD from the project table with null propagation, empty-data contract, unknown runtimes); registered in npm test.",
+      "evidence": "2026-11-17: node --test cli/src/harness/cost-lib.test.mjs 7/7 (transcript dedup by message id, file guards, 8-model cap, snapshot deltas per slice/phase/model/runtime with reset baseline, USD from the project table with null propagation, empty-data contract, unknown runtimes); registered in npm test. | Re-verified 2026-11-29 by asdd-implementation-agent (context-pack TASK-001/002 touched package.json / sync-knowledge.mjs): own verification commands re-run unchanged, all exit 0.",
       "scope_paths": [
         "cli/src/harness/cost-lib.mjs",
         "cli/src/harness/cost-lib.test.mjs",
         "package.json"
       ],
-      "evidence_hash": "a436d0c3749de82843a611c97758a8238241d4d845c42cc9efb0957feef6308b"
+      "evidence_hash": "32e02897d740945e460d7d285fd75228567c3df7c1b929dc62f3eeb5974aa6a0"
     },
     {
       "id": "TASK-002",

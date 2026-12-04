@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-stale-owner-005",
+  "timestamp": "2026-12-03T10:31:00.000Z",
+  "agent": "asdd-lite-agent",
+  "human": "eencinas",
+  "slice_id": "context-pack-stale-owner",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "mode": "lite",
+  "feature_id": "TASK-002",
+  "scope_paths": [
+    "cli/src/harness/context-pack.mjs",
+    "cli/src/harness/context-pack.test.mjs"
+  ],
+  "evidence": "Start TASK-002: render stale owners bounded, budget fit.",
+  "concerns": []
+}

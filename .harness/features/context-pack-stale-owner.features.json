@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "slice_id": "context-pack-stale-owner",
+  "source_tasks": ".harness/specs/context-pack-stale-owner/tasks.md",
+  "features": [
+    {
+      "id": "TASK-001",
+      "title": "Stale owners in evaluateVerdicts",
+      "user_visible_behavior": "Every Pack item with the verdict stale carries the sorted ids of the stale-evidence Features its verdict derives from; no other item does; verdicts and labels are unchanged.",
+      "status": "passing",
+      "priority": 1,
+      "owner": "asdd-lite-agent",
+      "req_ids": [
+        "REQ-002",
+        "REQ-004"
+      ],
+      "depends_on": [],
+      "scope_paths": [
+        "cli/src/harness/context-pack.mjs",
+        "cli/src/harness/context-pack.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"context-pack-stale-owner TASK-001\" cli/src/harness/context-pack.test.mjs",
+        "node --test cli/src/harness/context-pack.test.mjs"
+      ],
+      "evidence": "2026-12-03: RED first: node --test --test-name-pattern=\"context-pack-stale-owner TASK-001\" cli/src/harness/context-pack.test.mjs -> 1 fail (file:src/a.mjs stale_from undefined), 1 pass (purity/idempotency guard). GREEN: same command -> exit 0, 2/2; node --test cli/src/harness/context-pack.test.mjs -> exit 0, 110/110. Re-verified after TASK-002 (same scope): context-pack.test.mjs 113/113. | 2026-12-03 re-stamped after the context-pack amendment (STALE_OWNER_LIMIT 20 -> 5, PO): node --test cli/src/harness/context-pack.test.mjs 113/113",
+      "evidence_hash": "fc1f120d33a713f97700bb23538e3a11afd0788cfc63d9600e7456a3423f16ec"
+    },
+    {
+      "id": "TASK-002",
+      "title": "Render stale owners, bounded, inside the budget",
+      "user_visible_behavior": "asdd context prints ` stale from <ids>[ (+m more)]` on stale items and stale_from / stale_from_count in --json, at most 20 ids, and the pack still fits the budget.",
+      "status": "passing",
+      "priority": 2,
+      "owner": "asdd-lite-agent",
+      "req_ids": [
+        "REQ-001",
+        "REQ-003",
+        "REQ-005"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "scope_paths": [
+        "cli/src/harness/context-pack.mjs",
+        "cli/src/harness/context-pack.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"context-pack-stale-owner TASK-002\" cli/src/harness/context-pack.test.mjs",
+        "node --test cli/src/harness/context-pack.test.mjs",
+        "node cli/src/harness/context-pack.mjs context-pack",
+        "npm test"
+      ],
+      "evidence": "2026-12-03: RED first: node --test --test-name-pattern=\"context-pack-stale-owner TASK-002\" cli/src/harness/context-pack.test.mjs -> 3 fail (no stale from text, no STALE_OWNER_LIMIT, no stale_from_count). GREEN: pattern context-pack-stale-owner -> exit 0, 5/5; node --test cli/src/harness/context-pack.test.mjs -> exit 0, 113/113 (TASK-011/012 goldens and sizes unchanged); node cli/src/harness/context-pack.mjs context-pack -> exit 0, size 7827 <= 8000, 33 kept, every [stale] line names stale from owners (package.json, cli/README.md, sync-knowledge.mjs, contribution-points.json, TASK-001/002/003/015); --json size 7695, stale_from + stale_from_count; npm test -> exit 0, 650/650. | 2026-12-03 re-stamped after the context-pack amendment (STALE_OWNER_LIMIT 20 -> 5, PO): node --test cli/src/harness/context-pack.test.mjs 113/113",
+      "evidence_hash": "fc1f120d33a713f97700bb23538e3a11afd0788cfc63d9600e7456a3423f16ec"
+    }
+  ]
+}

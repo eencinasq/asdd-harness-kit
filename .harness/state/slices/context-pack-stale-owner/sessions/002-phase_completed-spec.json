@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-stale-owner-002",
+  "timestamp": "2026-12-03T10:00:00.000Z",
+  "agent": "asdd-lite-agent",
+  "human": "eencinas",
+  "slice_id": "context-pack-stale-owner",
+  "event_type": "phase_completed",
+  "phase": "discovery",
+  "mode": "lite",
+  "evidence": "Lite spec/design/tasks written: spec.md REQ-001..005 (stale owners named on stale items, sorted, bounded at 20, verdicts unchanged, budget holds); specified in this slice only, context-pack spec not amended (PO question). design.md: evaluateVerdicts + itemText/itemJson in cli/src/harness/context-pack.mjs, no ADR, no new domain term. tasks.md TASK-001/002.",
+  "concerns": []
+}

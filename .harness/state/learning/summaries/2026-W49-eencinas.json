@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0",
+  "author": "eencinas",
+  "week": "2026-W49",
+  "signatures": {
+    "warn:QG-DEC-09": {
+      "source": "warn",
+      "episodes": [
+        {
+          "at": "2026-11-30T00:01:36.002Z",
+          "slice_id": "agents-use-scripts",
+          "last_at": "2026-11-30T01:21:54.554Z"
+        },
+        {
+          "at": "2026-12-03T23:16:31.732Z",
+          "slice_id": "agents-use-scripts",
+          "last_at": "2026-12-03T23:28:15.772Z"
+        },
+        {
+          "at": "2026-12-04T02:02:05.597Z",
+          "slice_id": "agents-use-scripts",
+          "last_at": "2026-12-04T02:03:48.337Z"
+        },
+        {
+          "at": "2026-12-04T02:34:24.630Z",
+          "slice_id": "agents-use-scripts",
+          "last_at": "2026-12-04T03:00:05.600Z"
+        }
+      ],
+      "examples": [
+        "QG-DEC-09 slice \"agents-use-scripts\": qa completed (sess-agents-use-scripts-009) with no implementation gate recorded"
+      ]
+    },
+    "warn:DRIFT-04": {
+      "source": "warn",
+      "episodes": [
+        {
+          "at": "2026-11-30T00:01:36.002Z",
+          "slice_id": null,
+          "last_at": "2026-11-30T01:21:54.554Z"
+        },
+        {
+          "at": "2026-12-03T23:16:31.732Z",
+          "slice_id": null,
+          "last_at": "2026-12-03T23:28:15.772Z"
+        },
+        {
+          "at": "2026-12-04T02:02:05.597Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T02:03:48.337Z"
+        },
+        {
+          "at": "2026-12-04T02:34:24.630Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T03:00:05.600Z"
+        }
+      ],
+      "examples": [
+        "DRIFT-04 no test file mentions REQ-026"
+      ]
+    },
+    "warn:CONVERGE-02": {
+      "source": "warn",
+      "episodes": [
+        {
+          "at": "2026-11-30T00:01:36.002Z",
+          "slice_id": null,
+          "last_at": "2026-11-30T01:21:54.554Z"
+        },
+        {
+          "at": "2026-12-03T23:16:31.732Z",
+          "slice_id": null,
+          "last_at": "2026-12-03T23:28:15.772Z"
+        },
+        {
+          "at": "2026-12-04T02:02:05.597Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T02:03:48.337Z"
+        },
+        {
+          "at": "2026-12-04T02:34:24.630Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T03:00:05.600Z"
+        }
+      ],
+      "examples": [
+        "CONVERGE-02 feature TASK-014 lists REQ-026 but no test file mentions it"
+      ]
+    },
+    "sensor:DRIFT-02": {
+      "source": "sensor",
+      "episodes": [
+        {
+          "at": "2026-12-04T02:02:05.597Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T02:03:48.337Z"
+        },
+        {
+          "at": "2026-12-04T02:34:24.630Z",
+          "slice_id": null
+        }
+      ],
+      "examples": [
+        "DRIFT-02 passing feature TASK-004 changed after its verification (scope_paths no longer match evidence_hash); set it back to in_progress and rerun verification",
+        "DRIFT-02 passing feature TASK-001 changed after its verification (scope_paths no longer match evidence_hash); set it back to in_progress and rerun verification"
+      ]
+    }
+  }
+}

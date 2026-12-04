@@ -41,6 +41,8 @@ You guarantee that every proposal links one `LP-*` pattern with a measurable suc
 
 ## Pre-Flight Reading & Ground Truth
 
+**Boot step:** Exempt reads first (this profile, runtime-loaded files, the `QG-DEC-09` manifest check). Then run `asdd context <slice-id>` (`node <asdd> context <slice-id>`). On exit 0 with no `degraded:` line, do not read `structure.md`, `product.md`, `domain-model.md` as reference; still read `registry.json` and the slice manifest (cross-slice index), the slice specs and sessions it curates, the learning patterns, the failure and dissent logs, and its write targets (proposals, spikes, ADRs, knowledge base) in full. Otherwise (command missing, exit ≠ 0, or a `degraded:` line) make exactly those reference reads and state "boot fallback: <cause>" in the next session's `evidence`.
+
 Load context in this precedence; on a conflict the higher tier wins (current code over documents for current behavior):
 
 1. **Tier 1 (Normative Authority):** `AGENTS.md`, `.harness/steering/quality-gates.md` (Learning Gate), `asdd learn` / `asdd knowledge patterns` output, and the current working tree.
@@ -154,6 +156,8 @@ Record `phase_completed` (`Verdict: CONVERGED`) only when every check passes:
 2. `asdd learn` shows no open pattern this slice contributed to (`QG-LEARN-04`) before the knowledge phase completes.
 3. `asdd check` exits 0.
 4. Negative check: `git status --porcelain` lists no path this run changed outside the Operational Boundary.
+
+Add `context_refs` to the `phase_completed` session: the `req:`/`ac:`/`spec:`/`feature:`/`file:` ids you relied on (pack or `asdd knowledge` ids), never `chunk:`/`sym:`/`slice:`/`session:`/`log:` ids or text.
 
 ## Escalation Gate
 

@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-adoption-008",
+  "timestamp": "2026-11-30T00:25:33.000Z",
+  "agent": "asdd-validation",
+  "human": "eencinas",
+  "slice_id": "context-pack-adoption",
+  "event_type": "phase_completed",
+  "phase": "validation",
+  "evidence": "spec-validation-report.md 1.0.0 (.harness/specs/context-pack-adoption/spec-validation-report.md) PASSED_WITH_WARNINGS (QG-VAL-02) on requirements.md 1.1.0 READY, REQ-001..006 (all MUST). Entry gate QG-DEC-09: spec WARN acknowledged_by eencinas (session 007). 0 BLOCKING / 1 HIGH / 9 MEDIUM / 9 LOW. HIGH AMB-001: REQ-006 'files the pre-adoption profile reads at boot' not enumerated (Inputs list directories and Optional rows; QA/Refactor Tier 1 'current working tree'), so the gated >=70% sum is not reproducible. Verified at code: verify-on-stop.mjs:96-108 (usage only from input.transcript_path, per Stop), telemetry-lib.mjs:288-305 attribute rules, cost-lib.mjs:22-24 (1 MiB window, USAGE_RUNTIMES claude only), manifest.mjs:24-55 (unknown session keys accepted, context_refs feasible), knowledge.md:27,31-32,41,50, spec-agent:85, implementation-agent:72,92, cli/agents vs .agents/agents byte-identical, 0 of 13 profiles mention asdd context, spans.jsonl 169 usage spans over 9 runtime sessions. No prior validation report (QG-VAL-05 n/a). Validation confidence 0.80. Uncertainty factors: (1) per-turn Stop semantics inferred from spans.jsonl and cost-lib, not runtime docs; (2) AMB-001 HIGH vs MEDIUM depends on whether PO delegates the before set to Design; (3) anti-pattern skill not re-run, Spec run 1.0 on 1.1.0 relied on.",
+  "concerns": [
+    "AMB-001 HIGH REQ-006 AC1/AC2: define the 'before' file set per slice-mode profile (Mandatory Inputs + Tier 1, directory rule, Optional rows iff present, code/working tree excluded) or cite a committed list; PO Q-V2",
+    "AMB-002 MEDIUM REQ-001 AC3/AC4: exit statuses other than 0/2 undefined; degraded pack exits 0 (context-pack REQ-007 AC4); use 'any status other than 0' and PO Q-V1 on degraded packs",
+    "AMB-003 MEDIUM REQ-005 AC1/AC5: 'ends a main session' vs Verify-on-Stop per Stop (169 usage spans / 9 sessions); state trigger per Stop and the AC5 unit (spans or runs)",
+    "AMB-004 MEDIUM Definitions slice-bound run: say whether a sub-agent's session-file append makes the parent main session slice-bound",
+    "CON-001 MEDIUM REQ-001 AC3: domain-model.md becomes a forbidden reference read for Spec/Validation/Design whose gates (QG-SPC-03, DOM-) need it; classify as gate input or allow targeted lookup; TL Q-V4",
+    "ACT-001 MEDIUM REQ-001 AC4, REQ-003 AC3: shaping and spike-researcher write no session files; fallback/context_refs unrealizable for 2 of 13",
+    "ACT-002 MEDIUM REQ-005 AC1/AC2: Cursor/Devin expose no usage (cost-lib USAGE_RUNTIMES=['claude']); scope to usage-capable hosts",
+    "TRC-001 MEDIUM REQ-002 AC3: knowledge.md:27 Queries row also says 'context pack'; cover the whole file",
+    "TRC-002 MEDIUM REQ-005 AC5, REQ-006 AC4/AC5: post-ship conditions with no named report, path or verifier; QA cannot observe them in this slice",
+    "DOM-001 MEDIUM REQ-001..003 Actor 'Pipeline agent' absent from domain-model.md and not flagged pending",
+    "AMB-005 LOW: sensor checks resolution only, so slice:/session: ids pass though REQ-003 forbids them",
+    "AMB-006 LOW REQ-004 AC3/AC4: allowed severity values and invalid-value behavior undefined",
+    "AMB-007 LOW REQ-004 AC5 vs AC7: INFO for missing index when no cutover date set unclear",
+    "AMB-008 LOW REQ-001 AC1: 'before any other context read' vs runtime-loaded files, profile and QG-DEC-09 gate read",
+    "CON-002 LOW REQ-005 AC3 vs telemetry-emitters REQ-017 rules 1-2 (telemetry-lib.mjs:288-305): state superseded or kept",
+    "EARS-001 LOW REQ-005 AC5, REQ-006 AC2: response subject is a quantity, not the system",
+    "NFR-001 LOW REQ-004 AC8: <=1 s lacks statistic and method",
+    "NFR-002 LOW REQ-005 AC6: fail-open names only Verify-on-Stop; bind the hook that records the span",
+    "DOM-002 LOW: boot step, usage span, context_refs still pending in domain-model.md",
+    "Handoff asdd-domain-agent: DOM-001, DOM-002 (pass spec-validation-report.md); then asdd-design-agent after TL override; questions Q-V1..Q-V4 in the report"
+  ]
+}

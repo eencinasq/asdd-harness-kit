@@ -18,6 +18,7 @@
  * - Phase chain QG-DEC-09 (WARN; validators/phase-chain.mjs)
  * - Learning loop QG-LEARN-* (validators/learning.mjs)
  * - Intent grounding evidence INTENT-EVIDENCE (validators/intent-evidence.mjs; drift.intent_evidence warn|fail)
+ * - Context references CTX-REFS (validators/context-refs.mjs; drift.context_refs info|warn|fail, drift.context_refs_cutover)
  * - Attack the premise PREMISE-01 (WARN; validators/premise.mjs)
  * - Telemetry TEL-W1…W3 (WARN only, never a learning signal; validators/telemetry.mjs, ADR-006)
  * - Orphan slice detection
@@ -37,15 +38,38 @@ import validateSpecDrift from './validators/spec-drift.mjs';
 import validateLearning from './validators/learning.mjs';
 import validateStale from './validators/stale.mjs';
 import validateIntentEvidence from './validators/intent-evidence.mjs';
+import validateContextRefs from './validators/context-refs.mjs';
 import validatePremise from './validators/premise.mjs';
 import { parseCommand, runMain } from './commands.mjs';
 
-export async function run(argv = process.argv.slice(2)) {
-  const root = process.cwd();
+// Validators run in this order; each receives the shared ctx (REQ-004: { root, fail, warn, info, ... }).
+export const DEFAULT_VALIDATORS = [
+  validatePaths,
+  validateManifest,
+  validateFeatures,
+  validateSkills,
+  validateSteeringTags,
+  validateSteeringProfile,
+  validateLiteEscalation,
+  validatePhaseChain,
+  validateSpecDrift,
+  validateLearning,
+  validateStale,
+  validateIntentEvidence,
+  validateContextRefs,
+  validatePremise,
+];
+
+/**
+ * `root` and `validators` are injection seams for tests; the CLI passes neither.
+ * INFO lines (REQ-004) print after the WARN lines, never change the exit code, and never reach learning signals.
+ */
+export async function run(argv = process.argv.slice(2), { root = process.cwd(), validators = DEFAULT_VALIDATORS } = {}) {
   const { values } = parseCommand('check', argv);
   const slice = values.slice ?? null;
   const errors = [];
   const warnings = [];
+  const infos = [];
 
   function fail(msg) {
     errors.push(msg);
@@ -53,6 +77,10 @@ export async function run(argv = process.argv.slice(2)) {
 
   function warn(msg) {
     warnings.push(msg);
+  }
+
+  function info(msg) {
+    infos.push(msg);
   }
 
   function readJson(rel) {
@@ -79,21 +107,9 @@ export async function run(argv = process.argv.slice(2)) {
   const registryPath = join(root, '.harness/state/registry.json');
   const registry = existsSync(registryPath) ? readJson('.harness/state/registry.json') : null;
 
-  const ctx = { root, fail, warn, readJson, dirExists, registry, slice };
+  const ctx = { root, fail, warn, info, readJson, dirExists, registry, slice };
 
-  validatePaths(ctx);
-  validateManifest(ctx);
-  validateFeatures(ctx);
-  validateSkills(ctx);
-  validateSteeringTags(ctx);
-  validateSteeringProfile(ctx);
-  validateLiteEscalation(ctx);
-  validatePhaseChain(ctx);
-  validateSpecDrift(ctx);
-  validateLearning(ctx);
-  validateStale(ctx);
-  validateIntentEvidence(ctx);
-  validatePremise(ctx);
+  for (const validate of validators) validate(ctx);
 
   // P1.3: converge FAILs for passing features (short path before session close)
   try {
@@ -143,18 +159,22 @@ export async function run(argv = process.argv.slice(2)) {
       `|/specs/(?!${esc}(?:/|"))` +
       `|/features/(?!${esc}\\.features\\.json)`,
     );
-    const keep = (msg) => !otherSlice.test(msg);
-    const beforeE = errors.length;
-    const beforeW = warnings.length;
-    for (let i = errors.length - 1; i >= 0; i -= 1) if (!keep(errors[i])) errors.splice(i, 1);
-    for (let i = warnings.length - 1; i >= 0; i -= 1) if (!keep(warnings[i])) warnings.splice(i, 1);
-    const suppressed = beforeE - errors.length + (beforeW - warnings.length);
+    let suppressed = 0;
+    for (const list of [errors, warnings, infos]) {
+      for (let i = list.length - 1; i >= 0; i -= 1) {
+        if (otherSlice.test(list[i])) {
+          list.splice(i, 1);
+          suppressed += 1;
+        }
+      }
+    }
     if (suppressed) console.warn(`NOTE  --slice ${slice}: suppressed ${suppressed} finding(s) attributable to other slices (run without --slice for the global view)`);
   }
 
   if (warnings.length || telemetryWarnings.length) {
     for (const w of [...warnings, ...telemetryWarnings]) console.warn(`WARN  ${w}`);
   }
+  for (const n of infos) console.warn(`INFO  ${n}`);
   if (values.live || values.record || process.env.HARNESS_JEV_LIVE === '1') {
     // Imported lazily so a missing or broken learning lib never changes the gate result.
     try {

@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-adoption-018",
+  "timestamp": "2026-12-04T02:33:13.242Z",
+  "agent": "asdd-implementation",
+  "human": "eencinas",
+  "slice_id": "context-pack-adoption",
+  "event_type": "phase_blocked",
+  "phase": "implementation",
+  "features_path": ".harness/features/context-pack-adoption.features.json",
+  "evidence": "Verdict: BLOCKED (Author: asdd-implementation-agent, Model/Tool: claude-opus-5-5). Implementation confidence 0.84. 27 of 30 features passing with RED/GREEN evidence in .harness/features/context-pack-adoption.features.json (W1-W8 except TASK-015, TASK-025); tasks.md marks and per-task uncertainty comments in .harness/specs/context-pack-adoption/tasks.md. TL answers recorded in tasks.md: TQ-1 yes, TQ-2 yes (TASK-020 in-process: validator p95 8 ms), TQ-3 yes (not triggered: discovery profile 19,959 bytes), TQ-4 yes (only drift.context_refs_cutover 2026-12-04T02:17:03.559Z set). REQ-005 AC8 fixture measurement: 3/3 determinable runs = 100%, one null span per F1-F6 (TASK-019). REQ-001 AC8: asdd context p95 925 ms, 7,775 est. tokens (TASK-030). Scratch measurement (not measurement.md): before 4,618,700, after 3,722,676, 19.4% reduction, 22/88 pairs after>before. .claude/settings.json byte-identical after every asdd install render (cmp). npm test: 755 pass, 1 fail (guidance.test.mjs:114 REQ-013 always-loaded budget), 1 skipped. Re-verified and restamped other slices DRIFT-02 (microkernel-polish TASK-001..004, steering-conformance TASK-003, telemetry-phase2 TASK-002/004). Uncertainty factors: (1) always-loaded steering budget vs manifest.md context_refs doc; (2) knowledge profile boot skip list deviates from design 3.1 (its mandatory inputs); (3) measured reduction 19.4% vs the capability 70% success metric (gate is no regression only).",
+  "concerns": [
+    "TASK-025 blocked: cli/steering/manifest.md (inclusion: always) context_refs paragraph makes always-loaded steering + AGENTS.md 36,988 > 36,627 bytes (cli/test/guidance.test.mjs:114, kit-hygiene REQ-013); npm test red on that test only. Design/TL: move the doc to an auto steering file, or amend the budget (docs/agent-failure-log.md signature design:always-loaded-steering-budget-exceeded)",
+    "TASK-015 not run (HARD STOP): registers SubagentStop in .claude/settings.json and the installer; needs the user explicit approval",
+    "TASK-031 not run: needs a clean commit of the shipped profiles (no commit in this run) and TASK-025 resolved",
+    "Scope widened by the coordinator (planning gap, TL ack requested): TASK-016 + cli/test/registry.test.mjs (KIT_COMMANDS 9->10), TASK-002 + cli/src/harness/telemetry-observe.test.mjs (EXPECTED entry for the SubagentStop fixture)",
+    "asdd check exits 1 on DRIFT-02 for steering-conformance TASK-001 and telemetry-phase2 TASK-001 (own verification includes npm test, red on REQ-013) and telemetry-phase2 TASK-003 (its verification names cli/src/harness/telemetry-validator.test.mjs, which does not exist: pre-existing tracker defect)"
+  ]
+}

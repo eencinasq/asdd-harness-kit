@@ -172,6 +172,7 @@ const RUNS = {
   profile: [['--json'], [0, 3]], profiling: [['--json'], [0, 3]],
   span: [[], [0], '{"kind":"turn","slice_id":"invoice-export"}'],
   observe: [['claude'], [0], '{}'], gate: [[], [0], '{"command":"ls"}'], verify: [[], [0], '{"status":"completed"}'],
+  context: [['invoice-export'], [0]],
 };
 // Not run here: they write slices or start a server (lifecycle.sh, full-flow.sh, and the unit tests run them).
 const SKIP = new Set(['init-flow', 'slice init', 'slice escalate', 'slice amend', 'intake', 'ui', 'gate-decide',

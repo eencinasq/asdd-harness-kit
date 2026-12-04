@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-013",
+  "timestamp": "2026-11-28T03:02:30.569Z",
+  "agent": "human",
+  "human": "eencinas",
+  "slice_id": "context-pack",
+  "event_type": "override",
+  "phase": "validation",
+  "note": "TL override 2026-11-27: gate PASSED (QG-VAL-04), 0 BLOCKING/HIGH. Design pins AMB-005 (verdicts roll up, never pushed down), CON-004 (stale evidence label) and AMB-006 (enumerated usage errors) in design.md.",
+  "evidence": "gate-decide by eencinas",
+  "concerns": []
+}

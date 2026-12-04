@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-009",
+  "timestamp": "2026-11-28T05:30:00.000Z",
+  "agent": "asdd-spec",
+  "human": "squad",
+  "slice_id": "context-pack",
+  "event_type": "phase_completed",
+  "phase": "spec",
+  "evidence": "Spec Gate PASS (QG-SPC-04): requirements.md 1.1.0 READY, REQ-001..012 (all MUST), validation correction pass approved by PO 2026-11-27 ('Si, corregir'). Resolved spec-validation-report.md 1.0.0: CON-001 HIGH (REQ-005: Requirement/Feature take worst verdict gap>stale>unspecified>implemented; implemented only when every traced Feature and file is implemented; Q-S1 refined), AMB-001 (Definitions Pack item identity + verdict order, REQ-002 AC5, REQ-005 AC1), AMB-002 (REQ-009 AC5: degraded Codegraph -> traced files gap + label degraded source, no implemented), AMB-003 (REQ-004 AC2: no recorded evidence_hash -> not stale, label no evidence), AMB-004 (Definitions estimated tokens fixed point, REQ-008 AC1), CON-002 (REQ-007 AC1/AC2 exception for REQ-008 AC4), CON-003 (REQ-002 AC3 slice/feature id only, no path text), DUP-001 (REQ-010 AC2 cites REQ-012 AC4), ACT-001 (REQ-007 AC3/AC4 exit 2/0), EARS-001 (REQ-001 AC3, REQ-012 AC4). DOM-001 left to Domain agent. Spec confidence 0.87; anti-pattern score 1.0 (QG-SPC-02 PASS, 0 unresolved). Uncertainty factors: REQ-009 AC5 degraded-verdict choice has no capability text; REQ-005 AC3 gap for a Feature covering no file (derived from BEH-04 gap); DOM-001 open.",
+  "concerns": [
+    "PO: confirm REQ-005 AC3 (Feature whose scope_paths cover no file -> gap) and REQ-009 AC5 (degraded Codegraph -> gap + label degraded source)",
+    "Validation: re-validate 1.1.0 before Design (CON-001 resolved in spec, no TL override needed)",
+    "Domain: DOM-001 (sym: id form, cite REQ-004/005, context_refs pending) remains open"
+  ]
+}

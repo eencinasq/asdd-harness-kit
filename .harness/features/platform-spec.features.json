@@ -90,8 +90,8 @@
       "depends_on": [
         "TASK-001"
       ],
-      "evidence": "phases.mjs RESOLVERS{posix,cmd,powershell} + hookShellFor + ctx.targetOs; options.mjs --target-os validated {win32,linux,darwin}; verified: win32 install writes cmd.exe hooks.json, POSIX unchanged; MCP disposition recorded in v0.md §8",
-      "evidence_hash": "994a6c9f7c5d3aa6e4f246b5039e326579b4b9356b5db909ec285ec1cfc45b96"
+      "evidence": "phases.mjs RESOLVERS{posix,cmd,powershell} + hookShellFor + ctx.targetOs; options.mjs --target-os validated {win32,linux,darwin}; verified: win32 install writes cmd.exe hooks.json, POSIX unchanged; MCP disposition recorded in v0.md §8 | 2026-12-03 re-verified after context-pack-adoption W1 (package.json scripts.test, project.schema.json drift keys): own verification unchanged, npm test 652/652, kit self --check 0, profile.test 6/6, profile --json 0",
+      "evidence_hash": "33b4433fdd5bf469824a62852c751482ae77de348c70a9b1672c7826e04559b3"
     }
   ]
 }

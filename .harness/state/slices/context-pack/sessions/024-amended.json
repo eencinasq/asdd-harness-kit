@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-024",
+  "timestamp": "2026-12-03T23:26:31.384Z",
+  "agent": "eencinas",
+  "human": "eencinas",
+  "slice_id": "context-pack",
+  "event_type": "checkpoint",
+  "status": "in_progress",
+  "amend": true,
+  "phase": "implementation",
+  "evidence": "Document the stale_from / stale from owner attribution (slice context-pack-stale-owner) in the §6.2 output contract and requirements; PO 2026-12-03: owner limit per item lowered from 20 to 5.",
+  "amendment_path": ".harness/specs/context-pack/amendments/2026-12-03T23-26-31-384Z.md",
+  "concerns": []
+}

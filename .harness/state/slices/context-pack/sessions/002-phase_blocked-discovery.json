@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-002",
+  "timestamp": "2026-11-28T03:10:00.000Z",
+  "agent": "asdd-discovery",
+  "human": "squad",
+  "slice_id": "context-pack",
+  "event_type": "phase_blocked",
+  "phase": "discovery",
+  "evidence": "Discovery Gate BLOCK (QG-DIS-01): confidence 0.72 < 0.85; anti-pattern score 0.75 (QG-DIS-03 WARN, no CRITICAL). capability.md CAP-001 BEH-01..10 written as DRAFT, with glossary.md and anti-patterns.md. Uncertainty factors: scope split (Q1), new domain terms + 'context pack' conflict with KNO-03 (Q2), contrast verdicts not decidable as stated (Q5: evidence_hash is per feature; no symbol baseline), cost-metrics baseline unattributed (108/110 usage spans have slice_id/phase null, Q6), no token counter (Q7). Evidence: file: ids match codegraph paths for 288/624 nodes; codegraph JSON via status/files/query/context -f json, explore/node markdown only; 339/529 indexed files are vendored copies.",
+  "concerns": [
+    "Q1 SCOPE_SPLIT recommended: command (BEH-01..07) vs enforced adoption + measurement (BEH-08..10)",
+    "Q2 new domain entities Context pack / Pack item / Contrast verdict; term conflict with knowledge slice output",
+    "Q5 stale/gap verdict definitions not decidable from the indexes as written in the intent",
+    "Q6 cost-metrics usage spans lack slice/phase attribution; before/after not measurable today",
+    "Q7 --budget token unit undefined; no token estimator in the kit"
+  ]
+}

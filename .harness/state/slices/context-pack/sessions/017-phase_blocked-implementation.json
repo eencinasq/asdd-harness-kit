@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-017",
+  "timestamp": "2026-11-28T12:00:00.000Z",
+  "agent": "asdd-implementation",
+  "human": "squad",
+  "slice_id": "context-pack",
+  "event_type": "phase_blocked",
+  "phase": "implementation",
+  "features_path": ".harness/features/context-pack.features.json",
+  "evidence": "Verdict: BLOCKED. Author: asdd-implementation-agent; Model/Tool: claude-opus-5-5. Wave 1 ran (TASK-001 || TASK-002, disjoint scopes, owners impl-sub-task-001/002); both blocked, every later task (TASK-003..015) depends on TASK-002 transitively, so nothing else was dispatched. TASK-001: node --test --test-name-pattern='context-pack TASK-001' cli/src/harness/sync-knowledge.test.mjs exit 0 (7/7), full file exit 0 (14/14), but node cli/bin/asdd.mjs kit vendor --check exit 1 (knowledge-check.mjs missing and sync-knowledge.mjs stale in tools/spec-drift, tools/jev-gate, tools/knowledge): ADR-002 D4 premise false. TASK-002: node --test --test-name-pattern=TASK-002 cli/src/harness/context-pack.test.mjs exit 1 (1 pass ADR-003 contract, 1 fail REQ-012 AC1): codegraph 1.6.2 creates+deletes codegraph.db-wal/-shm in .codegraph/ on every call; CODEGRAPH_NO_DAEMON=1 and other switches do not help; H-4 escalation, REQ-012 not weakened. Artifacts: .harness/specs/context-pack/tasks.md ([!] marks), .harness/features/context-pack.features.json, docs/agent-failure-log.md (2 signatures). Implementation confidence: 0.85 (diagnosis; 0/15 features passing). Uncertainty factors: (1) PO reading of REQ-012 AC1 for transient sidecars; (2) TL choice on vendored-copy refresh. Tools: codegraph explore, codegraph CLI probes, fs.watch, node --test, asdd kit vendor --check, asdd check.",
+  "concerns": [
+    "TASK-001 / ADR-002 D4: sync-knowledge.mjs is vendored into 3 tools/ closures. Options: (A) TL approves `node cli/bin/asdd.mjs kit vendor` (adds knowledge-check.mjs, refreshes sync-knowledge.mjs in 3 tools/, 6 files) - recommended, smallest; (B) revise ADR-002 so sync-knowledge.mjs is not edited (duplicate the check, with the equivalence test guarding drift).",
+    "TASK-002 / REQ-012 AC1 (H-4): codegraph CLI writes transient SQLite WAL sidecars in .codegraph/. Options: (A) ADR-003 change: read .codegraph/codegraph.db in-process read-only (node:sqlite, mode=ro / immutable) instead of the CLI for status/files/query; (B) PO amends REQ-012 AC1 to exclude transient SQLite sidecars that do not survive the call (files stay byte- and mtime-identical); (C) upstream codegraph read-only flag. Decision needed from PO/TL.",
+    "Working tree: to keep npm test, kit vendor --check and DRIFT-02 green, the coordinator reverted the two edits that touched shared/vendored files (sync-knowledge.mjs wiring, package.json scripts.test line); they reopened 7 passing features of done slices (agents-spec TASK-005, cost-metrics, microkernel-polish, pipeline-e2e, shaping-cloud-setup, tracker-binding TASK-001, telemetry-phase2 TASK-005; signature drift:done-slice-features-reopened). Patches saved under .harness/state/slices/context-pack/pending/. Kept: cli/src/harness/knowledge-check.mjs, 7 TASK-001 tests in sync-knowledge.test.mjs (pass), cli/src/harness/context-pack.test.mjs (not in npm test; AC1 test fails when run directly). On resume, re-verify those 7 features."
+  ]
+}

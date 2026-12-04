@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-stale-owner-003",
+  "timestamp": "2026-12-03T10:05:00.000Z",
+  "agent": "asdd-lite-agent",
+  "human": "eencinas",
+  "slice_id": "context-pack-stale-owner",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "mode": "lite",
+  "feature_id": "TASK-001",
+  "scope_paths": [
+    "cli/src/harness/context-pack.mjs",
+    "cli/src/harness/context-pack.test.mjs"
+  ],
+  "evidence": "Start TASK-001: stale owners in evaluateVerdicts.",
+  "concerns": []
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-stale-owner-006",
+  "timestamp": "2026-12-03T11:00:00.000Z",
+  "agent": "asdd-lite-agent",
+  "human": "eencinas",
+  "slice_id": "context-pack-stale-owner",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "mode": "lite",
+  "feature_id": "TASK-002",
+  "scope_paths": [
+    "cli/src/harness/context-pack.mjs",
+    "cli/src/harness/context-pack.test.mjs"
+  ],
+  "evidence": "RED 3 fail then GREEN: stale-owner pattern 5/5, context-pack.test.mjs 113/113, real repo size 7827 <= 8000 with owners named, npm test 650/650.",
+  "concerns": []
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-stale-owner-009",
+  "timestamp": "2026-12-03T11:11:00.000Z",
+  "agent": "asdd-lite-agent",
+  "human": "eencinas",
+  "slice_id": "context-pack-stale-owner",
+  "event_type": "phase_completed",
+  "phase": "knowledge",
+  "mode": "lite",
+  "evidence": "Lesson: an explanation field added to a budgeted output needs no budget-fit change when fitBudget measures the same per-item renderer; keep explanation data out of the verdict path (computed beside it in the same pure pass) so goldens of unaffected items stay byte-identical. Real repo: hub files package.json and cli/README.md list 20+ foreign stale owners each, confirming OBS-001.",
+  "concerns": []
+}

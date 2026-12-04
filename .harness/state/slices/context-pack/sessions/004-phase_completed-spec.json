@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-004",
+  "timestamp": "2026-11-28T04:10:00.000Z",
+  "agent": "asdd-spec",
+  "human": "squad",
+  "slice_id": "context-pack",
+  "event_type": "phase_completed",
+  "phase": "spec",
+  "evidence": "Spec Gate PASS (QG-SPC-04): requirements.md 1.0.0 READY, REQ-001..012 (all MUST), EARS; coverage BEH-01..07 + NFR Performance/Security. Spec confidence 0.86; anti-pattern score 1.0 (QG-SPC-02 PASS, 0 unresolved). Pinned: BEH-05 cut order gap>stale>unspecified>implemented, lexical score desc, id asc (REQ-008); p95 <= 3.0 s nearest-rank over 10 warm runs incl. sync --check (REQ-011); default budget 8000 estimated tokens = ceil(UTF-8 bytes/4) (REQ-006/007). Domain terms Context pack, Pack item, Contrast verdict used as in domain-model.md (Domain agent). Uncertainty factors: Q-S1 verdict derivation for undecided items (REQ-005); Q-S2 slice-mode query terms and lexical score; Q-S3 mandatory parts over budget (REQ-008). REQ count 12 vs 7 behaviors: BEH-04 and BEH-05 split for atomicity, NFRs as REQ-011/012.",
+  "concerns": [
+    "PO: confirm Q-S1..Q-S3 assumptions (recommended answers in requirements.md Open questions)",
+    "Design: Q-S4 exit codes and invalid --budget not stated by the capability",
+    "Governance: generated discovery gate is WARN (handoff concerns) with no acknowledged_by; QG-DEC-09 wants a TL override session for discovery"
+  ]
+}

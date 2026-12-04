@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-adoption-015",
+  "timestamp": "2026-11-30T01:11:32.000Z",
+  "agent": "asdd-domain",
+  "human": "eencinas",
+  "slice_id": "context-pack-adoption",
+  "event_type": "phase_completed",
+  "phase": "domain",
+  "evidence": "Verdict: CONVERGED. Domain Gate PASS (QG-DMN-03): confidence 0.88 >= 0.85 (QG-DMN-01); every Domain Entities term of requirements.md 1.3.1 REQ-001..006 is in docs/architecture/domain-model.md (QG-DMN-02). Entry gate QG-DEC-09: validation WARN acknowledged_by eencinas (override session 014). Sources: requirements.md 1.3.1 Definitions and REQ-001..006, glossary.md, capability.md BEH-01..06, spec-validation-report.md 3.0.0. Added section 'Context pack adoption': Actor Pipeline agent (DOM-001 resolved); terms Boot step, context_refs (Session attribute), Knowledge index, Usage span (Span sub-type) (DOM-002 resolved); value objects Profile mode, Knowledge-index node id, Boot read classes, Degraded pack, Usage-exposing host, Run / Slice-bound run, Run attribution, Cutover date; invariants CPA-1..CPA-4; state ownership with projection gaps. Changed (additive): Session row gains context_refs; Context pack row 'pending, owned by context-pack-adoption' marker resolved; Slice bundle definition settled; Terms-to-avoid pending-rename marker resolved (guidance-file wording stays REQ-002); TEL-6 gets a scoped Usage-span extension note (CON-002). No entry renamed or deleted: no BREAKING_CHANGE. Code verified: verify-on-stop.mjs:97-106 (attributes.usage on Claude Stop only), cost-lib.mjs:24 USAGE_RUNTIMES ['claude'], telemetry-lib.mjs:295 attribute (TEL-6 rules), context-pack.mjs:832 degraded line; grep context_refs cli/src = 0; grep 'asdd context' cli/agents = 0 per profile. Uncertainty factors: (1) Run attribution's slice-determining signal and its relation to TEL-6 rules 1-2 are Design decisions (CON-002, CON-004); (2) Cutover date and severity key names are Design decisions; (3) Knowledge index row added as an explicit term though no DOM finding named it (QG-DMN-02 coverage). Tools: codegraph explore, grep/sed on working tree, node cli/bin/asdd.mjs sync|check. Handoffs: asdd-design-agent with domain-model.md (BEH-05 signal / Run attribution, CON-002, CON-004, AMB-011, ACT-004 print-only mode, RSK-002, RSK-003, project.json keys, context_refs writer and validator, sub-agent Usage span path); Task Planning: REQ-001 waits for context-pack-stale-owner DONE.",
+  "concerns": []
+}
