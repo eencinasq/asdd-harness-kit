@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-ci-merge-gate-015",
+  "timestamp": "2026-11-27T18:00:00.000Z",
+  "agent": "asdd-lite-agent",
+  "human": "eencinas",
+  "slice_id": "ci-merge-gate",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-004",
+  "scope_paths": ["tools/spec-drift/src/audit/ci-templates.ts", "tools/spec-drift/src/audit/ci-templates.spec.ts"],
+  "evidence": "Started after the Tech Lead's design override (E1 accepted): generate_ci_gate reads cli/templates/ci/, REQ-005.",
+  "concerns": ["Validation for the escalated slice is not recorded: the self-review report was refused by the permission system; an independent validation run remains."]
+}

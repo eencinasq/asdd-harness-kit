@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-spec-drift-apps-060",
+  "timestamp": "2026-12-04T15:02:05.260Z",
+  "agent": "eencinas",
+  "human": "eencinas",
+  "slice_id": "spec-drift-apps",
+  "event_type": "checkpoint",
+  "status": "in_progress",
+  "amend": true,
+  "phase": "implementation",
+  "evidence": "Extend REQ-001 typed results to the 22 pr_review_* tools (outputSchema + structuredContent on text-only results)",
+  "amendment_path": ".harness/specs/spec-drift-apps/amendments/2026-12-04T15-02-05-260Z.md",
+  "concerns": []
+}

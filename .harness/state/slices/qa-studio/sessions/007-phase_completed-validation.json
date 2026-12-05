@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-007",
+  "timestamp": "2026-11-26T01:55:00.000Z",
+  "agent": "asdd-validation-agent",
+  "slice_id": "qa-studio",
+  "event_type": "phase_completed",
+  "phase": "validation",
+  "mode": "full",
+  "scope_paths": [
+    ".harness/specs/qa-studio/spec-validation-report.md"
+  ],
+  "evidence": "Validation gate WARN (QG-VAL-02, PASSED_WITH_WARNINGS): .harness/specs/qa-studio/spec-validation-report.md v1.0 on requirements 1.1.0 (REQ-001..008 MUST, REQ-009 SHOULD, REQ-010 COULD; ID 011 retired). Findings: BLOCKING 0, HIGH 2 (CON-001, ACT-001), MEDIUM 17, LOW 7. Ruling on the 8 Design deferrals: correctly PENDING_DEFINITION = grouping rule (with floor + fold-in before Task Planning, AMB-001), REQ-008 convention set (split c1, AMB-002), verdict scale, allowlist shape, Node/pnpm; format-only deferral correct but floor missing = flaky flag/case states (CON-002), requirement-reference source (AMB-006), PII (NFR-001, Tier 1 security-rules already forbids raw PII in prompts/trackers); init on existing qa/ is a missing safety floor, not a Design detail (ACT-001). Domain phase REQUIRED: 7 entities (incl. Store folder) + value objects absent from domain-model.md (DOM-001/002, QG-DMN-02). Verified at HEAD 59e584d: phases.mjs:335-343, 396-425 (codegraph); package.json files excludes tools/qa-studio; cli/mcp/mcp.json == .agents/mcp/mcp.json, sync-runtime-mcp.cjs:10 reads .agents/mcp/mcp.json; spec-drift.mjs:10 has no vscode client; drift-lib.mjs:262-264 treats REQ-009/010 headings as MUST. Validation confidence 0.82. Uncertainty factors (QG-DEC-10): (1) Playwright Test Agents execution and per-host prompt/agent support are external facts not verified in the repo; (2) AP-7 '8 criteria' dimension has more than one reading (RSK-003); (3) asdd knowledge trace found no graph node for qa-studio REQs; traceability checked by reading. Next: asdd-spec-agent 1.2.0 + re-validation, or Tech Lead override for validation; then asdd-domain-agent.",
+  "concerns": [
+    "CON-001 (HIGH, REQ-003 c1/c4/c8/c11, REQ-004 c8/c12): Playwright Test Agents generator drives a browser and the healer runs tests, which QA Studio may not do (Q-5). Attribute the agents to the MCP host, pass the environment allowlist to the host, keep OI-5 spike on pre-acceptance writes.",
+    "ACT-001 (HIGH, REQ-008 c2/c3): init on an existing qa/ may overwrite config and is not barred from touching approved case files. Add a floor: never modify/delete case files, never change a set config value; define no-framework behavior.",
+    "AMB-001 (MEDIUM, REQ-004 c1): grouping deferral correct but c1 passes with singleton groups; add a same-signature-same-group floor; Design rule folded into spec before Task Planning.",
+    "AMB-002 (MEDIUM, REQ-008 c1): split testable frameworks/locations from the pending convention set.",
+    "AMB-003 (MEDIUM, REQ-005 c1/c2): source/persistence of 'last result QA Studio has read' undefined; CLI vs tool can disagree; PO widens Q-4 only if a cache in qa/ is needed.",
+    "AMB-004 (MEDIUM, REQ-006 c1): conditional text summary vs universal Description; make it universal.",
+    "AMB-005 (MEDIUM, REQ-009 c1): REQ-NNN collides across slices; qualify with slice id.",
+    "AMB-006 (MEDIUM, REQ-002 c1/c4): no source for the requirement reference when AC carry no ID; reference must be a safe path segment (SEC-09).",
+    "CON-002 (MEDIUM, REQ-004 c14 vs REQ-005 c9/REQ-002 c4): a flaky flag or extra status can drop a case from coverage; flag must not change status, c9 checks missing/invalid fields only.",
+    "CON-003 (MEDIUM, REQ-007 Description/c7): kit checkout's .agents/mcp/mcp.json will hold qa-studio; scope Description to target projects, fix c7 source, add .agents/mcp/mcp.json and projections to Mapped files.",
+    "NFR-001 (MEDIUM, REQ-006 Open/REQ-004 c3,c13): PII floor is Tier 1 steering, not a Design option; add no-raw-bodies criterion; PO confirms data classification.",
+    "NFR-002 (MEDIUM, REQ-001 c4/REQ-002 c7): 10 s budget has no measurement boundary for model judgements; state actor and boundary.",
+    "TRC-001 (MEDIUM, REQ-008 c2 vs capability): nothing populates the environment allowlist, so REQ-003 c8 refuses everything after init.",
+    "TRC-002 (MEDIUM, REQ-009/REQ-010 headings): drift-lib.mjs:262-264 counts them MUST; add (SHOULD)/(COULD).",
+    "DOM-001 (MEDIUM): 7 entities incl. Store folder absent from domain-model.md; Domain phase required (QG-DMN-02).",
+    "RSK-001 (MEDIUM, REQ-006 c3): serve host bridge P0 spike on a MUST; PO decides the contingency now (c5 is not at risk).",
+    "RSK-002 (MEDIUM, REQ-003/REQ-006 c5): qa-automate is prompt-only and Test Agents may be unavailable in Cursor/Claude Desktop; add a tool entry, define 'answer', spike per host, PO decides text-only fallback.",
+    "RSK-003 (MEDIUM, AP-7): criteria dimension not judged (REQ-003 11, REQ-004 14, REQ-005 9 criteria); TL rules that criteria = behaviors (8) in the override, learning-gate proposal to clarify the skill.",
+    "GOV-001 (MEDIUM): sess-qa-studio-006 timestamp 2026-11-25T03:00Z predates sess-001 and the questions it answers, and does not list the Design deferrals; TL records them in the validation override with a correct timestamp."
+  ]
+}

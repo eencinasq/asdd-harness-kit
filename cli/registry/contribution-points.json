@@ -420,6 +420,20 @@
       "self": false
     },
     {
+      "src": "cli/templates/ci/harness-gates.github.yml",
+      "dest": ".harness/examples/harness-gates.yml.example",
+      "class": "installed_copy",
+      "install": "refresh",
+      "self": false
+    },
+    {
+      "src": "cli/templates/ci/harness-gates.gitlab-ci.yml",
+      "dest": ".harness/examples/harness-gates.gitlab-ci.yml.example",
+      "class": "installed_copy",
+      "install": "refresh",
+      "self": false
+    },
+    {
       "src": "cli/scaffold/audits/README.md",
       "dest": ".harness/audits/README.md",
       "class": "installed_copy",
@@ -1879,6 +1893,11 @@
           "pr": {
             "type": "boolean",
             "help": "install on a new branch and open a pull request (git + gh; clean working tree)"
+          },
+          "ci": {
+            "type": "string",
+            "value": "provider",
+            "help": "github or gitlab: also write the merge-gate workflow (.github/workflows/harness-gates.yml or .gitlab-ci.yml) when the file is missing; never overwritten, then the project's"
           },
           "json": {
             "type": "boolean",

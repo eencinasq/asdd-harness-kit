@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-ci-merge-gate-002",
+  "timestamp": "2026-11-27T14:00:00.000Z",
+  "agent": "asdd-lite-agent",
+  "human": "eencinas",
+  "slice_id": "ci-merge-gate",
+  "event_type": "phase_completed",
+  "phase": "spec",
+  "mode": "lite",
+  "evidence": "Lite Spec: .harness/specs/ci-merge-gate/spec.md — REQ-001..005 (EARS) for B-09, B-10, B-11 of executable-contracts/capability.md; B-12 cut (network call in an offline doctor; branch protection needs admin rights). Grounded at cli/src/install/phases.mjs:214, tools/spec-drift/src/audit/ci-templates.ts:6-66, cli/src/doctor.mjs:33-162, cli/steering/spec-drift.md:43.",
+  "concerns": []
+}

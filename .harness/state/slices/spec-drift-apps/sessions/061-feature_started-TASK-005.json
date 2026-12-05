@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-spec-drift-apps-061",
+  "timestamp": "2026-12-04T15:12:17.910Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "spec-drift-apps",
+  "concerns": [],
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-005",
+  "evidence": "Amendment 2026-12-04: REQ-005 typed PR review results.",
+  "scope_paths": [
+    "tools/spec-drift/src/pr-review/pr-review.output.ts",
+    "tools/spec-drift/src/pr-review/pr-review.tools.ts",
+    "tools/spec-drift/src/pr-review/pr-review.output.spec.ts",
+    "tools/spec-drift/test/output-schemas.e2e-spec.ts",
+    "tools/spec-drift/README.md"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-030",
+  "timestamp": "2026-11-26T12:55:46.000Z",
+  "agent": "asdd-spec",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "spec",
+  "mode": "full",
+  "note": "requirements.md 1.2.4: VS Code Copilot removed from the mandatory v1 hosts per human checkpoint sess-qa-studio-029. Recorded as a checkpoint so the derived phase (implementation) does not move back.",
+  "evidence": "Spec 1.2.4. Anti-pattern score 1.0 (unchanged), no unresolved finding, all criteria EARS (grep-verified), 10 REQs, no renumbering. Spec confidence 0.95 (unchanged). Changes: REQ-006 Actor and c5 list Cursor, Claude Desktop, Claude Code Desktop; REQ-010 drops the vscode client (three clients, matching spec-drift config; TRC-004 Open note removed); new Deferred entry for VS Code Copilot host support (views, prompts, tools, registration, config client); glossary MCP host updated. Not in the spec agent's boundary: tasks.md spike tasks (S1, S2, S6, S7 verifications still require 'VS Code Copilot' rows) are for the planning checkpoint that sess-qa-studio-029 announces.",
+  "concerns": []
+}

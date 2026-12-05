@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-207",
+  "timestamp": "2026-11-26T15:14:24.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "note": "Tech Lead decisions on P2 report (sess-qa-studio-206), 2026-11-26: (1) TASK-083 blocked on the 10 s qa_coverage budget: fix performance (reopen TASK-036/041 to cut per-result-file filesystem calls); the budget and the test are not relaxed. (2) structuredContent is paged with the same page as the text (ADR-006). (3) A second approval of the last case returns the PROPOSAL_INVALID refusal, not a RESULT_EXPIRED fault. (4) serve exits 1 when it cannot start (e.g. port in use); document in design §6.",
+  "evidence": "AskUserQuestion answers in the coordinating session.",
+  "concerns": []
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-331",
+  "timestamp": "2026-11-26T18:39:46.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-017",
+  "owner": "qs-w2-4",
+  "scope_paths": [
+    "tools/qa-studio/src/domain/redaction.ts",
+    "tools/qa-studio/src/domain/redaction.spec.ts"
+  ],
+  "evidence": "Reopened per TL sess-qa-studio-329 (3): exclude file paths and names from the digit-run mask; redaction otherwise unchanged.",
+  "concerns": []
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-209",
+  "timestamp": "2026-11-26T15:15:11.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-036",
+  "owner": "qs-w3-4",
+  "scope_paths": [
+    "tools/qa-studio/src/adapters/node-project-fs.ts",
+    "tools/qa-studio/src/adapters/node-project-fs.spec.ts"
+  ],
+  "evidence": "Reopened per TL sess-qa-studio-207 (1): cut per-result-file fs calls on the qa_coverage read path (TASK-083 blocked on 10 s budget). One owner for both read-path features (qs-perf-1).",
+  "concerns": []
+}

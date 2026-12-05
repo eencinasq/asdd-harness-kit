@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-ci-merge-gate-013",
+  "timestamp": "2026-11-27T17:10:00.000Z",
+  "agent": "asdd-lite-agent",
+  "human": "eencinas",
+  "slice_id": "ci-merge-gate",
+  "event_type": "phase_blocked",
+  "phase": "implementation",
+  "evidence": "Verdict: BLOCKED (handoff). TASK-001..003 passing with evidence (B-09 install --ci create-once + examples, B-10 doctor ci-gate, SPT-04 + cli/README.md). Escalated (E1-scope-spread) before TASK-004 (tools/spec-drift, B-11) and TASK-005 (README.md); capability.md and requirements.md backfilled. B-12 cut. Next: full ASDD from Validation (asdd-discovery-agent / Tech Lead).",
+  "concerns": [
+    "Design gate is WARN (session 003 concern): a Tech Lead override (asdd gate-decide) is needed before later phases count (QG-DEC-09).",
+    "New DRIFT-02 FAILs in other open slices caused by this slice's mapped edits: microkernel-polish TASK-001..004 (cli/registry/contribution-points.json, cli/test/registry.test.mjs), qa-studio TASK-111 (cli/test/install.sh), semgrep-union TASK-001 (cli/steering/spec-drift.md), steering-conformance TASK-003 (.harness/steering/spec-drift.md via kit self), telemetry-phase2 TASK-001 (contribution-points.json). Resolving needs those slices re-verified by their owners (not touched here)."
+  ]
+}

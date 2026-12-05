@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-132",
+  "timestamp": "2026-11-26T14:13:09.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "scope_paths": ["tools/qa-studio"],
+  "evidence": "P1 (waves 1-9, TASK-013..TASK-060) complete: 48/48 passing with evidence and evidence_hash, each verified by the coordinator at its wave barrier (Node 24.22.2, pnpm 12.12.1). tools/qa-studio: Q test 673/673, Q lint clean (94 files), Q typecheck clean, Q build ok, perf REQ-005 c8 check 5.8 s on 500 cases/5,000 results (budget 15 s), boundary test 12/12 (no kit imports, no process APIs, .harness only in AD05, pure domain, application without adapters). asdd drift --slice qa-studio clean; asdd check --live exit 0; asdd check exit 0. Coordinator audit reworks: TASK-018 (runtime-assembled harness name removed, sensor evasion), TASK-022 (comment), TASK-055 (invalid config goes on with detection, design 3.5), TASK-060 (literal import, boundary 3/3 fail fixed); TASK-013 reopened by DRIFT-02 and re-verified. Implementation confidence (P1) 0.88; uncertainty: (1) host/MCP integration untested until P2, (2) heuristic static scanners and grouping regexes tuned on fixtures only, (3) exit-code interpretations below await TL. P2/P3/kit remain gated on TASK-011/012 (spike, human-run).",
+  "concerns": [
+    "TL interpretation: check exits 2 on PROJECT_ROOT_INVALID (fail closed design 3.5; REQ-005 c5 exit 0 read as covering gaps found).",
+    "TL interpretation: init exits 1 when the writer raises QaFault/QaRefusal; design 6 lists only exit codes 0 and 2.",
+    "Doc drift for design agent: design 6 and ADR-007 decision 5 still list a vscode client (removed from v1 by sess-qa-studio-029/031).",
+    "Carried to P2/P3: approved case stays in the held proposal (double-approve risk, TASK-067); no logger port in src/ports (TASK-107); composition must build AtomicFileWriter with the allowlist for case approval/change accept and AllureResultsReader with testDir; bundle DEFAULT_BIN_PATH resolves wrong, bin must keep passing binPath (TASK-079); serve not routed in cli.ts (TASK-084).",
+    "Sensor precision: test/boundary.spec.ts matches the substring .harness, so a property name like x.harness_ref false-positives; consider a path-segment match (TASK-025 owner)."
+  ]
+}

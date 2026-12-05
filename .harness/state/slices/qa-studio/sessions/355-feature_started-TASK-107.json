@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-355",
+  "timestamp": "2026-11-26T18:49:16.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-107",
+  "owner": "qs-w21-4",
+  "scope_paths": [
+    "tools/qa-studio/src/application/case-approval.service.ts",
+    "tools/qa-studio/src/application/reviewable-change.service.ts",
+    "tools/qa-studio/src/application/change-resolution.service.ts",
+    "tools/qa-studio/src/application/automation.service.ts"
+  ],
+  "evidence": "DRIFT-02 reopen: TASK-088 rework (mark_flaky purpose) changed reviewable-change.service.ts (shared with TASK-107).",
+  "concerns": []
+}

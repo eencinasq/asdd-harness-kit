@@ -1,0 +1,16 @@
+meta {
+  name: session endpoint rejects a missing token
+  type: http
+  seq: 2
+  tags: [TC-901]
+}
+
+get {
+  url: {{baseUrl}}/api/session
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 401
+}

@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-002",
+  "timestamp": "2026-11-26T01:18:27.000Z",
+  "agent": "asdd-discovery",
+  "slice_id": "qa-studio",
+  "event_type": "phase_blocked",
+  "phase": "discovery",
+  "mode": "full",
+  "evidence": "Discovery Gate BLOCK (QG-DIS-01): confidence 0.78 < 0.85; anti-pattern score 0.875 (no unresolved CRITICAL, QG-DIS-02 not triggered). capability.md DRAFT - AWAITING CLARIFICATION with 8 behaviors (B-01..B-08 from MH-01..MH-07 + init), 3 cuttable nice-to-haves, 6 new entities. Uncertainty factors: v1 host set (OQ1); case schema + case link (OQ2); intent conflict on who runs generated tests (OQ5); serve fallback vs ui-drift-dead-link evidence (OQ6); installer retires tools/qa-studio project MCP entries, cli/src/install/phases.mjs:396-407, and npm files inclusion (OQ7); new bounded context + Requirement term conflict (OQ8); NFR/success targets proposed not given (OQ9-10); AP-4 unclear 'probable cause'. Artifacts: .harness/specs/qa-studio/{capability,glossary,anti-patterns}.md",
+  "concerns": [
+    "OQ1 mandatory v1 hosts undecided",
+    "OQ2 test case schema and case link format undecided",
+    "OQ5 intent conflict: server must not run LLM-generated code vs async test runs",
+    "OQ6 serve fallback needs an ext-apps host bridge (prior slice ui-drift-dead-link)",
+    "OQ7 installer deletes project MCP entries pointing into tools/qa-studio; npm files inclusion undecided",
+    "OQ8 six new domain entities; Requirement term conflicts with domain-model REQ-*",
+    "OQ9-10 NFR and success metric targets are proposals"
+  ]
+}

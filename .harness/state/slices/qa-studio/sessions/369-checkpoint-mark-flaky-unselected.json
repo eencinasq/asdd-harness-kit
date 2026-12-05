@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-369",
+  "timestamp": "2026-11-26T18:58:56.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "note": "Tech Lead decision 2026-11-26: when mark-flaky is called with case_ids, the result summary also lists the cases linked by the group that were not selected (not marked), so no linked case is omitted silently.",
+  "evidence": "AskUserQuestion answer in the coordinating session.",
+  "concerns": []
+}

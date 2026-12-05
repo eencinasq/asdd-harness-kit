@@ -1,0 +1,14 @@
+id: TC-001
+title: Login succeeds with valid credentials
+requirement_ref: PROJ-142
+kind: positive
+type: web
+priority: high
+preconditions: A registered account exists; its email is in env QA_LOGIN_EMAIL and its password in env QA_LOGIN_PASSWORD
+steps:
+  - Open the login page
+  - Enter the account email and password
+  - Submit the form
+expected: The account menu is visible and the session is signed in
+status: approved
+credentials: [QA_LOGIN_EMAIL, QA_LOGIN_PASSWORD]

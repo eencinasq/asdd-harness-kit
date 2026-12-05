@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-328",
+  "timestamp": "2026-11-26T18:12:52.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "scope_paths": ["tools/qa-studio"],
+  "evidence": "P3 (waves 16-21, TASK-086..107) per TL sess-qa-studio-236 / tasks 1.1.5: 21 of 22 passing; TASK-096 (Mode B) not started by instruction (conditional on S4). Mode A path plus generation/healing briefs built; generator/healer default test-agents. QA Studio runs no process (boundary 12/12). tools/qa-studio: Q test 1258/1258, lint clean (180 files), stdio tools/list 13 tools, 4 prompts, 4 views; e2e automation 23/23, triage 10/10, review-cases 23/23, coverage-project 5/5, serve 5/5; perf triage sync 4.6-5.9 s (10 s budget), perf-tools 3/3, perf check 1/1. Headless serve (Chromium): Triage 3 groups + evidence, mark_flaky diff and accept wrote the flaky map; Cases criteria + 5 approved cases. Carry-overs closed: EventLog port (TASK-023) and §8 events wired to stderr (TASK-107 + factory/app wiring); change-accept writer WITH allowlist; /text/triage (REQ-006 c7). Contract fixes: cases and triage views send confirm:true and render the real tool payloads. Test premise changes (by design, explicit): serve.spec CSP set includes triage; app.module.spec 4 views/13 tools/4 prompts; qa.prompts.spec 4 prompts; cli/serve.spec race made deterministic. Interruption: four workers cut by a rate limit; residue frozen (sess-qa-studio-262) and only missing parts re-dispatched. asdd drift clean; asdd check --live 0; asdd check 0.",
+  "concerns": [
+    "TL: design §3.5 lists 'artifact over the cap' as a QaFault; AD04 follows the P04 port doc (skipped with reason). Rate limit/5xx map to INTERNAL (no §3.3 code).",
+    "TL: mark_flaky submits with purpose fix_test (no mark_flaky purpose); a group linking more than 5 cases hits MAX_CHANGE_FILES (INTERNAL fault); serializeCase drops case-file comments.",
+    "TL: fix_test returns current .bru raw, but the presenter redacts payloads, so secret-like values in a .bru may be masked in what the host rewrites.",
+    "TL: reviewable change rules added beyond the brief (modified test must keep its links; new fix_test test must carry a link).",
+    "TL: redaction masks digit runs inside result file names (e.g. unparsed file paths).",
+    "TL: each /text/triage request stores a triage snapshot (session cap 20, oldest evicted).",
+    "Process: TASK-092 and TASK-098 RED was missing-module only (source written before spec); behaviour tests discriminate (control cases).",
+    "Not built by instruction: TASK-096 Mode B, TASK-012, kit tasks TASK-108..114, spike evidence. Boundary test .harness substring false positive not touched (no P3 scope covers test/boundary.spec.ts)."
+  ]
+}

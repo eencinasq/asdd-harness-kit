@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-282",
+  "timestamp": "2026-11-26T17:24:23.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-072",
+  "owner": "qs-w11-7",
+  "scope_paths": [
+    "tools/qa-studio/src/mcp/views.resources.ts",
+    "tools/qa-studio/src/mcp/views.resources.spec.ts"
+  ],
+  "evidence": "DRIFT-02 reopen: TASK-102 changed src/mcp/views.resources.ts (shared with TASK-072).",
+  "concerns": []
+}

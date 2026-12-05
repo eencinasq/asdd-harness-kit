@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-428",
+  "timestamp": "2026-11-26T19:50:45.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-103",
+  "owner": "qs-w20-2",
+  "scope_paths": [
+    "tools/qa-studio/src/app.module.ts"
+  ],
+  "evidence": "Kit wave 23 dispatch (TASK-111 install test, TASK-112 kit docs); TASK-103 reopened: SERVER_INSTRUCTIONS still names test-agents as the default (spec 1.2.5). Disjoint scopes.",
+  "concerns": []
+}

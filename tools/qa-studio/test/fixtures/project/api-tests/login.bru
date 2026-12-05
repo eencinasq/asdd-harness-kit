@@ -1,0 +1,24 @@
+meta {
+  name: login returns a session token
+  type: http
+  seq: 1
+  tags: [TC-003]
+}
+
+post {
+  url: {{baseUrl}}/api/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{loginEmail}}",
+    "password": "{{loginPassword}}"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.token: isString
+}

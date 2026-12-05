@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-431",
+  "timestamp": "2026-11-26T19:54:08.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-112",
+  "owner": "qs-w23-2",
+  "scope_paths": [
+    "cli/mcp/README.md",
+    "README.md"
+  ],
+  "evidence": "Coordinator kit wave-23 barrier 2026-11-26T19:53:57Z: grep -q qa-studio cli/mcp/README.md && grep -q tools/qa-studio README.md -> exit 0. K03 kit docs: cli/mcp/README.md qa-studio section (kit-checkout only, host-level registration with absolute paths + QA_STUDIO_PROJECT_ROOT via config --client, no root variable in the kit entry, link to tool README); README.md tools row.",
+  "concerns": []
+}

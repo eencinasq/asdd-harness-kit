@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-390",
+  "timestamp": "2026-11-26T19:30:38.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "note": "Tech Lead decisions 2026-11-26 on the spike close (sess-qa-studio-389): (1) Teardown Option A: narrow TASK-012 scope_paths to .harness/specs/qa-studio/spike-report.md (its test ! -e check proves the deletion); set TASK-001..003 to abandoned keeping their evidence, note 'throwaway, removed by TASK-012 per design §0'; then delete tools/qa-studio/spike/ and record TASK-012 passing. (2) The default generator/healer path becomes playwright-mcp (the path S4 verified: brief + Playwright MCP, Mode A held); test-agents stays as an explicit option, unverified by the spike. Amends REQ-003 c1 (spec), design §6, and TASK-087/095 behaviour.",
+  "evidence": "AskUserQuestion answers in the coordinating session.",
+  "concerns": []
+}

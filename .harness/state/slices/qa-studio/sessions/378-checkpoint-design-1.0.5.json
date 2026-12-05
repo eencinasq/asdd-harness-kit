@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-378",
+  "timestamp": "2026-11-26T19:03:06.000Z",
+  "agent": "asdd-design-agent",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "mode": "full",
+  "scope_paths": [
+    ".harness/specs/qa-studio/design.md"
+  ],
+  "note": "Design revision 1.0.5 (no new gate; phase stays implementation). Documents the Tech Lead decision sess-qa-studio-369 as implemented (sess-qa-studio-377): qa_triage_action mark_flaky with case_ids also returns not_selected, the linked cases not marked as {case_id, test, test_path}, in the text summary and structuredContent, paged like the other lists, empty when case_ids is absent.",
+  "evidence": "design.md 1.0.5: header and section 6 qa_triage_action response. Not touched: code, requirements.md, tasks.md, features tracker.",
+  "concerns": []
+}

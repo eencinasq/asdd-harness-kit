@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-latency-tests-hotfix-005",
+  "timestamp": "2026-11-26T12:26:43.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "latency-tests-hotfix",
+  "event_type": "phase_completed",
+  "phase": "knowledge",
+  "evidence": "Lesson: wall-clock p99 budgets in node --test must not share the parallel invocation; keep latency-sensitive files in the serial step. Failure-log signature test-suite:latency-p99-under-parallel-load resolved; unblocks qa-studio SP-002.",
+  "concerns": []
+}

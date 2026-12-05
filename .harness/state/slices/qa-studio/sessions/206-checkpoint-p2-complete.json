@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-206",
+  "timestamp": "2026-11-26T15:11:51.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "scope_paths": ["tools/qa-studio"],
+  "evidence": "P2 (waves 10-15, TASK-061..TASK-085) per TL sess-qa-studio-134 / tasks 1.1.4: 24 passing, 1 blocked (TASK-083). tools/qa-studio: Q test 947/947 (3 consecutive green runs at wave 11), Q lint clean (148 files), typecheck clean, Q build ok; views build to single-file HTML in dist/ui (testability, cases, coverage, serve-host); serve e2e with real process + headless Chromium: coverage view renders 5 coverage-row through the bridge; stdio tools/list 8 tools, 2 prompts, 3 views. P1 carry-overs closed: no double approve (TASK-049 remove + TASK-067), approval writer with allowlist, AllureResultsReader testDir, bin passes binPath, serve routed (TASK-084). Coordinator audit fixes: TASK-073/075 views matched to real tool payloads (specs render real tool output), TASK-027/028 redaction-safe handles (UUID default masked ~1%, broke follow-up calls), TASK-077 HTTP option for serve. DRIFT-02 re-verifications: TASK-013, 049, 059, 060, 079. asdd drift clean; asdd check --live exit 0; asdd check exit 0. Implementation confidence (P2) 0.85; uncertainty: (1) host rendering in Cursor/Claude Desktop/Claude Code untested until spike S1 (only headless Chromium via serve), (2) coverage sync budget under machine load, (3) spike results may require rework (accepted risk sess-qa-studio-134).",
+  "concerns": [
+    "TASK-083 blocked (failure log signature perf:qa-coverage-sync-budget-under-load): qa_coverage 10.6-10.9 s vs 10 s budget at 500 cases/5,000 results under load avg 7-10; ~6 async fs calls per result file via NodeProjectFs. TL: perf fix in AD01/AD02 (reopen TASK-036/041) or measure budget on an idle machine.",
+    "TL interpretation: structuredContent carries the full view payload on every page (ADR-006 'carries the same page'); REQ-006 c2 limits only the text, which is met.",
+    "TL interpretation: second approve of the LAST case of a proposal returns a RESULT_EXPIRED fault (proposal deleted) instead of a PROPOSAL_INVALID refusal; nothing is written either way.",
+    "TL interpretation: serve exits 1 when the server cannot start (e.g. port in use); design 6 lists 0/2 for serve.",
+    "Carried: boundary test substring false positive (.harness in property names) not fixed: no P2 task scope covers test/boundary.spec.ts. Minor duplication: coverageTitle copied into src/serve/serve.ts. Triage tab in serve host shows the /text fallback until P3 adds the view."
+  ]
+}

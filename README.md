@@ -96,6 +96,8 @@ asdd install --interactive                      # or a wizard: target, runtimes,
 
 It writes `.harness/` (steering, bindings, config, state), `.agents/` (agents, skills, MCP config), `AGENTS.md`, the runtime wiring and hooks, and a few `.gitignore` lines. It refuses, before writing anything, when the repository's ignore rules would keep harness files out of git. Review the pull request (or `git diff`), then merge it.
 
+**Optional: a merge gate.** Add `--ci github` (or `--ci gitlab`) to write a workflow that runs the project's tests, then `asdd sync` and `asdd check`, on pull requests. It is written only when the file is missing and is the project's from then on (the kit never overwrites it; an existing `.gitlab-ci.yml` stays as it is, so add the job from the example). The tests step runs `npm test` and fails on a project without `package.json` until you set your test command. Without `--ci` the templates go to `.harness/examples/harness-gates.*.example` only. Make the job a required status check: the kit never changes branch protection, and `asdd doctor` warns (`ci-gate`) while no CI file runs `asdd check`.
+
 **Optional, for Node projects: pin the version.** `npm i -D asdd-harness-kit` in the repository makes the hooks, `npx asdd`, and any global `asdd` run that exact version (from the lockfile). Without it, each machine's global `asdd` runs, and it must fit the kit version the repository installed (`kit.version` in `.harness/config/project.json`): another major is refused, another minor warns.
 
 #### 5. Fill the bindings and start
@@ -158,6 +160,7 @@ The pre-CLI form `npx asdd-harness-kit /path/to/repo …` still installs. How `a
 | `--skip-bindings` / `--skip-docs` | Skip binding stubs / `AGENTS.md` and docs (`--skip-deps` is accepted and does nothing: the harness installs no npm packages) |
 | `--dry-run` | Preview actions without applying them |
 | `--pr` | Install on a new branch from `origin/<default>`, commit, push, and open a pull request with `gh` |
+| `--ci github\|gitlab` | Also write the merge gate (`.github/workflows/harness-gates.yml` or `.gitlab-ci.yml`) when the file is missing; never overwritten, then the project's |
 | `--json` | One JSON object on stdout (result or error) for tools and CI |
 
 An unknown module or runtime fails before anything is written.
@@ -570,7 +573,7 @@ The audit tools are a feature module of the `spec-drift` MCP server ([`tools/spe
 | `audit_diff` | Drift checks plus architecture rules on a diff. `mode: "review"` adds `DRIFT-07` and applies triage. Defaults: base from the `Drift base branch` binding, target `HEAD` plus the working tree |
 | `verify_architecture_rules` | Loads `domain-layer.md`, the project bindings, `product.md`, `structure.md`, and `tech.md` (unfilled stubs are marked, not quoted). Uses `.semgrep.yml` (or the `Semgrep rules` binding), or generates a temporary config from a `Paths \| Must not import` table and the `Language` in `tech.md`, runs `semgrep scan --json`, and returns violations with fixes. Also runs the bound Gate command. A missing binary, command, or rules is not a pass |
 | `verify_spec_compliance` | Per slice: the core `ears` adapter (`DRIFT-03`/`04`) plus module adapters such as `openapi` from `http-api` |
-| `generate_ci_gate` | CI config text (GitHub or GitLab) that runs `asdd check`; it writes no files and carries no threshold |
+| `generate_ci_gate` | CI config text (GitHub or GitLab): the same merge-gate template `asdd install --ci` writes (project tests, then `asdd sync` and `asdd check`); it writes no files and carries no threshold |
 | `audit_report` / `audit_finding` | Latest audit, filtered; one finding with its REQ → feature → file trace |
 | `audit_query` / `learning_report` | Findings filtered and grouped on the server; the learning loop with the `asdd` command a human runs next |
 | `traceability_matrix` | Requirement → features → owned files → tests → PRs from the knowledge index, with gaps (`no-feature`, `no-test`, `not-passing`) and a Markdown table |
@@ -776,6 +779,7 @@ Claude Code has no per-path write rule, so an auditor there keeps `Write` and `B
 | [`cli/runtimes/README.md`](cli/runtimes/README.md) | Per-runtime wiring |
 | [`.harness/steering/README.md`](.harness/steering/README.md) | Steering files and how agents load them |
 | [`tools/knowledge`](tools/knowledge/README.md), [`tools/spec-drift`](tools/spec-drift/README.md), [`tools/jev-gate`](tools/jev-gate/README.md) | The MCP servers |
+| [`tools/qa-studio`](tools/qa-studio/README.md) | The QA Studio MCP server (kit checkout only; registered per host with `qa-studio config`) |
 
 ---
 

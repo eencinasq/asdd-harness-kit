@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-008",
+  "timestamp": "2026-11-26T01:56:00.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "note": "Tech Lead/PO decisions on validation report (sess-qa-studio-007), decided 2026-11-26 in chat. Corrects the timestamp of sess-qa-studio-006 (written 2026-11-26 ~01:5xZ, stamped 2026-11-25T03:00Z by mistake; 006 left unchanged, append-only). PO: RSK-001 if the serve host bridge is infeasible, serve stays MUST and renders the text summaries as plain HTML on loopback; RSK-002 where Playwright Test Agents are unavailable, qa-automate (web) returns a generation brief (steps, suggested locators, environment allowlist) and the host agent writes the test with Playwright MCP, still a reviewable change tagged @TC-NNN; NFR-001 test data is Internal and may contain PII, no raw request/response bodies or attachments in summaries, view results or bug text; CON-003 .agents/mcp/mcp.json and its generated runtime files added to intent Mapped files; AMB-003 no cache in qa/, CLI and tool read results from the configured paths on each call. Tech Lead: RSK-003 AP-7 counts capability behaviors (8 B-items, at the limit), slice not split, file a Learning-gate proposal to clarify the skill wording. Accepted Design deferrals: REQ-004 grouping rule (with spec floor per AMB-001), REQ-008 convention set, testability verdict scale, case states and flaky-flag format, requirement-reference format, environment allowlist shape, PII masking method, Node/pnpm version. Path chosen: spec 1.2.0 then re-validation (no override).",
+  "evidence": "Decisions from AskUserQuestion answers in the coordinating session; intent.md Mapped files widened (CON-003).",
+  "concerns": []
+}

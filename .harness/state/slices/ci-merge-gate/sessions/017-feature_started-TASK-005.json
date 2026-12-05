@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-ci-merge-gate-017",
+  "timestamp": "2026-11-27T18:35:00.000Z",
+  "agent": "asdd-lite-agent",
+  "human": "eencinas",
+  "slice_id": "ci-merge-gate",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-005",
+  "scope_paths": ["README.md"],
+  "evidence": "Started: root README documents --ci, ci-gate, generate_ci_gate's shared template.",
+  "concerns": []
+}

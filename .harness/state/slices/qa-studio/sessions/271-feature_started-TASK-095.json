@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-271",
+  "timestamp": "2026-11-26T17:12:59.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-095",
+  "owner": "qs-w18-3",
+  "scope_paths": [
+    "tools/qa-studio/src/application/triage-fix-test.ts",
+    "tools/qa-studio/src/application/triage-fix-test.spec.ts"
+  ],
+  "evidence": "Dispatch: wave 18 (TASK-093/094/095), TASK-097 (deps 087/088/092/061 passing), TASK-102 (deps 072/100 passing; with TASK-062 reopen). Disjoint scopes, unique owners.",
+  "concerns": []
+}

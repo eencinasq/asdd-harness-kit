@@ -1,0 +1,6 @@
+allowBuilds:
+  esbuild: true
+  # Its postinstall only installs clients in a source checkout; a no-op as a dependency.
+  "@modelcontextprotocol/inspector": false
+# Fail fast on the wrong Node (see .nvmrc / package.json engines) instead of a cryptic runtime error.
+engineStrict: true

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-292",
+  "timestamp": "2026-11-26T17:51:09.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-100",
+  "owner": "qs-w19-5",
+  "scope_paths": [
+    "tools/qa-studio/ui/triage.html",
+    "tools/qa-studio/ui/triage"
+  ],
+  "evidence": "Reopened (contract check vs real TASK-098 output): evidence trace_frame/failing_check not shown, fix_test directive arrays not shown, title duplicated; accept must send confirm:true.",
+  "concerns": []
+}

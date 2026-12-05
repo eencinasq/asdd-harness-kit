@@ -142,7 +142,8 @@ test('fails closed: missing module.json', () => {
 test('files table: every src exists; mounts classified and policy-shaped', async () => {
   const { registryFiles } = await import('../src/install/registry.mjs');
   const files = registryFiles(KIT_ROOT);
-  assert.equal(files.length, 37);
+  // ci-merge-gate REQ-002: + the two merge-gate examples (cli/templates/ci/)
+  assert.equal(files.length, 39);
   for (const f of files) {
     assert.ok(existsSync(join(KIT_ROOT, f.src)), `missing src: ${f.src}`);
     assert.ok(loadRegistry(KIT_ROOT).contribution_points[f.class], `unregistered class: ${f.class}`);
@@ -158,7 +159,8 @@ test('derived SELF_COPIES/HARNESS_FILES parity with legacy enumerations', async 
     '.harness/audits/README.md', '.harness/config/README.md', '.harness/config/contribution-points.json',
     '.harness/config/models.json', '.harness/config/project.schema.json', '.harness/config/skill-profile-waivers.json',
     '.harness/config/steering.registry.json', '.harness/config/versions.json', '.harness/examples/CODEOWNERS.harness.example',
-    '.harness/examples/harness-audit.yml.example', '.harness/features/feature.schema.json',
+    '.harness/examples/harness-audit.yml.example', '.harness/examples/harness-gates.yml.example',
+    '.harness/examples/harness-gates.gitlab-ci.yml.example', '.harness/features/feature.schema.json',
     '.harness/state/telemetry/README.md', '.harness/state/telemetry/telemetry.schema.json',
     '.harness/steering/templates',
   ].sort());
@@ -172,6 +174,7 @@ test('derived SELF_COPIES/HARNESS_FILES parity with legacy enumerations', async 
   ]) assert.ok(selfDests.has(d), `missing self-copy dest: ${d}`);
   // GitHub examples are NOT self-copied (projects only)
   assert.ok(!selfDests.has('.harness/examples/CODEOWNERS.harness.example'));
+  assert.ok(!selfDests.has('.harness/examples/harness-gates.yml.example'));
   // 16 steering files + 24 self rows
   assert.equal(SELF_COPIES.length, 40);
 });

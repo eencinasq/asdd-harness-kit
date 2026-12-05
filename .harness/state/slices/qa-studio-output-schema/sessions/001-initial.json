@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-output-schema-001",
+  "timestamp": "2026-12-04T15:02:13.043Z",
+  "agent": "human",
+  "human": "squad",
+  "slice_id": "qa-studio-output-schema",
+  "event_type": "phase_started",
+  "phase": "discovery",
+  "mode": "lite",
+  "evidence": "Slice initialized",
+  "concerns": []
+}

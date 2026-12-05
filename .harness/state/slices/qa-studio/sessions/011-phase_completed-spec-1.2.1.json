@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-011",
+  "timestamp": "2026-11-26T02:02:28.000Z",
+  "agent": "asdd-spec",
+  "slice_id": "qa-studio",
+  "event_type": "phase_completed",
+  "phase": "spec",
+  "mode": "full",
+  "evidence": "Spec Gate PASS (QG-SPC-04), requirements.md 1.2.1. Spec confidence 0.91 (1.2.0: 0.90; the OI-7 deduction of -0.01 is removed); anti-pattern score 0.875 (unchanged; AP-4 F2 REQ-008 convention set is the only unresolved finding, an accepted Design deferral), no unresolved CRITICAL, all criteria EARS. Applies PO decision OI-7 (sess-qa-studio-010): new REQ-004 c16 (Where the MCP host has no Playwright Test Agents healer, fix-test for a web test returns a healing brief with the failed step, error, evidence and environment allowlist; the host agent edits the test with Playwright MCP as a reviewable change under c9). OI-7 closed. No renumbering. Glossary adds 'Healing brief'. Remaining deductions: P0 spike residual (REQ-003 c4 host generator writes) -0.03; grouping rule above floor -0.01; REQ-008 convention set -0.01; 7 entities not in domain-model.md -0.02; slice at all AP-7 limits -0.01; host-model judgement and uneven host prompt support -0.01. Next: asdd-validation-agent (re-validation).",
+  "concerns": []
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-237",
+  "timestamp": "2026-11-26T15:42:41.000Z",
+  "agent": "asdd-task-planning-agent",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "mode": "full",
+  "features_path": ".harness/features/qa-studio.features.json",
+  "scope_paths": [
+    ".harness/specs/qa-studio/tasks.md",
+    ".harness/features/qa-studio.features.json"
+  ],
+  "note": "tasks.md 1.1.5 per Tech Lead decision sess-qa-studio-236: P3 (waves 16-21, TASK-086..107) no longer waits for TASK-011/012, except conditional TASK-096 (Mode B, keeps TASK-012); TASK-012 stays spike-gated; kit tasks (waves 22-24) stay gated on TASK-011. IDs, scope_paths, statuses, evidence and owners unchanged.",
+  "evidence": "depends_on: TASK-011 removed from TASK-086, 090, 100, 101; TASK-012 removed from TASK-087, 088, 089, 095; TASK-011 added to TASK-109 (CI, gated only through P3 before) and kept on TASK-108; TASK-096 keeps TASK-012. Text: TASK-087 and TASK-095 build both branches, selected by the design section 6 arguments generator/healer (test-agents or absent: Mode A directive with staging rule plus an instruction to call again with playwright-mcp when the host lacks Test Agents; playwright-mcp: generation or healing brief), no spike-report read; TASK-097 confirms accept through elicitation only for clients declaring the capability, else a text confirmation plus the host approval prompt; TASK-012 records GENERATOR_PATH/HEALER_PATH for the README matrix and rework review, HEALER_MODE_B for TASK-096; conditional-tasks table and wave texts updated. Generator assertions pass: dependencies only to earlier waves (acyclic), no same-wave scope overlap, every REQ-001..010 criterion covered, no task in waves 1-21 except TASK-012/TASK-096 reaches TASK-011/012, every kit task reaches TASK-011, TASK-096 depends on TASK-012. Dispatchable now: TASK-086, 087, 088, 089, 090, 100, 101 and human-run TASK-004..009.",
+  "concerns": []
+}

@@ -23,6 +23,14 @@
         "tools/jev-gate/bin/jev-gate.mjs"
       ],
       "enabled": true
+    },
+    "qa-studio": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "tools/qa-studio/bin/qa-studio.mjs"
+      ],
+      "enabled": true
     }
   }
 }

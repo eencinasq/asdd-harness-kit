@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-357",
+  "timestamp": "2026-11-26T18:49:46.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "scope_paths": ["tools/qa-studio"],
+  "evidence": "TL decisions sess-qa-studio-329 applied, only owning features reopened: TASK-013 (codes TOO_MANY_LINKED_CASES refusal, UPSTREAM_UNAVAILABLE fault), TASK-094/088/098 (mark_flaky purpose, >5 cases refused before submit, YAML comments kept byte-exact), TASK-095 (no .bru content, path only), TASK-086 (rate limit/5xx -> UPSTREAM_UNAVAILABLE, over-cap skip kept), TASK-017 (file paths/names exempt from digit mask; URLs still masked), TASK-078/080 (/text/triage reuses latest triage, ?refresh=1), TASK-025 (boundary path-segment match). Link rules kept (accepted). DRIFT-02 re-verifications: TASK-107 plus dependents 084/085/103/104/105. Q test 1281/1281, lint clean (180 files), e2e automation 23/23, triage 10/10, serve 5/5; asdd drift clean, check --live 0, check 0.",
+  "concerns": [
+    "Design text to update (design agent): §3.3 codes TOO_MANY_LINKED_CASES (refusal) and UPSTREAM_UNAVAILABLE (fault); §3.5 GitHub row (over-cap artifact skipped with reason, rate limit/5xx -> UPSTREAM_UNAVAILABLE, network error stays INTERNAL, a failing download aborts the run); A05 change purposes incl. mark_flaky (server-side only, not in qa_submit_change schema); fix_test .bru regeneration returns path not content; ADR-006 redaction exemption for file paths/names; /text/triage reuses the latest triage (refresh param) instead of recompute per request (TASK-078 text).",
+    "TL follow-up: TOO_MANY_LINKED_CASES says 'mark them in parts' but qa_triage_action mark_flaky acts on a whole group; no tool supports a partial mark yet.",
+    "Minor: qa-triage prompt and a ui/triage spec fixture still describe .bru regeneration loosely (no current_bru read; tests green)."
+  ]
+}

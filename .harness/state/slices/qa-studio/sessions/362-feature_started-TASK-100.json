@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-362",
+  "timestamp": "2026-11-26T18:51:12.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-100",
+  "owner": "qs-w19-5",
+  "scope_paths": [
+    "tools/qa-studio/ui/triage.html",
+    "tools/qa-studio/ui/triage"
+  ],
+  "evidence": "Reopened per TL sess-qa-studio-358: Triage view offers a simple multi-select of linked cases for mark_flaky (sends case_ids).",
+  "concerns": []
+}

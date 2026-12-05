@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-telemetry-phase2-008",
+  "timestamp": "2026-12-04T23:55:00.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "telemetry-phase2",
+  "event_type": "feature_completed",
+  "phase": "qa",
+  "feature_id": "TASK-005",
+  "scope_paths": ["docs/knowledge-base/profiling-proposals/v2.md", "package.json"],
+  "evidence": "Tracker repair + re-verification: TASK-002..005 entries had been overwritten with pre-3.15.0 evidence/hashes, and package.json scripts.test had lost the 3.15.0 test files (mutation-testing, mutate, premise) and the latency-tests-hotfix serial run in the 2026-11-26 rebase autostash. TASK-002..004 restored from HEAD (files unchanged; hashes match). package.json restored to HEAD's list + serial latency run; npm test exit 0 (394/394 + 135/135, full-pipeline OK); grep converged v2.md OK.",
+  "concerns": []
+}

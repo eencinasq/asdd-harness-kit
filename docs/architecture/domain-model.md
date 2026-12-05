@@ -1,7 +1,7 @@
 # Domain Model — asdd-harness-kit
 
 > Project binding for the kit itself. Never shipped: projects get the stub from `cli/templates/docs/domain-model.md`.
-> Ubiquitous Language of the harness. Seeded by the `kit-hygiene` slice (Domain phase); Module and Gate decision added by `jev-module`. Telemetry terms (last section) added by `telemetry-emitters`.
+> Ubiquitous Language of the harness. Seeded by the `kit-hygiene` slice (Domain phase); Module and Gate decision added by `jev-module`. Telemetry terms (last section) added by `telemetry-emitters`; bounded context "QA Studio (kit tool)" (last section) added by `qa-studio`.
 
 ## Core Entities
 
@@ -37,6 +37,8 @@
 
 - **Process (shipped)**: Guidance documents, Gate rules, Slice state machine, Feature tracker, sensors.
 - **Distribution (kit-only)**: Installer, versions, npm package, kit tests, the kit's own Bindings and slices.
+
+- **QA Studio (kit tool)**: a standalone tool of the kit (`tools/qa-studio`) and its own ubiquitous language: test cases, automated tests, test results, coverage. Added by `qa-studio` (Q-8); see the last section. It shares no entity with Process: its Requirement reference is not the Process `Requirement`.
 
 The boundary rule: anything in Distribution that describes the kit itself never crosses into an Installed project.
 
@@ -104,6 +106,260 @@ The boundary rule: anything in Distribution that describes the kit itself never 
 - **Turn** for a Session: a turn is one agent invocation; a Session is one append-only state file. Turn spans are deferred.
 - **Not loaded**: use the Activation state values.
 - **DOM-003** without a qualifier: v2.md DOM-003 (telemetry never forges session events) is not steering `DOM-03` of `domain-layer.md` (explicit exceptions). Cite it as "v2.md DOM-003" or TEL-3.
+
+## QA Studio (kit tool) (added by `qa-studio`, Domain phase)
+
+> **Author:** asdd-domain-agent · **Model/Tool:** claude-opus-5-5 · 2026-11-26. Bounded context: **QA Studio (kit tool)** (Q-8, Tech Lead/PO 2026-11-25).
+> Sources: `.harness/specs/qa-studio/requirements.md` 1.2.2 (cited `REQ-nnn cN`; 1.2.2 renumbers nothing from 1.2.1), `capability.md` rev 2, `glossary.md` rev 4; resolves validation DOM-001 and DOM-002 (`spec-validation-report.md` 1.1).
+> The section is the YAML schema of the Domain agent. QA Studio state lives in the **target project**, never in `.harness/`. No QA Studio code exists yet (`tools/qa-studio` absent at HEAD `59e584d`): `storage` values are domain state classifications, not designs.
+> Identity: QA Studio entities keep the natural keys the spec fixes (`TC-NNN`, requirement reference, file paths; Q-2). No uuid is introduced, as in the Telemetry context (`span_id`).
+> AP-7: 7 entities, at the limit. Any further entity goes to a follow-up slice.
+
+```yaml
+domain: QA Studio (kit tool)
+version: 1.0.0
+last_updated: 2026-11-26
+owner: Tech Lead (squad)
+
+entities:
+  - name: RequirementReference
+    term: Requirement reference
+    description: The identifier of the story or acceptance criterion a test case verifies; a single safe path segment.
+    status: ACTIVE
+    storage: not stored on its own; carried by each TestCase (`requirement_ref`) and as the folder name `qa/cases/<requirement-ref>/`
+    attributes:
+      - name: value
+        type: string
+        required: true
+        description: The reference text; format PENDING_DEFINITION (Design, OI-3) within the REQ-002 c9 floor.
+      - name: harnessRequirement
+        type: reference
+        reference_to: Requirement
+        required: false
+        description: The slice-qualified `REQ-NNN` it was taken from, only when the harness adapter supplied it (REQ-009 c1); read only.
+    invariants:
+      - It is a single safe path segment; empty, `.`, `..`, a leading `.`, `/`, `\` or a control character is rejected and no file is written (REQ-002 c9).
+      - When the supplied criteria carry none and the harness adapter supplies none, the engineer supplies it before any test case is proposed (REQ-002 c8).
+      - A reference from the harness adapter is qualified by its slice ID (REQ-009 c1).
+    domain_events_emitted: []
+    source: REQ-001, REQ-002 c1/c4/c8/c9, REQ-005 c1, REQ-009 c1; glossary §Conflicts; DOM-001
+
+  - name: TestCase
+    term: Test case
+    description: A scenario that verifies one requirement reference, of kind positive, negative or boundary and of type web or API.
+    status: ACTIVE
+    storage: durable, project-owned YAML file `qa/cases/<requirement-ref>/TC-NNN.yaml` in the StoreFolder, once approved
+    attributes:
+      - { name: id, type: string, required: true, description: "`TC-NNN`, unique among the case files of the store folder (REQ-002 c5)." }
+      - { name: title, type: string, required: true, description: "The case title (REQ-002 c4)." }
+      - { name: requirementRef, type: reference, reference_to: RequirementReference, required: true, description: "File field `requirement_ref`; equals the case's requirement reference (REQ-002 c4)." }
+      - { name: kind, type: string, required: true, description: "Exactly one of positive, negative, boundary (REQ-002 c1)." }
+      - { name: type, type: string, required: true, description: "Exactly one of web, API (REQ-002 c1)." }
+      - { name: priority, type: string, required: true, description: "File field (REQ-002 c4); scale PENDING_DEFINITION." }
+      - { name: preconditions, type: string, required: true, description: "Free text (REQ-002 c4)." }
+      - { name: steps, type: string, required: true, description: "Free text (REQ-002 c4)." }
+      - { name: expected, type: string, required: true, description: "Free text (REQ-002 c4)." }
+      - { name: status, type: string, required: true, description: "`proposed` or `approved`; other states PENDING_DEFINITION (Design, OI-3)." }
+      - { name: flakyFlag, type: reference, reference_to: FlakyFlag, required: false, description: "Set only by an accepted mark-flaky reviewable change (REQ-004 c14)." }
+    invariants:
+      - A proposed case is never written to the StoreFolder (REQ-002 c3).
+      - An approved case file has every field listed in REQ-002 c4, and `status` is `approved`.
+      - A case needing a credential holds the name of the environment variable, never its value (REQ-002 c6).
+      - Automation is refused for a case whose status is not `approved` (REQ-003 c9).
+      - The flaky flag never changes `status` and never excludes the file from coverage or `check` (REQ-004 c14, REQ-005 c9).
+    domain_events_emitted: [TestCaseApproved]
+    source: REQ-002, REQ-003 c9, REQ-004 c14, REQ-005; Q-2; DOM-001
+
+  - name: AutomatedTest
+    term: Automated test
+    description: A Playwright test (web case) or a Bruno request (API case) that carries a test case ID as its case link.
+    status: ACTIVE
+    storage: durable, project-owned file in a TestLocation (Playwright `testDir` or Bruno collection), outside the StoreFolder
+    attributes:
+      - { name: path, type: string, required: true, description: "Repo-relative file path inside a test location (natural key)." }
+      - { name: framework, type: string, required: true, description: "Playwright or Bruno." }
+      - { name: caseLink, type: reference, reference_to: CaseLink, required: false, description: "Absent or naming no approved case makes it an orphan automated test." }
+    invariants:
+      - It is written only after the engineer accepts its ReviewableChange, and only inside the WriteAllowlist (REQ-003 c4–c7).
+      - It targets only hosts in the EnvironmentAllowlist; otherwise the change is not offered for acceptance (REQ-003 c8).
+      - It references credentials by environment variable name, never by value (REQ-003 c10).
+      - The QA Studio server never runs it nor executes generated code; the MCP host agent or CI runs it (REQ-003 c11; Q-5).
+      - Its content is produced by the MCP host (Playwright Test Agents, Playwright MCP from a GenerationBrief, or the host model for Bruno) and validated by QA Studio, which checks its case link (REQ-003 c1–c3/c12; AMB-009).
+    domain_events_emitted: []
+    source: REQ-003, REQ-005 c1/c3/c6; Q-2, Q-4, Q-5; DOM-001
+
+  - name: TestResult
+    term: Test result
+    description: The outcome of one run of an automated test, read from Playwright Allure results or a Bruno JUnit/JSON report.
+    status: ACTIVE
+    storage: external, read-only input; read from a ResultsLocation or a downloaded GitHub Actions artifact on each call, never cached in `qa/`
+    attributes:
+      - { name: automatedTest, type: reference, reference_to: AutomatedTest, required: false, description: "The test it reports; a failed result without a case link is skipped and named by mark-flaky (REQ-004 c14)." }
+      - { name: outcome, type: string, required: true, description: "Passed or failed, as the report states." }
+      - { name: errorMessage, type: string, required: false, description: "Grouping floor input (REQ-004 c15)." }
+      - { name: failingLocation, type: string, required: false, description: "Grouping floor input (REQ-004 c15)." }
+      - { name: evidence, type: string, required: false, description: "What the report attaches, shown per result (REQ-004 c3)." }
+    invariants:
+      - QA Studio reads results and never runs a test to produce or refresh one (REQ-004 c8; Q-5).
+      - A results file that cannot be parsed is named, and the remaining files are triaged (REQ-004 c7).
+      - The last result of an automated test is the newest result in the results locations at request time, or none (REQ-005 c1/c2).
+    domain_events_emitted: []
+    source: REQ-004, REQ-005 c1/c2; AMB-003; DOM-001
+
+  - name: FailureGroup
+    term: Failure group
+    description: A set of failed test results that share a probable cause, shown with their evidence and the fix-test, report-bug and mark-flaky actions.
+    status: ACTIVE
+    storage: transient, computed per triage call; its label is a host-model judgement
+    attributes:
+      - { name: label, type: string, required: true, description: "Probable-cause label produced by the MCP host model (§Conventions)." }
+      - { name: failedResults, type: reference, reference_to: TestResult, required: true, description: "One or more failed results." }
+    invariants:
+      - Each failed test result is in exactly one failure group (REQ-004 c1).
+      - Two failed results with the same error message and failing location are in the same group (REQ-004 c15); the full rule is PENDING_DEFINITION (Design, OI-2).
+      - Mark-flaky yields a ReviewableChange, never a direct write (REQ-004 c14).
+    domain_events_emitted: []
+    source: REQ-004 c1/c3/c13–c16; OI-2; DOM-001
+
+  - name: QaStudioProjectConfig
+    term: QA Studio project config
+    description: What `qa-studio init` detects and records for a target project, stored in the StoreFolder.
+    status: ACTIVE
+    storage: durable, project-owned config file in `qa/` (file name and format for Design)
+    attributes:
+      - { name: frameworks, type: string, required: false, description: "Detected Playwright and/or Bruno (REQ-008 c1/c7)." }
+      - { name: testLocations, type: reference, reference_to: TestLocation, required: false, description: "A set value overrides the detected one (REQ-008 c4)." }
+      - { name: conventions, type: string, required: false, description: "Convention set PENDING_DEFINITION (Design, OI-4a; REQ-008 c5)." }
+      - { name: environmentAllowlist, type: reference, reference_to: EnvironmentAllowlist, required: false, description: "Absent or empty blocks generation and healing (REQ-003 c14)." }
+      - { name: resultsLocations, type: reference, reference_to: ResultsLocation, required: false, description: "Where results are read from (§Conventions, REQ-005 c1)." }
+    invariants:
+      - "`init` on an existing store folder never changes a value already set (REQ-008 c6)."
+      - "`init` never modifies or deletes an existing test file (REQ-008 c3)."
+    domain_events_emitted: []
+    source: REQ-003 c8/c14, REQ-005 c1, REQ-008; Q-4; DOM-001
+
+  - name: StoreFolder
+    term: Store folder
+    description: The target project's `qa/` folder, which holds approved test cases and the QA Studio project config only.
+    status: ACTIVE
+    storage: durable, project-owned directory `qa/` (Q-4)
+    attributes:
+      - { name: path, type: string, required: true, description: "`qa/` at the target project root (natural key)." }
+    invariants:
+      - It holds no automated test and no result cache (Q-4; AMB-003).
+      - "`init` creates it when absent; when present, no case file in it is modified or deleted (REQ-008 c2/c6)."
+      - It is part of the WriteAllowlist.
+    domain_events_emitted: []
+    source: REQ-002 c3/c4, REQ-008; Q-4; DOM-001 (modeled as an entity, not as a value object of the config)
+
+value_objects:
+  - { name: TestabilityVerdict, description: "Per acceptance criterion, whether it can be verified; one per criterion, with a suggested rewrite for the PO when not verifiable. Scale PENDING_DEFINITION (OI-3).", source: "REQ-001 c1/c2/c6" }
+  - { name: CaseLink, description: "The `TC-NNN` an automated test carries: Playwright tag `@TC-NNN`; Bruno `meta { tags: [TC-NNN] }`.", source: "REQ-003 c1/c2; Q-2" }
+  - { name: CoverageRow, description: "Per approved test case: requirement reference, case ID, each automated test with its case link, and the last result of each (or none).", source: "REQ-005 c1/c2" }
+  - { name: CoverageGap, description: "An approved test case with no automated test carrying its case link.", source: "REQ-005 c3/c5" }
+  - { name: ReviewableChange, description: "A proposed file write shown to the engineer as a diff; nothing is written until accepted.", source: "REQ-003 c4–c7, REQ-004 c9/c12/c14/c16" }
+  - { name: EnvironmentAllowlist, description: "The configured hosts generated tests and Bruno environments may target; shape for Design.", source: "REQ-003 c8/c13/c14; OI-4" }
+  - { name: WriteAllowlist, description: "The paths QA Studio may write after an accepted change: the store folder and the test locations. Not the EnvironmentAllowlist (hosts).", source: "capability NFR Security; REQ-003" }
+  - { name: TestLocation, description: "Where automated tests live: detected Playwright `testDir` or Bruno collection, overridable by the config.", source: "REQ-008 c1/c4; Q-4" }
+  - { name: FlakyFlag, description: "Marker in a test case file that its automated test fails intermittently; set only by an accepted mark-flaky change; field name and format for Design.", source: "REQ-004 c14; OI-1, OI-3" }
+  - { name: RunId, term: runId, description: "Handle returned when a results read exceeds the synchronous budget; the MCP host polls it for status and the triage result.", source: "REQ-004 c5/c6; Q-5" }
+  - { name: GenerationBrief, description: "Returned for an approved web case when the host has no Playwright Test Agents: case steps, suggested locators, environment allowlist; the host agent writes the test with Playwright MCP.", source: "REQ-003 c12; RSK-002" }
+  - { name: HealingBrief, description: "Returned by fix-test on a web test when the host has no Playwright Test Agents healer: failed step, error, evidence, environment allowlist; the host agent edits the test with Playwright MCP.", source: "REQ-004 c16; OI-7" }
+  - { name: ResultsLocation, description: "A path recorded in the config to Playwright Allure results or a Bruno JUnit/JSON report; read on each call, never cached.", source: "§Conventions, REQ-005 c1/c10; AMB-003" }
+  - { name: TextSummary, description: "The text a tool result carries for hosts that render no view, naming every item the view shows; at most 8 KB inline, the rest paged, each item on exactly one page.", source: "REQ-006 c1/c2; Q-9" }
+  - { name: View, description: "One of four MCP App views (Testability, Cases, Coverage, Triage), shown in an MCP host or by `qa-studio serve`.", source: "REQ-006 c3; capability B-06" }
+  - { name: SynchronousBudget, description: "10 s p95 at the QA Studio server per tool call, on at most 500 test cases and 5,000 test results; excludes host-model time.", source: "§Conventions; Q-9" }
+
+actors:
+  - name: MCP host
+    description: The coding agent or chat app that runs QA Studio (Cursor, VS Code Copilot, Claude Desktop, Claude Code Desktop; all mandatory, Q-1); it may or may not render views.
+    roles:
+      - "MCP host model: produces the judgements (verdicts, rewrites, proposed cases, group labels) and Bruno request content; QA Studio validates, stores, renders (§Conventions; AMB-009)."
+      - "MCP host agent: runs Playwright Test Agents or Playwright MCP, and runs tests (Q-5, REQ-003 c11)."
+    do_not_confuse_with:
+      - "Runtime hook host (Telemetry): starts kit hook commands; the MCP host calls QA Studio tools and prompts."
+    source: REQ-001…REQ-006; glossary §Personas; DOM-002
+  - { name: QA automation engineer, description: "Reviews criteria, approves cases, accepts reviewable changes, triages.", source: "intent §Actors" }
+  - { name: Developer, description: "Receives testability findings; runs the generated tests. Not the harness Adopting engineer.", source: "intent §Actors" }
+  - { name: PO, description: "Receives criteria rewrite suggestions.", source: "REQ-001 c2" }
+
+aggregates:
+  - root: StoreFolder
+    description: The project-owned QA Studio state written by QA Studio.
+    members: [TestCase, QaStudioProjectConfig]
+    invariants:
+      - Every write into it, other than `init` creating it, follows an accepted ReviewableChange or an engineer approval.
+  - root: TestCase
+    description: One approved scenario and its flaky flag.
+    members: [FlakyFlag]
+    invariants:
+      - "`id` is unique in the StoreFolder; `requirementRef` equals the folder segment."
+
+domain_events:
+  - name: TestCaseApproved
+    description: The engineer approved a proposed test case.
+    emitted_by: TestCase
+    trigger: Approval in the Cases view or through the case tool (REQ-002 c2/c4).
+    payload: [id, requirementRef]
+    effect: The case file is written with `status` `approved`.
+  - name: ReviewableChangeAccepted
+    description: The engineer accepted a reviewable change (automated test, regenerated test, flaky flag).
+    emitted_by: AutomatedTest
+    trigger: Engineer acceptance (REQ-003 c5, REQ-004 c9/c12/c14).
+    payload: [paths]
+    effect: The files are written inside the WriteAllowlist.
+  # Both are in-process facts of QA Studio. They are not harness session events and create no Session or Span.
+
+relationships:
+  - { from: RequirementReference, to: TestCase, type: ONE_TO_MANY, description: "A case verifies exactly one reference.", ownership: shared }
+  - { from: StoreFolder, to: TestCase, type: ONE_TO_MANY, description: "Approved cases are files in it.", ownership: from owns to }
+  - { from: StoreFolder, to: QaStudioProjectConfig, type: ONE_TO_ONE, description: "The config lives in `qa/`.", ownership: from owns to }
+  - { from: TestCase, to: AutomatedTest, type: ONE_TO_MANY, description: "Through the CaseLink; zero tests is a CoverageGap.", ownership: shared }
+  - { from: AutomatedTest, to: TestResult, type: ONE_TO_MANY, description: "Results of its runs, read from ResultsLocations.", ownership: shared }
+  - { from: FailureGroup, to: TestResult, type: ONE_TO_MANY, description: "Each failed result is in exactly one group.", ownership: shared }
+  - { from: RequirementReference, to: Requirement, type: ONE_TO_ONE, description: "Cross-context, optional, read only: only via the harness adapter (REQ-009); QA Studio never writes `.harness/`.", ownership: shared }
+
+ubiquitous_language:
+  - term: Requirement reference
+    definition: The ID of the story or acceptance criterion a test case verifies, in any project.
+    aliases: [requirement_ref]
+    do_not_confuse_with:
+      - "Requirement (Process): an EARS `REQ-*` statement of a Slice. A Requirement reference may be derived from one (slice-qualified) only via the harness adapter (Q-8)."
+  - term: Orphan automated test
+    definition: An automated test whose case link names no approved test case; listed by `qa-studio check`.
+    do_not_confuse_with:
+      - "Coverage gap: the reverse, an approved case with no automated test."
+    source: REQ-005 c6; Q-10
+  - term: Flaky flag
+    definition: See value object FlakyFlag; it is not a case status.
+    do_not_confuse_with:
+      - "status: the flag never changes `status` (REQ-004 c14)."
+  - term: Test case
+    definition: The approved scenario (YAML). Say "test case" or "automated test", never "test" alone.
+    do_not_confuse_with:
+      - "Automated test: the Playwright/Bruno artifact."
+  - term: TC-NNN
+    definition: The test case ID pattern.
+  - term: Harness independence
+    definition: QA Studio's runtime imports nothing from `cli/` and reads nothing under `.harness/`, except `.harness/specs/*/requirements.md` through the optional adapter.
+    source: REQ-007, REQ-009 c2/c3
+  - term: Warn-only check
+    definition: "`qa-studio check` prints gaps, counts and orphans and exits 0 in v1."
+    source: REQ-005 c5/c6
+  - term: user
+    definition: Term to avoid; say QA automation engineer, Developer or PO.
+```
+
+### State ownership (binding: `domain-layer.project.md`)
+
+| Concept | State classification | Owner |
+|---|---|---|
+| StoreFolder, TestCase, QaStudioProjectConfig | durable, project-owned, in target `qa/` | the target project (written by QA Studio only after approval/acceptance or `init`) |
+| AutomatedTest | durable, project-owned, in a TestLocation | the target project |
+| TestResult | external input, read per call | produced by the MCP host agent or CI |
+| FailureGroup, CoverageRow, CoverageGap, RunId, TextSummary | transient, per call | none persisted |
+
+Projection gap (input for Design and Task Planning): none of these concepts has code or a port yet; QA Studio is outside the kit's layer flow (`CLI / hook / MCP` → `*-lib.mjs` → state files) and imports nothing from `cli/` (REQ-007).
 
 ## Mutation testing (added by `mutation-testing`, Domain phase)
 

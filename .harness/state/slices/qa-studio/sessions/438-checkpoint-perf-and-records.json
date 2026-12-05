@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-438",
+  "timestamp": "2026-11-27T00:28:55.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "note": "Tech Lead decisions 2026-11-26 on the TASK-114 block: (1) qa_coverage over the 10 s budget is caused by on-access antivirus scanning of freshly written result files (diagnosis: <1 s CPU, ~10 s fs waits); mitigate in code: ALLURE_PARSE_CONCURRENCY 32 -> 128 and UV_THREADPOOL_SIZE ??= 64 set in bin/qa-studio.mjs before any async fs; optionally overlap case and result reads; budget and tests unchanged; design §9 / ADR note to follow. (2) Keep the installed-versions.json and project.json hashes written by asdd kit self; both files added to intent Mapped files.",
+  "evidence": "AskUserQuestion answers; diagnosis report in scratchpad/diag.",
+  "concerns": []
+}

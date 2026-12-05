@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-400",
+  "timestamp": "2026-11-26T19:33:24.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-089",
+  "owner": "qs-w16-4",
+  "scope_paths": [
+    "tools/qa-studio/src/mcp/prompts/qa-automate.prompt.ts",
+    "tools/qa-studio/src/mcp/prompts/qa-automate.prompt.spec.ts"
+  ],
+  "evidence": "Reopened per spec 1.2.5 (sess-qa-studio-391): omitted generator/healer defaults to playwright-mcp (brief); test-agents stays explicit. Service, tools, prompt texts and the e2e tests that assert the old default (premise change). One owner (qs-default-1).",
+  "concerns": []
+}

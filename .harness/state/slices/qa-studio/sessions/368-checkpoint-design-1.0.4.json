@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-368",
+  "timestamp": "2026-11-26T18:56:21.000Z",
+  "agent": "asdd-design-agent",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "mode": "full",
+  "scope_paths": [
+    ".harness/specs/qa-studio/design.md"
+  ],
+  "note": "Design revision 1.0.4 (no new gate; phase stays implementation). Documents the Tech Lead decision sess-qa-studio-358 as implemented (sess-qa-studio-367): qa_triage_action gains optional case_ids (mark_flaky only; 1-5 unique TC-NNN linked by the group; refused for other actions); NO_LINKED_RESULT also names a case_ids entry the group does not link; TOO_MANY_LINKED_CASES covers more than 5 linked cases without case_ids or more than 5 case_ids and points to case_ids; A06 marks the subset as one reviewable change; Triage view per-group case checkboxes (all checked at 5 or fewer, none above), button enabled only with 1-5 checked.",
+  "evidence": "design.md 1.0.4: header, 3.3 TOO_MANY_LINKED_CASES, C09 and A06 rows, 6 qa_triage_action row. Not touched: code, requirements.md, tasks.md, features tracker.",
+  "concerns": []
+}

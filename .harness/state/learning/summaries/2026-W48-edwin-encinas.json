@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "author": "edwin-encinas",
+  "week": "2026-W48",
+  "signatures": {
+    "sensor:DRIFT-02": {
+      "source": "sensor",
+      "episodes": [
+        {
+          "at": "2026-11-26T14:12:22.970Z",
+          "slice_id": null
+        },
+        {
+          "at": "2026-11-26T15:52:58.445Z",
+          "slice_id": null
+        },
+        {
+          "at": "2026-11-26T17:12:59.027Z",
+          "slice_id": null,
+          "last_at": "2026-11-26T17:24:01.905Z"
+        },
+        {
+          "at": "2026-11-26T17:54:02.092Z",
+          "slice_id": null,
+          "last_at": "2026-11-26T18:12:04.409Z"
+        },
+        {
+          "at": "2026-11-27T12:59:41.616Z",
+          "slice_id": null,
+          "last_at": "2026-11-27T12:59:47.617Z"
+        }
+      ],
+      "examples": [
+        "DRIFT-02 passing feature TASK-013 changed after its verification (scope_paths no longer match evidence_hash); set it back to in_progress and rerun verification",
+        "DRIFT-02 passing feature TASK-074 changed after its verification (scope_paths no longer match evidence_hash); set it back to in_progress and rerun verification",
+        "DRIFT-02 passing feature TASK-071 changed after its verification (scope_paths no longer match evidence_hash); set it back to in_progress and rerun verification"
+      ]
+    },
+    "sensor:<path>: feature TASK-N is in_progress before dependency TASK-N is passing": {
+      "source": "sensor",
+      "episodes": [
+        {
+          "at": "2026-11-26T15:53:19.750Z",
+          "slice_id": "qa-studio"
+        }
+      ],
+      "examples": [
+        ".harness/features/qa-studio.features.json: feature TASK-084 is in_progress before dependency TASK-080 is passing"
+      ]
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "timestamp": "2026-11-26T12:38:57.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "phase": "implementation",
+  "session_id": "sess-qa-studio-024",
+  "event_type": "feature_completed",
+  "feature_id": "TASK-001",
+  "owner": "qs-w0-1-1",
+  "scope_paths": [
+    "tools/qa-studio/spike/server"
+  ],
+  "evidence": "Coordinator re-ran verification 2026-11-26T12:38:57.000Z. TOOLCHAIN DEVIATION: the planned prefix 'nvm exec 24 pnpm' resolves Node v24.22.3, which has no pnpm (exit 127, confirmed); the identical commands were run with 'nvm exec 24.22.2' (pnpm 12.12.1, the ADR-001/.nvmrc pin): pnpm -C tools/qa-studio/spike/server install -> exit 0; exec mcp-inspector --cli node server.mjs --method tools/list -> exit 0, tools: spike_hello, spike_ping (_meta.ui.visibility [app]), spike_elicit, spike_submit_change, spike_root; --method prompts/list -> exit 0, prompts: qa-review, qa-cases, qa-automate, qa-triage. Audit: server.mjs exports side-effect-free createSpikeServer(); HTTP bound to 127.0.0.1:3013/mcp (worker lsof: 127.0.0.1:3013 LISTEN; Host evil.example -> 403; LAN IP refused); no fs write calls; ui:// view served with RESOURCE_MIME_TYPE, ext-apps app-with-deps bundle inlined at read time; scope tools/qa-studio/spike/server only. Worker qs-w0-1-1. Implementation confidence 0.85; uncertainty: (1) elicitation inputRequired path not exercised (inspector declares no elicitation; S6 host probe covers it), (2) view App client not exercised in a real host iframe (S1 covers it), (3) verification run on 24.22.2 not literal nvm exec 24.",
+  "concerns": [
+    "Plan-wide toolchain defect: every feature using nvm exec 24 pnpm fails (exit 127) because nvm exec 24 picks v24.22.3 without pnpm. Fix: install pnpm 12.12.1 on v24.22.3 (engineer) or pin nvm exec 24.22.2 in the features (task planning)."
+  ]
+}

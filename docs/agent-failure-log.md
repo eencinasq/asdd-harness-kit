@@ -153,3 +153,27 @@
 - **Failure:** jev-module QA coverage tests in scripts/test-install-into.sh reopened kit-hygiene TASK-001/005/006/008 through DRIFT-02.
 - **Remediation:** Re-verified at 5eb0933.
 
+
+- **Date:** 2026-11-26
+- **Slice:** qa-studio
+- **Agent:** asdd-task-planning
+- **Phase:** task_planning
+- **Signature:** test-suite:latency-p99-under-parallel-load
+- **Failure:** SP-002 full suite (`npm test`, Node 22.23.3, 2 runs, 500/503) fails the same 3 latency assertions (p99 ≤ 50 ms): `cli/src/harness/command-gate.test.mjs:413` (111.7 ms), `telemetry-lib.test.mjs:307` (76.1 ms), `telemetry-observe.test.mjs:503` (93.2 ms). All three pass in isolation; they are timing-sensitive under parallel load, from other slices, not qa-studio defects.
+- **Remediation:** Re-run 2026-11-26 on an idle machine still failed (499/503, now 4 latency tests incl. `telemetry-lib.test.mjs` emit-never-perturbs). An override does not lift a BLOCK (QG-GATE-05), so the latency tests must be fixed (hotfix slice) before qa-studio task planning is re-evaluated. Fixed by slice `latency-tests-hotfix`: the three files run in a serial `node --test --test-concurrency=1` step of `npm test`; full suite 503/503.
+
+- **Date:** 2026-11-26
+- **Slice:** qa-studio
+- **Agent:** asdd-implementation
+- **Phase:** implementation
+- **Signature:** perf:qa-coverage-sync-budget-under-load
+- **Failure:** TASK-083 `test/perf-tools.e2e-spec.ts` (500 cases, 5,000 Allure results, over stdio): `qa_coverage` took 10,900 ms and 10,616 ms in two coordinator runs (budget 10,000 ms; one further run 7,851 ms; worker runs 5,497–8,164 ms). The second failing test is a consequence (server logged `budget_exceeded`). Machine load average 7–10 from other processes. Worker profile: about 5.3 s of 6.7 s server wall time is idle waiting on async fs; each result read makes about 6 fs calls through `NodeProjectFs` (stat, realpath, open, fstat, read, close) queued on libuv's 4-thread pool. Coverage CPU work is under 1 s.
+- **Remediation:** TASK-083 set `blocked` after two failures (session loop). Needs a Tech Lead decision: a perf fix in AD01/AD02 (fewer fs calls per result file, e.g. realpath once per results folder and a single open+read, or a larger UV threadpool), or a budget measured on an idle machine. qa-studio code otherwise correct (TASK-058 `check` 15 s budget passes).
+
+## 2026-11-26 qa-studio TASK-114: qa_coverage perf regression
+
+**Signature:** qa-studio-perf-qa_coverage-over-10s-budget
+**Author:** asdd-implementation-agent
+**Model/Tool:** claude-opus-5-5
+- In the full regression, `pnpm test:e2e` fails REQ-005 c7. qa_coverage takes 11.1–14.5 s on 500 cases and 5,000 results; at TASK-083 it took 4.2–5.1 s at the same load. REQ-001 c4 fails as a cascade, through the shared stderr `budget_exceeded`.
+- Source changes on the coverage path after TASK-083 are the suspects: redaction.ts with the letter-only handles, the adapters, and result-presenter. A read-only diagnosis has been dispatched. The budget and the tests are not loosened.

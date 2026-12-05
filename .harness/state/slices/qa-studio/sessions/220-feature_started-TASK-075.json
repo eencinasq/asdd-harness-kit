@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-220",
+  "timestamp": "2026-11-26T15:18:30.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-075",
+  "owner": "qs-w11-10",
+  "scope_paths": [
+    "tools/qa-studio/ui/coverage.html",
+    "tools/qa-studio/ui/coverage"
+  ],
+  "evidence": "Reopened per TL sess-qa-studio-207 (2) round 2: tools set itemRefs/pagedLists and views render the per-page slice (presenter TASK-061 and ui/shared TASK-064 reworks done). Disjoint scopes, one owner each.",
+  "concerns": []
+}

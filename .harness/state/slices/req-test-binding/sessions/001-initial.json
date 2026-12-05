@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-req-test-binding-001",
+  "timestamp": "2026-11-27T12:44:23.528Z",
+  "agent": "human",
+  "human": "squad",
+  "slice_id": "req-test-binding",
+  "event_type": "phase_started",
+  "phase": "discovery",
+  "mode": "full",
+  "evidence": "Slice initialized",
+  "concerns": []
+}

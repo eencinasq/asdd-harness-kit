@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-005",
+  "timestamp": "2026-11-26T02:40:00.000Z",
+  "agent": "asdd-spec",
+  "slice_id": "qa-studio",
+  "event_type": "phase_completed",
+  "phase": "spec",
+  "mode": "full",
+  "evidence": "Spec Gate PASS (QG-SPC-04), revision 1.1.0: spec confidence 0.89 (1.0.0: 0.86), anti-pattern score 0.875 (1.0.0: 0.75), no unresolved CRITICAL, every criterion EARS, new entities flagged. Applies Tech Lead/PO decisions of 2026-11-25 relayed by the coordinator (no human-authored session yet): (1) OI-1 accepted -> REQ-004 c12 fix-test (reviewable change via Playwright Test Agents healer / regenerated .bru), c13 report-bug (bug-report text with case ID, requirement reference, steps, evidence; no tracker call, no file write), c14 mark-flaky (reviewable change setting a flaky flag in the case file); AP-6 F1 resolved. (2) N-03 Gherkin source deferred to a follow-up slice; former ID 011 retired, no renumbering; slice now 10 functional REQs (REQ-001..REQ-008 MUST, REQ-009 SHOULD, REQ-010 COULD), so AP-7 holds under a literal count. Glossary adds 'Flaky flag'. Remaining deductions: P0 spike on MUST paths (serve host bridge, Claude Code Desktop rendering) -0.05; REQ-004 grouping rule PENDING_DEFINITION (Design) -0.02; REQ-008 conventions PENDING_DEFINITION (Design) -0.01; six entities not yet in domain-model.md (Domain phase, Q-8) -0.02; decision record lag -0.01. Unresolved HIGH: AP-4 (REQ-004 grouping, REQ-008 conventions). Not applied (outside the spec agent's write boundary; profile Negative Space 'Never edit capability.md'): recording the N-03 deferral in capability.md and intent.md; routed to the discovery agent or a human. Artifacts: .harness/specs/qa-studio/{requirements,anti-patterns,glossary}.md. Next: asdd-validation-agent.",
+  "concerns": []
+}

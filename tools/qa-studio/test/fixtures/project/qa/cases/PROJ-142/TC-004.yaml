@@ -1,0 +1,13 @@
+id: TC-004
+title: Login locks the account after five wrong passwords
+requirement_ref: PROJ-142
+kind: boundary
+type: web
+priority: low
+preconditions: ""
+steps:
+  - Open the login page
+  - Submit a wrong password five times
+  - Submit the correct password
+expected: The page shows "Account locked" and the session stays signed out
+status: approved

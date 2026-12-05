@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-361",
+  "timestamp": "2026-11-26T18:51:12.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-098",
+  "owner": "qs-w19-3",
+  "scope_paths": [
+    "tools/qa-studio/src/mcp/triage.tools.ts",
+    "tools/qa-studio/src/mcp/triage.tools.spec.ts"
+  ],
+  "evidence": "Reopened per TL sess-qa-studio-358: mark_flaky optional case_ids (1-5 IDs linked to the group; unlinked refused NO_LINKED_RESULT; TOO_MANY_LINKED_CASES message explains case_ids). Service + tool schema, one owner (qs-flaky-ids-1).",
+  "concerns": []
+}

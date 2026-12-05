@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-053",
+  "timestamp": "2026-11-26T13:29:37.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-031",
+  "owner": "qs-w2-18",
+  "scope_paths": [
+    "tools/qa-studio/src/mcp/prompts/qa-review.prompt.ts",
+    "tools/qa-studio/src/mcp/prompts/qa-review.prompt.spec.ts"
+  ],
+  "evidence": "Wave 2 parallel dispatch (19 tasks, disjoint scope_paths, unique owners; dependency TASK-013 passing sess-qa-studio-035), context-fresh TDD worker.",
+  "concerns": []
+}

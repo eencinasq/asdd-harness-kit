@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-208",
+  "timestamp": "2026-11-26T15:14:43.000Z",
+  "agent": "asdd-design-agent",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "mode": "full",
+  "scope_paths": [
+    ".harness/specs/qa-studio/design.md",
+    ".harness/specs/qa-studio/adr/ADR-006-redaction-and-paging.md"
+  ],
+  "note": "Design revision 1.0.2 (no new gate; phase stays implementation), Tech Lead decisions sess-qa-studio-207: (1) design 6 exit-code table, serve exits 1 when it cannot start (e.g. port in use); (2) ADR-006 decision 4 and design 6 state that structuredContent is paged with the same page as the text summary, not the full payload.",
+  "evidence": "design.md 1.0.2 (header, 6 result description, 6 exit-code table); ADR-006 decision 4. Not touched: code, requirements.md, tasks.md, features tracker.",
+  "concerns": []
+}

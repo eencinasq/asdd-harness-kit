@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-392",
+  "timestamp": "2026-11-26T19:32:06.000Z",
+  "agent": "asdd-task-planning-agent",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "mode": "full",
+  "features_path": ".harness/features/qa-studio.features.json",
+  "scope_paths": [
+    ".harness/specs/qa-studio/tasks.md",
+    ".harness/features/qa-studio.features.json"
+  ],
+  "note": "tasks.md 1.1.6 per Tech Lead decisions sess-qa-studio-390 (teardown Option A; default generator/healer path playwright-mcp). No file deleted by this agent.",
+  "evidence": "TASK-012 scope_paths narrowed to .harness/specs/qa-studio/spike-report.md (deletion proven by its test ! -e tools/qa-studio/spike check). TASK-001, TASK-002, TASK-003 passing -> abandoned, evidence text kept, notes add \"throwaway, removed by TASK-012 per design §0\"; tasks.md marks them [x] ABANDONED. Rule check: no harness rule forbids passing -> abandoned (validators/features.mjs checks passing-has-evidence and in_progress-after-passing-deps; waves-lib and hill-lib treat abandoned as closed); asdd sync drops evidence_hash from non-passing features (sync-state stampEvidence), so the three lose their hash and keep their evidence; all their dependents (TASK-003..010) are already passing. TASK-087 and TASK-095 (both passing): description and acceptance now state playwright-mcp brief as the default when the argument is absent and test-agents as an explicit, spike-unverified option; verification commands unchanged (they run spec files and carry no default-specific text); the code change that follows will reopen them through DRIFT-02. Conditional-tasks table updated (spike-report brief-only, HEALER_MODE_B not-required, TASK-096 abandoned). Generator assertions pass: acyclic, no same-wave scope overlap, every REQ-001..010 criterion covered, gate rules of 1.1.5 unchanged.",
+  "concerns": []
+}

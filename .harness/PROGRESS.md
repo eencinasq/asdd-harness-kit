@@ -17,6 +17,7 @@
 | asdd-ui | escalated | knowledge | DONE | 0 |
 | attack-the-premise | escalated | knowledge | DONE | 0 |
 | behavior-tests | lite | knowledge | DONE | 0 |
+| ci-merge-gate | escalated | domain | in_progress | 0 |
 | ci-npm-ci | escalated | knowledge | DONE | 0 |
 | claude-hook-cwd | escalated | knowledge | DONE | 0 |
 | cli-args | escalated | knowledge | DONE | 0 |
@@ -27,6 +28,7 @@
 | drift01-harness-logs | hotfix | knowledge | DONE | 0 |
 | drift02-open-slices | hotfix | knowledge | DONE | 0 |
 | egm-shaping | full | knowledge | DONE | 0 |
+| executable-contracts | full | discovery | in_progress | 0 |
 | full-flow-fixture | hotfix | knowledge | DONE | 0 |
 | grounded-shaping | escalated | knowledge | DONE | 0 |
 | guidance-proposal-skip | hotfix | knowledge | DONE | 0 |
@@ -38,10 +40,11 @@
 | kit-hygiene | full | knowledge | DONE | 0 |
 | kit-playbook | escalated | knowledge | DONE | 0 |
 | knowledge-nest | escalated | qa | ABANDONED | 0 |
+| latency-tests-hotfix | hotfix | knowledge | DONE | 0 |
 | learn-eval-gate | lite | knowledge | DONE | 0 |
 | mcp-standalone | escalated | qa | ABANDONED | 0 |
 | metrics-data-quality | hotfix | knowledge | DONE | 0 |
-| microkernel-polish | lite | qa | in_progress | 1 |
+| microkernel-polish | lite | qa | in_progress | 0 |
 | modules-top-level | escalated | qa | ABANDONED | 0 |
 | mutation-testing | full | knowledge | DONE | 0 |
 | npm-pack-json | hotfix | knowledge | DONE | 0 |
@@ -52,6 +55,9 @@
 | pr-review-dashboard-ux | hotfix | knowledge | in_progress | 1 |
 | pr-review-group-brief | hotfix | knowledge | DONE | 0 |
 | pr-security-baseline | hotfix | knowledge | DONE | 0 |
+| qa-studio | full | implementation | in_progress | 1 |
+| qa-studio-output-schema | lite | discovery | in_progress | 0 |
+| req-test-binding | full | discovery | in_progress | 0 |
 | review-quality | full | knowledge | DONE | 0 |
 | rule-coverage | full | knowledge | DONE | 0 |
 | rules-landing | lite | knowledge | DONE | 0 |
@@ -66,7 +72,7 @@
 | skills-bloom | lite | knowledge | DONE | 0 |
 | skills-spec | escalated | knowledge | DONE | 0 |
 | spec-drift-adoption | full | knowledge | DONE | 0 |
-| spec-drift-apps | full | knowledge | DONE | 0 |
+| spec-drift-apps | full | knowledge | in_progress | 1 |
 | spec-drift-demand | full | knowledge | DONE | 0 |
 | spec-drift-depth | full | knowledge | DONE | 0 |
 | spec-drift-empty | full | knowledge | DONE | 0 |
@@ -75,7 +81,7 @@
 | steering-conformance | lite | qa | in_progress | 1 |
 | telemetry-contract | lite | knowledge | DONE | 0 |
 | telemetry-emitters | full | knowledge | DONE | 0 |
-| telemetry-phase2 | lite | qa | in_progress | 1 |
+| telemetry-phase2 | lite | qa | in_progress | 0 |
 | tracker-binding | escalated | knowledge | DONE | 0 |
 | ui-assets-dist | hotfix | knowledge | DONE | 0 |
 | ui-drift-dead-link | hotfix | knowledge | DONE | 0 |

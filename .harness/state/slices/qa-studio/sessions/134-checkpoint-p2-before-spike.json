@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-134",
+  "timestamp": "2026-11-26T14:17:08.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "note": "Tech Lead decision 2026-11-26 ('segui con el P2'): start P2 (MCP server, tools, prompts, MCP App views, serve, bridge, text fallback) before the human-run spike report TASK-011. P2 builds both paths the design already requires: views where the host renders them, and the text summary + serve (bridge, with the /text plain-HTML fallback of REQ-006 c7). Conditional TASK-076 (bridge page) proceeds on the provisional S3 evidence of TASK-003 (headless Chromium rendered the view and Ping replied); the /text fallback is still built. Elicitation handlers always keep the text fallback. P3 (automation, held writes, healer, Mode B) and the kit tasks stay gated on TASK-011/012, because S4/S5 decide their behavior. Spike results, when filled, may require P2 rework; that risk is accepted.",
+  "evidence": "User instruction in chat; spike evidence files still have 32 TODO rows.",
+  "concerns": ["P2 built before spike S1/S2/S6/S7 results; rework risk accepted by the Tech Lead"]
+}

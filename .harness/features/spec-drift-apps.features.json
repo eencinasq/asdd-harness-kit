@@ -17,7 +17,7 @@
       "verification": [
         "cd tools/spec-drift && pnpm typecheck && pnpm lint && pnpm test && pnpm test:e2e"
       ],
-      "evidence": "Re-verified after spec-drift-demand changed shared spec-drift files: typecheck OK, lint no errors (2 pre-existing warnings), test 226/226, build OK, test:e2e 140/140; ROADMAP.md has its P sections (grep #### P = 12).",
+      "evidence": "DRIFT-02 re-verification after the 2026-12-04 amendment (REQ-005): cd tools/spec-drift: typecheck OK, lint exit 0, test 297/297, test:e2e 154/154.",
       "scope_paths": [
         "tools/spec-drift/src/audit/audit.output.ts",
         "tools/spec-drift/src/audit/audit.tools.ts",
@@ -26,13 +26,13 @@
         "tools/spec-drift/test/output-schemas.e2e-spec.ts",
         "tools/spec-drift/test/audit.e2e-spec.ts"
       ],
-      "evidence_hash": "054d67106d1791fd2c60f65e0edfc78eb330f1a47fc8ef4782f3a8ddb138b878"
+      "evidence_hash": "c5e0fe186db4ccd8b6d2afb9f98d423276b7290a29503bfe6bb1197a5e79e6c9"
     },
     {
       "id": "TASK-002",
       "title": "Shared proposal validation and learningReport",
       "user_visible_behavior": "asdd check and the server report the same missing proposal fields; learningReport lists patterns and proposals with next commands.",
-      "status": "passing",
+      "status": "in_progress",
       "priority": 2,
       "owner": "claude",
       "req_ids": [
@@ -50,8 +50,7 @@
         "tools/spec-drift/src/harness/learning-lib.mjs",
         "tools/jev-gate/src/harness/learning-lib.mjs",
         "tools/knowledge/src/harness/learning-lib.mjs"
-      ],
-      "evidence_hash": "2e333ebc8b3225916a17f712a4bca1d2a4dab08b5a86c30e65d0bf0398dd5704"
+      ]
     },
     {
       "id": "TASK-003",
@@ -72,7 +71,7 @@
       "verification": [
         "cd tools/spec-drift && pnpm typecheck && pnpm lint && pnpm test && pnpm test:e2e"
       ],
-      "evidence": "Re-verified after the 3.11.0 version bump and the playbook (slice kit-playbook): `cd tools/spec-drift && pnpm typecheck && pnpm lint && pnpm test && pnpm test:e2e` exits 0.",
+      "evidence": "DRIFT-02 re-verification after the 2026-12-04 amendment (REQ-005): cd tools/spec-drift: typecheck OK, lint exit 0, test 297/297, test:e2e 154/154.",
       "scope_paths": [
         "tools/spec-drift/src/audit/audit.schemas.ts",
         "tools/spec-drift/src/audit/audit.service.ts",
@@ -87,7 +86,7 @@
         "tools/spec-drift/test/insight.e2e-spec.ts",
         "tools/spec-drift/test/mcp.e2e-spec.ts"
       ],
-      "evidence_hash": "44044f00d9beb4741b1ec8b51c2bbf42f49435cd755783a734ad1c0718186b96"
+      "evidence_hash": "0f1b3cd6842f3f2ecbdc0446543503045ba7064323a0ce0213d72d950d332d90"
     },
     {
       "id": "TASK-004",
@@ -108,11 +107,35 @@
       "verification": [
         "cd tools/spec-drift && pnpm typecheck && pnpm lint && pnpm test && pnpm test:e2e"
       ],
-      "evidence": "Re-verified after the README / PLAYBOOK / ROADMAP update (P0-P4 state, P4.5 deferred to a later version): typecheck OK, lint no errors (2 pre-existing warnings), test 226/226, build OK, test:e2e 140/140; ROADMAP.md has its P sections (grep #### P = 12).",
+      "evidence": "DRIFT-02 re-verification after the 2026-12-04 amendment (REQ-005): cd tools/spec-drift: typecheck OK, lint exit 0, test 297/297, test:e2e 154/154.",
       "scope_paths": [
         "tools/spec-drift/README.md"
       ],
-      "evidence_hash": "d95f5fb90637f104fd9ab53b21fee20381bca73b95f368269cd6775d1daad266"
+      "evidence_hash": "3b88bd5d3111ce8861132fea83c06c1316c60994d53d34dd3dea319fa84f417b"
+    },
+    {
+      "id": "TASK-005",
+      "title": "Output schemas on pr_review_* tools",
+      "user_visible_behavior": "Every pr_review_* tool lists an object outputSchema; text-only results (read_file, search, metrics, declined publish) also carry structuredContent.",
+      "status": "passing",
+      "priority": 5,
+      "owner": "claude",
+      "req_ids": [
+        "REQ-005"
+      ],
+      "depends_on": [],
+      "verification": [
+        "cd tools/spec-drift && pnpm typecheck && pnpm lint && pnpm test && pnpm test:e2e"
+      ],
+      "evidence": "2026-12-04, Node 24.22.2: typecheck OK; lint exit 0 (5 warnings, 1 info, all in untouched files: pr-review.prompts.ts, security/*.spec.ts); test 297/297 (incl. pr-review.output.spec.ts 3/3); test:e2e 154/154 with SDK output validation on every pr_review call (incl. REQ-005 listing of the 22 tools and pr_review_metrics structuredContent).",
+      "scope_paths": [
+        "tools/spec-drift/src/pr-review/pr-review.output.ts",
+        "tools/spec-drift/src/pr-review/pr-review.tools.ts",
+        "tools/spec-drift/src/pr-review/pr-review.output.spec.ts",
+        "tools/spec-drift/test/output-schemas.e2e-spec.ts",
+        "tools/spec-drift/README.md"
+      ],
+      "evidence_hash": "22729da483d917bd75b60791b5140204321b50e0495900f385676c959e7b833f"
     }
   ]
 }

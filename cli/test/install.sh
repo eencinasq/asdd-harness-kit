@@ -118,6 +118,7 @@ if asdd no-such-command 2>/dev/null; then echo "unknown command accepted" >&2; e
 echo "== help contains new flags =="
 asdd install --help | grep -q -- '--interactive'
 asdd install --help | grep -q -- '--no-interactive'
+asdd install --help | grep -q -- '--ci <provider>'
 
 echo "== --no-interactive without target fails =="
 if asdd install --no-interactive 2>/dev/null; then
@@ -192,11 +193,12 @@ grep -q 'asdd gate' "$TMP/existing-app/.agents/mcp/README.md"
 test ! -e "$TMP/existing-app/tools/knowledge"
 test ! -e "$TMP/existing-app/tools/spec-drift"
 test ! -e "$TMP/existing-app/tools/jev-gate"
+test ! -e "$TMP/existing-app/tools/qa-studio"  # qa-studio REQ-007 c4: QA Studio stays in the kit
 test ! -e "$TMP/existing-app/.agents/mcp/knowledge-server.mjs"
 test -f "$TMP/existing-app/.agents/mcp/mcp.json"
 node -e '
   const s = require(process.argv[1]).mcpServers || {};
-  for (const name of ["knowledge", "spec-drift", "jev-gate", "spec-drift-auditor"])
+  for (const name of ["knowledge", "spec-drift", "jev-gate", "spec-drift-auditor", "qa-studio"])
     if (name in s) throw new Error(`project mcp.json still has ${name}`);
 ' "$TMP/existing-app/.agents/mcp/mcp.json"
 # Spec drift sensor lives in the project CLI (REQ-029); the Nest MCP App stays in the kit
@@ -205,6 +207,10 @@ test ! -e "$TMP/existing-app/.agents/mcp/spec-drift-auditor.mjs"
 test -f "$TMP/existing-app/.harness/audits/README.md"
 test -f "$TMP/existing-app/.harness/examples/CODEOWNERS.harness.example"
 test -f "$TMP/existing-app/.harness/examples/harness-audit.yml.example"
+# ci-merge-gate REQ-002: without --ci the merge-gate templates ship as examples only (no .github/, no .gitlab-ci.yml)
+cmp -s "$ROOT/cli/templates/ci/harness-gates.github.yml" "$TMP/existing-app/.harness/examples/harness-gates.yml.example"
+cmp -s "$ROOT/cli/templates/ci/harness-gates.gitlab-ci.yml" "$TMP/existing-app/.harness/examples/harness-gates.gitlab-ci.yml.example"
+test ! -e "$TMP/existing-app/.gitlab-ci.yml"
 test -f "$TMP/existing-app/.agents/skills/codebase-audit/SKILL.md"
 (cd "$TMP/existing-app" && asdd audit --no-write >/dev/null)
 (cd "$TMP/existing-app" && asdd learn >/dev/null)
@@ -249,12 +255,15 @@ done
   // telemetry-emitters REQ-024: no span stream and no rollup in the package
   const data = files.filter((f) => /spans\.jsonl$|profiling\.json$|(^|\/)telemetry\/slices\//.test(f));
   if (data.length) throw new Error(`npm package ships telemetry data: ${data.join(", ")}`);
-  for (const f of ["cli/templates/bindings/product.md", "cli/bin/asdd.mjs", "cli/scaffold/specs/README.md", "cli/steering/session-loop.md", "cli/versions.json", "cli/scaffold/state/telemetry/telemetry.schema.json", "cli/scaffold/state/telemetry/README.md"])
+  for (const f of ["cli/templates/bindings/product.md", "cli/templates/ci/harness-gates.github.yml", "cli/templates/ci/harness-gates.gitlab-ci.yml", "cli/bin/asdd.mjs", "cli/scaffold/specs/README.md", "cli/steering/session-loop.md", "cli/versions.json", "cli/scaffold/state/telemetry/telemetry.schema.json", "cli/scaffold/state/telemetry/README.md"])
     if (!files.includes(f)) throw new Error(`npm package misses ${f}`);
   // Everything a project receives ships inside cli/; the kit .harness/ (its slices, state, bindings) never ships.
   // Jev is only the jev-gate MCP server in the kit repo (clone it to use Jev): never in the package
   const dev = files.filter((f) => f.startsWith("cli/test/") || f.startsWith("scripts/") || f.startsWith(".harness/") || /jev/i.test(f));
   if (dev.length) throw new Error(`npm package ships kit tests or retired scripts: ${dev.join(", ")}`);
+  // qa-studio REQ-007 c4: QA Studio is a kit tool; the package ships no tools/qa-studio/ path
+  const qa = files.filter((f) => f.startsWith("tools/qa-studio/"));
+  if (qa.length) throw new Error(`npm package ships tools/qa-studio: ${qa.join(", ")}`);
 '
 # The CLI as people install it (once per machine): npm pack, then a global install, then asdd install in a repository.
 # Installs from the kit checkout never notice a file the package forgot; this does.
@@ -677,6 +686,65 @@ mkdir -p "$MTMP/gi-cursor" && (cd "$MTMP/gi-cursor" && git init -q && printf '.c
 GI_OUT="$(asdd install "$MTMP/gi-cursor" --runtime=cursor --no-interactive --skip-deps 2>&1)"
 grep -q 'runtime hook files are ignored' <<<"$GI_OUT"
 grep -q '^warn  gitignore' <<<"$(asdd doctor "$MTMP/gi-cursor" 2>&1 || true)"
+echo "  OK"
+
+# ci-merge-gate REQ-001..003: the merge gate is written only with --ci, once; then the file is the project's
+echo "== merge gate: --ci github|gitlab writes the workflow once; a bad provider writes nothing =="
+# REQ-003: on pull requests, the project's tests, then asdd sync, then asdd check (both providers)
+for f in harness-gates.github.yml harness-gates.gitlab-ci.yml; do
+  node -e '
+    const text = require("fs").readFileSync(process.argv[1], "utf8");
+    const at = (re) => text.split("\n").findIndex((l) => re.test(l) && !/^\s*#/.test(l));
+    const [tests, sync, check] = [at(/npm test/), at(/asdd sync/), at(/asdd check(?![\w-])/)];
+    if (!(tests >= 0 && tests < sync && sync < check)) throw new Error(`${process.argv[1]}: tests ${tests}, sync ${sync}, check ${check} out of order`);
+    if (!/pull_request:|merge_request_event/.test(text)) throw new Error(`${process.argv[1]} does not run on pull requests`);
+  ' "$ROOT/cli/templates/ci/$f"
+done
+mkdir -p "$MTMP/ci-bad"
+CI_OUT="$(asdd install "$MTMP/ci-bad" --ci=jenkins --no-interactive --skip-deps 2>&1 && echo ACCEPTED || true)"
+grep -q 'unknown --ci: jenkins (expected github or gitlab)' <<<"$CI_OUT"
+if grep -q ACCEPTED <<<"$CI_OUT"; then echo "--ci=jenkins accepted" >&2; exit 1; fi
+test -z "$(ls -A "$MTMP/ci-bad")"
+mkdir -p "$MTMP/ci-gh"
+asdd install "$MTMP/ci-gh" --ci=github --no-interactive --skip-deps >/dev/null
+cmp -s "$ROOT/cli/templates/ci/harness-gates.github.yml" "$MTMP/ci-gh/.github/workflows/harness-gates.yml"
+test ! -e "$MTMP/ci-gh/.gitlab-ci.yml"
+# Project-owned: recorded as a seed, never as a kit file
+node -e '
+  const v = require(process.argv[1]);
+  const rel = ".github/workflows/harness-gates.yml";
+  if (!(rel in (v.seeded_files || {}))) throw new Error(`${rel} not recorded as a seed`);
+  if (rel in (v.kit_files || {}) || (v.managed_files || []).includes(rel)) throw new Error(`${rel} recorded as kit-owned`);
+' "$MTMP/ci-gh/.harness/config/installed-versions.json"
+# Create-once: the project's edit survives a rerun with --ci, even with --force
+echo '# project edit' >>"$MTMP/ci-gh/.github/workflows/harness-gates.yml"
+cp "$MTMP/ci-gh/.github/workflows/harness-gates.yml" "$MTMP/ci-gh.before"
+asdd install "$MTMP/ci-gh" --ci=github --force --no-interactive --skip-deps >/dev/null
+cmp -s "$MTMP/ci-gh.before" "$MTMP/ci-gh/.github/workflows/harness-gates.yml"
+# GitLab: a new .gitlab-ci.yml is the template; an existing one is never touched (the adopter adds the job)
+mkdir -p "$MTMP/ci-gl-new"
+asdd install "$MTMP/ci-gl-new" --ci=gitlab --no-interactive --skip-deps >/dev/null
+cmp -s "$ROOT/cli/templates/ci/harness-gates.gitlab-ci.yml" "$MTMP/ci-gl-new/.gitlab-ci.yml"
+test ! -e "$MTMP/ci-gl-new/.github"
+mkdir -p "$MTMP/ci-gl"
+printf 'test:\n  script: [make test]\n' >"$MTMP/ci-gl/.gitlab-ci.yml"
+cp "$MTMP/ci-gl/.gitlab-ci.yml" "$MTMP/ci-gl.before"
+GL_OUT="$(asdd install "$MTMP/ci-gl" --ci=gitlab --no-interactive --skip-deps 2>&1)"
+grep -q '.harness/examples/harness-gates.gitlab-ci.yml.example' <<<"$GL_OUT"
+cmp -s "$MTMP/ci-gl.before" "$MTMP/ci-gl/.gitlab-ci.yml"
+# ci-merge-gate REQ-004: doctor warns until a CI file runs asdd check, with the next step; then ok with the file
+DOC="$(asdd doctor "$MTMP/ci-gl" 2>&1 || true)"
+grep -q '^warn  ci-gate: no CI file runs asdd check' <<<"$DOC"
+grep -qF -- 'ci-gl --ci github|gitlab' <<<"$DOC"
+grep -q 'required status check' <<<"$DOC"
+grep -q '^ok    ci-gate: .github/workflows/harness-gates.yml runs asdd check' <<<"$(asdd doctor "$MTMP/ci-gh" 2>&1 || true)"
+grep -q '^ok    ci-gate: .gitlab-ci.yml runs asdd check' <<<"$(asdd doctor "$MTMP/ci-gl-new" 2>&1 || true)"
+# check-config is not check
+mkdir -p "$MTMP/ci-gh/.github/workflows.keep" && mv "$MTMP/ci-gh/.github/workflows/harness-gates.yml" "$MTMP/ci-gh/.github/workflows.keep/"
+printf 'jobs:\n  c:\n    steps:\n      - run: npx asdd check-config\n' >"$MTMP/ci-gh/.github/workflows/config.yaml"
+grep -q '^warn  ci-gate' <<<"$(asdd doctor "$MTMP/ci-gh" 2>&1 || true)"
+printf '      - run: node cli/bin/asdd.mjs check --record\n' >>"$MTMP/ci-gh/.github/workflows/config.yaml"
+grep -q '^ok    ci-gate: .github/workflows/config.yaml runs asdd check' <<<"$(asdd doctor "$MTMP/ci-gh" 2>&1 || true)"
 echo "  OK"
 
 # Upgrade of a project that had the old jev module (or a pre-module Jev install): every trace of it goes

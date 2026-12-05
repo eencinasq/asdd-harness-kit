@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-393",
+  "timestamp": "2026-11-26T19:33:14.000Z",
+  "agent": "asdd-design-agent",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "mode": "full",
+  "scope_paths": [
+    ".harness/specs/qa-studio/design.md",
+    ".harness/specs/qa-studio/adr/ADR-002-host-produces-server-validates.md"
+  ],
+  "note": "Design revision 1.0.6 (no new gate; phase stays implementation). Applies Tech Lead sess-qa-studio-390 and spec 1.2.5 (sess-qa-studio-391): default generator/healer path is playwright-mcp (generation or healing brief plus Playwright MCP, verified by spike S4); test-agents stays an explicit, not spike-verified option. Updated section 6 qa_automate generator and qa_triage_action healer defaults, sequence 5.3, A04, ADR-002 decision 3 and 5. Section 0 records spike outcomes from spike-report.md: Claude Desktop renders no views (text summary plus serve); Mode A held, HEALER_MODE_B not-required, TASK-096 abandoned, D-2 moot; S3 bridge confirmed in Chrome, Firefox and Safari.",
+  "evidence": "design.md 1.0.6 and ADR-002 updated; 9 Mermaid blocks re-parsed with mermaid 11.12.2. Not touched: code, requirements.md, tasks.md, features tracker.",
+  "concerns": []
+}

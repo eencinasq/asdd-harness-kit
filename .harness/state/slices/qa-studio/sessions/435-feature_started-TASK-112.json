@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-435",
+  "timestamp": "2026-11-26T19:56:33.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-112",
+  "owner": "qs-w23-2",
+  "scope_paths": [
+    "cli/mcp/README.md",
+    "README.md"
+  ],
+  "evidence": "Reopened: TASK-112 changed cli/mcp/README.md but did not project it; its installed copy .agents/mcp/README.md is stale, so kit self --check (step 3 of root npm test) exits 1. Run kit self.",
+  "concerns": []
+}

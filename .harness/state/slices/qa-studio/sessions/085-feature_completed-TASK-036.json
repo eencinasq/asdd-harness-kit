@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-085",
+  "timestamp": "2026-11-26T13:44:58.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-036",
+  "owner": "qs-w3-4",
+  "scope_paths": [
+    "tools/qa-studio/src/adapters/node-project-fs.ts",
+    "tools/qa-studio/src/adapters/node-project-fs.spec.ts"
+  ],
+  "evidence": "Coordinator wave-3 barrier 2026-11-26T13:44:58Z (Node 24.22.2): Q exec node --import tsx --test src/adapters/node-project-fs.spec.ts -> exit 0 (tests 11, pass 11, fail 0); Q typecheck -> exit 0; Q exec biome check src/adapters/node-project-fs.ts src/adapters/node-project-fs.spec.ts -> exit 0. Package: Q lint exit 0 (54 files), Q test exit 0 (424/424); boundary test 12/12. Worker RED observed. Carried: case-file read concurrency cap 32 (description/design §9, not in acceptance) belongs to the case-reading service (TASK-049/051), checked by perf TASK-058. Explicit dot-path reads allowed (.github workflows); walk skips dot folders and node_modules.",
+  "concerns": []
+}

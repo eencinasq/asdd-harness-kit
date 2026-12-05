@@ -42,7 +42,14 @@ const OPTION_OF = {
   modules: 'modules',
   runtime: 'runtimes',
   'target-os': 'targetOs',
+  ci: 'ci',
 };
+
+/** `--ci <provider>`: the merge-gate template each provider gets (under the kit's cli/templates/) and where it is written, once. */
+export const CI_GATES = Object.freeze({
+  github: { src: 'ci/harness-gates.github.yml', dest: '.github/workflows/harness-gates.yml', example: '.harness/examples/harness-gates.yml.example' },
+  gitlab: { src: 'ci/harness-gates.gitlab-ci.yml', dest: '.gitlab-ci.yml', example: '.harness/examples/harness-gates.gitlab-ci.yml.example' },
+});
 
 /**
  * The install options from a parsed command line ({ values, args } of parseCommand('install', …), which main.mjs
@@ -55,6 +62,9 @@ export function installOptions({ values, args }) {
   if (values['kit-dir'] === '') throw new CliError('--kit-dir needs a path');
   if (o.targetOs && !['win32', 'linux', 'darwin'].includes(o.targetOs)) {
     throw new CliError(`unknown --target-os: ${o.targetOs} (expected win32, linux, or darwin)`);
+  }
+  if (o.ci !== undefined && !Object.hasOwn(CI_GATES, o.ci)) {
+    throw new CliError(`unknown --ci: ${o.ci} (expected ${Object.keys(CI_GATES).join(' or ')})`);
   }
   return o;
 }

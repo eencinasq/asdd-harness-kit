@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-executable-contracts-003",
+  "timestamp": "2026-11-27T13:10:00.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "executable-contracts",
+  "event_type": "checkpoint",
+  "phase": "discovery",
+  "evidence": "PO decisions on the discovery BLOCK (SCOPE_SPLIT_REQUIRED): Q-PO-1 split accepted, ad-hoc from the 3.15.0 architecture review (not a bet). SCOPE-03 -> new slice ci-merge-gate (lite), SCOPE-01 -> new slice req-test-binding (full), SCOPE-02 stays here. Q-PO-2..5 accepted as recommended and recorded in each slice's intent.md. intent.md narrowed to contract depth; Discovery reruns for this scope. Gate stays BLOCK until then.",
+  "concerns": [
+    "capability.md still covers all three scopes; rewrite it for SCOPE-02 on the Discovery rerun",
+    "Order: ci-merge-gate, then req-test-binding, then executable-contracts"
+  ]
+}

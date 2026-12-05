@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-345",
+  "timestamp": "2026-11-26T18:48:51.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-086",
+  "owner": "qs-w16-1",
+  "scope_paths": [
+    "tools/qa-studio/src/adapters/github-actions.ts",
+    "tools/qa-studio/src/adapters/github-actions.spec.ts"
+  ],
+  "evidence": "Coordinator barrier for TL sess-qa-studio-329 2026-11-26T18:48:39Z (Node 24.22.2, fresh build): Q exec node --import tsx --test src/adapters/github-actions.spec.ts -> exit 0 (tests 26, pass 26, fail 0); Q typecheck -> exit 0; Q exec biome check src/adapters/github-actions.ts src/adapters/github-actions.spec.ts -> exit 0. Q test 1281/1281, Q lint exit 0 (180 files). TL 329: 429/403-remaining-0/5xx on listing or download give fault UPSTREAM_UNAVAILABLE naming the run (retry hint in seconds only); over-cap artifact still skipped with reason; network errors stay INTERNAL; token never present.",
+  "concerns": []
+}

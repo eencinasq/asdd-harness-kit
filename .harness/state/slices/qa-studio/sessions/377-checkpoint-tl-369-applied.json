@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-377",
+  "timestamp": "2026-11-26T19:02:39.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "scope_paths": ["tools/qa-studio/src/application/triage-mark-flaky.ts", "tools/qa-studio/src/mcp/triage.tools.ts", "tools/qa-studio/ui/triage"],
+  "evidence": "TL decision sess-qa-studio-369 applied: mark_flaky with case_ids lists linked-but-not-selected cases as not_selected (service result, text items 'not selected TC-xxx (not marked)', paged structuredContent.not_selected, title count); Triage view lists them. Reopened TASK-094, TASK-098 (owns markFlakyOutput, the text/structuredContent builder), TASK-100. Q test 1302/1302, lint clean, triage e2e 10/10 on fresh build; asdd drift clean, check --live 0.",
+  "concerns": ["Design text to add: §6 qa_triage_action mark_flaky with case_ids returns not_selected (linked cases not marked) in text and structuredContent."]
+}

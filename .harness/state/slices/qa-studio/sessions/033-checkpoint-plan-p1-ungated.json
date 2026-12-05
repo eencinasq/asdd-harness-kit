@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-033",
+  "timestamp": "2026-11-26T13:24:44.000Z",
+  "agent": "asdd-task-planning-agent",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "mode": "full",
+  "features_path": ".harness/features/qa-studio.features.json",
+  "scope_paths": [
+    ".harness/specs/qa-studio/tasks.md",
+    ".harness/features/qa-studio.features.json"
+  ],
+  "note": "tasks.md 1.1.3 per Tech Lead decision sess-qa-studio-032: P1 (waves 1-9, TASK-013..060) no longer waits for the spike; P2, P3 and kit stay gated on TASK-011/012. Task IDs, scope_paths, statuses, evidence and owners unchanged.",
+  "evidence": "depends_on changed on 9 features only: TASK-013 TASK-011 -> none (TASK-013 was the only P1 edge to the spike); TASK-011 added to the P2/P3 roots that would otherwise have become ungated through P1: TASK-061, 062, 063, 064, 065 (P2 foundation), 071 (MCP prompts provider, S2), 086 (GitHub source), 090 (qa-triage prompt). Generator assertions pass: dependencies only to earlier waves (acyclic), no same-wave scope overlap, every REQ-001..010 criterion covered, no P1 task reaches TASK-011/012, every task from wave 10 on reaches TASK-011 or TASK-012. P1 tasks kept independent of spike outcomes after review: TASK-026 root resolution (fails closed on an unexpanded variable whatever S7 records), TASK-053 config --client (always absolute paths, REQ-010 c1, design S7 fallback), TASK-031/032 prompt texts (names fixed by spec; S2 decides host invocation and the README paste sentences in TASK-110, which stays gated), TASK-049 case proposal (returns REQUIREMENT_REF_REQUIRED; the S6 elicitation form lives in the P2 handler TASK-067). Dispatchable now: TASK-013 (agent) and human-run TASK-004..009.",
+  "concerns": []
+}

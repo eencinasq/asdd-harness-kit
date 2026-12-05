@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-213",
+  "timestamp": "2026-11-26T15:15:11.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-061",
+  "owner": "qs-w10-1",
+  "scope_paths": [
+    "tools/qa-studio/src/mcp/result-presenter.ts",
+    "tools/qa-studio/src/mcp/result-presenter.spec.ts"
+  ],
+  "evidence": "Reopened per TL sess-qa-studio-207 (2): structuredContent paged with the text (ADR-006); contract itemRefs/pagedLists/page_lists. Round 1: presenter (061) and ui/shared (064); tools and views in round 2.",
+  "concerns": []
+}

@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-192",
+  "timestamp": "2026-11-26T14:59:41.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-084",
+  "owner": "qs-w14-4",
+  "scope_paths": [
+    "tools/qa-studio/src/cli/serve.ts",
+    "tools/qa-studio/src/cli/cli.ts",
+    "tools/qa-studio/bin/qa-studio.mjs"
+  ],
+  "evidence": "Wave 14 dispatch (dependencies TASK-080, TASK-059, TASK-079 passing/verified); cli.ts and bin shared with TASK-059/060/079 (DRIFT-02 re-verification at barrier).",
+  "concerns": []
+}

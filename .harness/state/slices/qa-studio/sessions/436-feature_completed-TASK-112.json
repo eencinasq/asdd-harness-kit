@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-436",
+  "timestamp": "2026-11-26T19:57:32.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-112",
+  "owner": "qs-w23-2",
+  "scope_paths": [
+    "cli/mcp/README.md",
+    "README.md"
+  ],
+  "evidence": "grep -q qa-studio cli/mcp/README.md && grep -q tools/qa-studio README.md -> exit 0; kit self projected cli/mcp/README.md: cmp cli/mcp/README.md .agents/mcp/README.md -> identical; node cli/bin/asdd.mjs kit self --check -> exit 0",
+  "concerns": []
+}

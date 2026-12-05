@@ -1,0 +1,110 @@
+[
+  {
+    "iterationIndex": 0,
+    "summary": {
+      "totalRequests": 2,
+      "passedRequests": 2,
+      "failedRequests": 0,
+      "totalAssertions": 3,
+      "passedAssertions": 2,
+      "failedAssertions": 1,
+      "totalTests": 0,
+      "passedTests": 0,
+      "failedTests": 0
+    },
+    "results": [
+      {
+        "test": {
+          "filename": "login.bru"
+        },
+        "request": {
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "data": "{\n  \"email\": \"qa@example.com\",\n  \"password\": \"fixture-password\"\n}"
+        },
+        "response": {
+          "status": 200,
+          "statusText": "OK",
+          "headers": {
+            "content-type": "application/json",
+            "date": "Thu, 26 Nov 2026 13:42:48 GMT",
+            "connection": "keep-alive",
+            "keep-alive": "timeout=5",
+            "transfer-encoding": "chunked"
+          },
+          "data": {
+            "token": "fixture-session-token"
+          },
+          "responseTime": 11
+        },
+        "error": null,
+        "assertionResults": [
+          {
+            "uid": "k-hQIVqnuT8N2gohQs9y-",
+            "lhsExpr": "res.status",
+            "rhsExpr": "eq 200",
+            "rhsOperand": "200",
+            "operator": "eq",
+            "status": "pass"
+          },
+          {
+            "uid": "NqcKmQF3-HIr7dm-zzL1b",
+            "lhsExpr": "res.body.token",
+            "rhsExpr": "isString",
+            "rhsOperand": "",
+            "operator": "isString",
+            "status": "pass"
+          }
+        ],
+        "testResults": [],
+        "runtime": 0.021647083,
+        "suitename": "login",
+        "iterationIndex": 0
+      },
+      {
+        "test": {
+          "filename": "session.bru"
+        },
+        "request": {
+          "method": "GET",
+          "url": "http://localhost:3000/api/session",
+          "headers": {}
+        },
+        "response": {
+          "status": 200,
+          "statusText": "OK",
+          "headers": {
+            "content-type": "application/json",
+            "date": "Thu, 26 Nov 2026 13:42:48 GMT",
+            "connection": "keep-alive",
+            "keep-alive": "timeout=5",
+            "transfer-encoding": "chunked"
+          },
+          "data": {
+            "user": "anonymous"
+          },
+          "responseTime": 1
+        },
+        "error": null,
+        "assertionResults": [
+          {
+            "uid": "1NIR_Lj6vTOiaWwDK3OzB",
+            "lhsExpr": "res.status",
+            "rhsExpr": "eq 401",
+            "rhsOperand": "401",
+            "operator": "eq",
+            "status": "fail",
+            "error": "expected 200 to equal 401"
+          }
+        ],
+        "testResults": [],
+        "runtime": 0.003341875,
+        "suitename": "session",
+        "iterationIndex": 0
+      }
+    ]
+  }
+]

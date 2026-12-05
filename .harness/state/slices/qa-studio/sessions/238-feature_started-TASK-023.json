@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-238",
+  "timestamp": "2026-11-26T15:44:16.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-023",
+  "owner": "qs-w2-10",
+  "scope_paths": [
+    "tools/qa-studio/src/ports/index.ts"
+  ],
+  "evidence": "Reopened for P3 carry-over (sess-qa-studio-132, coordinator P3 instruction): add an EventLog port to src/ports/index.ts so application services can take the design §8 event logger (TASK-107 emits; TASK-103 wires). Scope disjoint from wave 16.",
+  "concerns": []
+}

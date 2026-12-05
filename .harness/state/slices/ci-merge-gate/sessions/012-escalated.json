@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-ci-merge-gate-012",
+  "timestamp": "2026-11-27T13:06:20.407Z",
+  "agent": "asdd-lite-agent",
+  "human": "asdd-lite-agent",
+  "slice_id": "ci-merge-gate",
+  "event_type": "checkpoint",
+  "mode": "escalated",
+  "escalation_reasons": [
+    "E1-scope-spread"
+  ],
+  "evidence": "TASK-001..003 (cli/ only) passing in lite. Remaining TASK-004 (tools/spec-drift: generate_ci_gate reads cli/templates/ci, B-11/REQ-005) and TASK-005 (root README.md) leave cli/. Also: the slice's mapped edits reopen DRIFT-02 on passing features of other open slices (microkernel-polish TASK-001..004, qa-studio TASK-111, semgrep-union TASK-001, steering-conformance TASK-003, telemetry-phase2 TASK-001); re-verifying them needs those slices' owners.",
+  "concerns": []
+}

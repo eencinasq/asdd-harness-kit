@@ -1,0 +1,14 @@
+# Valid case with a deliberately invalid `flaky` value (missing failure_group, bad date):
+# reported as a warning, never excluded from the rows (REQ-004 c14, REQ-005 c9).
+id: TC-901
+title: Session API rejects a missing token
+requirement_ref: PROJ-142
+kind: negative
+type: API
+priority: medium
+preconditions: ""
+steps: GET /api/session without an Authorization header
+expected: The response status is 401
+status: approved
+flaky:
+  marked_at: yesterday

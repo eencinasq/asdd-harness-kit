@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-441",
+  "timestamp": "2026-11-27T00:30:18.000Z",
+  "agent": "asdd-design-agent",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "mode": "full",
+  "scope_paths": [
+    ".harness/specs/qa-studio/design.md"
+  ],
+  "note": "Design revision 1.0.7 (no new gate; phase stays implementation). Section 9 records Tech Lead sess-qa-studio-438: Allure parsing up to 128 reads in flight (was 32), bin sets UV_THREADPOOL_SIZE to 64 unless set; reason on-access antivirus scanning of fresh result files (diagnosis <1 s CPU, ~10 s fs waits; ~2x faster cold reads); 10 s budget unchanged. Section 6 documents implemented behavior: serve --host accepts only 127.0.0.1, localhost, ::1 (else HOST_NOT_ALLOWED, exit 2 before listening); an invalid --project exits 2 for init, coverage, check and serve; qa_resolve_change confirm argument (accept writes only with confirm true or an elicitation answer, otherwise a pending text confirmation step).",
+  "evidence": "design.md 1.0.7: header, section 6 CLI exit-code table and qa_resolve_change row, section 9 performance. Behavior read from tools/qa-studio/src/cli/serve.ts, src/serve/serve.ts:69,99-107, src/cli/{init,coverage,check}.ts headers, src/mcp/automation.tools.ts:13-17,240-248. Section 9 cites no ADR, so no ADR changed. Not touched: code, requirements.md, tasks.md, features tracker.",
+  "concerns": []
+}

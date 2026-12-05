@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-304",
+  "timestamp": "2026-11-26T18:03:50.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-088",
+  "owner": "qs-w16-3",
+  "scope_paths": [
+    "tools/qa-studio/src/application/reviewable-change.service.ts",
+    "tools/qa-studio/src/application/reviewable-change.service.spec.ts"
+  ],
+  "evidence": "DRIFT-02 reopen: TASK-107 changed the four application services (shared with TASK-050/087/088/092).",
+  "concerns": []
+}
