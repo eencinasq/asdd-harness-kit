@@ -25,7 +25,7 @@
 | context-pack | full | knowledge | in_progress | 0 |
 | context-pack-adoption | full | knowledge | DONE | 0 |
 | context-pack-boot-scope | full | knowledge | DONE | 0 |
-| context-pack-query-hygiene | full | qa | in_progress | 0 |
+| context-pack-query-hygiene | full | knowledge | in_progress | 0 |
 | context-pack-stale-owner | lite | knowledge | DONE | 0 |
 | cost-metrics | escalated | knowledge | DONE | 0 |
 | docs-p5-wave1 | escalated | knowledge | DONE | 0 |
