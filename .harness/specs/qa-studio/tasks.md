@@ -814,7 +814,7 @@ Task planning confidence: 0.87 (QG-TPL-01 PASS; uncertainty factors under "Gate 
   - **Requirement(s):** REQ-002 c2
   - **Verification:** `Q exec node --import tsx --test ui/cases/render.spec.ts`; `Q typecheck`; `Q build`
   - **Sub-Agent Context:** Toolchain: Node 24.22.2 via `nvm exec 24.22.2` (pnpm 12.12.1 is installed only there; 24.22.3 has no pnpm), ADR-001, ADR-001. No import from the kit `cli/`, no child_process/vm/worker_threads, `.harness` only in src/adapters/harness-requirements.ts (test/boundary.spec.ts enforces). Errors are QaRefusal/QaFault from src/domain/errors.ts with the codes of design §3.3. Test names carry REQ-NNN. Run Biome --write only on the named files. Views render structuredContent only; all text escaped; no network except the host bridge.
-- [ ] TASK-075: View: coverage
+- [x] TASK-075: View: coverage <!-- 2026-12-05 rebuilt (TL option b), confidence 0.8; uncertainty: markup and testids reconstructed (original source lost, only coverage.html CSS and serve.e2e `coverage-row` survive); browser e2e skipped (Chromium not installed); verified on Node 24.22.3, not 24.22.2 -->
   - **Type:** controller
   - **File(s):** `tools/qa-studio/ui/coverage.html`, `tools/qa-studio/ui/coverage/main.ts`, `tools/qa-studio/ui/coverage/render.spec.ts`
   - **Writable scope:** `tools/qa-studio/ui/coverage.html`, `tools/qa-studio/ui/coverage` (planned owner `qs-w11-10`)
