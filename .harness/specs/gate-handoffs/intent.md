@@ -9,7 +9,7 @@ session into a WARN gate that needs a TL override (QG-GATE-04 / QG-DEC-09). Agen
 1. `phase_completed` sessions may carry an optional `handoffs` array (each entry names the owning phase or agent and
    the item). `deriveGates` copies it to `gates[phase].handoffs`; it does **not** make the gate WARN. `concerns`
    keeps its meaning (an unresolved concern → WARN).
-2. One line in `cli/steering/session-loop.md` (and its installed copy): "a handoff owned by a later phase goes in
+2. One line (TL option a, 2026-12-05: placed right after QG-GATE-02 in `cli/steering/quality-gates.md`, inclusion: auto, because the always-loaded `session-loop.md` has 2 bytes of budget; originally planned for `cli/steering/session-loop.md`) (and its installed copy): "a handoff owned by a later phase goes in
    `handoffs`, never `concerns`". QG-GATE-02 needs no wording change. Agent profile text is out of scope unless the
    always-loaded budget allows it (session-loop.md is tagged steering, not always-loaded — check).
 
