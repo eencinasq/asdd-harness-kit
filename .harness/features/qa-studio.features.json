@@ -2100,14 +2100,15 @@
       ],
       "scope_paths": [
         "tools/qa-studio/ui/coverage.html",
-        "tools/qa-studio/ui/coverage"
+        "tools/qa-studio/ui/coverage",
+        ".gitignore"
       ],
       "req_ids": [
         "REQ-005"
       ],
       "owner": "qs-w11-10",
       "notes": "Wave 11 | Criteria: REQ-005 c2, c4",
-      "evidence": "Coordinator barrier for TL decisions 2026-11-26T15:36:39Z (Node 24.22.2, fresh build): Q exec node --import tsx --test ui/coverage/render.spec.ts -> exit 0 (tests 13, pass 13, fail 0); Q typecheck -> exit 0; Q build -> exit 0. Q lint exit 0 (148 files), Q test exit 0 (986/986); e2e review-cases 23/23, coverage-project 5/5, serve 5/5, perf check 1/1. TL 207 (2): renders page slice; counts never filled from a slice. | 2026-12-05 reopened by the main session (DRIFT-05) after merging origin/main into feat/context-pack: scope path tools/qa-studio/ui/coverage (and its render.spec.ts named in the verification) was never committed in git history (git log --all is empty); only ui/coverage.html exists. The view is not verifiable as passing; owner to restore the source or narrow the scope. Set pending (not in_progress): qa-studio TASK-114 (in_progress, scope tools/qa-studio) already owns the overlapping scope."
+      "evidence": "Coordinator barrier for TL decisions 2026-11-26T15:36:39Z (Node 24.22.2, fresh build): Q exec node --import tsx --test ui/coverage/render.spec.ts -> exit 0 (tests 13, pass 13, fail 0); Q typecheck -> exit 0; Q build -> exit 0. Q lint exit 0 (148 files), Q test exit 0 (986/986); e2e review-cases 23/23, coverage-project 5/5, serve 5/5, perf check 1/1. TL 207 (2): renders page slice; counts never filled from a slice. | 2026-12-05 reopened by the main session (DRIFT-05) after merging origin/main into feat/context-pack: scope path tools/qa-studio/ui/coverage (and its render.spec.ts named in the verification) was never committed in git history (git log --all is empty); only ui/coverage.html exists. The view is not verifiable as passing; owner to restore the source or narrow the scope. Set pending (not in_progress): qa-studio TASK-114 (in_progress, scope tools/qa-studio) already owns the overlapping scope. | 2026-12-05 root cause: the root .gitignore rule `coverage/` (meant for test coverage reports) also ignored tools/qa-studio/ui/coverage/, so the view source was never committed; CI `pnpm build` fails (Failed to resolve ./coverage/main.ts). .gitignore now re-includes tools/qa-studio/ui/coverage/ (scope widened by the TL). The source files still have to be committed from the machine that has them."
     },
     {
       "id": "TASK-076",
