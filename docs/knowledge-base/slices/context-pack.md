@@ -118,3 +118,17 @@ Implementation and the manual run (L-1, L-3).
 
 The globally installed `asdd` is 3.14.0 and has no `context` command (`unknown command: context`); the repository
 is 3.15.0 and runs it through `node cli/src/main.mjs context …` or `node cli/src/harness/context-pack.mjs …`.
+
+## Amendment 2026-12-05 (requirements 1.5.0/1.5.1, design 1.1.0) closed
+
+**Author:** asdd-knowledge-agent
+**Model/Tool:** claude-opus-5-5
+**Date:** 2026-12-05
+
+Amendment `.harness/specs/context-pack/amendments/2026-12-05T00-34-58-856Z.md` (REQ-008 AC1 fit rule, AC2/AC4/AC5/AC6,
+Definitions "Generated report item" and "Cut order"; design section 3.5 and ADR-005 pointing to
+`context-pack-query-hygiene` ADR-001). It was built, tested, and verified by slice `context-pack-query-hygiene`. Its
+QA session 021 is the verification evidence: `context-pack.test.mjs` 129/129, 8/8 Knowledge query packs at 7,983–8,000
+estimated tokens, 0 Report-before-spec violations, and p95 656 ms. Lessons and findings are in
+`docs/knowledge-base/slices/context-pack-query-hygiene.md`. The knowledge `phase_completed` session of this slice returns
+it to DONE.

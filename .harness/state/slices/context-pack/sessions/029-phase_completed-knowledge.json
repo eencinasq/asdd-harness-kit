@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-029",
+  "timestamp": "2026-12-05T02:40:02.044Z",
+  "agent": "asdd-knowledge",
+  "human": "eencinas",
+  "slice_id": "context-pack",
+  "event_type": "phase_completed",
+  "phase": "knowledge",
+  "features_path": ".harness/features/context-pack.features.json",
+  "context_refs": [
+    "spec:context-pack:requirements",
+    "spec:context-pack:design",
+    "req:context-pack:REQ-008",
+    "req:context-pack:REQ-010",
+    "feature:context-pack:TASK-016",
+    "spec:context-pack-query-hygiene:spec-coverage-report",
+    "req:context-pack-query-hygiene:REQ-001",
+    "req:context-pack-query-hygiene:REQ-002",
+    "file:cli/src/harness/context-pack.mjs"
+  ],
+  "evidence": "Verdict: CONVERGED (Author: asdd-knowledge-agent, Model/Tool: claude-opus-5-5). Amendment 2026-12-05 (session 026, .harness/specs/context-pack/amendments/2026-12-05T00-34-58-856Z.md) closed: requirements 1.5.0 (session 027) and errata 1.5.1 (session 028) - REQ-008 AC1 fit rule (keep each later item that still fits), AC2/AC4/AC5/AC6, Definitions Generated report item and Cut order; design 1.1.0 (section 3.5, ADR-005 point to context-pack-query-hygiene ADR-001). Built and verified by slice context-pack-query-hygiene; its QA session 021 (spec-coverage-report.md, PASSED) is the verification evidence of the pending Delta item: context-pack.test.mjs 129/129, MUST EARS 30/30 incl. REQ-008 AC1/AC2/AC4/AC5/AC6, QA-001 8/8 Knowledge query packs 7,983-8,000 est. tokens (REQ-001 AC2 >= 7,000), 0 Report-before-spec violations (REQ-002 AC2), QA-003 p95 656 ms and 11 byte-identical outputs (REQ-010/REQ-011). context-pack TASK-002..014 and TASK-016 re-stamped by their own unchanged verification at each wave end (query-hygiene session 018). Code at cli/src/harness/context-pack.mjs: fitBudget :1020, cutComparator :803, REPORT_DOC_TYPES :72 (working tree). asdd learn: no open pattern lists context-pack (QG-LEARN-04 OK). Notes: docs/knowledge-base/slices/context-pack-query-hygiene.md and an appended pointer in docs/knowledge-base/slices/context-pack.md. Handoffs: coordinator or asdd-spec-agent -> tick the amendment Verification box citing query-hygiene session 021 (outside the Knowledge write boundary); asdd-spec-agent (next edit, LOW) -> rename alias Generated report item -> Report item in Definitions/REQ-008 AC6; next Design touch -> ADR-005 title/alternatives still describe the binary search (status line marks it superseded in part).",
+  "concerns": []
+}
