@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-ci-merge-gate-010",
+  "timestamp": "2026-11-27T16:10:00.000Z",
+  "agent": "asdd-lite-agent",
+  "human": "eencinas",
+  "slice_id": "ci-merge-gate",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "mode": "lite",
+  "feature_id": "TASK-003",
+  "scope_paths": ["cli/steering/spec-drift.md", "cli/README.md"],
+  "evidence": "kit self --check exit 0 after asdd kit self; kit guidance PASS.",
+  "concerns": ["asdd kit self also rewrote .harness/config/project.json kit.installed_at; restored to the committed value (no other change)."]
+}

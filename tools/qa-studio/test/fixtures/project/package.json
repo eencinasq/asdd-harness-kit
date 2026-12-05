@@ -1,0 +1,15 @@
+{
+  "name": "fixture-shop",
+  "version": "0.0.0",
+  "private": true,
+  "description": "QA Studio test fixture: a target project with Playwright and Bruno. Data only; never installed or run.",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:api": "bru run api-tests --env local --reporter-json reports/bruno.json --reporter-junit reports/bruno-junit.xml"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.1",
+    "@usebruno/cli": "1.38.1",
+    "allure-playwright": "3.0.9"
+  }
+}

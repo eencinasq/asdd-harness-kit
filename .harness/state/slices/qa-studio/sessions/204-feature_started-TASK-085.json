@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-204",
+  "timestamp": "2026-11-26T15:06:55.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-085",
+  "owner": "qs-task-085",
+  "scope_paths": [
+    "tools/qa-studio/test/serve.e2e-spec.ts"
+  ],
+  "evidence": "Wave 15 dispatch (dependency TASK-084 passing), context-fresh worker.",
+  "concerns": []
+}

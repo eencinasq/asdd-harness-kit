@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-163",
+  "timestamp": "2026-11-26T14:41:37.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-027",
+  "owner": "qs-w2-14",
+  "scope_paths": [
+    "tools/qa-studio/src/application/session-store.ts",
+    "tools/qa-studio/src/application/session-store.spec.ts"
+  ],
+  "evidence": "Reopened: default randomUUID handles can be partly masked by D10 redaction (9+ digit run incl. hyphens), breaking follow-up calls with RESULT_EXPIRED (found by TASK-067, ~1 in 8 runs). Fix at source: redaction-safe default handle generator. Disjoint scopes, run in parallel.",
+  "concerns": []
+}

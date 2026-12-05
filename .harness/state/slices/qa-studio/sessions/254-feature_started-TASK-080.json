@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-254",
+  "timestamp": "2026-11-26T15:52:58.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-080",
+  "owner": "qs-w13-2",
+  "scope_paths": [
+    "tools/qa-studio/src/serve/serve.ts",
+    "tools/qa-studio/src/serve/serve.spec.ts"
+  ],
+  "evidence": "Reopened (test premises): TASK-080 serve.spec CSP expectation must cover every built view (triage now built); TASK-084 src/cli/serve.spec.ts race (1/10 isolated: single tick before async root probe). Test-only fixes, one owner.",
+  "concerns": []
+}

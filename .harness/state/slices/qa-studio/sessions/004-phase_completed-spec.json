@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-004",
+  "timestamp": "2026-11-26T02:10:00.000Z",
+  "agent": "asdd-spec",
+  "slice_id": "qa-studio",
+  "event_type": "phase_completed",
+  "phase": "spec",
+  "mode": "full",
+  "evidence": "Spec Gate PASS (QG-SPC-04): spec confidence 0.86, anti-pattern score 0.75 (QG-SPC-02 not triggered, no unresolved CRITICAL), every criterion EARS (When/If/While/Where), all new entities flagged (QG-SPC-03). requirements.md 1.0.0 Status READY: REQ-001..REQ-011 = B-01..B-08 (MUST) + N-01 (SHOULD) + N-02, N-03 (COULD), 1:1 with capability rev 2 behaviors. NFRs (8 KB inline, p95 10 s, check 15 s, runId, write and environment allowlists, loopback serve, no secrets, no tests run, untrusted input) and host/distribution decisions (Q-1, Q-6, Q-7) written as criteria; traceability matrix in requirements.md. Design-deferred items stated as observable behavior or PENDING_DEFINITION: verdict scale, case statuses, requirement-ref format, grouping rule, allowlist shape, PII in summaries, Node/pnpm. Confidence deductions: P0 spike on MUST paths (serve host bridge, Claude Code Desktop rendering) -0.05; REQ-004 triage action outputs PENDING_DEFINITION (PO, OI-1) -0.02 and grouping rule (Design, OI-2) -0.02; REQ-008 conventions PENDING_DEFINITION -0.01; six entities not yet in domain-model.md (Domain phase, Q-8) -0.02; AP-7 counting risk (11 FRs incl. 3 cuttable; precedent telemetry-emitters RSK-001) -0.02. Unresolved HIGH: AP-4 (REQ-004 grouping, REQ-008 conventions), AP-6 (REQ-004 action outputs). Glossary rev 3 adds 6 spec terms. Verified at working tree: cli/src/install/phases.mjs:335-343, 396-425; package.json files excludes tools/qa-studio; cli/mcp/mcp.json; tools/spec-drift/src/common/mcp/mcp-app.util.ts:22,28 (codegraph explore); audit.tools.ts:37-42. Artifacts: .harness/specs/qa-studio/{requirements,anti-patterns,glossary}.md. Next: asdd-validation-agent.",
+  "concerns": []
+}

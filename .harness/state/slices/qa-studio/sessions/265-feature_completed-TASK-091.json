@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-265",
+  "timestamp": "2026-11-26T17:12:54.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-091",
+  "owner": "qs-w17-1",
+  "scope_paths": [
+    "tools/qa-studio/src/application/triage.service.ts",
+    "tools/qa-studio/src/application/triage.service.spec.ts"
+  ],
+  "evidence": "Coordinator wave-17 barrier 2026-11-26T17:12:43Z (Node 24.22.2): Q exec node --import tsx --test src/application/triage.service.spec.ts -> exit 0 (tests 24, pass 24, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/triage.service.ts src/application/triage.service.spec.ts -> exit 0. Q lint exit 0 (167 files), Q test 1141/1141 on 3 consecutive runs; boundary 12/12. Re-dispatched after interruption (no residue). Local and GitHub (real adapter + fake fetch + fixture zip) give 2 groups; runId job via runWithBudget; snapshot kind triage; masked evidence; unparsed named; triage_read emitted here (task block); optional scanners for case links of Bruno results (TL note).",
+  "concerns": []
+}

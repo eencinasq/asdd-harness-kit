@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-437",
+  "timestamp": "2026-11-26T20:16:27.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_blocked",
+  "phase": "implementation",
+  "feature_id": "TASK-114",
+  "owner": "qs-w24-1",
+  "scope_paths": [
+    "tools/qa-studio"
+  ],
+  "evidence": "Blocked after 2 failing runs. Run 1: root npm test exited 1 because kit self --check found .agents/mcp/README.md stale (fixed by reopening TASK-112, now passing). Run 2 at load about 10: Q lint 0, Q build 0, Q test 0 (1310/1310), npm test 0, asdd check 0 (after a session evidence-type fix), Q test:e2e 1 (71/73). REQ-005 c7: qa_coverage took 14,481 / 14,282 ms and 11,120 ms when run alone, against the 10 s budget (TASK-083 measured 4.2-5.1 s). REQ-001 c4 fails only because the shared server stderr contains budget_exceeded. Budget and test unchanged. Diagnosis worker still running.",
+  "concerns": []
+}

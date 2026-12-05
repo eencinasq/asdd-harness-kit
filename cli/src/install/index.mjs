@@ -10,7 +10,7 @@ import { c, info, isTty, log, ok, prompter, section, setQuiet, warn } from '../u
 import { fileHash, InstallContext } from './context.mjs';
 import { describe, ignoreReport } from './ignored.mjs';
 import { enableModules, retireJev } from './modules.mjs';
-import { installOptions, list, MODULES, RUNTIMES } from './options.mjs';
+import { CI_GATES, installOptions, list, MODULES, RUNTIMES } from './options.mjs';
 import { gitattributeLines, gitignoreLines, runtimeMap } from './registry.mjs';
 import { guardRuleCollisions } from './rule-collisions.mjs';
 import { guardSkillCollisions } from './skill-collisions.mjs';
@@ -188,6 +188,22 @@ function removeGitignoreLine(ctx, line) {
   if (!lines.includes(line)) return;
   log(`${c.yellow('GITIGNORE')}  - ${line}`);
   if (!ctx.dryRun) writeFileSync(gi, lines.filter((l) => l !== line).join('\n'));
+}
+
+/**
+ * `--ci github|gitlab` (PO decision Q-PO-5, the one exception to "the installer never touches .github/"): write the
+ * merge-gate template once, when the file is missing. It is a project seed from then on — never overwritten, not even
+ * with --force. An existing .gitlab-ci.yml is the project's pipeline: the adopter adds the job from the example.
+ */
+function installCiGate(ctx) {
+  const gate = CI_GATES[ctx.ci];
+  if (!gate) return;
+  const dest = join(ctx.target, gate.dest);
+  if (ctx.ci === 'gitlab' && existsSync(dest)) {
+    warn(`${gate.dest} exists and stays as it is: add the harness-gates job from ${gate.example}`);
+    return;
+  }
+  ctx.copyFile(join(ctx.kit, 'cli/templates', gate.src), dest, 'create');
 }
 
 /** Written when an install starts writing files and removed when they are all written: its presence means an interrupted install. */
@@ -405,6 +421,7 @@ export function runInstall(o, kit) {
   installPortableSteering(ctx);
   installBindings(ctx);
   installHarnessScaffold(ctx);
+  installCiGate(ctx);
   installProjectAdapter(ctx);
   installAgentsCore(ctx);
   removeRetiredKitFiles(ctx);

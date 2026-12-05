@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-ci-merge-gate-003",
+  "timestamp": "2026-11-27T14:05:00.000Z",
+  "agent": "asdd-lite-agent",
+  "human": "eencinas",
+  "slice_id": "ci-merge-gate",
+  "event_type": "phase_completed",
+  "phase": "design",
+  "mode": "lite",
+  "evidence": "Lite Design: .harness/specs/ci-merge-gate/design.md — templates in cli/templates/ci/ (one source), install --ci via ctx.copyFile(...,'create') (create-once, seeded), doctor ci-gate WARN, generate_ci_gate reads the template from PROJECT_ROOT/../.. . No new domain term, no ADR (Q-PO-5 is a PO decision).",
+  "concerns": ["E1-scope-spread is certain by construction (cli/, tools/, README.md): the cli/-only tasks run first and the slice escalates before TASK-004."]
+}

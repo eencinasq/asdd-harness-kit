@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-195",
+  "timestamp": "2026-11-26T15:06:37.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-060",
+  "owner": "qs-task-060",
+  "scope_paths": [
+    "tools/qa-studio/bin/qa-studio.mjs",
+    "tools/qa-studio/scripts/build-server.mjs",
+    "tools/qa-studio/package.json"
+  ],
+  "evidence": "DRIFT-02 reopen: TASK-084 changed src/cli/cli.ts, src/cli/cli.spec.ts and bin/qa-studio.mjs (shared with TASK-059/060/079); rerunning verification.",
+  "concerns": []
+}

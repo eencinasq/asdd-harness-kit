@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-268",
+  "timestamp": "2026-11-26T17:12:59.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-062",
+  "owner": "qs-w10-2",
+  "scope_paths": [
+    "tools/qa-studio/src/mcp/mcp-app.util.ts",
+    "tools/qa-studio/src/mcp/mcp-app.util.spec.ts"
+  ],
+  "evidence": "Reopened with TASK-102 (one owner): QA_STUDIO_VIEWS and viewResourceUri must include triage for the triage ui:// resource.",
+  "concerns": []
+}

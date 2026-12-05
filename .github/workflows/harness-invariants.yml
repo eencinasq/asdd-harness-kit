@@ -52,7 +52,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        tool: [spec-drift, jev-gate, knowledge]
+        tool: [spec-drift, jev-gate, knowledge, qa-studio]
     defaults:
       run:
         working-directory: tools/${{ matrix.tool }}
@@ -80,3 +80,9 @@ jobs:
       - name: Audit tools e2e (spec-drift)
         if: matrix.tool == 'spec-drift'
         run: node --import tsx --test test/audit.e2e-spec.ts
+      - name: Playwright Chromium for the serve e2e (qa-studio)
+        if: matrix.tool == 'qa-studio'
+        run: npx playwright install --with-deps chromium
+      - name: QA Studio e2e, serve and perf budgets (qa-studio)
+        if: matrix.tool == 'qa-studio'
+        run: pnpm test:e2e

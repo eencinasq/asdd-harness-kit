@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-telemetry-phase2-006",
+  "timestamp": "2026-11-27T00:32:30.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "telemetry-phase2",
+  "event_type": "feature_completed",
+  "phase": "qa",
+  "feature_id": "TASK-004",
+  "scope_paths": [
+    "cli/src/harness/profile.mjs",
+    "cli/src/harness/learning-lib.mjs",
+    "cli/scaffold/config/project.schema.json",
+    ".harness/config/project.json",
+    "cli/test/lifecycle.sh"
+  ],
+  "evidence": "DRIFT-02 re-verification after qa-studio kit self rewrote .harness/config/project.json (installed_at), kept per qa-studio TL sess-qa-studio-438: node --test cli/src/harness/profile.test.mjs exit 0 (6/6); node cli/bin/asdd.mjs profile --json exit 0.",
+  "concerns": []
+}

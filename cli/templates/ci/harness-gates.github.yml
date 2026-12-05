@@ -1,0 +1,38 @@
+# Merge gate: the project's tests, then the harness invariants and spec drift (asdd sync, asdd check).
+# Written by `asdd install --ci github` once; from then on this file is the project's (the kit never overwrites it).
+# Make the `harness` job a required status check on the default branch (Settings → Branches / Rulesets) so a failing
+# gate blocks the merge; the kit reports, it never changes branch protection.
+name: harness-gates
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  harness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # The project's tests run first (asdd check reads what they leave). Not a Node project? Put your test command here.
+      - name: Project tests
+        run: |
+          if [ ! -f package.json ]; then
+            echo "harness-gates: no package.json; set this step to the project's test command" >&2
+            exit 1
+          fi
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm test
+      - name: Harness invariants and spec drift
+        env:
+          HARNESS_PR_BRANCH: ${{ github.head_ref }}
+          HARNESS_PR_BODY: ${{ github.event.pull_request.body }}
+          HARNESS_DRIFT_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          npm i -g "asdd-harness-kit@$(node -p "require('./.harness/config/project.json').kit.version")"
+          asdd sync
+          asdd check

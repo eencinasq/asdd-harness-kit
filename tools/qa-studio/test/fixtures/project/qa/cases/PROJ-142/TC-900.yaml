@@ -1,0 +1,12 @@
+# Deliberately invalid (REQ-005 c9): the required field `expected` is missing.
+id: TC-900
+title: Logout ends the session
+requirement_ref: PROJ-142
+kind: positive
+type: web
+priority: medium
+preconditions: A signed-in session exists
+steps:
+  - Open the account menu
+  - Choose Log out
+status: approved

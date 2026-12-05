@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="login" errors="0" failures="0" skipped="0" tests="2" timestamp="2026-11-26T13:42:48.382" hostname="ci-runner" time="0.022">
+    <testcase name="res.status eq 200" status="pass" classname="http://localhost:3000/api/login" time="0.011"/>
+    <testcase name="res.body.token isString" status="pass" classname="http://localhost:3000/api/login" time="0.011"/>
+  </testsuite>
+  <testsuite name="session" errors="0" failures="1" skipped="0" tests="1" timestamp="2026-11-26T13:42:48.383" hostname="ci-runner" time="0.003">
+    <testcase name="res.status eq 401" status="fail" classname="http://localhost:3000/api/session" time="0.003">
+      <failure type="failure" message="expected 200 to equal 401"/>
+    </testcase>
+  </testsuite>
+</testsuites>

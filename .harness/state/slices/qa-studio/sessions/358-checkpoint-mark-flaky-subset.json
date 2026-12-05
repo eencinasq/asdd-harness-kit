@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-358",
+  "timestamp": "2026-11-26T18:50:35.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "note": "Tech Lead decision 2026-11-26: mark-flaky accepts an optional case_ids parameter (1 to 5 case IDs, each linked to the failure group) to mark a subset of a group; the TOO_MANY_LINKED_CASES refusal tells the engineer how to use it. Closes the gap reported in sess-qa-studio-357.",
+  "evidence": "AskUserQuestion answer in the coordinating session.",
+  "concerns": []
+}

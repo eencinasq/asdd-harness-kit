@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-229",
+  "timestamp": "2026-11-26T15:36:50.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-067",
+  "owner": "qs-w11-2",
+  "scope_paths": [
+    "tools/qa-studio/src/mcp/cases.tools.ts",
+    "tools/qa-studio/src/mcp/cases.tools.spec.ts"
+  ],
+  "evidence": "Coordinator barrier for TL decisions 2026-11-26T15:36:39Z (Node 24.22.2, fresh build): Q exec node --import tsx --test src/mcp/cases.tools.spec.ts -> exit 0 (tests 29, pass 29, fail 0); Q typecheck -> exit 0; Q exec biome check src/mcp/cases.tools.ts src/mcp/cases.tools.spec.ts -> exit 0. Q lint exit 0 (148 files), Q test exit 0 (986/986); e2e review-cases 23/23, coverage-project 5/5, serve 5/5, perf check 1/1. TL 207 (2): criteria/approved_cases/invalid_case_files/proposed paged; proposal_id on every page.",
+  "concerns": []
+}

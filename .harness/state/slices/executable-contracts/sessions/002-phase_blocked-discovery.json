@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-executable-contracts-002",
+  "timestamp": "2026-11-27T12:31:07.000Z",
+  "agent": "asdd-discovery-agent",
+  "slice_id": "executable-contracts",
+  "event_type": "phase_blocked",
+  "phase": "discovery",
+  "evidence": "Verdict: BLOCKED (SCOPE_SPLIT_REQUIRED). capability.md DRAFT — AWAITING CLARIFICATION with audit + proposed split (SCOPE-01 req-test-binding, SCOPE-02 executable-contracts, SCOPE-03 ci-merge-gate), glossary.md (28 terms, 7 new), anti-patterns.md (score 0.75; AP-7 CRITICAL + AP-4 HIGH unresolved -> QG-DIS-02 BLOCK). Discovery confidence 0.60 -> QG-DIS-01 BLOCK. Evidence: drift-lib.mjs:298-315,470; converge-lib.mjs:56-66; check-invariants.mjs:98-103; openapi.mjs:52-100; audit.service.ts:265-341 (adapters MCP-only); phases.mjs:214; ci-templates.ts:58-66; doctor.mjs:38-162 (no CI check); agent-failure-log.md:40 (REQ id collision). Uncertainty factors: three outcomes in one intent; 5 PO decisions open; 7 new domain terms; no betting state; NFR targets assumed.",
+  "concerns": [
+    "SCOPE_SPLIT_REQUIRED: three independent outcomes; return to product-delivery/PO (Q-PO-1)",
+    "Q-PO-2 REQ-to-test binding mechanism (recommended: Test report binding, JUnit XML, REQ id in test name, slice via feature scope_paths)",
+    "Q-PO-3 severity when unbound/stale (recommended: mention-only WARN unbound; FAIL when bound)",
+    "Q-PO-4 contract kinds and mechanism (recommended: per-kind bound commands, run from asdd check, no built-in differ)",
+    "Q-PO-5 merge gate placement (recommended: opt-in --ci flag writes .github workflow create-once; else example + doctor WARN)",
+    "Side finding: SPT-04 in cli/steering/spec-drift.md:43 links a path absent in installed projects"
+  ]
+}

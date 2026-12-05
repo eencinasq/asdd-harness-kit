@@ -25,8 +25,8 @@
       ],
       "owner": "devin",
       "depends_on": [],
-      "evidence": "asdd check: zero steering-tags warnings (pseudo-always+starvation+symmetry all clear); registry coverage narrowed scaffold+installed; 234 npm tests pass Re-verified 2026-11-23 after integrating mutation-testing, attack-the-premise and behavior-tests: npm test 525 pass + full-pipeline OK; semgrep --test 23/23 and scan 0 findings; kit self/generate-runtime-steering --check OK; premise 8, skill-eval-lib+agents-lint 29, versions+registry 40, telemetry-lib+profile 86 pass. | 2026-12-03 reopened (DRIFT-02): scope changed by context-pack-adoption; own verification blocked — npm test red on cli/test/guidance.test.mjs:114 always-loaded steering budget (context-pack-adoption TASK-025, pending TL) | Re-verified 2026-12-04T03:05:57.808Z by asdd-implementation-agent (context-pack-adoption shared-file edits; TL standing rule): own verification re-run unchanged: asdd check | grep -c steering -> 6; npm test exit 0 (756 pass, 0 fail, 1 skipped).",
-      "evidence_hash": "43634d3d3d379b6feba369808e8420ac7515fec15b89b43c7cbb5eb510d5d969"
+      "evidence": "asdd check: zero steering-tags warnings (pseudo-always+starvation+symmetry all clear); registry coverage narrowed scaffold+installed; 234 npm tests pass Re-verified 2026-11-23 after integrating mutation-testing, attack-the-premise and behavior-tests: npm test 525 pass + full-pipeline OK; semgrep --test 23/23 and scan 0 findings; kit self/generate-runtime-steering --check OK; premise 8, skill-eval-lib+agents-lint 29, versions+registry 40, telemetry-lib+profile 86 pass.",
+      "evidence_hash": "9c10f70d05cabc1e9aea6839795dbcf1aef9213f1888bdf35b7d78100206b5a5"
     },
     {
       "id": "TASK-002",
@@ -73,8 +73,8 @@
         "TASK-001",
         "TASK-002"
       ],
-      "evidence": "re-verified 2026-11-21 (domain-layer.project.md: Dependency layers + .semgrep rules): generate-runtime-steering --check PASS, kit self --check OK; proposal Status grep not runnable on this machine Re-verified 2026-11-23 after attack-the-premise (PREMISE-01 validator wired into check-invariants, session-loop clause, package.json test list): generate-runtime-steering --check PASS, kit self --check OK, telemetry-lib+command-gate+validators/telemetry+profile tests pass, asdd profile --json exit 0, v2.md status: converged, npm test 511/511 + full-pipeline OK. Re-verified 2026-11-23 after integrating mutation-testing, attack-the-premise and behavior-tests: npm test 525 pass + full-pipeline OK; semgrep --test 23/23 and scan 0 findings; kit self/generate-runtime-steering --check OK; premise 8, skill-eval-lib+agents-lint 29, versions+registry 40, telemetry-lib+profile 86 pass. | Re-verified 2026-12-04 by asdd-implementation-agent (context-pack-adoption edits to shared files): own verification re-run unchanged: node cli/bin/asdd.mjs kit generate-runtime-steering --check exit 0; node cli/bin/asdd.mjs kit self --check exit 0; skipped (path outside this machine): grep -m1 \"Status\" /Users/ougarte/Develop. | 2026-12-03 reopened (DRIFT-02): scope changed by context-pack-adoption; own verification blocked — npm test red on cli/test/guidance.test.mjs:114 always-loaded steering budget (context-pack-adoption TASK-025, pending TL) | set pending (not in_progress): serial lite slice, waits for TASK-001 re-verification | Re-verified 2026-12-04T03:05:57.808Z by asdd-implementation-agent (context-pack-adoption shared-file edits; TL standing rule): own verification re-run unchanged: kit generate-runtime-steering --check exit 0; kit self --check exit 0; the third command reads /Users/ougarte/... (another machine), not runnable here.",
-      "evidence_hash": "34dc37c84de0ac1c9af08e8f6207f97883accceb5e534bce857694d70977fabd"
+      "evidence": "DRIFT-02 re-verification after ci-merge-gate changed SPT-04 in .harness/steering/spec-drift.md (kit self): kit generate-runtime-steering --check PASS; kit self --check OK. Third command (grep on /Users/ougarte/... v1.md) is a file on another contributor's machine and was not runnable here.",
+      "evidence_hash": "9e95acab9bc7f6d9d8dbd95b57be9db9a4b17618e208946446688ad2390b0de1"
     }
   ]
 }

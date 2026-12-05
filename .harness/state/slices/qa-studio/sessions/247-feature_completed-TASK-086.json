@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-247",
+  "timestamp": "2026-11-26T15:52:52.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-086",
+  "owner": "qs-w16-1",
+  "scope_paths": [
+    "tools/qa-studio/src/adapters/github-actions.ts",
+    "tools/qa-studio/src/adapters/github-actions.spec.ts"
+  ],
+  "evidence": "Coordinator wave-16 barrier 2026-11-26T15:52:40Z (Node 24.22.2, fresh build): Q exec node --import tsx --test src/adapters/github-actions.spec.ts -> exit 0 (tests 22, pass 22, fail 0); Q typecheck -> exit 0; Q exec biome check src/adapters/github-actions.ts src/adapters/github-actions.spec.ts -> exit 0. Q lint exit 0 (163 files); boundary 12/12. Package suite 1093/1094: the one failure is TASK-080 serve.spec CSP expectation (premise changed: triage view now built), reopened separately. Injected fetch + committed zip; token only to api.github.com (not to blob redirect); token never in any output/fault; caps 50 MB/10 MB/20,000 (+200 MB total); over-cap artifact skipped per P04 port doc (design §3.5 says QaFault: TL note).",
+  "concerns": []
+}

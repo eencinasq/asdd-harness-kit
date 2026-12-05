@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "slice_id": "latency-tests-hotfix",
+  "source_tasks": ".harness/specs/latency-tests-hotfix/tasks.md",
+  "features": [
+    {
+      "id": "TASK-001",
+      "title": "Run latency-sensitive test files in a serial step of npm test",
+      "user_visible_behavior": "npm test exits 0: command-gate, telemetry-lib and telemetry-observe tests run in their own node --test --test-concurrency=1 step after the parallel step; latency thresholds unchanged.",
+      "status": "passing",
+      "priority": 1,
+      "owner": "squad",
+      "req_ids": [],
+      "depends_on": [],
+      "verification": [
+        "npm test"
+      ],
+      "evidence": "2026-11-26 npm test exit 0 (Node 22.23.3): parallel step 368/368 pass, serial latency step (command-gate, telemetry-lib, telemetry-observe) 135/135 pass; before: 499/503 with 4 p99<=50ms failures. Thresholds and test bodies unchanged.",
+      "scope_paths": [
+        "package.json"
+      ],
+      "notes": "Unblocks qa-studio SP-002 (failure-log signature test-suite:latency-p99-under-parallel-load).",
+      "evidence_hash": "9dea2703800717db04a2a2e72d23d64a150f11dbf1396a0a64eb7e54d122a6a8"
+    }
+  ]
+}

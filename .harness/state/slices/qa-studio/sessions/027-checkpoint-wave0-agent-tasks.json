@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "timestamp": "2026-11-26T12:44:58.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "phase": "implementation",
+  "session_id": "sess-qa-studio-027",
+  "event_type": "checkpoint",
+  "scope_paths": [
+    ".harness/specs/qa-studio/spike"
+  ],
+  "evidence": "Wave 0 agent-runnable tasks done: TASK-001, TASK-002, TASK-003 passing (sess-qa-studio-023, -024, -026). Human-run TASK-004..TASK-010 prepared, not started: runbook .harness/specs/qa-studio/spike/README.md (absolute Node 24 path, per-host registration snippets for Cursor, VS Code Copilot, Claude Desktop, Claude Code Desktop, steps per S-item) and evidence templates S1-views.md, S2-prompts.md, S3-bridge.md, S4-held-writes.md, S5-test-agents.md, S6-elicitation.md, S7-config.md (rows prefixed TODO so row-presence verifications fail until filled). Phase implementation continues; next: engineer runs, then TASK-011.",
+  "concerns": [
+    "Plan-wide: nvm exec 24 pnpm exits 127 (v24.22.3 lacks pnpm); install pnpm 12.12.1 on v24.22.3 or have task planning pin nvm exec 24.22.2 in every features verification before Wave 1.",
+    "TASK-010 verification (test -s, grep generator, grep healer) passes on the unfilled template; do not mark TASK-010 passing without checking that the TODO rows are gone.",
+    "VS Code and Firefox are not installed on the engineer machine; their S-rows count as failed unless installed."
+  ]
+}

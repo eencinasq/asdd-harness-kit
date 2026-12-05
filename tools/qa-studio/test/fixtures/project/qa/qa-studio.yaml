@@ -1,0 +1,27 @@
+# QA Studio project config (fixture). results_locations is deliberately absent:
+# coverage then reports every last result as none, with a note (REQ-005 c10).
+version: 1
+frameworks:
+  playwright:
+    config: playwright.config.ts
+    test_location: tests/e2e
+  bruno:
+    collection: api-tests
+    test_location: api-tests
+environment_allowlist:
+  - origin: https://staging.shop.example
+    source: playwright.config.ts use.baseURL
+    reviewed: false
+  - origin: http://localhost:3000
+    source: bruno environment "local"
+    reviewed: true
+github_actions:
+  repository: acme/shop
+  artifacts: [allure-results, bruno-report]
+conventions:
+  playwright_test_suffix: .spec.ts
+  playwright_test_id_attribute: data-testid
+  playwright_tag_style: tag-option
+  playwright_page_objects: tests/pages
+  bruno_environments: [local, staging]
+  bruno_base_url_variable: baseUrl

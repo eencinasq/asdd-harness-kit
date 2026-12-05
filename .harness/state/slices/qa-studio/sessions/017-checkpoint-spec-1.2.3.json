@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-017",
+  "timestamp": "2026-11-26T02:32:29.000Z",
+  "agent": "asdd-spec",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "spec",
+  "mode": "full",
+  "note": "requirements.md 1.2.3: design fold-in per override sess-qa-studio-016 (D-1), from design.md section 14. Recorded as a checkpoint, not phase_completed, so the derived phase (task_planning) does not move back.",
+  "evidence": "Spec 1.2.3. Anti-pattern score 1.0 (1.2.2: 0.875; AP-4 F2 resolved by the REQ-008 c5 convention set), no unresolved CRITICAL or HIGH, all criteria EARS (grep-verified), no PENDING_DEFINITION left in any criterion. Spec confidence 0.95 (1.2.2: 0.91). Remaining deductions: P0 spike outcomes S3/S4 still unknown, contingencies decided (D-2, RSK-001, RSK-002) -0.02; slice at all AP-7 limits -0.01; judgement depends on the host model and uneven per-host prompt support -0.01; c17/c18 normalization rule untested until implementation -0.01. Changes: REQ-004 c17 (failure signature grouping) and c18 (connection-failure grouping per host), Open note citing c15/c17/c18 (ADR-005) and design section 4.3, OI-2 closed; REQ-008 c5 replaced by the convention set, three Open points decided (ADR-009), OI-4a closed; open notes that marked PENDING_DEFINITION now cite ADR-004 (verdict scale, reference format, statuses, flaky flag, slice-qualified format), ADR-004/ADR-007 (allowlist shape), ADR-006 (PII masking), ADR-007 (QA_STUDIO_PROJECT_ROOT), ADR-009 (results locations); OI-3 and OI-4 closed; header factors 2 and 3 updated (domain-model.md section 'QA Studio (kit tool)', sess-qa-studio-014). Glossary adds Failure signature and Failure class. No renumbering, no behavior beyond design section 14.",
+  "concerns": []
+}

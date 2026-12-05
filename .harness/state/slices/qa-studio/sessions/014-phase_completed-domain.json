@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-014",
+  "timestamp": "2026-11-26T02:08:47.000Z",
+  "agent": "asdd-domain-agent",
+  "slice_id": "qa-studio",
+  "event_type": "phase_completed",
+  "phase": "domain",
+  "mode": "full",
+  "scope_paths": [
+    "docs/architecture/domain-model.md"
+  ],
+  "evidence": "Domain Gate PASS (QG-DMN-03; QG-DMN-01 not triggered, QG-DMN-02 not triggered). Domain confidence 0.90. Precondition QG-DEC-09: validation gate PASS (sess-qa-studio-012). docs/architecture/domain-model.md: new section 'QA Studio (kit tool)' (YAML block, domain version 1.0.0, parses; 7 entities, 16 value objects, 4 actors, 2 aggregates, 2 domain events, 7 relationships, 8 ubiquitous-language terms) plus the context in Bounded Contexts and the header line; no existing entry deleted or renamed. DOM-001 (MEDIUM) resolved: entities RequirementReference, TestCase, AutomatedTest, TestResult, FailureGroup, QaStudioProjectConfig, StoreFolder (Store folder kept an entity, not a config value object; AP-7 count 7 recorded, at the limit). DOM-002 (LOW) resolved: value objects TestabilityVerdict, CaseLink, CoverageRow, CoverageGap, ReviewableChange, EnvironmentAllowlist, WriteAllowlist, TestLocation, FlakyFlag, RunId, GenerationBrief, HealingBrief, ResultsLocation, TextSummary, View, SynchronousBudget; actor MCP host (host model vs host agent roles; distinct from Runtime hook host); terms Orphan automated test, Flaky flag (not a status), Requirement reference. Q-8 kept: Process Requirement (REQ-*) unchanged; Requirement reference is distinct, with an optional read-only cross-context link only via the harness adapter (REQ-009). Every entity cites REQ-nnn cN, checked against requirements 1.2.2 in the working tree (spec checkpoint sess-qa-studio-013 landed during this run; no renumbering). Codegraph explore (qa-studio test case coverage): no qa-studio symbols; tools/qa-studio absent, so storage values are state classifications only and the projection gap (no code, no port) is a Design/Task Planning input. Uncertainty factors (QG-DEC-10): (1) the spec agent is editing requirements.md concurrently (AMB-009, CON-004, TRC-005); criterion citations may shift and AMB-009 wording (host model writes Bruno content) was already present and is modeled; (2) QA Studio entities use the natural keys the spec fixes (TC-NNN, requirement reference, paths, Q-2) instead of a uuid, as the Telemetry context did; the Tech Lead may rule otherwise; (3) several attributes stay PENDING_DEFINITION for Design (case statuses beyond proposed/approved, flaky flag format, priority scale, verdict scale, config format, requirement reference format). Next: asdd-design-agent.",
+  "concerns": []
+}

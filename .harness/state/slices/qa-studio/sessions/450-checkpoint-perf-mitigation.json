@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-450",
+  "timestamp": "2026-11-27T00:37:15.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "evidence": "TL sess-qa-studio-438 applied, matching design 1.0.7. TASK-041 sets ALLURE_PARSE_CONCURRENCY to 128; the REQ-004 c6 unit test literal went from 32 to 128 because the decision changed its premise, and a mapCapped order test was added. TASK-060 sets UV_THREADPOOL_SIZE ??= 64 in bin and is owned by qs-w25-1. TASK-079 and TASK-084 were re-verified after DRIFT-02. REQ-005 c7 qa_coverage went from 11,120 ms alone and 14,282-14,481 ms in the full suite to 2,476-3,296 ms. TASK-114 passes: Q test 1311/1311, e2e 73/73, root npm test 0, asdd check 0. kit self records were kept. The recurring DRIFT-02 'TASK-004' was telemetry-phase2 TASK-004, whose scope includes .harness/config/project.json; it was re-verified in sess-telemetry-phase2-006. Implementation confidence 0.85.",
+  "concerns": ["TASK-113 host acceptance pending (human)", "CI matrix not yet run on GitHub", "UV_THREADPOOL_SIZE has no automated test; the perf spec runs in-process"]
+}

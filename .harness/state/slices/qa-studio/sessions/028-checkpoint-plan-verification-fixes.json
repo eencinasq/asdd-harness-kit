@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-028",
+  "timestamp": "2026-11-26T12:51:05.000Z",
+  "agent": "asdd-task-planning-agent",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "mode": "full",
+  "features_path": ".harness/features/qa-studio.features.json",
+  "scope_paths": [
+    ".harness/specs/qa-studio/tasks.md",
+    ".harness/features/qa-studio.features.json"
+  ],
+  "note": "tasks.md 1.1.1: verification fixes requested by the implementation coordinator; task IDs, scope_paths, depends_on, owners and statuses unchanged (generator now merges: only verification arrays rewritten, 99 of 114 changed, 0 other field diffs).",
+  "evidence": "(1) Toolchain: every verification and context string now pins `nvm exec 24.22.2` (pnpm 12.12.1; bare Node-24 resolves v24.22.3 without pnpm, exit 127); grep for the bare prefix returns 0 matches in tasks.md and the features file. (2) TASK-010: added `! grep -qE ^|[[:space:]]*TODO  S4-held-writes.md`; on the blank template the old check exits 0 and the new one exits 1. (3) TASK-003: bounded poll (curl every 0.5 s, up to 20 s); also fixed a second defect: `source nvm.sh && nvm exec` as a backgrounded list in a non-interactive shell reports v24.22.2 not installed, so the server never started; node is now resolved with `nvm which 24.22.2` in the foreground and backgrounded directly (exact PID for kill). Re-ran the new verifications of the passing tasks: TASK-001 3/3 exit 0, TASK-002 exit 0 (1 passed, 1 failed as designed), TASK-003 exit 0 on 4 runs (1-2 s), negative control on an unused port exit 1; spike files hash-identical before and after (19 files), so evidence_hash unaffected; evidence text refreshed. No spike task marked passing.",
+  "concerns": []
+}

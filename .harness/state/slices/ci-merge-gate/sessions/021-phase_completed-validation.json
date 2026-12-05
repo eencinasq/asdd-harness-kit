@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-ci-merge-gate-021",
+  "timestamp": "2026-11-27T14:50:00.000Z",
+  "agent": "asdd-validation-agent",
+  "human": "eencinas",
+  "slice_id": "ci-merge-gate",
+  "event_type": "phase_completed",
+  "phase": "validation",
+  "evidence": "Verdict: CONVERGED. .harness/specs/ci-merge-gate/spec-validation-report.md PASSED (QG-VAL-04): BLOCKING 0, HIGH 0, MEDIUM 3 (EARS-001 ACs not in EARS form; NFR-001 no security requirement for the seeded GitHub workflow: no permissions block, tag-pinned actions; TRC-001 requirements.md has no status), LOW 9. Anti-pattern score 1.0 (.harness/specs/ci-merge-gate/anti-patterns.md). All REQ claims verified at file:line (options.mjs:66, install/index.mjs:198-208, doctor.mjs:32-48/175-183, ci-templates.ts:14-40, templates, install.sh:693-747) and REQ->feature trace complete (asdd knowledge trace). DOM-001 LOW only: no domain agent needed. Validation confidence 0.85. Uncertainty factors: (1) AC form vs QG-SPC-03 rated MEDIUM, TL may judge stricter; (2) global asdd check exits 1 on DRIFT-02/QG-LEARN-04 of other slices, slice-scoped check exits 0; (3) NFR-001 severity judged MEDIUM, not HIGH.",
+  "concerns": []
+}

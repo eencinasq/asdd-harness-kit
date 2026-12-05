@@ -1,0 +1,18 @@
+id: TC-002
+title: Login rejects a wrong password
+requirement_ref: PROJ-142
+kind: negative
+type: web
+priority: high
+preconditions: A registered account exists; its email is in env QA_LOGIN_EMAIL
+steps:
+  - Open the login page
+  - Enter the account email and a wrong password
+  - Submit the form
+expected: The page shows "Invalid credentials" and the session stays signed out
+status: approved
+credentials: [QA_LOGIN_EMAIL]
+flaky:
+  marked_at: 2026-11-20
+  failure_group: FG-3f9a1c2e
+  note: "Timeout 5000ms waiting for getByTestId('submit')"

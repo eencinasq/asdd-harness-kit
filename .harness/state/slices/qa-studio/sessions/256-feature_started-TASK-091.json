@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-256",
+  "timestamp": "2026-11-26T15:52:58.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-091",
+  "owner": "qs-w17-1",
+  "scope_paths": [
+    "tools/qa-studio/src/application/triage.service.ts",
+    "tools/qa-studio/src/application/triage.service.spec.ts"
+  ],
+  "evidence": "Wave 17 dispatch (TASK-091, TASK-092) plus TASK-099 (wave 19, deps TASK-071/089/090 passing); disjoint scopes, unique owners.",
+  "concerns": []
+}

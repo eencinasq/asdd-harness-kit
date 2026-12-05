@@ -30,6 +30,14 @@ Design: [README → spec drift and audit](https://github.com/eencinasq/asdd-harn
 
 The `knowledge` MCP server ([`tools/knowledge/`](../../tools/knowledge/README.md), launched with `node tools/knowledge/bin/knowledge.mjs`) serves process memory: `knowledge_search`, `knowledge_trace`, `knowledge_slice`, and `knowledge_status` over the generated index, plus `knowledge_patterns` for the learning loop (patterns, proposals, and the failure-log signatures in use — computed live, no index needed). See `.harness/steering/knowledge.md`.
 
+The `qa-studio` MCP server ([`tools/qa-studio/`](../../tools/qa-studio/README.md), launched with `node tools/qa-studio/bin/qa-studio.mjs` after `pnpm install && pnpm build` there) is for QA work in chat: testability review, test cases, automation briefs, coverage, and triage. It follows the `jev-gate` model:
+
+- **Kit checkout only.** `asdd install` copies nothing of it, and target projects get no `qa-studio` entry in their `.agents/mcp/mcp.json`.
+- **Host-level registration.** Each host (Cursor, Claude Code, Claude Desktop) registers it in its own host config with the absolute Node binary, the absolute `bin/qa-studio.mjs`, and `QA_STUDIO_PROJECT_ROOT` set to the project root. `node tools/qa-studio/bin/qa-studio.mjs config --client <cursor|claude-code|claude-desktop> [--project <dir>]` prints that entry with the paths resolved.
+- **The kit's own entry.** The `qa-studio` entry in this checkout's `.agents/mcp/mcp.json` has no root variable: run from the kit, the project root is the working directory.
+
+Setup, tools, and per-host behaviour: [its README](../../tools/qa-studio/README.md).
+
 These servers are for people in chat in a kit checkout. Agents and skills run the same logic with the `asdd` CLI (`asdd knowledge …`, `asdd drift`, `asdd audit`) and do not depend on them.
 
 The servers under `tools/` are self-contained: they never load the project's harness CLI at runtime. The harness libraries they share with the CLI are copied into each `tools/<name>/src/harness/` by `asdd kit vendor` (kit only); `npm test` fails while a copy is stale.

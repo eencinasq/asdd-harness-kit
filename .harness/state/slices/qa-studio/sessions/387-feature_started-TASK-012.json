@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-387",
+  "timestamp": "2026-11-26T19:27:12.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-012",
+  "owner": "qs-w1-1",
+  "scope_paths": [
+    ".harness/specs/qa-studio/spike-report.md",
+    "tools/qa-studio/spike"
+  ],
+  "evidence": "Dispatch: spike report (TASK-011 matrix and fallbacks; TASK-012 S4 section and branch facts). Teardown held pending a decision (see checkpoint).",
+  "concerns": []
+}

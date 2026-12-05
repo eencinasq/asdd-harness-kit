@@ -1,6 +1,6 @@
 // `asdd doctor [dir] [--json]`: what the kit needs on this machine and, in a project, the state of its install.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { delimiter, join, resolve } from 'node:path';
 
 import { parseCommand } from './harness/commands.mjs';
@@ -28,6 +28,25 @@ const version = (cmd, args = ['--version']) => {
 };
 
 const SEMGREP_CONFIGS = ['.semgrep.yml', '.semgrep.yaml', 'semgrep.yml', '.semgrep/architecture.yml'];
+
+// A CI line that runs `asdd check` (asdd, asdd-harness-kit, or the kit's cli/bin/asdd.mjs), not `asdd check-config`.
+const RUNS_CHECK = /^(?!\s*#).*\basdd(?:-harness-kit|\.mjs)?\s+check(?![\w-])/m;
+
+/** The first GitHub workflow or .gitlab-ci.yml that runs `asdd check`, or null (other CI providers are not read). */
+export function ciGateFile(dir) {
+  const workflows = join(dir, '.github/workflows');
+  const files = existsSync(workflows)
+    ? readdirSync(workflows).filter((f) => /\.ya?ml$/.test(f)).sort().map((f) => `.github/workflows/${f}`)
+    : [];
+  if (existsSync(join(dir, '.gitlab-ci.yml'))) files.push('.gitlab-ci.yml');
+  return files.find((rel) => {
+    try {
+      return RUNS_CHECK.test(readFileSync(join(dir, rel), 'utf8'));
+    } catch {
+      return false;
+    }
+  }) ?? null;
+}
 
 /** @returns {{ id: string, level: 'ok'|'warn'|'fail', detail: string }[]} */
 export function checks(dir) {
@@ -153,6 +172,15 @@ export function checks(dir) {
   }
   if (existsSync(join(dir, '.harness/scripts'))) add('legacy', 'warn', '.harness/scripts/ is still there (pre-CLI layout); asdd install removes the kit files there');
   add('kit', installed === VERSION ? 'ok' : 'warn', installed === VERSION ? `installed ${installed}` : `installed ${installed ?? 'unknown'}, this CLI is ${VERSION}; run: asdd install ${dir}`);
+  // Merge gate: without a CI job that runs asdd check, nothing blocks a merge. The kit reports; branch protection stays the adopter's.
+  const gate = ciGateFile(dir);
+  add(
+    'ci-gate',
+    gate ? 'ok' : 'warn',
+    gate
+      ? `${gate} runs asdd check (make that job a required status check so a failure blocks the merge)`
+      : `no CI file runs asdd check, so nothing blocks a merge: asdd install ${dir} --ci github|gitlab (or copy .harness/examples/harness-gates.*.example), then make the job a required status check`,
+  );
   add('bindings', project.bindings_complete ? 'ok' : 'warn', project.bindings_complete ? 'complete' : 'still stubs; fill .harness/steering/{product,structure,tech,domain-layer.project,quality-gates.project}.md');
 
   // The knowledge index needs no npm package: node:sqlite is built into Node >= 22.5 (else the JSONL backend).

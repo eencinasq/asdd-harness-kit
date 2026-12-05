@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-133",
+  "timestamp": "2026-11-26T14:15:08.000Z",
+  "agent": "asdd-design-agent",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "mode": "full",
+  "scope_paths": [
+    ".harness/specs/qa-studio/design.md",
+    ".harness/specs/qa-studio/adr/ADR-007-project-root-and-host-config.md"
+  ],
+  "note": "Design revision 1.0.1 (no new gate; phase stays implementation). Documents the Tech Lead-accepted CLI exit codes from P1: qa-studio check exits 2 when the project root is invalid (fail closed, design 3.5, ADR-007; REQ-005 c5 exit 0 covers reported findings), qa-studio init exits 1 when a write fails. Removes the vscode client from design 6, the REQ-010 traceability row and ADR-007 decision 5 (VS Code Copilot deferred from v1 per sess-qa-studio-029/031, spec 1.2.4; REQ-010 lists cursor, claude-code, claude-desktop), with a one-line deferral note.",
+  "evidence": "design.md 1.0.1: section 6 CLI exit-code table (init 0/1/2, coverage 0/2, check 0/2, serve 0/2, config 0/2), 5.6 note and section 10 REQ-005/REQ-010 rows aligned; ADR-007 context and decision 5 updated (three clients, VS Code deferred, exit codes). 9 Mermaid blocks re-parsed with mermaid 11.12.2. Not touched: code, requirements.md, tasks.md, features tracker.",
+  "concerns": []
+}

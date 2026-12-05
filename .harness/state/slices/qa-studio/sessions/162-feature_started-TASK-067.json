@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-162",
+  "timestamp": "2026-11-26T14:28:56.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-067",
+  "owner": "qs-w11-2",
+  "scope_paths": [
+    "tools/qa-studio/src/mcp/cases.tools.ts",
+    "tools/qa-studio/src/mcp/cases.tools.spec.ts"
+  ],
+  "evidence": "Wave 11 dispatch after TASK-049 rework (remove API) so approval can drop the approved case; context-fresh TDD worker.",
+  "concerns": []
+}

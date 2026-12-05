@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-015",
+  "timestamp": "2026-11-26T02:28:17.000Z",
+  "agent": "asdd-design-agent",
+  "slice_id": "qa-studio",
+  "event_type": "phase_completed",
+  "phase": "design",
+  "mode": "full",
+  "scope_paths": [
+    ".harness/specs/qa-studio/design.md",
+    ".harness/specs/qa-studio/adr/"
+  ],
+  "evidence": "Design gate QG-DES-01 criteria met: design confidence 0.87 >= 0.85, requirements 1.2.2 READY, validation v1.1 PASSED (sess-qa-studio-012); chain QG-DEC-09 domain PASS (sess-qa-studio-014). Artifact .harness/specs/qa-studio/design.md v1.0.0 (Status READY): section 0 P0 spike S1-S7 with exit criteria and per-host fallbacks, sections 1-11 plus 12 verification design, 13 narrowed Mapped files and decisions D-1..D-6, 14 exact spec fold-in text for OI-2 (REQ-004 c17, c18) and OI-4a (REQ-008 c5). Every REQ-001..REQ-010 traced (section 10). 9 Mermaid blocks parsed with mermaid 11.12.2 (negative control fails as expected). ADRs in .harness/specs/qa-studio/adr/ (structure.md ADR index: decisions live in slice designs): ADR-001 standalone NestJS tool, Node 24.22.2/pnpm 12.12.1, no vendored harness; ADR-002 host produces, server validates/holds/writes, submit-content (S4 Mode A); ADR-003 natural keys (Proposed, Tech Lead); ADR-004 formats and scales; ADR-005 failure grouping; ADR-006 redaction and 8 KB paging; ADR-007 QA_STUDIO_PROJECT_ROOT, root named in every result, fail closed on invalid value, host config incl. vscode, Playwright MCP --allowed-origins, reviewed flags; ADR-008 serve single loopback process with AppBridge and /text fallback; ADR-009 init static detection and convention set. Codegraph: explore on spec-drift MCP App pattern (mcp-app.util.ts, analysis-jobs.ts). Uncertainty factors (QG-DEC-10): (1) P0 spike items are external host behavior; S4 failure returns REQ-003 c4/REQ-004 c12 to the PO (D-2); (2) Allure/Bruno parser shapes unverified until fixtures are committed; (3) OI-2/OI-4a fold-ins and ADR-003 await spec agent and Tech Lead. Next: Tech Lead override acknowledging concerns, spec fold-in, then asdd-task-planning-agent.",
+  "concerns": [
+    "D-1: spec agent must fold OI-2 (REQ-004 c17, c18) and OI-4a (REQ-008 c5) from design section 14 into requirements.md before Task Planning freezes tasks.md",
+    "D-2: if spike S4 Mode A fails (likely for the Playwright healer), PO decides whether Mode B (host writes, snapshot diff, restore on reject) is allowed; recommendation: healer only, clean git target",
+    "D-3: ADR-003 natural keys is Proposed; Tech Lead to accept or rule for UUIDs",
+    "D-4: .github/workflows/harness-invariants.yml is outside Mapped files; widen to add qa-studio to the CI tools matrix"
+  ]
+}

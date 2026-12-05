@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-299",
+  "timestamp": "2026-11-26T17:55:10.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-105",
+  "owner": "qs-w21-2",
+  "scope_paths": [
+    "tools/qa-studio/test/e2e/triage.e2e-spec.ts"
+  ],
+  "evidence": "Wave 21 dispatch (TASK-104/105/106 e2e and perf on the fresh build; TASK-107 event emissions; disjoint scopes, unique owners). Dependencies passing (TASK-103 sess-qa-studio-295).",
+  "concerns": []
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-439",
+  "timestamp": "2026-11-27T00:30:01.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-041",
+  "owner": "qs-w4-1",
+  "scope_paths": [
+    "tools/qa-studio/src/adapters/allure-reader.ts",
+    "tools/qa-studio/src/adapters/allure-reader.spec.ts"
+  ],
+  "evidence": "Reopened per TL sess-qa-studio-438 (decision 1): mitigate on-access antivirus file-open latency. Raise ALLURE_PARSE_CONCURRENCY 32 -> 128 (TASK-041); set UV_THREADPOOL_SIZE ??= 64 in bin before any async fs call (TASK-060). Budget and perf tests unchanged; the REQ-004 c6 unit test's literal 32 changes to 128 because the decision changed its premise.",
+  "concerns": []
+}

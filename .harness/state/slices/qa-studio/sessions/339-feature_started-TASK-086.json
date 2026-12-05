@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-339",
+  "timestamp": "2026-11-26T18:41:21.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-086",
+  "owner": "qs-w16-1",
+  "scope_paths": [
+    "tools/qa-studio/src/adapters/github-actions.ts",
+    "tools/qa-studio/src/adapters/github-actions.spec.ts"
+  ],
+  "evidence": "Reopened per TL sess-qa-studio-329 (2): rate limits and 5xx map to fault UPSTREAM_UNAVAILABLE (over-cap artifact stays skipped with reason).",
+  "concerns": []
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-031",
+  "timestamp": "2026-11-26T12:57:48.000Z",
+  "agent": "asdd-task-planning-agent",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "mode": "full",
+  "features_path": ".harness/features/qa-studio.features.json",
+  "scope_paths": [
+    ".harness/specs/qa-studio/tasks.md",
+    ".harness/features/qa-studio.features.json"
+  ],
+  "note": "tasks.md 1.1.2: mandatory v1 hosts reduced to Cursor, Claude Desktop and Claude Code Desktop, and REQ-010 to three clients (cursor, claude-code, claude-desktop), per human checkpoint sess-qa-studio-029 and spec 1.2.4 (sess-qa-studio-030). Task IDs, depends_on and scope_paths unchanged; status, evidence, evidence_hash and owner kept from the live tracker.",
+  "evidence": "Changed: verification of TASK-004, 005, 006, 007, 008, 110, 113 (host lists without VS Code Copilot; S7 = Cursor, Claude Code Desktop); user_visible_behavior of TASK-007, 053, 110; descriptions of TASK-004, 005, 007, 008 (VS Code steps removed, row counts 12 for S2), 053 (three clients, no vscode shape; unknown value incl. vscode exits 2), 110 (three clients, VS Code only as deferred), 113 (three hosts named). Diff against the live tracker: only verification and user_visible_behavior changed, on 9 features, none of them passing; ids, depends_on and scope_paths identical. Remaining VS Code/vscode mentions in tasks.md and features record the deferral or the vscode negative case only. Dry run of the updated spike checks on the current evidence files: TASK-004..008 exit 1 only because the mandatory-host rows are still TODO (S1 3, S2 12, S5 3, S6 3, S7 2); VS Code rows are not-run and no longer required. TASK-010 guard exits 1 (6 TODO rows). Spike README (.harness/specs/qa-studio/spike/README.md) not edited: outside this agent write boundary and owned by no feature scope; exact lines handed to the coordinator.",
+  "concerns": []
+}

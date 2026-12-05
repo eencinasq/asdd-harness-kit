@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-013",
+  "timestamp": "2026-11-26T02:06:42.000Z",
+  "agent": "asdd-spec",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "spec",
+  "mode": "full",
+  "note": "requirements.md 1.2.2: spec revision outside a gate cycle (re-validation follow-ups from sess-qa-studio-012). Recorded as a checkpoint, not phase_completed, so the derived phase (domain) and the validation PASS are not moved back.",
+  "evidence": "Spec 1.2.2. Anti-pattern score 0.875 (unchanged; AP-4 F2, the REQ-008 c5 convention set, is the only unresolved finding and an accepted Design deferral), no unresolved CRITICAL, all criteria EARS (grep-verified), spec confidence 0.91 (unchanged). AMB-009: REQ-003 c2 and REQ-004 c12 state that the MCP host model writes Bruno requests and regenerated .bru content, and QA Studio validates them under REQ-003 c3, c8 and c10 before presenting the reviewable change (Q-5); Conventions, the REQ-003 Description and Actor, and c3/c4 updated to name the host as producer. CON-004: REQ-006 c3 opens with 'Where serve has a built-in host bridge', making c7 the fallback. TRC-005: new open item OI-4a, the convention set, with the same fold-into-spec-before-Task-Planning obligation as OI-2. No renumbering, no new behavior. docs/architecture/domain-model.md and the domain agent's session not touched.",
+  "concerns": []
+}

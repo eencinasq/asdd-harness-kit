@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-ci-merge-gate-011",
+  "timestamp": "2026-11-27T17:00:00.000Z",
+  "agent": "asdd-lite-agent",
+  "human": "eencinas",
+  "slice_id": "ci-merge-gate",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "mode": "lite",
+  "feature_id": "TASK-001",
+  "scope_paths": [
+    "cli/templates/ci",
+    "cli/src/install/options.mjs",
+    "cli/src/install/index.mjs",
+    "cli/registry/contribution-points.json",
+    "cli/versions.json",
+    "cli/test/install.sh",
+    "cli/test/registry.test.mjs"
+  ],
+  "evidence": "DRIFT-02 re-verification after TASK-002 edited cli/test/install.sh: npm test install.sh/lifecycle/full-pipeline/vendor/self/lints OK; node --test 502/505 (3 latency asserts outside this slice, 135/135 in isolation); semgrep --test .semgrep 23/23, scan of changed files 0 findings.",
+  "concerns": ["npm test exit 1 only from p99 latency asserts under load (command-gate, telemetry-lib, telemetry-observe), not from this slice's files."]
+}

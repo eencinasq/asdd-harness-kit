@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-274",
+  "timestamp": "2026-11-26T17:13:11.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-071",
+  "owner": "qs-w11-6",
+  "scope_paths": [
+    "tools/qa-studio/src/mcp/qa.prompts.ts",
+    "tools/qa-studio/src/mcp/qa.prompts.spec.ts"
+  ],
+  "evidence": "DRIFT-02 reopen: TASK-099 changed src/mcp/qa.prompts.ts (shared with TASK-071).",
+  "concerns": []
+}

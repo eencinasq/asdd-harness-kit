@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-022",
+  "timestamp": "2026-11-26T12:33:15.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-002",
+  "owner": "qs-w0-1-2",
+  "scope_paths": ["tools/qa-studio/spike/fixture-project"],
+  "evidence": "Wave 0.1 parallel dispatch to owner qs-w0-1-2 (context-fresh worker). Throwaway Playwright fixture project; scope disjoint from TASK-001.",
+  "concerns": []
+}

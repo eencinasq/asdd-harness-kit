@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-006",
+  "timestamp": "2026-11-25T03:00:00.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "note": "Tech Lead/PO decisions recorded (2026-11-25, chat): discovery Q-1..Q-10 (Q-1 hosts mandatory: Cursor, VS Code Copilot, Claude Desktop/Claude Code Desktop; Q-2..Q-10 accepted as recommended); spec OI-1 triage actions (fix-test reviewable change via Playwright healer or regenerated .bru; report-bug text, no tracker call; mark-flaky reviewable flag in case file); AP-7 sizing: REQ-011/N-03 Gherkin deferred to a follow-up slice.",
+  "evidence": "Owner decisions applied in intent.md, capability.md (N-03 DEFERRED) and requirements.md 1.1.0 (sessions 003, 005).",
+  "concerns": []
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-ci-merge-gate-009",
+  "timestamp": "2026-11-27T15:45:00.000Z",
+  "agent": "asdd-lite-agent",
+  "human": "eencinas",
+  "slice_id": "ci-merge-gate",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "mode": "lite",
+  "feature_id": "TASK-003",
+  "scope_paths": ["cli/steering/spec-drift.md", "cli/README.md"],
+  "evidence": "Started: SPT-04 installed path; cli/README.md --ci and ci-gate.",
+  "concerns": []
+}

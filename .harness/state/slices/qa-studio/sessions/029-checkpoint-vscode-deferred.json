@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-029",
+  "timestamp": "2026-11-26T12:54:50.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "note": "Tech Lead/PO decision 2026-11-26: VS Code is not installed and will not be; VS Code Copilot is removed from the mandatory v1 hosts (amends Q-1 / REQ-006 c5). Mandatory v1 hosts: Cursor (user-level config), Claude Desktop, Claude Code Desktop. VS Code Copilot moves to a follow-up slice. Spike VS Code rows recorded as not-run (S1, S2, S4, S5, S6, S7). intent.md and capability.md amended; requirements and tasks to follow (spec checkpoint, plan checkpoint).",
+  "evidence": "User instruction in chat ('no instalar vs code') + AskUserQuestion answer 'Sacarlo de v1'.",
+  "concerns": []
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-307",
+  "timestamp": "2026-11-26T18:03:56.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-105",
+  "owner": "qs-w21-2",
+  "scope_paths": [
+    "tools/qa-studio/test/e2e/triage.e2e-spec.ts"
+  ],
+  "evidence": "Coordinator wave-21 barrier 2026-11-26T18:03:50Z (Node 24.22.2, fresh build): Q build -> exit 0; Q exec node --import tsx --test --test-concurrency=1 test/e2e/triage.e2e-spec.ts -> exit 0 (tests 10, pass 10, fail 0). Q lint exit 0 (180 files). Stdio e2e: local Allure+Bruno 3 groups with evidence; unparsed named; report_bug text; mark_flaky pending then accepted (flaky map written, status unchanged); fix_test default test-agents directives and playwright-mcp briefs; 3 runs 10/10. TL note: redaction masks digit runs in result file names.",
+  "concerns": []
+}

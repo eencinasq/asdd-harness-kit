@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-211",
+  "timestamp": "2026-11-26T15:15:11.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-049",
+  "owner": "qs-w4-9",
+  "scope_paths": [
+    "tools/qa-studio/src/application/case-proposal.service.ts",
+    "tools/qa-studio/src/application/case-proposal.service.spec.ts"
+  ],
+  "evidence": "Reopened per TL sess-qa-studio-207 (3): second approval of the last case must be PROPOSAL_INVALID, not RESULT_EXPIRED (tombstone instead of delete); TASK-081 e2e updated accordingly.",
+  "concerns": []
+}

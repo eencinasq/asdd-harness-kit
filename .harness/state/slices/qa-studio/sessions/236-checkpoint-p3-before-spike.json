@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-236",
+  "timestamp": "2026-11-26T15:41:17.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "note": "Tech Lead decision 2026-11-26 ('start P3'): start P3 (waves 16-21: GitHub source, automation A04/A05, reviewable changes, triage read/actions, P3 tools/prompts/views, e2e/perf) before the human-run spike report TASK-011. P3 builds the design's Mode A path (host writes to staging or returns content inline, then qa_submit_change; QA Studio validates, holds and writes on accept) plus the generation and healing briefs as the fallback where Playwright Test Agents are absent. TASK-096 (Mode B healer) stays conditional on S4 recording HEALER_MODE_B: required, and TASK-012 (S4 outcome + spike teardown) stays human/spike-gated. Kit tasks (waves 22-24) stay gated on TASK-011. Rework risk after the spike is accepted.",
+  "evidence": "User instruction in chat; spike evidence files still have 32 TODO rows.",
+  "concerns": ["P3 built before spike S4/S5 results; rework risk accepted by the Tech Lead"]
+}

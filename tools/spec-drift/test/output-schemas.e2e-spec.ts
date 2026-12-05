@@ -19,6 +19,7 @@ import { RulePacksOutput } from '../src/analysis/analysis.output.ts';
 import { AppModule } from '../src/app.module.ts';
 import { GenerateCiGateOutput, VerifySpecComplianceOutput } from '../src/audit/audit.output.ts';
 import { AUDIT_OPTIONS } from '../src/audit/audit.service.ts';
+import { PrReviewMetricsOutput } from '../src/pr-review/pr-review.output.ts';
 
 export const TYPED_TOOLS = [
 	'audit_diff',
@@ -70,6 +71,22 @@ test('spec-drift-apps REQ-001: every audit and analysis tool declares an object 
 		assert.equal(tool.outputSchema?.type, 'object', `${name} declares an object outputSchema`);
 		assert.ok(Object.keys(tool.outputSchema?.properties ?? {}).length > 0, `${name} names its fields`);
 	}
+});
+
+test('spec-drift-apps REQ-005: every pr_review tool declares an object outputSchema', async () => {
+	const { tools } = await client.listTools();
+	const prTools = tools.filter((t) => t.name.startsWith('pr_review_'));
+	assert.equal(prTools.length, 22, 'the 22 pr_review tools are listed');
+	for (const tool of prTools) {
+		assert.equal(tool.outputSchema?.type, 'object', `${tool.name} declares an object outputSchema`);
+		assert.ok(Object.keys(tool.outputSchema?.properties ?? {}).length > 0, `${tool.name} names its fields`);
+	}
+});
+
+test('spec-drift-apps REQ-005: pr_review_metrics returns structuredContent that validates', async () => {
+	const metrics = await client.callTool({ name: 'pr_review_metrics', arguments: { project: 'none' } });
+	assert.notEqual(metrics.isError, true);
+	assert.ok(PrReviewMetricsOutput.safeParse(metrics.structuredContent).success);
 });
 
 test('spec-drift-apps REQ-001: results validate against the declared schemas; errors stay tool errors', async () => {

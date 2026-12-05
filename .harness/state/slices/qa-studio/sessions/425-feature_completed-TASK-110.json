@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-425",
+  "timestamp": "2026-11-26T19:50:31.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-110",
+  "owner": "qs-w22-3",
+  "scope_paths": [
+    "tools/qa-studio/README.md"
+  ],
+  "evidence": "Coordinator kit wave-22 barrier 2026-11-26T19:50:31Z: for w in Cursor 'Claude Desktop' 'Claude Code' allowed-origins qa-review qa-cases qa-automate qa-triage serve; -> exit 0. K03 tool README: build, registration per client via config --client (3 clients/3 mandatory hosts; VS Code deferred), host matrix from spike-report (Claude Desktop: text summary + serve), default playwright-mcp briefs (test-agents explicit, unverified), allowed-origins note, paste sentences per prompt, serve and /text, CLI exit codes, env vars.",
+  "concerns": []
+}

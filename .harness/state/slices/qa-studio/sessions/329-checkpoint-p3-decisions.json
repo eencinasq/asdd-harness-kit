@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-329",
+  "timestamp": "2026-11-26T18:38:26.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "note": "Tech Lead decisions on P3 report (sess-qa-studio-328), 2026-11-26: (1) mark-flaky: a group linked to more than 5 cases returns a clear refusal asking to mark in parts (not INTERNAL); rewriting a case file preserves YAML comments; add a dedicated mark_flaky change purpose. (2) GitHub source: an artifact over the size cap is skipped with a reason (design to be updated); rate limit and 5xx map to a new UPSTREAM_UNAVAILABLE code, not INTERNAL. (3) Redaction: fix-test does not return the .bru content; the healing brief names the path and the host reads it from disk (redaction unchanged); file paths and names are excluded from the digit-run mask. (4) /text/triage reuses the latest snapshot instead of storing one per page load. (5) The two extra link rules are accepted (a modified test keeps its case links; a new fix-test file links at least one case). (6) Fix the boundary-test false positive on '.harness' inside property names by matching path segments, as a small task.",
+  "evidence": "AskUserQuestion answers in the coordinating session.",
+  "concerns": []
+}

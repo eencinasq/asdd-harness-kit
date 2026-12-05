@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-446",
+  "timestamp": "2026-11-27T00:33:24.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-084",
+  "owner": "qs-w14-4",
+  "scope_paths": [
+    "tools/qa-studio/src/cli/serve.ts",
+    "tools/qa-studio/src/cli/cli.ts",
+    "tools/qa-studio/bin/qa-studio.mjs"
+  ],
+  "evidence": "DRIFT-02 reopen: TASK-060 added UV_THREADPOOL_SIZE ??= '64' to the shared tools/qa-studio/bin/qa-studio.mjs (TL sess-qa-studio-438); re-verify.",
+  "concerns": []
+}

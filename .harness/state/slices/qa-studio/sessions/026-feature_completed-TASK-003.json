@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "timestamp": "2026-11-26T12:44:58.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "phase": "implementation",
+  "session_id": "sess-qa-studio-026",
+  "event_type": "feature_completed",
+  "feature_id": "TASK-003",
+  "owner": "qs-w0-2-1",
+  "scope_paths": [
+    "tools/qa-studio/spike/bridge"
+  ],
+  "evidence": "Coordinator verification 2026-11-26T12:44:58.000Z: (1) pnpm -C tools/qa-studio/spike/bridge install run with nvm exec 24.22.2 (literal 'nvm exec 24 pnpm' exits 127: v24.22.3 has no pnpm) -> exit 0; (2) literal serve/curl/grep iframe/kill command -> exit 0 on 2 consecutive runs (a first run exited 1: cold start exceeded the 2 s sleep, measured readiness 1.4-1.6 s; tight margin noted). Guards: lsof LISTEN 127.0.0.1:3014 only; GET / 200; Host evil.example 403; LAN IP 192.168.1.9:3014 not connected (000); /vendor/../serve.mjs 404; no listener left after kill. AppBridge exported by ext-apps 2.0.4 ./app-bridge (stop rule not triggered). Worker report: headless Chromium round trip worked (view rendered spike_hello result, Ping relayed via AppBridge to /mcp, view showed pong #1). Browser deps bundled in memory by esbuild 0.28.2 at startup, served on one route. Worker qs-w0-2-1. Implementation confidence 0.85; uncertainty: (1) Firefox/Safari behavior unknown until TASK-009 (only headless Chromium tried), (2) 2 s verification sleep vs ~1.5 s startup is flaky under load, (3) two @modelcontextprotocol/server copies (bridge + server) interoperate today but are not pinned to one instance.",
+  "concerns": [
+    "TASK-003 verification sleep 2 is close to startup time (~1.5 s); one cold run failed. Use a readiness poll if re-verified (DRIFT-02)."
+  ]
+}

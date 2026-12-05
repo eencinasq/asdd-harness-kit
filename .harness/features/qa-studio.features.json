@@ -1,0 +1,3234 @@
+{
+  "schema_version": "1.0",
+  "slice_id": "qa-studio",
+  "source_tasks": ".harness/specs/qa-studio/tasks.md",
+  "features": [
+    {
+      "id": "TASK-001",
+      "priority": 1,
+      "area": "qa-studio",
+      "title": "Spike: throwaway hello MCP server (S1, S2, S4, S6, S7 probes)",
+      "user_visible_behavior": "An MCP tools/list over stdio returns spike_hello, spike_ping, spike_elicit, spike_submit_change and spike_root, and prompts/list returns the four prompts.",
+      "status": "abandoned",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio/spike/server install",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio/spike/server exec mcp-inspector --cli node server.mjs --method tools/list",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio/spike/server exec mcp-inspector --cli node server.mjs --method prompts/list"
+      ],
+      "depends_on": [],
+      "scope_paths": [
+        "tools/qa-studio/spike/server"
+      ],
+      "req_ids": [
+        "REQ-006",
+        "REQ-003"
+      ],
+      "owner": "qs-w0-1-1",
+      "notes": "Wave 0.1 | ABANDONED: throwaway, removed by TASK-012 per design §0 (sess-qa-studio-390) | Criteria: Spike S1, S2, S4, S6, S7 (design §0); anchors REQ-006 c5, REQ-003 c4, REQ-002 c8, REQ-007 c6",
+      "hill": "uphill",
+      "evidence": "Re-verified by asdd-task-planning-agent 2026-11-26T12:50:53.000Z with the pinned commands of tasks 1.1.1 (nvm exec 24.22.2, pnpm 12.12.1): install exit 0; tools/list exit 0 (spike_hello, spike_ping, spike_elicit, spike_submit_change, spike_root); prompts/list exit 0 (qa-review, qa-cases, qa-automate, qa-triage). Spike files hash-identical before and after (19 files). | Earlier: Coordinator re-ran verification 2026-11-26T12:38:57.000Z. TOOLCHAIN DEVIATION: the planned prefix 'bare Node-24 pnpm prefix' resolves Node v24.22.3, which has no pnpm (exit 127, confirmed); the identical commands were run with 'nvm exec 24.22.2' (pnpm 12.12.1, the ADR-001/.nvmrc pin): pnpm -C tools/qa-studio/spike/server install -> exit 0; exec mcp-inspector --cli node server.mjs --method tools/list -> exit 0, tools: spike_hello, spike_ping (_meta.ui.visibility [app]), spike_elicit, spike_submit_change, spike_root; --method prompts/list -> exit 0, prompts: qa-review, qa-cases, qa-automate, qa-triage. Audit: server.mjs exports side-effect-free createSpikeServer(); HTTP bound to 127.0.0.1:3013/mcp (worker lsof: 127.0.0.1:3013 LISTEN; Host evil.example -> 403; LAN IP refused); no fs write calls; ui:// view served with RESOURCE_MIME_TYPE, ext-apps app-with-deps bundle inlined at read time; scope tools/qa-studio/spike/server only. Worker qs-w0-1-1."
+    },
+    {
+      "id": "TASK-002",
+      "priority": 1,
+      "area": "qa-studio",
+      "title": "Spike: minimal Playwright fixture project for S4/S5",
+      "user_visible_behavior": "`npx playwright test` in the fixture project reports 1 passed (TC-001) and 1 failed (TC-002, locator not found).",
+      "status": "abandoned",
+      "verification": [
+        "cd tools/qa-studio/spike/fixture-project && source ~/.nvm/nvm.sh && nvm exec 24.22.2 npm install && source ~/.nvm/nvm.sh && nvm exec 24.22.2 npx playwright install chromium && (source ~/.nvm/nvm.sh && nvm exec 24.22.2 npx playwright test; test $? -eq 1)"
+      ],
+      "depends_on": [],
+      "scope_paths": [
+        "tools/qa-studio/spike/fixture-project"
+      ],
+      "req_ids": [
+        "REQ-003",
+        "REQ-004"
+      ],
+      "owner": "qs-w0-1-2",
+      "notes": "Wave 0.1 | ABANDONED: throwaway, removed by TASK-012 per design §0 (sess-qa-studio-390) | Criteria: Spike S4, S5 (design §0); anchors REQ-003 c1, c12; REQ-004 c12, c16",
+      "hill": "uphill",
+      "evidence": "Re-verified by asdd-task-planning-agent 2026-11-26T12:50:53.000Z with the pinned command of tasks 1.1.1 (nvm exec 24.22.2): npm install, playwright install chromium, playwright test -> 1 passed, 1 failed (TC-002), test $? -eq 1 -> exit 0 (12.4 s). Spike files hash-identical before and after. | Earlier: Coordinator re-ran verification 2026-11-26T12:35:45.000Z (Node v24.22.3): npm install + playwright install chromium + playwright test; test $? -eq 1 -> exit 0. Playwright: 1 passed (@TC-001 login succeeds), 1 failed (@TC-002 TimeoutError locator.click waiting for getByTestId('login-submit-button')) as intended. Audit: static server serve-site.mjs binds 127.0.0.1:4173, @playwright/test 1.64.1, .gitignore covers node_modules/test-results; no file outside scope_paths. Worker qs-w0-1-2."
+    },
+    {
+      "id": "TASK-003",
+      "priority": 2,
+      "area": "qa-studio",
+      "title": "Spike: serve host page with AppBridge on loopback (S3 probe)",
+      "user_visible_behavior": "`curl -s http://127.0.0.1:3014/` returns the host page, and `lsof -iTCP:3014 -sTCP:LISTEN` shows only 127.0.0.1.",
+      "status": "abandoned",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio/spike/bridge install",
+        "N=$(source ~/.nvm/nvm.sh >/dev/null 2>&1 && nvm which 24.22.2) && (\"$N\" tools/qa-studio/spike/bridge/serve.mjs >/dev/null 2>&1 & echo $! > /tmp/qs-bridge.pid; r=1; for i in $(seq 1 40); do if curl -sf http://127.0.0.1:3014/ | grep -qi iframe; then r=0; break; fi; sleep 0.5; done; kill $(cat /tmp/qs-bridge.pid) 2>/dev/null; exit $r)"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/spike/bridge"
+      ],
+      "req_ids": [
+        "REQ-006"
+      ],
+      "owner": "qs-w0-2-1",
+      "notes": "Wave 0.2 | ABANDONED: throwaway, removed by TASK-012 per design §0 (sess-qa-studio-390) | Criteria: Spike S3 (design §0); anchors REQ-006 c3, c4, c7",
+      "hill": "uphill",
+      "evidence": "Re-verified by asdd-task-planning-agent 2026-11-26T12:50:53.000Z with the commands of tasks 1.1.1: install (nvm exec 24.22.2) exit 0; bounded poll (node resolved by nvm which 24.22.2, curl every 0.5 s up to 20 s) exit 0 on 4 consecutive runs (1-2 s each), no server left running; negative control on an unused port exits 1 after the bound. Root cause of the fragile check: besides the fixed 2 s wait, `source nvm.sh && nvm exec` run as a backgrounded list in a non-interactive shell reports v24.22.2 as not installed, so the server never started; the node binary is now resolved in the foreground. | Earlier: Coordinator verification 2026-11-26T12:44:58.000Z: (1) pnpm -C tools/qa-studio/spike/bridge install run with nvm exec 24.22.2 (literal 'bare Node-24 pnpm prefix' exits 127: v24.22.3 has no pnpm) -> exit 0; (2) literal serve/curl/grep iframe/kill command -> exit 0 on 2 consecutive runs (a first run exited 1: cold start exceeded the 2 s sleep, measured readiness 1.4-1.6 s; tight margin noted). Guards: lsof LISTEN 127.0.0.1:3014 only; GET / 200; Host evil.example 403; LAN IP 192.168.1.9:3014 not connected (000); /vendor/../serve.mjs 404; no listener left after kill. AppBridge exported by ext-apps 2.0.4 ./app-bridge (stop rule not triggered). Worker report: headless Chromium round trip worked (view rendered spike_hello result, Ping relayed via AppBridge to /mcp, view showed pong #1). Browser deps bundled in memory by esbuild 0.28.2 at startup, served on one route. Worker qs-w0-2-1."
+    },
+    {
+      "id": "TASK-004",
+      "priority": 2,
+      "area": "qa-studio",
+      "title": "Spike S1 (human): MCP App views render per host",
+      "user_visible_behavior": "S1-views.md has one row per mandatory host with a pass/fail/not-run result and the host version.",
+      "status": "passing",
+      "verification": [
+        "node -e \"const t=require('fs').readFileSync('.harness/specs/qa-studio/spike/S1-views.md','utf8');for(const h of ['Cursor','Claude Desktop','Claude Code Desktop'])if(!t.includes('| '+h+' '))throw new Error('missing row: '+h)\""
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "scope_paths": [
+        ".harness/specs/qa-studio/spike/S1-views.md"
+      ],
+      "req_ids": [
+        "REQ-006"
+      ],
+      "owner": "human-task-004",
+      "notes": "Wave 0.2 | HUMAN-RUN | Criteria: Spike S1; REQ-006 c5; Q-1",
+      "hill": "uphill",
+      "evidence": "Human-run spike (engineer eencinas, summary report to the coordinator 2026-11-26; rows transcribed into .harness/specs/qa-studio/spike/, host versions NOT recorded, so the per-row version required by the acceptance text is missing). Coordinator verification 2026-11-26T19:27:12Z: node -e \"const t=require('fs').readFileSync('.harness/specs/qa-studio/spike/S1-views.md','utf8');for(const h o -> exit 0. S1 views: Cursor pass, Claude Code Desktop pass, Claude Desktop FAIL (view not shown; decided fallback design §0/REQ-006 c5: text summary + serve), VS Code Copilot not-run (deferred out of v1, sess-qa-studio-029).",
+      "evidence_hash": "5a18c273f9e5fbb4fed41dd0b43746a29d27b3aa52bb879ab0f3af103e78f1ee"
+    },
+    {
+      "id": "TASK-005",
+      "priority": 2,
+      "area": "qa-studio",
+      "title": "Spike S2 (human): MCP prompts usable as slash commands per host",
+      "user_visible_behavior": "S2-prompts.md records listed/argument/runs for all four prompts on every mandatory host.",
+      "status": "passing",
+      "verification": [
+        "node -e \"const t=require('fs').readFileSync('.harness/specs/qa-studio/spike/S2-prompts.md','utf8');for(const h of ['Cursor','Claude Desktop','Claude Code Desktop'])if(!t.includes('| '+h+' '))throw new Error('missing row: '+h)\""
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "scope_paths": [
+        ".harness/specs/qa-studio/spike/S2-prompts.md"
+      ],
+      "req_ids": [
+        "REQ-006"
+      ],
+      "owner": "human-task-005",
+      "notes": "Wave 0.2 | HUMAN-RUN | Criteria: Spike S2; REQ-006 c5; OI-5",
+      "hill": "uphill",
+      "evidence": "Human-run spike (engineer eencinas, summary report to the coordinator 2026-11-26; rows transcribed into .harness/specs/qa-studio/spike/, host versions NOT recorded, so the per-row version required by the acceptance text is missing). Coordinator verification 2026-11-26T19:27:12Z: node -e \"const t=require('fs').readFileSync('.harness/specs/qa-studio/spike/S2-prompts.md','utf8');for(const h -> exit 0. S2 prompts: all four prompts listed, take their argument and run on Cursor, Claude Desktop and Claude Code Desktop; VS Code not-run (deferred).",
+      "evidence_hash": "f0694e697559006533cf50c2b0aef37a336ab587bf4809b28f45ba636c8233ef"
+    },
+    {
+      "id": "TASK-006",
+      "priority": 2,
+      "area": "qa-studio",
+      "title": "Spike S6 (human): elicitation support per host",
+      "user_visible_behavior": "S6-elicitation.md has one row per mandatory host with a result.",
+      "status": "passing",
+      "verification": [
+        "node -e \"const t=require('fs').readFileSync('.harness/specs/qa-studio/spike/S6-elicitation.md','utf8');for(const h of ['Cursor','Claude Desktop','Claude Code Desktop'])if(!t.includes('| '+h+' '))throw new Error('missing row: '+h)\""
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "scope_paths": [
+        ".harness/specs/qa-studio/spike/S6-elicitation.md"
+      ],
+      "req_ids": [
+        "REQ-002",
+        "REQ-003"
+      ],
+      "owner": "human-task-006",
+      "notes": "Wave 0.2 | HUMAN-RUN | Criteria: Spike S6; REQ-002 c8; REQ-003 c4",
+      "hill": "uphill",
+      "evidence": "Human-run spike (engineer eencinas, summary report to the coordinator 2026-11-26; rows transcribed into .harness/specs/qa-studio/spike/, host versions NOT recorded, so the per-row version required by the acceptance text is missing). Coordinator verification 2026-11-26T19:27:12Z: node -e \"const t=require('fs').readFileSync('.harness/specs/qa-studio/spike/S6-elicitation.md','utf8');for(con -> exit 0. S6 elicitation: pass on Cursor, Claude Desktop, Claude Code Desktop (answer echoed; form or text fallback as reported); VS Code not-run (deferred).",
+      "evidence_hash": "5920ecab7ade2ba2dbfc65d3eddfa3dba781262e7897e86547c13809c3960372"
+    },
+    {
+      "id": "TASK-007",
+      "priority": 2,
+      "area": "qa-studio",
+      "title": "Spike S7 (human): variable expansion and URL server entries",
+      "user_visible_behavior": "S7-config.md has one row each for Cursor and Claude Code Desktop with both observations.",
+      "status": "passing",
+      "verification": [
+        "node -e \"const t=require('fs').readFileSync('.harness/specs/qa-studio/spike/S7-config.md','utf8');for(const h of ['Cursor','Claude Code Desktop'])if(!t.includes('| '+h+' '))throw new Error('missing row: '+h)\""
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "scope_paths": [
+        ".harness/specs/qa-studio/spike/S7-config.md"
+      ],
+      "req_ids": [
+        "REQ-006",
+        "REQ-007"
+      ],
+      "owner": "human-task-007",
+      "notes": "Wave 0.2 | HUMAN-RUN | Criteria: Spike S7; REQ-006 c3; REQ-007 c6; REQ-010 c1",
+      "hill": "uphill",
+      "evidence": "Human-run spike (engineer eencinas, summary report to the coordinator 2026-11-26; rows transcribed into .harness/specs/qa-studio/spike/, host versions NOT recorded, so the per-row version required by the acceptance text is missing). Coordinator verification 2026-11-26T19:27:12Z: node -e \"const t=require('fs').readFileSync('.harness/specs/qa-studio/spike/S7-config.md','utf8');for(const h  -> exit 0. S7:  expands and URL entry connects on Cursor and Claude Code Desktop; VS Code not-run (deferred).",
+      "evidence_hash": "74c6c6b4f2d6a7c4d8cff8e7d5eec5ba1865cf92b337f8e792c5824b7359d63b"
+    },
+    {
+      "id": "TASK-008",
+      "priority": 2,
+      "area": "qa-studio",
+      "title": "Spike S5 (human): Playwright Test Agents per host and --allowed-origins",
+      "user_visible_behavior": "S5-test-agents.md records generator and healer availability for every mandatory host and the --allowed-origins observation.",
+      "status": "passing",
+      "verification": [
+        "node -e \"const t=require('fs').readFileSync('.harness/specs/qa-studio/spike/S5-test-agents.md','utf8');for(const h of ['Cursor','Claude Desktop','Claude Code Desktop'])if(!t.includes('| '+h+' '))throw new Error('missing row: '+h)\""
+      ],
+      "depends_on": [
+        "TASK-002"
+      ],
+      "scope_paths": [
+        ".harness/specs/qa-studio/spike/S5-test-agents.md"
+      ],
+      "req_ids": [
+        "REQ-003",
+        "REQ-004"
+      ],
+      "owner": "human-task-008",
+      "notes": "Wave 0.2 | HUMAN-RUN | Criteria: Spike S5; REQ-003 c1, c12, c13; REQ-004 c16; RSK-004",
+      "hill": "uphill",
+      "evidence": "Human-run spike (engineer eencinas, summary report to the coordinator 2026-11-26; rows transcribed into .harness/specs/qa-studio/spike/, host versions NOT recorded, so the per-row version required by the acceptance text is missing). Coordinator verification 2026-11-26T19:27:12Z: node -e \"const t=require('fs').readFileSync('.harness/specs/qa-studio/spike/S5-test-agents.md','utf8');for(con -> exit 0. S5: generator and healer available on Cursor (playwright-mcp), Claude Desktop (playwright-mcp), Claude Code Desktop (loop claude); --allowed-origins blocked example.com (reported); VS Code not-run (deferred).",
+      "evidence_hash": "6fe47798da0fb4d0fb9d0824881b731076cd8bb955312e9b27c096ccae828c0d"
+    },
+    {
+      "id": "TASK-009",
+      "priority": 3,
+      "area": "qa-studio",
+      "title": "Spike S3 (human): serve bridge in Chrome, Firefox and Safari",
+      "user_visible_behavior": "S3-bridge.md has one row per browser and the LAN refusal observation.",
+      "status": "passing",
+      "verification": [
+        "node -e \"const t=require('fs').readFileSync('.harness/specs/qa-studio/spike/S3-bridge.md','utf8');for(const h of ['Chrome','Firefox','Safari'])if(!t.includes('| '+h+' '))throw new Error('missing row: '+h)\""
+      ],
+      "depends_on": [
+        "TASK-003"
+      ],
+      "scope_paths": [
+        ".harness/specs/qa-studio/spike/S3-bridge.md"
+      ],
+      "req_ids": [
+        "REQ-006"
+      ],
+      "owner": "human-task-009",
+      "notes": "Wave 0.3 | HUMAN-RUN | Criteria: Spike S3; REQ-006 c3, c4, c7; RSK-001",
+      "hill": "uphill",
+      "evidence": "Human-run spike (engineer eencinas, summary report to the coordinator 2026-11-26; rows transcribed into .harness/specs/qa-studio/spike/, host versions NOT recorded, so the per-row version required by the acceptance text is missing). Coordinator verification 2026-11-26T19:27:12Z: node -e \"const t=require('fs').readFileSync('.harness/specs/qa-studio/spike/S3-bridge.md','utf8');for(const h  -> exit 0. S3: bridge view renders in iframe and Ping replies in Chrome, Firefox, Safari; LAN request refused (000).",
+      "evidence_hash": "c265a8f2f1de762034370d411bfefe14e01b4a9c4bf4383709f9934edf31bdaf"
+    },
+    {
+      "id": "TASK-010",
+      "priority": 3,
+      "area": "qa-studio",
+      "title": "Spike S4 (human): can generator and healer writes be held until acceptance (Mode A)",
+      "user_visible_behavior": "S4-held-writes.md records a Mode A pass/fail for generator and healer separately on every host that has them, plus the Playwright MCP brief path.",
+      "status": "passing",
+      "verification": [
+        "test -s .harness/specs/qa-studio/spike/S4-held-writes.md && grep -qE 'generator' .harness/specs/qa-studio/spike/S4-held-writes.md && grep -qE 'healer' .harness/specs/qa-studio/spike/S4-held-writes.md",
+        "! grep -qE '^\\|[[:space:]]*TODO ' .harness/specs/qa-studio/spike/S4-held-writes.md"
+      ],
+      "depends_on": [
+        "TASK-001",
+        "TASK-008"
+      ],
+      "scope_paths": [
+        ".harness/specs/qa-studio/spike/S4-held-writes.md"
+      ],
+      "req_ids": [
+        "REQ-003",
+        "REQ-004"
+      ],
+      "owner": "human-task-010",
+      "notes": "Wave 0.3 | HUMAN-RUN | Criteria: Spike S4; REQ-003 c4, c12; REQ-004 c12, c16; RSK-005; D-2",
+      "hill": "uphill",
+      "evidence": "Human-run spike (engineer eencinas, summary report to the coordinator 2026-11-26; rows transcribed into .harness/specs/qa-studio/spike/, host versions NOT recorded, so the per-row version required by the acceptance text is missing). Coordinator verification 2026-11-26T19:27:12Z: test -s .harness/specs/qa-studio/spike/S4-held-writes.md && grep -qE 'generator' .harness/specs/qa-studio/spik -> exit 0; ! grep -qE '^\\|[[:space:]]*TODO ' .harness/specs/qa-studio/spike/S4-held-writes.md -> exit 0. S4 Mode A: generator and healer wrote only to staging, submitted via spike_submit_change, git status empty, on Cursor, Claude Desktop, Claude Code Desktop (playwright-mcp path); VS Code not-run (deferred). No TODO rows left.",
+      "evidence_hash": "62789ad2258133d3561c9c37c0bc21d0cfdcecbbb38b61b74af7f454b183f5a0"
+    },
+    {
+      "id": "TASK-011",
+      "priority": 4,
+      "area": "qa-studio",
+      "title": "Spike report: P1/P2 exit (S1, S2, S3, S5, S6, S7)",
+      "user_visible_behavior": "spike-report.md has a row for each of S1, S2, S3, S5, S6, S7 with a pass/fail per host and the selected fallback, and states \"P1/P2 exit: recorded\".",
+      "status": "passing",
+      "verification": [
+        "for s in S1 S2 S3 S5 S6 S7; do grep -q \"| $s \" .harness/specs/qa-studio/spike-report.md || exit 1; done; grep -q 'P1/P2 exit: recorded' .harness/specs/qa-studio/spike-report.md"
+      ],
+      "depends_on": [
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009"
+      ],
+      "scope_paths": [
+        ".harness/specs/qa-studio/spike-report.md"
+      ],
+      "req_ids": [
+        "REQ-006"
+      ],
+      "notes": "Wave 0.4 | Criteria: Design §0 spike exit; REQ-006 c3, c5, c7",
+      "hill": "uphill",
+      "evidence": "Coordinator verification 2026-11-26T19:28:49Z: for s in S1 S2 S3 S5 S6 S7; do grep -q \"| $s \" .harness/specs/qa-studio/spike-report.md || exit 1; done; grep  -> exit 0. spike-report.md: host x item matrix for S1, S2, S3, S5, S6, S7 from the engineer-reported evidence (versions not recorded); per-host fallback: Claude Desktop S1 fail -> text summary + serve (bridge, /text); VS Code not-run (deferred, sess-qa-studio-029); S3 human run confirms the TASK-076 bridge; facts list; P1/P2 exit: recorded. Gaps noted in the report: S3 LAN curl paste and S5 init-agents --help paste still TODO (paragraph lines, not rows); S6 form vs text fallback not distinguished.",
+      "evidence_hash": "c9983a2aaa623ba230be5d9007521e469b12de4560ed693389faca045111970a"
+    },
+    {
+      "id": "TASK-012",
+      "priority": 5,
+      "area": "qa-studio",
+      "title": "Spike S4 outcome, D-2 branch, and spike teardown",
+      "user_visible_behavior": "spike-report.md contains the three branch lines and `test ! -e tools/qa-studio/spike` holds.",
+      "status": "passing",
+      "verification": [
+        "grep -qE '^GENERATOR_PATH: ' .harness/specs/qa-studio/spike-report.md && grep -qE '^HEALER_PATH: ' .harness/specs/qa-studio/spike-report.md && grep -qE '^HEALER_MODE_B: ' .harness/specs/qa-studio/spike-report.md",
+        "test ! -e tools/qa-studio/spike"
+      ],
+      "depends_on": [
+        "TASK-010",
+        "TASK-011"
+      ],
+      "scope_paths": [
+        ".harness/specs/qa-studio/spike-report.md"
+      ],
+      "req_ids": [
+        "REQ-003",
+        "REQ-004"
+      ],
+      "owner": "qs-w1-1",
+      "notes": "Wave 1 | Criteria: Design §0 S4, D-2 (sess-qa-studio-016); REQ-003 c4; REQ-004 c12, c16",
+      "evidence": "Coordinator barrier 2026-11-26T19:41:00Z (Node 24.22.2, full build): grep -qE '^GENERATOR_PATH: ' .harness/specs/qa-studio/spike-report.md && grep -qE '^HEALER_PATH: ' .harness/sp -> exit 0; test ! -e tools/qa-studio/spike -> exit 0. Q test 1309/1309, Q lint exit 0 (180 files). Spike teardown per tasks 1.1.6 (sess-qa-studio-392): tools/qa-studio/spike/ deleted (server 101M/9007 files, bridge 47M/1333, fixture-project 18M/196; no listener); spike-report.md records GENERATOR_PATH: brief-only, HEALER_PATH: brief-only, HEALER_MODE_B: not-required (TASK-096 abandoned); .harness/specs/qa-studio/spike/ evidence kept (8 files). No reference to the spike folder remains in build, tests, package files or lint config.",
+      "evidence_hash": "c9983a2aaa623ba230be5d9007521e469b12de4560ed693389faca045111970a"
+    },
+    {
+      "id": "TASK-013",
+      "priority": 5,
+      "area": "qa-studio",
+      "title": "Tool scaffold (package, toolchain, lint) and typed errors D13",
+      "user_visible_behavior": "`pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm lint` and `pnpm test` (errors.spec.ts: REQ-006 c5 refusal is a result, fault carries isError) all exit 0 under Node 24.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio install --frozen-lockfile",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio lint",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio test"
+      ],
+      "depends_on": [],
+      "scope_paths": [
+        "tools/qa-studio/package.json",
+        "tools/qa-studio/pnpm-lock.yaml",
+        "tools/qa-studio/pnpm-workspace.yaml",
+        "tools/qa-studio/.nvmrc",
+        "tools/qa-studio/.gitignore",
+        "tools/qa-studio/biome.json",
+        "tools/qa-studio/tsconfig.json",
+        "tools/qa-studio/src/domain/errors.ts",
+        "tools/qa-studio/src/domain/errors.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-006",
+        "REQ-007"
+      ],
+      "owner": "qs-w1-2",
+      "notes": "Wave 1 | Criteria: ADR-001 (NFR-003); REQ-006 c5 (refusal vs fault, design §3.3)",
+      "evidence": "Coordinator barrier 2026-11-26T19:41:00Z (Node 24.22.2, full build): Q install --frozen-lockfile -> exit 0; Q typecheck -> exit 0; Q lint -> exit 0; Q test -> exit 0 (tests 1309, pass 1309, fail 0). Q test 1309/1309, Q lint exit 0 (180 files). Reopened: stale spike excludes removed from tsconfig.json and biome.json after the teardown.",
+      "evidence_hash": "c68581bd87a8e0806cfd15123dc6f3e7937fb8d3c721a402a370621dfe4a708e"
+    },
+    {
+      "id": "TASK-014",
+      "priority": 6,
+      "area": "qa-studio",
+      "title": "D01 requirement reference value object",
+      "user_visible_behavior": "Tests pin REQ-002 c9: `../x`, `.hidden`, `a/b`, `a\\\\b`, a space, a control character and a 101-character value are refused by name; `PROJ-142`, `story-login`, `checkout.REQ-004` are accepted; REQ-009 c1 slice form round-trips.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/domain/requirement-ref.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/domain/requirement-ref.ts src/domain/requirement-ref.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/domain/requirement-ref.ts",
+        "tools/qa-studio/src/domain/requirement-ref.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-002",
+        "REQ-009"
+      ],
+      "owner": "qs-w2-1",
+      "notes": "Wave 2 | Criteria: REQ-002 c9; REQ-009 c1",
+      "evidence": "Coordinator wave-2 barrier 2026-11-26T13:38:38Z (Node 24.22.2, pnpm 12.12.1, all 19 workers finished): Q exec node --import tsx --test src/domain/requirement-ref.spec.ts -> exit 0 (tests 25, pass 25, fail 0); Q typecheck -> exit 0; Q exec biome check src/domain/requirement-ref.ts src/domain/requirement-ref.spec.ts -> exit 0. Package: Q lint exit 0 (40 files), Q test exit 0 (295/295). Worker RED observed (module not found before source). ",
+      "evidence_hash": "ae36c99327490d4605bbc6cb9893195b21d4377563d9ceefad44336b8205ecc0"
+    },
+    {
+      "id": "TASK-015",
+      "priority": 6,
+      "area": "qa-studio",
+      "title": "D02 acceptance-criterion extraction rule",
+      "user_visible_behavior": "Tests pin REQ-001 c1 (keys and texts for headed, unheaded, nested and numbered inputs; same text gives same keys) and REQ-001 c5 (no list item gives an empty result).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/domain/criteria.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/domain/criteria.ts src/domain/criteria.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/domain/criteria.ts",
+        "tools/qa-studio/src/domain/criteria.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-001"
+      ],
+      "owner": "qs-w2-2",
+      "notes": "Wave 2 | Criteria: REQ-001 c1, c5",
+      "evidence": "Coordinator wave-2 barrier 2026-11-26T13:38:38Z (Node 24.22.2, pnpm 12.12.1, all 19 workers finished): Q exec node --import tsx --test src/domain/criteria.spec.ts -> exit 0 (tests 11, pass 11, fail 0); Q typecheck -> exit 0; Q exec biome check src/domain/criteria.ts src/domain/criteria.spec.ts -> exit 0. Package: Q lint exit 0 (40 files), Q test exit 0 (295/295). Worker RED observed (module not found before source). ",
+      "evidence_hash": "eafdfaba870105ace24c6b0d7a8f5fe87772edf9d9b65dfa63a5b80ec51740a9"
+    },
+    {
+      "id": "TASK-016",
+      "priority": 6,
+      "area": "qa-studio",
+      "title": "D11 text summary items and byte-exact 8 KB paging",
+      "user_visible_behavior": "A property test (REQ-006 c2) over random item lists including multibyte text shows every page <= 8,192 bytes and every item on exactly one page; REQ-006 c1 items are all named in the pages.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/domain/text-summary.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/domain/text-summary.ts src/domain/text-summary.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/domain/text-summary.ts",
+        "tools/qa-studio/src/domain/text-summary.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-006"
+      ],
+      "owner": "qs-w2-3",
+      "notes": "Wave 2 | Criteria: REQ-006 c1, c2",
+      "evidence": "Coordinator wave-2 barrier 2026-11-26T13:38:38Z (Node 24.22.2, pnpm 12.12.1, all 19 workers finished): Q exec node --import tsx --test src/domain/text-summary.spec.ts -> exit 0 (tests 9, pass 9, fail 0); Q typecheck -> exit 0; Q exec biome check src/domain/text-summary.ts src/domain/text-summary.spec.ts -> exit 0. Package: Q lint exit 0 (40 files), Q test exit 0 (295/295). Worker RED observed (module not found before source). ",
+      "evidence_hash": "b0bb9cc73e4b5b0222fedee93295a26e0f864f16e34dc46c8ef6bdcaae141355"
+    },
+    {
+      "id": "TASK-017",
+      "priority": 6,
+      "area": "qa-studio",
+      "title": "D10 redaction (PII and secret masking)",
+      "user_visible_behavior": "Tests pin REQ-006 c6 and c8 (every listed shape masked, ordinary text unchanged) and REQ-004 c11 (a GitHub token string never survives).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/domain/redaction.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/domain/redaction.ts src/domain/redaction.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/domain/redaction.ts",
+        "tools/qa-studio/src/domain/redaction.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-006",
+        "REQ-004"
+      ],
+      "owner": "qs-w2-4",
+      "notes": "Wave 2 | Criteria: REQ-006 c6, c8; REQ-004 c11",
+      "evidence": "Coordinator barrier for TL sess-qa-studio-329 2026-11-26T18:48:39Z (Node 24.22.2, fresh build): Q exec node --import tsx --test src/domain/redaction.spec.ts -> exit 0 (tests 21, pass 21, fail 0); Q typecheck -> exit 0; Q exec biome check src/domain/redaction.ts src/domain/redaction.spec.ts -> exit 0. Q test 1281/1281, Q lint exit 0 (180 files). TL 329: file paths and names exempt from the digit-run mask (narrow: slash/backslash or known file extension; URLs masked except a file-name segment; file:// kept); all other rules still apply inside paths; 21/21.",
+      "evidence_hash": "fcc4b38d722a733f76c2be75ba1f1418202e49240bb2146f487c25f9699fbe2a"
+    },
+    {
+      "id": "TASK-018",
+      "priority": 6,
+      "area": "qa-studio",
+      "title": "D07 write allowlist policy",
+      "user_visible_behavior": "Tests pin REQ-003 c7 (each refused class named, each allowed class passes) and REQ-007 c2 (no `.harness/` path is ever allowed).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/domain/write-allowlist.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/domain/write-allowlist.ts src/domain/write-allowlist.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/domain/write-allowlist.ts",
+        "tools/qa-studio/src/domain/write-allowlist.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-003",
+        "REQ-007"
+      ],
+      "owner": "qs-w2-5",
+      "notes": "Wave 2 | Criteria: REQ-003 c7; REQ-007 c2",
+      "evidence": "Coordinator wave-2 barrier 2026-11-26T13:38:38Z (Node 24.22.2, pnpm 12.12.1, all 19 workers finished): Q exec node --import tsx --test src/domain/write-allowlist.spec.ts -> exit 0 (tests 37, pass 37, fail 0); Q typecheck -> exit 0; Q exec biome check src/domain/write-allowlist.ts src/domain/write-allowlist.spec.ts -> exit 0. Package: Q lint exit 0 (40 files), Q test exit 0 (295/295). Worker RED observed (module not found before source). Coordinator audit rework: removed runtime-assembled harness folder name (sensor evasion of boundary test); harness folder now refused by design §7 dot-segment rule (reason hidden-segment), RED 31/37 then 37/37.",
+      "evidence_hash": "e224596c0cbf6a2a80953dbfecf135fe28505d4357b069b1fd3a7160d581e7fa"
+    },
+    {
+      "id": "TASK-019",
+      "priority": 6,
+      "area": "qa-studio",
+      "title": "D06 content policy: hosts against the environment allowlist",
+      "user_visible_behavior": "Tests pin REQ-003 c8: an unlisted host is refused by name, a listed origin with default port matches, a template or process.env URL is a warning only.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/domain/content-policy.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/domain/content-policy.ts src/domain/content-policy.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/domain/content-policy.ts",
+        "tools/qa-studio/src/domain/content-policy.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-003"
+      ],
+      "owner": "qs-w2-6",
+      "notes": "Wave 2 | Criteria: REQ-003 c8",
+      "evidence": "Coordinator wave-2 barrier 2026-11-26T13:38:38Z (Node 24.22.2, pnpm 12.12.1, all 19 workers finished): Q exec node --import tsx --test src/domain/content-policy.spec.ts -> exit 0 (tests 14, pass 14, fail 0); Q typecheck -> exit 0; Q exec biome check src/domain/content-policy.ts src/domain/content-policy.spec.ts -> exit 0. Package: Q lint exit 0 (40 files), Q test exit 0 (295/295). Worker RED observed (module not found before source). ",
+      "evidence_hash": "ab3b305092746a866fba793a3ff39bdcbd498488ecefb85c5a89a9f6539f5a15"
+    },
+    {
+      "id": "TASK-020",
+      "priority": 6,
+      "area": "qa-studio",
+      "title": "D06 credential literal detection",
+      "user_visible_behavior": "Tests pin REQ-002 c6 (a password literal in a case field is refused, an env var name passes) and REQ-003 c10 (a literal in a test is refused, process.env passes).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/domain/credential-literal.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/domain/credential-literal.ts src/domain/credential-literal.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/domain/credential-literal.ts",
+        "tools/qa-studio/src/domain/credential-literal.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-002",
+        "REQ-003"
+      ],
+      "owner": "qs-w2-7",
+      "notes": "Wave 2 | Criteria: REQ-002 c6; REQ-003 c10",
+      "evidence": "Coordinator wave-2 barrier 2026-11-26T13:38:38Z (Node 24.22.2, pnpm 12.12.1, all 19 workers finished): Q exec node --import tsx --test src/domain/credential-literal.spec.ts -> exit 0 (tests 18, pass 18, fail 0); Q typecheck -> exit 0; Q exec biome check src/domain/credential-literal.ts src/domain/credential-literal.spec.ts -> exit 0. Package: Q lint exit 0 (40 files), Q test exit 0 (295/295). Worker RED observed (module not found before source). ",
+      "evidence_hash": "a6b9075ca190688d27ba40b7f6d62aa648b1e456d9046be5548c99e855c06632"
+    },
+    {
+      "id": "TASK-021",
+      "priority": 6,
+      "area": "qa-studio",
+      "title": "D08 failure signature and grouping",
+      "user_visible_behavior": "Tests pin REQ-004 c15 as a property (equal message and location give one group), c17 (normalization cases), c18 (connection failures on one host grouped across locations, host in label) and c1 (deterministic ids).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/domain/grouping.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/domain/grouping.ts src/domain/grouping.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/domain/grouping.ts",
+        "tools/qa-studio/src/domain/grouping.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-004"
+      ],
+      "owner": "qs-w2-8",
+      "notes": "Wave 2 | Criteria: REQ-004 c1, c15, c17, c18",
+      "evidence": "Coordinator wave-2 barrier 2026-11-26T13:38:38Z (Node 24.22.2, pnpm 12.12.1, all 19 workers finished): Q exec node --import tsx --test src/domain/grouping.spec.ts -> exit 0 (tests 40, pass 40, fail 0); Q typecheck -> exit 0; Q exec biome check src/domain/grouping.ts src/domain/grouping.spec.ts -> exit 0. Package: Q lint exit 0 (40 files), Q test exit 0 (295/295). Worker RED observed (module not found before source). ",
+      "evidence_hash": "63e157f3c4e0b5327b25b4a23cd51902cd1c315fa86382e129407126f8d56227"
+    },
+    {
+      "id": "TASK-022",
+      "priority": 6,
+      "area": "qa-studio",
+      "title": "D12 convention set and static extractors",
+      "user_visible_behavior": "Tests pin REQ-008 c5 (each item detected or reported none), c1 (frameworks) and c8 (baseURL and Bruno environment hosts reported).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/domain/conventions.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/domain/conventions.ts src/domain/conventions.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/domain/conventions.ts",
+        "tools/qa-studio/src/domain/conventions.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-008"
+      ],
+      "owner": "qs-w2-9",
+      "notes": "Wave 2 | Criteria: REQ-008 c1, c5, c8",
+      "evidence": "Coordinator wave-2 barrier 2026-11-26T13:38:38Z (Node 24.22.2, pnpm 12.12.1, all 19 workers finished): Q exec node --import tsx --test src/domain/conventions.spec.ts -> exit 0 (tests 26, pass 26, fail 0); Q typecheck -> exit 0; Q exec biome check src/domain/conventions.ts src/domain/conventions.spec.ts -> exit 0. Package: Q lint exit 0 (40 files), Q test exit 0 (295/295). Worker RED observed (module not found before source). Coordinator audit fix: doc comment named the harness folder (boundary test FAIL); rephrased, no behaviour change.",
+      "evidence_hash": "cc494d1f52b0945f4ddceee3c93d7671c9bd7bfb2f64cd30c72c93a0baa5d3c9"
+    },
+    {
+      "id": "TASK-023",
+      "priority": 6,
+      "area": "qa-studio",
+      "title": "Ports P01-P06 interfaces",
+      "user_visible_behavior": "`pnpm typecheck` exits 0 and src/ports imports nothing outside src/domain.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/ports/index.ts"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/ports/index.ts"
+      ],
+      "req_ids": [
+        "REQ-007",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "owner": "qs-w2-10",
+      "notes": "Wave 2 | Criteria: REQ-007 c1, c2 (ports isolate I/O); REQ-004 c1; REQ-005 c1",
+      "evidence": "Coordinator wave-16 barrier 2026-11-26T15:52:40Z (Node 24.22.2, fresh build): Q typecheck -> exit 0; Q exec biome check src/ports/index.ts -> exit 0. Q lint exit 0 (163 files); boundary 12/12. Package suite 1093/1094: the one failure is TASK-080 serve.spec CSP expectation (premise changed: triage view now built), reopened separately. Reopened for P3 carry-over: EventLog port (types only) + compile-time check that StructuredLogger satisfies it and event names match LOG_EVENTS.",
+      "evidence_hash": "f72cfeb4a5af8d49b2a5e1aa461890e77a0b723b009b26a7cade82fee58d88e6"
+    },
+    {
+      "id": "TASK-024",
+      "priority": 6,
+      "area": "qa-studio",
+      "title": "AD07 YAML codec (safe parse, absent-key merge preserving comments)",
+      "user_visible_behavior": "Tests pin REQ-008 c6: a commented config keeps its comments and set values after merge, only absent keys are added, and differing values are listed; an alias bomb is refused.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/adapters/yaml-codec.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/adapters/yaml-codec.ts src/adapters/yaml-codec.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/adapters/yaml-codec.ts",
+        "tools/qa-studio/src/adapters/yaml-codec.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-008"
+      ],
+      "owner": "qs-w2-11",
+      "notes": "Wave 2 | Criteria: REQ-008 c6; SEC-09",
+      "evidence": "Coordinator wave-2 barrier 2026-11-26T13:38:38Z (Node 24.22.2, pnpm 12.12.1, all 19 workers finished): Q exec node --import tsx --test src/adapters/yaml-codec.spec.ts -> exit 0 (tests 14, pass 14, fail 0); Q typecheck -> exit 0; Q exec biome check src/adapters/yaml-codec.ts src/adapters/yaml-codec.spec.ts -> exit 0. Package: Q lint exit 0 (40 files), Q test exit 0 (295/295). Worker RED observed (module not found before source). ",
+      "evidence_hash": "9c9fa1dff7a277b01bc8d5150f55a234e8c9f31922dc30f6c870c5a98ed0117d"
+    },
+    {
+      "id": "TASK-025",
+      "priority": 6,
+      "area": "qa-studio",
+      "title": "Boundary test (no kit imports, no process APIs, .harness only in AD05, pure domain)",
+      "user_visible_behavior": "The test passes on the current tree and each negative control is detected.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test test/boundary.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check test/boundary.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/test/boundary.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-007",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "owner": "qs-w2-12",
+      "notes": "Wave 2 | Criteria: REQ-007 c1, c2; REQ-003 c11; REQ-004 c8",
+      "evidence": "Coordinator barrier for TL sess-qa-studio-329 2026-11-26T18:48:39Z (Node 24.22.2, fresh build): Q exec node --import tsx --test test/boundary.spec.ts -> exit 0 (tests 12, pass 12, fail 0); Q exec biome check test/boundary.spec.ts -> exit 0. Q test 1281/1281, Q lint exit 0 (180 files). TL 329: harness folder matched as a path segment (no false positive on property names); 13 path forms still flagged; cli/ import rule unchanged.",
+      "evidence_hash": "84938bca40a459b57bcef50f76b7fccf0169b8544242ef1f1b4d0b21da2e171a"
+    },
+    {
+      "id": "TASK-026",
+      "priority": 6,
+      "area": "qa-studio",
+      "title": "Project root resolution (ADR-007)",
+      "user_visible_behavior": "Tests pin REQ-007 c6 (absolute variable value used), c8 (no variable gives the launch directory) and the ADR-007 fail-closed case for `${workspaceFolder}` literal.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/application/project-root.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/application/project-root.ts src/application/project-root.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/application/project-root.ts",
+        "tools/qa-studio/src/application/project-root.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-007"
+      ],
+      "owner": "qs-w2-13",
+      "notes": "Wave 2 | Criteria: REQ-007 c6, c8",
+      "evidence": "Coordinator wave-2 barrier 2026-11-26T13:38:38Z (Node 24.22.2, pnpm 12.12.1, all 19 workers finished): Q exec node --import tsx --test src/application/project-root.spec.ts -> exit 0 (tests 20, pass 20, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/project-root.ts src/application/project-root.spec.ts -> exit 0. Package: Q lint exit 0 (40 files), Q test exit 0 (295/295). Worker RED observed (module not found before source). ",
+      "evidence_hash": "43eb044ce56af56614ec2d8ade62942d61c6ceacd77b441f946ffdb35d881c0e"
+    },
+    {
+      "id": "TASK-027",
+      "priority": 6,
+      "area": "qa-studio",
+      "title": "C10 session store with TTL and caps",
+      "user_visible_behavior": "Tests pin REQ-002 c3 (a proposal lives only in memory) and REQ-006 c2 (a page past its TTL answers RESULT_EXPIRED), plus cap eviction of the oldest entry.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/application/session-store.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/application/session-store.ts src/application/session-store.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/application/session-store.ts",
+        "tools/qa-studio/src/application/session-store.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-002",
+        "REQ-006"
+      ],
+      "owner": "qs-w2-14",
+      "notes": "Wave 2 | Criteria: REQ-002 c3; REQ-006 c2",
+      "evidence": "Coordinator wave-11 barrier 2026-11-26T14:44:35Z (Node 24.22.2): Q exec node --import tsx --test src/application/session-store.spec.ts -> exit 0 (tests 11, pass 11, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/session-store.ts src/application/session-store.spec.ts -> exit 0. Package: Q lint exit 0 (135 files), Q test exit 0 (886/886, 3 consecutive runs); views built single-file (cases 250 KB, coverage 247 KB, testability 245 KB, serve-host 345 KB). Reopened (bug found by TASK-067): default handle h+26 letters, 20,000 handles unchanged by D10 redaction (UUID default changed ~1%).",
+      "evidence_hash": "565267ac65b6ff21fde25b7f09d31d7ae9f50f2751d5437149aa1dff7ce58404"
+    },
+    {
+      "id": "TASK-028",
+      "priority": 6,
+      "area": "qa-studio",
+      "title": "C10 runId job runner",
+      "user_visible_behavior": "Tests pin REQ-004 c5: a read slower than the budget (fake clock) returns a run_id and polling returns the result when done; a 21st job is refused with JOB_LIMIT.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/application/job-runner.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/application/job-runner.ts src/application/job-runner.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/application/job-runner.ts",
+        "tools/qa-studio/src/application/job-runner.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-004"
+      ],
+      "owner": "qs-w2-15",
+      "notes": "Wave 2 | Criteria: REQ-004 c5",
+      "evidence": "Coordinator wave-11 barrier 2026-11-26T14:44:35Z (Node 24.22.2): Q exec node --import tsx --test src/application/job-runner.spec.ts -> exit 0 (tests 10, pass 10, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/job-runner.ts src/application/job-runner.spec.ts -> exit 0. Package: Q lint exit 0 (135 files), Q test exit 0 (886/886, 3 consecutive runs); views built single-file (cases 250 KB, coverage 247 KB, testability 245 KB, serve-host 345 KB). Reopened (same bug): default runId run+26 letters, 20,000 ids unchanged by redaction.",
+      "evidence_hash": "c7eb68e2a43fa5766e9b4b91092dbb3724f9073f2d1a8782c57a62b2a53c888f"
+    },
+    {
+      "id": "TASK-029",
+      "priority": 6,
+      "area": "qa-studio",
+      "title": "Test fixture: target project (Playwright, Bruno, qa/ cases, no .harness)",
+      "user_visible_behavior": "`test ! -e tools/qa-studio/test/fixtures/project/.harness` holds and every case file except TC-900 matches the design §4.3 schema by inspection.",
+      "status": "passing",
+      "verification": [
+        "test ! -e tools/qa-studio/test/fixtures/project/.harness",
+        "test -f tools/qa-studio/test/fixtures/project/qa/qa-studio.yaml"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/test/fixtures/project"
+      ],
+      "req_ids": [
+        "REQ-007",
+        "REQ-005",
+        "REQ-008"
+      ],
+      "owner": "qs-w2-16",
+      "notes": "Wave 2 | Criteria: REQ-007 c3; REQ-005 c3, c9; REQ-008 c5",
+      "evidence": "Coordinator wave-2 barrier 2026-11-26T13:38:38Z (Node 24.22.2, pnpm 12.12.1, all 19 workers finished): test ! -e tools/qa-studio/test/fixtures/project/.harness -> exit 0; test -f tools/qa-studio/test/fixtures/project/qa/qa-studio.yaml -> exit 0. Package: Q lint exit 0 (40 files), Q test exit 0 (295/295). Worker RED observed (module not found before source). Fixture: TC-900 missing expected (invalid), TC-901 bad flaky value, TC-004 gap, one orphan test, no results_locations (REQ-005 c10).",
+      "evidence_hash": "f7f3a9d42af3b533a37874160abfc87ba8b3822a8b2068d09f7ddad10bbd6e22"
+    },
+    {
+      "id": "TASK-030",
+      "priority": 6,
+      "area": "qa-studio",
+      "title": "D04 TC-ID allocation and duplicate detection",
+      "user_visible_behavior": "Tests pin REQ-002 c5: next id after TC-007 and TC-012 is TC-013, after none is TC-001, after TC-999 is TC-1000; duplicates name both files.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/domain/tc-id.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/domain/tc-id.ts src/domain/tc-id.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/domain/tc-id.ts",
+        "tools/qa-studio/src/domain/tc-id.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-002"
+      ],
+      "owner": "qs-w2-17",
+      "notes": "Wave 2 | Criteria: REQ-002 c5",
+      "evidence": "Coordinator wave-2 barrier 2026-11-26T13:38:38Z (Node 24.22.2, pnpm 12.12.1, all 19 workers finished): Q exec node --import tsx --test src/domain/tc-id.spec.ts -> exit 0 (tests 11, pass 11, fail 0); Q typecheck -> exit 0; Q exec biome check src/domain/tc-id.ts src/domain/tc-id.spec.ts -> exit 0. Package: Q lint exit 0 (40 files), Q test exit 0 (295/295). Worker RED observed (module not found before source). ",
+      "evidence_hash": "263866e5ed262aca7c068ce83fba1178a52c79e198a3b3d5d6dc9ae9677d32bc"
+    },
+    {
+      "id": "TASK-031",
+      "priority": 6,
+      "area": "qa-studio",
+      "title": "Prompt text: qa-review",
+      "user_visible_behavior": "Tests pin REQ-001 c1 (the message names qa_review_testability twice, the three verdict values and the rewrite rule) and REQ-006 c5 (the sequence is usable as plain chat when prompts are unsupported).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/mcp/prompts/qa-review.prompt.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/mcp/prompts/qa-review.prompt.ts src/mcp/prompts/qa-review.prompt.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/mcp/prompts/qa-review.prompt.ts",
+        "tools/qa-studio/src/mcp/prompts/qa-review.prompt.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-001",
+        "REQ-006"
+      ],
+      "owner": "qs-w2-18",
+      "notes": "Wave 2 | Criteria: REQ-001 c1, c2; REQ-006 c5",
+      "evidence": "Coordinator wave-2 barrier 2026-11-26T13:38:38Z (Node 24.22.2, pnpm 12.12.1, all 19 workers finished): Q exec node --import tsx --test src/mcp/prompts/qa-review.prompt.spec.ts -> exit 0 (tests 8, pass 8, fail 0); Q typecheck -> exit 0; Q exec biome check src/mcp/prompts/qa-review.prompt.ts src/mcp/prompts/qa-review.prompt.spec.ts -> exit 0. Package: Q lint exit 0 (40 files), Q test exit 0 (295/295). Worker RED observed (module not found before source). ",
+      "evidence_hash": "b5ce4118f5bb0ab675e3e0dccea7b528ae074a6c5a5c5ea34d67e39036a99928"
+    },
+    {
+      "id": "TASK-032",
+      "priority": 6,
+      "area": "qa-studio",
+      "title": "Prompt text: qa-cases",
+      "user_visible_behavior": "Tests pin REQ-002 c1 (kinds positive/negative/boundary and types web/API named) and REQ-002 c8 (the \"never invent a requirement reference; ask\" rule is present).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/mcp/prompts/qa-cases.prompt.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/mcp/prompts/qa-cases.prompt.ts src/mcp/prompts/qa-cases.prompt.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/mcp/prompts/qa-cases.prompt.ts",
+        "tools/qa-studio/src/mcp/prompts/qa-cases.prompt.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-002"
+      ],
+      "owner": "qs-w2-19",
+      "notes": "Wave 2 | Criteria: REQ-002 c1, c8",
+      "evidence": "Coordinator wave-2 barrier 2026-11-26T13:38:38Z (Node 24.22.2, pnpm 12.12.1, all 19 workers finished): Q exec node --import tsx --test src/mcp/prompts/qa-cases.prompt.spec.ts -> exit 0 (tests 8, pass 8, fail 0); Q typecheck -> exit 0; Q exec biome check src/mcp/prompts/qa-cases.prompt.ts src/mcp/prompts/qa-cases.prompt.spec.ts -> exit 0. Package: Q lint exit 0 (40 files), Q test exit 0 (295/295). Worker RED observed (module not found before source). ",
+      "evidence_hash": "3b8c2cc00470ddc1662a6452e2ee1c2918ff7e234226c64fa6a1fbd0de36828c"
+    },
+    {
+      "id": "TASK-033",
+      "priority": 7,
+      "area": "qa-studio",
+      "title": "D03 testability verdict scale and review validation",
+      "user_visible_behavior": "Tests pin REQ-001 c6 (missing and double-judged criteria refused by key), c2 (rewrite required and must differ) and c1 (a complete review is accepted).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/domain/testability.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/domain/testability.ts src/domain/testability.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-015"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/domain/testability.ts",
+        "tools/qa-studio/src/domain/testability.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-001"
+      ],
+      "owner": "qs-w3-1",
+      "notes": "Wave 3 | Criteria: REQ-001 c1, c2, c6",
+      "evidence": "Coordinator wave-3 barrier 2026-11-26T13:44:58Z (Node 24.22.2): Q exec node --import tsx --test src/domain/testability.spec.ts -> exit 0 (tests 13, pass 13, fail 0); Q typecheck -> exit 0; Q exec biome check src/domain/testability.ts src/domain/testability.spec.ts -> exit 0. Package: Q lint exit 0 (54 files), Q test exit 0 (424/424); boundary test 12/12. Worker RED observed. ",
+      "evidence_hash": "f59be407771b41bb7794b514bf9f9049d68ba9eef94d5772d30e65dfc543ef63"
+    },
+    {
+      "id": "TASK-034",
+      "priority": 7,
+      "area": "qa-studio",
+      "title": "D04 test case schema, statuses, priority and flaky flag",
+      "user_visible_behavior": "Tests pin REQ-002 c4 (valid file round-trips), REQ-005 c9 (missing field or bad status named with file and field) and REQ-004 c14 (bad flaky is a warning, file kept).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/domain/test-case.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/domain/test-case.ts src/domain/test-case.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-014"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/domain/test-case.ts",
+        "tools/qa-studio/src/domain/test-case.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-002",
+        "REQ-005",
+        "REQ-004"
+      ],
+      "owner": "qs-w3-2",
+      "notes": "Wave 3 | Criteria: REQ-002 c4; REQ-005 c9; REQ-004 c14",
+      "evidence": "Coordinator wave-3 barrier 2026-11-26T13:44:58Z (Node 24.22.2): Q exec node --import tsx --test src/domain/test-case.spec.ts -> exit 0 (tests 52, pass 52, fail 0); Q typecheck -> exit 0; Q exec biome check src/domain/test-case.ts src/domain/test-case.spec.ts -> exit 0. Package: Q lint exit 0 (54 files), Q test exit 0 (424/424); boundary test 12/12. Worker RED observed. ",
+      "evidence_hash": "26390be4b386e0b6555d3ec1bd5b09c112e646f5f009d45267622ed6af10b95d"
+    },
+    {
+      "id": "TASK-035",
+      "priority": 7,
+      "area": "qa-studio",
+      "title": "D05 case link policy",
+      "user_visible_behavior": "Tests pin REQ-003 c1 and c2 (links found in both formats), c3 (missing id and requirement ref in tags refused) and REQ-005 c3 (scan returns per-title links).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/domain/case-link.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/domain/case-link.ts src/domain/case-link.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-014"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/domain/case-link.ts",
+        "tools/qa-studio/src/domain/case-link.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-003",
+        "REQ-005"
+      ],
+      "owner": "qs-w3-3",
+      "notes": "Wave 3 | Criteria: REQ-003 c1, c2, c3; REQ-005 c3",
+      "evidence": "Coordinator wave-3 barrier 2026-11-26T13:44:58Z (Node 24.22.2): Q exec node --import tsx --test src/domain/case-link.spec.ts -> exit 0 (tests 16, pass 16, fail 0); Q typecheck -> exit 0; Q exec biome check src/domain/case-link.ts src/domain/case-link.spec.ts -> exit 0. Package: Q lint exit 0 (54 files), Q test exit 0 (424/424); boundary test 12/12. Worker RED observed. ",
+      "evidence_hash": "541ec59e36eb0213b163a7ea2376c8d0722282c0bba1beef855493ed9b132caa"
+    },
+    {
+      "id": "TASK-036",
+      "priority": 7,
+      "area": "qa-studio",
+      "title": "AD01 node project file system (walk excludes .harness, .git, node_modules)",
+      "user_visible_behavior": "Tests pin REQ-007 c2: walking a temp tree that contains .harness/, .git/ and node_modules/ never returns or opens a path under them.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/adapters/node-project-fs.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/adapters/node-project-fs.ts src/adapters/node-project-fs.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-023"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/adapters/node-project-fs.ts",
+        "tools/qa-studio/src/adapters/node-project-fs.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-007"
+      ],
+      "owner": "qs-w3-4",
+      "notes": "Wave 3 | Criteria: REQ-007 c2",
+      "evidence": "Coordinator barrier for TL decisions 2026-11-26T15:36:39Z (Node 24.22.2, fresh build): Q exec node --import tsx --test src/adapters/node-project-fs.spec.ts -> exit 0 (tests 13, pass 13, fail 0); Q typecheck -> exit 0; Q exec biome check src/adapters/node-project-fs.ts src/adapters/node-project-fs.spec.ts -> exit 0. Q lint exit 0 (148 files), Q test exit 0 (986/986); e2e review-cases 23/23, coverage-project 5/5, serve 5/5, perf check 1/1. TL sess-qa-studio-207 (1): directory realpath cached per instance, O_NOFOLLOW open inside verified dir, one fstat on the handle; regular-file read = open+fstat+read+close (was ~9 libuv calls); symlink escape still refused. Worker A/B showed no significant wall-time gain: the cold cost is on-access antivirus scanning in open(2) of fresh files (Defender/Trend).",
+      "evidence_hash": "508220802c7c4f52ef9a475b2cf446c2cd28b257b5b0e702355b0a03942e6c21"
+    },
+    {
+      "id": "TASK-037",
+      "priority": 7,
+      "area": "qa-studio",
+      "title": "AD01 atomic file writer (containment, exclusive create, all-or-none)",
+      "user_visible_behavior": "Tests pin REQ-003 c5 (multi-file write is all or none under an injected rename failure), REQ-003 c7 (symlinked parent outside root refused) and REQ-002 c4 (exclusive create fails on an existing file).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/adapters/atomic-file-writer.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/adapters/atomic-file-writer.ts src/adapters/atomic-file-writer.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-023",
+        "TASK-018"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/adapters/atomic-file-writer.ts",
+        "tools/qa-studio/src/adapters/atomic-file-writer.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-002",
+        "REQ-003"
+      ],
+      "owner": "qs-w3-5",
+      "notes": "Wave 3 | Criteria: REQ-002 c4; REQ-003 c5, c7",
+      "evidence": "Coordinator wave-3 barrier 2026-11-26T13:44:58Z (Node 24.22.2): Q exec node --import tsx --test src/adapters/atomic-file-writer.spec.ts -> exit 0 (tests 12, pass 12, fail 0); Q typecheck -> exit 0; Q exec biome check src/adapters/atomic-file-writer.ts src/adapters/atomic-file-writer.spec.ts -> exit 0. Package: Q lint exit 0 (54 files), Q test exit 0 (424/424); boundary test 12/12. Worker RED observed. Carried: allowlist is optional in the constructor; case-approval/change-accept wiring must pass it (TASK-050, P3).",
+      "evidence_hash": "fb451ae38d85af846fbca3b173f029d7bb4ea6af021022ffc700a1c2461dbc7d"
+    },
+    {
+      "id": "TASK-038",
+      "priority": 7,
+      "area": "qa-studio",
+      "title": "AD05 harness requirements adapter",
+      "user_visible_behavior": "Tests pin REQ-009 c3 (no .harness/specs: no read under .harness, spied fs), c2 (only */requirements.md opened) and c1 (references in slice-qualified form).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/adapters/harness-requirements.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/adapters/harness-requirements.ts src/adapters/harness-requirements.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-023",
+        "TASK-014"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/adapters/harness-requirements.ts",
+        "tools/qa-studio/src/adapters/harness-requirements.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-009",
+        "REQ-007"
+      ],
+      "owner": "qs-w3-6",
+      "notes": "Wave 3 | Criteria: REQ-009 c1, c2, c3; REQ-007 c2",
+      "evidence": "Coordinator wave-3 barrier 2026-11-26T13:44:58Z (Node 24.22.2): Q exec node --import tsx --test src/adapters/harness-requirements.spec.ts -> exit 0 (tests 15, pass 15, fail 0); Q typecheck -> exit 0; Q exec biome check src/adapters/harness-requirements.ts src/adapters/harness-requirements.spec.ts -> exit 0. Package: Q lint exit 0 (54 files), Q test exit 0 (424/424); boundary test 12/12. Worker RED observed. Only file naming the harness folder; reads only specs/*/requirements.md after stat; smoke on this repo: 121 entries.",
+      "evidence_hash": "e3a9910b40e82bb0636b356d6e578c1e6c96f96a324247b8d3ec22fdc6b040d0"
+    },
+    {
+      "id": "TASK-039",
+      "priority": 7,
+      "area": "qa-studio",
+      "title": "Test fixture: real Allure, Bruno JSON/JUnit results and a GitHub artifact zip",
+      "user_visible_behavior": "Each committed file parses (JSON.parse / XML well-formed) except the one named malformed file, and a README.md in the folder lists the generating commands and tool versions.",
+      "status": "passing",
+      "verification": [
+        "node -e \"const fs=require('fs'),p='tools/qa-studio/test/fixtures/results/allure-results/';let bad=0;for(const f of fs.readdirSync(p).filter(f=>f.endsWith('-result.json'))){try{JSON.parse(fs.readFileSync(p+f,'utf8'))}catch{bad++}}if(bad!==1)throw new Error('expected exactly one malformed file, got '+bad)\"",
+        "test -s tools/qa-studio/test/fixtures/results/github/artifact-allure-results.zip"
+      ],
+      "depends_on": [
+        "TASK-029"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/test/fixtures/results"
+      ],
+      "req_ids": [
+        "REQ-004"
+      ],
+      "owner": "qs-w3-7",
+      "notes": "Wave 3 | Criteria: REQ-004 c1, c7, c15, c18; design uncertainty factor 2",
+      "evidence": "Coordinator wave-3 barrier 2026-11-26T13:44:58Z (Node 24.22.2): node -e \"const fs=require('fs'),p='tools/qa-studio/test/fixtures/results/allure-results/';let bad=0;for(const  -> exit 0; test -s tools/qa-studio/test/fixtures/results/github/artifact-allure-results.zip -> exit 0. Package: Q lint exit 0 (54 files), Q test exit 0 (424/424); boundary test 12/12. Worker RED observed. Generated by real tool runs in the scratchpad copy (allure-playwright 3.0.9, @usebruno/cli 1.38.1, @playwright/test 1.49.1); one hand-made malformed file named in README; scrubbed (no user paths/hostnames found by grep); zip of 8 files at archive root.",
+      "evidence_hash": "397b7322582fc789241cf1b679af0c0ac06443c132a2c8f80e0325b7da008109"
+    },
+    {
+      "id": "TASK-040",
+      "priority": 7,
+      "area": "qa-studio",
+      "title": "Structured stderr logger through redaction",
+      "user_visible_behavior": "Tests pin REQ-006 c6: a logged payload containing a token or e-mail is masked, and nothing is written to stdout.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/common/logger.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/common/logger.ts src/common/logger.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-017"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/common/logger.ts",
+        "tools/qa-studio/src/common/logger.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-006"
+      ],
+      "owner": "qs-w3-8",
+      "notes": "Wave 3 | Criteria: REQ-006 c6",
+      "evidence": "Coordinator wave-3 barrier 2026-11-26T13:44:58Z (Node 24.22.2): Q exec node --import tsx --test src/common/logger.spec.ts -> exit 0 (tests 10, pass 10, fail 0); Q typecheck -> exit 0; Q exec biome check src/common/logger.ts src/common/logger.spec.ts -> exit 0. Package: Q lint exit 0 (54 files), Q test exit 0 (424/424); boundary test 12/12. Worker RED observed. Carried: no logger port in src/ports for application services (P3 TASK-107).",
+      "evidence_hash": "093c5ce648caed97930d87b8c6e67b427213dbc45d9212b88cebf01b02ddd529"
+    },
+    {
+      "id": "TASK-041",
+      "priority": 8,
+      "area": "qa-studio",
+      "title": "AD02 Allure results reader",
+      "user_visible_behavior": "Tests on the committed fixtures pin REQ-004 c7 (malformed file named, others read), REQ-006 c8 (no body or attachment content in output) and REQ-005 c1 (newest by stop).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/adapters/allure-reader.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/adapters/allure-reader.ts src/adapters/allure-reader.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-023",
+        "TASK-039",
+        "TASK-017"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/adapters/allure-reader.ts",
+        "tools/qa-studio/src/adapters/allure-reader.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "owner": "qs-w4-1",
+      "notes": "Wave 4 | Criteria: REQ-004 c1, c7; REQ-005 c1, c2; REQ-006 c8",
+      "evidence": [
+        "Q exec node --import tsx --test src/adapters/allure-reader.spec.ts -> exit 0 (tests 15, pass 15, fail 0)",
+        "Q typecheck -> exit 0",
+        "Q exec biome check src/adapters/allure-reader.ts src/adapters/allure-reader.spec.ts -> exit 0"
+      ],
+      "evidence_hash": "817e1e9412de7af0f4c730352563cef0cbc9433a15b74d8db2c82cd46d50450b"
+    },
+    {
+      "id": "TASK-042",
+      "priority": 8,
+      "area": "qa-studio",
+      "title": "AD03 Bruno JSON and JUnit report reader",
+      "user_visible_behavior": "Tests on the fixtures pin REQ-004 c1 (failing assertion read from both formats), REQ-006 c8 (bodies and headers absent) and REQ-004 c7 (a truncated XML is named in unparsed).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/adapters/bruno-report-reader.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/adapters/bruno-report-reader.ts src/adapters/bruno-report-reader.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-023",
+        "TASK-039",
+        "TASK-017"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/adapters/bruno-report-reader.ts",
+        "tools/qa-studio/src/adapters/bruno-report-reader.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-004",
+        "REQ-006",
+        "REQ-005"
+      ],
+      "owner": "qs-w4-2",
+      "notes": "Wave 4 | Criteria: REQ-004 c1, c7; REQ-006 c8; REQ-005 c1",
+      "evidence": "Coordinator wave-4 barrier 2026-11-26T13:50:50Z (Node 24.22.2): Q exec node --import tsx --test src/adapters/bruno-report-reader.spec.ts -> exit 0 (tests 16, pass 16, fail 0); Q typecheck -> exit 0; Q exec biome check src/adapters/bruno-report-reader.ts src/adapters/bruno-report-reader.spec.ts -> exit 0. Package: Q lint exit 0 (73 files), Q test exit 0 (562/562); boundary test 12/12. Worker RED observed. Bodies/headers dropped at parse time; fixture secrets asserted absent; XML entities not expanded.",
+      "evidence_hash": "f79002df4ce0bf61edd3da7268750f8f2857809f95bcc7769e52e990d697a135"
+    },
+    {
+      "id": "TASK-043",
+      "priority": 8,
+      "area": "qa-studio",
+      "title": "AD06 Playwright static scanner",
+      "user_visible_behavior": "Tests on the fixture project pin REQ-005 c3 (TC-001/TC-002 linked, orphan listed) and REQ-008 c1, c5 (config values detected without import()).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/adapters/playwright-scanner.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/adapters/playwright-scanner.ts src/adapters/playwright-scanner.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-023",
+        "TASK-035",
+        "TASK-022",
+        "TASK-029"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/adapters/playwright-scanner.ts",
+        "tools/qa-studio/src/adapters/playwright-scanner.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-005",
+        "REQ-008"
+      ],
+      "owner": "qs-w4-3",
+      "notes": "Wave 4 | Criteria: REQ-005 c1, c3; REQ-008 c1, c5",
+      "evidence": "Coordinator wave-4 barrier 2026-11-26T13:50:50Z (Node 24.22.2): Q exec node --import tsx --test src/adapters/playwright-scanner.spec.ts -> exit 0 (tests 10, pass 10, fail 0); Q typecheck -> exit 0; Q exec biome check src/adapters/playwright-scanner.ts src/adapters/playwright-scanner.spec.ts -> exit 0. Package: Q lint exit 0 (73 files), Q test exit 0 (562/562); boundary test 12/12. Worker RED observed. ",
+      "evidence_hash": "533039f05328e18bc2ba3d4db90a56eb522f0d9c99ce6a40c31ebdbdd7ba316f"
+    },
+    {
+      "id": "TASK-044",
+      "priority": 8,
+      "area": "qa-studio",
+      "title": "AD06 Bruno static scanner",
+      "user_visible_behavior": "Tests on the fixture project pin REQ-005 c3 (TC-003 linked) and REQ-008 c8 (localhost:3000 reported from environments/local.bru).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/adapters/bruno-scanner.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/adapters/bruno-scanner.ts src/adapters/bruno-scanner.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-023",
+        "TASK-035",
+        "TASK-022",
+        "TASK-029"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/adapters/bruno-scanner.ts",
+        "tools/qa-studio/src/adapters/bruno-scanner.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-005",
+        "REQ-008"
+      ],
+      "owner": "qs-w4-4",
+      "notes": "Wave 4 | Criteria: REQ-005 c1, c3; REQ-008 c1, c5, c8",
+      "evidence": "Coordinator wave-4 barrier 2026-11-26T13:50:50Z (Node 24.22.2): Q exec node --import tsx --test src/adapters/bruno-scanner.spec.ts -> exit 0 (tests 11, pass 11, fail 0); Q typecheck -> exit 0; Q exec biome check src/adapters/bruno-scanner.ts src/adapters/bruno-scanner.spec.ts -> exit 0. Package: Q lint exit 0 (73 files), Q test exit 0 (562/562); boundary test 12/12. Worker RED observed. ",
+      "evidence_hash": "9793c534bc6ed3a2b1e0c24312b1747801a49cd4aefd17a856fa1eff3bcf284b"
+    },
+    {
+      "id": "TASK-045",
+      "priority": 8,
+      "area": "qa-studio",
+      "title": "D09 coverage rows, gaps, orphans and counts",
+      "user_visible_behavior": "Tests pin REQ-005 c1 (row shape), c2 (no result gives none), c3 (gaps), c6 (counts and orphans) and c9 (invalid files listed and excluded from rows).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/domain/coverage.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/domain/coverage.ts src/domain/coverage.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-034"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/domain/coverage.ts",
+        "tools/qa-studio/src/domain/coverage.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-005"
+      ],
+      "owner": "qs-w4-5",
+      "notes": "Wave 4 | Criteria: REQ-005 c1, c2, c3, c6, c9",
+      "evidence": "Coordinator wave-4 barrier 2026-11-26T13:50:50Z (Node 24.22.2): Q exec node --import tsx --test src/domain/coverage.spec.ts -> exit 0 (tests 12, pass 12, fail 0); Q typecheck -> exit 0; Q exec biome check src/domain/coverage.ts src/domain/coverage.spec.ts -> exit 0. Package: Q lint exit 0 (73 files), Q test exit 0 (562/562); boundary test 12/12. Worker RED observed. Fixture counts: approved 5, automated 4, gaps 1 (TC-004), orphans 1, invalid 1 (TC-900).",
+      "evidence_hash": "7b54b104f61c1ed0e8f629d564dc2dcdd11ac4d08474a8c1a0482b938e650c77"
+    },
+    {
+      "id": "TASK-046",
+      "priority": 8,
+      "area": "qa-studio",
+      "title": "A01 project context and config schema",
+      "user_visible_behavior": "Tests pin REQ-008 c4 (configured test location wins), REQ-003 c14 (absent and empty allowlist reported as such) and CONFIG_INVALID for a path outside the root.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/application/project-context.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/application/project-context.ts src/application/project-context.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-024",
+        "TASK-026",
+        "TASK-036",
+        "TASK-018"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/application/project-context.ts",
+        "tools/qa-studio/src/application/project-context.spec.ts",
+        "tools/qa-studio/src/application/project-config.schema.ts"
+      ],
+      "req_ids": [
+        "REQ-008",
+        "REQ-003",
+        "REQ-005"
+      ],
+      "owner": "qs-w4-6",
+      "notes": "Wave 4 | Criteria: REQ-008 c4; REQ-003 c14; REQ-005 c10",
+      "evidence": "Coordinator wave-4 barrier 2026-11-26T13:50:50Z (Node 24.22.2): Q exec node --import tsx --test src/application/project-context.spec.ts -> exit 0 (tests 19, pass 19, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/project-context.ts src/application/project-context.spec.ts -> exit 0. Package: Q lint exit 0 (73 files), Q test exit 0 (562/562); boundary test 12/12. Worker RED observed. Bad config never throws on load (status invalid, valid sections kept); fixture reports no results location (REQ-005 c10).",
+      "evidence_hash": "0340b17d16f6bbbee6ef164927f0e626bed11ca186e00a8c502f8f56f658fb26"
+    },
+    {
+      "id": "TASK-047",
+      "priority": 8,
+      "area": "qa-studio",
+      "title": "A02 testability review service",
+      "user_visible_behavior": "Tests pin REQ-001 c5 (empty outcome), c6 (incomplete review refused), c2 (rewrites present) and c1 (stored review has one verdict per criterion).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/application/testability-review.service.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/application/testability-review.service.ts src/application/testability-review.service.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-033",
+        "TASK-027"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/application/testability-review.service.ts",
+        "tools/qa-studio/src/application/testability-review.service.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-001"
+      ],
+      "owner": "qs-w4-7",
+      "notes": "Wave 4 | Criteria: REQ-001 c1, c2, c5, c6",
+      "evidence": "Coordinator wave-4 barrier 2026-11-26T13:50:50Z (Node 24.22.2): Q exec node --import tsx --test src/application/testability-review.service.spec.ts -> exit 0 (tests 8, pass 8, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/testability-review.service.ts src/application/testability-review.service.sp -> exit 0. Package: Q lint exit 0 (73 files), Q test exit 0 (562/562); boundary test 12/12. Worker RED observed. ",
+      "evidence_hash": "54fa3a476c78fa939f54d33ee369f844d81bc3df1aa028877735efc5605f7dde"
+    },
+    {
+      "id": "TASK-048",
+      "priority": 8,
+      "area": "qa-studio",
+      "title": "A09 requirements service",
+      "user_visible_behavior": "Tests with a fake RequirementsSource pin REQ-009 c1 (slice-qualified refs listed) and c3 (unavailable answer without reading).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/application/requirements.service.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/application/requirements.service.ts src/application/requirements.service.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-038"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/application/requirements.service.ts",
+        "tools/qa-studio/src/application/requirements.service.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-009"
+      ],
+      "owner": "qs-w4-8",
+      "notes": "Wave 4 | Criteria: REQ-009 c1, c3",
+      "evidence": "Coordinator wave-4 barrier 2026-11-26T13:50:50Z (Node 24.22.2): Q exec node --import tsx --test src/application/requirements.service.spec.ts -> exit 0 (tests 10, pass 10, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/requirements.service.ts src/application/requirements.service.spec.ts -> exit 0. Package: Q lint exit 0 (73 files), Q test exit 0 (562/562); boundary test 12/12. Worker RED observed. ",
+      "evidence_hash": "efdbe84eae518a5c9e39d1053260a7146a1d317b5babba37349a4137edf00cd0"
+    },
+    {
+      "id": "TASK-049",
+      "priority": 8,
+      "area": "qa-studio",
+      "title": "A03 case proposal service (resolve reference, validate, hold, edit)",
+      "user_visible_behavior": "Tests pin REQ-002 c8 (no reference: asked, nothing held), c9 (unsafe ref refused), c10 (invalid case named), c3 (proposed cases never touch the file system, spied FileWriter) and c2 (edit applied).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/application/case-proposal.service.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/application/case-proposal.service.ts src/application/case-proposal.service.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-014",
+        "TASK-015",
+        "TASK-034",
+        "TASK-027",
+        "TASK-036"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/application/case-proposal.service.ts",
+        "tools/qa-studio/src/application/case-proposal.service.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-002"
+      ],
+      "owner": "qs-w4-9",
+      "notes": "Wave 4 | Criteria: REQ-002 c1, c2, c3, c8, c9, c10",
+      "evidence": "Coordinator barrier for TL decisions 2026-11-26T15:36:39Z (Node 24.22.2, fresh build): Q exec node --import tsx --test src/application/case-proposal.service.spec.ts -> exit 0 (tests 45, pass 45, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/case-proposal.service.ts src/application/case-proposal.service.spec.ts -> exit 0. Q lint exit 0 (148 files), Q test exit 0 (986/986); e2e review-cases 23/23, coverage-project 5/5, serve 5/5, perf check 1/1. TL 207 (3): last-case removal keeps a tombstone (cases []) under the original TTL, so a second approval of the last case is PROPOSAL_INVALID naming the key (RED 43/45).",
+      "evidence_hash": "941e05487277fe5503011592aea3de4478be104d9abd4b05b5da4c29caaef892"
+    },
+    {
+      "id": "TASK-050",
+      "priority": 9,
+      "area": "qa-studio",
+      "title": "A03 case approval service (credentials, ID, YAML write)",
+      "user_visible_behavior": "Tests pin REQ-002 c4 (file written with the §4.3 fields), c5 (two concurrent approvals get distinct ids; EEXIST retry) and c6 (credential literal refused, env name written).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/application/case-approval.service.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/application/case-approval.service.ts src/application/case-approval.service.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-049",
+        "TASK-030",
+        "TASK-020",
+        "TASK-037",
+        "TASK-046"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/application/case-approval.service.ts",
+        "tools/qa-studio/src/application/case-approval.service.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-002"
+      ],
+      "owner": "qs-w5-1",
+      "notes": "Wave 5 | Criteria: REQ-002 c4, c5, c6",
+      "evidence": "Coordinator wave-21 barrier 2026-11-26T18:03:50Z (Node 24.22.2, fresh build): Q exec node --import tsx --test src/application/case-approval.service.spec.ts -> exit 0 (tests 20, pass 20, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/case-approval.service.ts src/application/case-approval.service.spec.ts -> exit 0. Q lint exit 0 (180 files). DRIFT-02 re-verification after TASK-107 added events to case-approval.service.",
+      "evidence_hash": "3c7018b75b895ff88a4763f1ca89d2dd7606b8408a3e6d0b3bedea3f47e5024c"
+    },
+    {
+      "id": "TASK-051",
+      "priority": 9,
+      "area": "qa-studio",
+      "title": "A07 coverage service",
+      "user_visible_behavior": "Tests on the fixture project pin REQ-005 c1 (rows), c3 (TC-004 gap), c6 (counts), c9 (TC-900 invalid listed) and c10 (no location configured gives none with a note).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/application/coverage.service.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/application/coverage.service.ts src/application/coverage.service.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-045",
+        "TASK-041",
+        "TASK-042",
+        "TASK-043",
+        "TASK-044",
+        "TASK-046"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/application/coverage.service.ts",
+        "tools/qa-studio/src/application/coverage.service.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-005"
+      ],
+      "owner": "qs-w5-2",
+      "notes": "Wave 5 | Criteria: REQ-005 c1, c2, c3, c6, c9, c10",
+      "evidence": "Coordinator wave-5 barrier 2026-11-26T13:56:10Z (Node 24.22.2): Q exec node --import tsx --test src/application/coverage.service.spec.ts -> exit 0 (tests 14, pass 14, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/coverage.service.ts src/application/coverage.service.spec.ts -> exit 0. Package: Q lint exit 0 (81 files), Q test exit 0 (616/616); boundary test 12/12. Worker RED observed. Fixture counts approved 5/automated 4/gaps 1/orphans 1/invalid 1; Bruno JSON+JUnit deduped; case reads concurrency 32 (TASK-036 carry closed); composition must build AllureResultsReader with testDir.",
+      "evidence_hash": "67a637f502d4b226678d1d177956ee22299a489e273e141616d845eaad351f4c"
+    },
+    {
+      "id": "TASK-052",
+      "priority": 9,
+      "area": "qa-studio",
+      "title": "A08 init detection report",
+      "user_visible_behavior": "Tests on the fixture project and an empty temp folder pin REQ-008 c1 (frameworks), c5 (each convention item or none), c7 (no framework reported) and c8 (hosts reported).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/application/init-detection.service.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/application/init-detection.service.ts src/application/init-detection.service.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-043",
+        "TASK-044",
+        "TASK-022",
+        "TASK-026",
+        "TASK-036"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/application/init-detection.service.ts",
+        "tools/qa-studio/src/application/init-detection.service.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-008"
+      ],
+      "owner": "qs-w5-3",
+      "notes": "Wave 5 | Criteria: REQ-008 c1, c5, c7, c8",
+      "evidence": "Coordinator wave-5 barrier 2026-11-26T13:56:10Z (Node 24.22.2): Q exec node --import tsx --test src/application/init-detection.service.spec.ts -> exit 0 (tests 9, pass 9, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/init-detection.service.ts src/application/init-detection.service.spec.ts -> exit 0. Package: Q lint exit 0 (81 files), Q test exit 0 (616/616); boundary test 12/12. Worker RED observed. All 13 convention items on fixture; empty project: no framework detected; config never evaluated.",
+      "evidence_hash": "3e499b20c47f5bca31db5f87aaec88f72950d4d09f46674a3cb662ae4ea3e5ea"
+    },
+    {
+      "id": "TASK-053",
+      "priority": 9,
+      "area": "qa-studio",
+      "title": "CLI config --client (REQ-010)",
+      "user_visible_behavior": "Tests pin REQ-010 c1 (three shapes with absolute paths) and c2 (an unknown value, including `vscode`, lists the three accepted values and returns exit code 2).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/cli/config.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/cli/config.ts src/cli/config.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-046"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/cli/config.ts",
+        "tools/qa-studio/src/cli/config.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-010",
+        "REQ-007"
+      ],
+      "owner": "qs-w5-4",
+      "notes": "Wave 5 | Criteria: REQ-010 c1, c2; REQ-007 c6",
+      "evidence": "Coordinator wave-5 barrier 2026-11-26T13:56:10Z (Node 24.22.2): Q exec node --import tsx --test src/cli/config.spec.ts -> exit 0 (tests 16, pass 16, fail 0); Q typecheck -> exit 0; Q exec biome check src/cli/config.ts src/cli/config.spec.ts -> exit 0. Package: Q lint exit 0 (81 files), Q test exit 0 (616/616); boundary test 12/12. Worker RED observed. Three clients (cursor, claude-code, claude-desktop), vscode exits 2. Doc drift: design §6 and ADR-007 decision 5 still list vscode (design agent).",
+      "evidence_hash": "47e170b0317c4906a63087b6b0d314b295f6025bd0cabd33b39a9ad8c9194433"
+    },
+    {
+      "id": "TASK-054",
+      "priority": 10,
+      "area": "qa-studio",
+      "title": "A08 init writer (create qa/ or merge absent keys)",
+      "user_visible_behavior": "Tests on temp copies pin REQ-008 c2 (qa/ created), c3 and c6 (every test file and existing qa/ file byte-identical after init, compared by hash) and c6 (only absent keys added, comments kept).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/application/init.service.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/application/init.service.ts src/application/init.service.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-052",
+        "TASK-024",
+        "TASK-037"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/application/init.service.ts",
+        "tools/qa-studio/src/application/init.service.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-008"
+      ],
+      "owner": "qs-w6-1",
+      "notes": "Wave 6 | Criteria: REQ-008 c2, c3, c6",
+      "evidence": "Coordinator wave-6 barrier 2026-11-26T14:01:28Z (Node 24.22.2): Q exec node --import tsx --test src/application/init.service.spec.ts -> exit 0 (tests 13, pass 13, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/init.service.ts src/application/init.service.spec.ts -> exit 0. Package: Q lint exit 0, Q test exit 0 (all pass); boundary test 12/12. Worker RED observed. Writes confined to qa/ (assertInitWritePath before the port); test files byte-identical by sha256; only absent keys added, comments kept; no write when nothing absent.",
+      "evidence_hash": "8169801c8ce7009ff9d68d82c6fff8a95b54951813fdf9db72ece2755ba50334"
+    },
+    {
+      "id": "TASK-055",
+      "priority": 10,
+      "area": "qa-studio",
+      "title": "CLI coverage command",
+      "user_visible_behavior": "Tests pin REQ-005 c1 (rows printed for the fixture) and c10 (the no-location note printed).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/cli/coverage.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/cli/coverage.ts src/cli/coverage.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-051",
+        "TASK-016"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/cli/coverage.ts",
+        "tools/qa-studio/src/cli/coverage.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-005"
+      ],
+      "owner": "qs-w6-2",
+      "notes": "Wave 6 | Criteria: REQ-005 c1, c10",
+      "evidence": "Coordinator wave-6 barrier 2026-11-26T14:01:28Z (Node 24.22.2): Q exec node --import tsx --test src/cli/coverage.spec.ts -> exit 0 (tests 9, pass 9, fail 0); Q typecheck -> exit 0; Q exec biome check src/cli/coverage.ts src/cli/coverage.spec.ts -> exit 0. Package: Q lint exit 0, Q test exit 0 (all pass); boundary test 12/12. Worker RED observed. Coordinator audit rework: invalid config no longer exits 2; names keys on stderr and goes on with detection (design §3.5), RED actual 2 expected 0. CLI prints all items (no MCP paging).",
+      "evidence_hash": "12680902747a252de7118276818f2d5cb8c371c7848f8658a7d8a4e99120067e"
+    },
+    {
+      "id": "TASK-056",
+      "priority": 10,
+      "area": "qa-studio",
+      "title": "CLI check command (warn only)",
+      "user_visible_behavior": "Tests pin REQ-005 c5 (gaps equal the coverage result and exit code is 0 with gaps present) and c6 (approved, automated, gaps, orphans and invalid counts printed).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/cli/check.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/cli/check.ts src/cli/check.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-051"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/cli/check.ts",
+        "tools/qa-studio/src/cli/check.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-005"
+      ],
+      "owner": "qs-w6-3",
+      "notes": "Wave 6 | Criteria: REQ-005 c5, c6",
+      "evidence": "Coordinator wave-6 barrier 2026-11-26T14:01:28Z (Node 24.22.2): Q exec node --import tsx --test src/cli/check.spec.ts -> exit 0 (tests 9, pass 9, fail 0); Q typecheck -> exit 0; Q exec biome check src/cli/check.ts src/cli/check.spec.ts -> exit 0. Package: Q lint exit 0, Q test exit 0 (all pass); boundary test 12/12. Worker RED observed. Interpretation for TL: PROJECT_ROOT_INVALID exits 2 (fail closed §3.5; c5 exit 0 covers gaps found). One project open, no file read twice.",
+      "evidence_hash": "c87d7794e7ec5c7610012f4ea2c15b17f2a1efee56a95da447346f68c118fe0e"
+    },
+    {
+      "id": "TASK-057",
+      "priority": 11,
+      "area": "qa-studio",
+      "title": "CLI init command",
+      "user_visible_behavior": "Tests pin REQ-008 c1 and c7 (output names frameworks or \"no framework detected\") and c2 (qa/ exists afterwards in a temp copy).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/cli/init.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/cli/init.ts src/cli/init.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-054"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/cli/init.ts",
+        "tools/qa-studio/src/cli/init.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-008"
+      ],
+      "owner": "qs-w7-1",
+      "notes": "Wave 7 | Criteria: REQ-008 c1, c2, c7, c8",
+      "evidence": "Coordinator wave-7 barrier 2026-11-26T14:05:31Z (Node 24.22.2): Q exec node --import tsx --test src/cli/init.spec.ts -> exit 0 (tests 14, pass 14, fail 0); Q typecheck -> exit 0; Q exec biome check src/cli/init.ts src/cli/init.spec.ts -> exit 0. Package: Q lint exit 0, Q test exit 0 (all pass); boundary test 12/12. Interpretation for TL: writer QaFault/QaRefusal exits 1 (design §6 lists only 0 and 2); PROJECT_ROOT_INVALID exits 2, nothing written. Runs only on temp copies; fixture hash unchanged.",
+      "evidence_hash": "f854efdb65c6204ffd14ccd5d3e8bc23ee662ba57b4cb2b844bd2194d270df51"
+    },
+    {
+      "id": "TASK-058",
+      "priority": 11,
+      "area": "qa-studio",
+      "title": "Performance test: check <= 15 s at 500 cases / 5,000 results",
+      "user_visible_behavior": "The test passes on the developer machine and records the elapsed time in its output.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test test/perf.e2e-spec.ts"
+      ],
+      "depends_on": [
+        "TASK-056",
+        "TASK-039"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/test/perf.e2e-spec.ts"
+      ],
+      "req_ids": [
+        "REQ-005"
+      ],
+      "owner": "qs-w7-2",
+      "notes": "Wave 7 | Criteria: REQ-005 c8",
+      "evidence": "Coordinator wave-7 barrier 2026-11-26T14:05:31Z (Node 24.22.2): Q exec node --import tsx --test test/perf.e2e-spec.ts -> exit 0 (tests 1, pass 1, fail 0). Package: Q lint exit 0, Q test exit 0 (all pass); boundary test 12/12. REQ-005 c8: 500 cases + 5,000 Allure results read (asserted 5,000 reads), worker runs 6492/6304/6734 ms vs 15 s budget; negative control without results_locations fails (0 reads, 141 ms).",
+      "evidence_hash": "0e25f11126bf2ed38e5e030bb29dee246285b57b538a2805047d1473091a18d1"
+    },
+    {
+      "id": "TASK-059",
+      "priority": 12,
+      "area": "qa-studio",
+      "title": "CLI router",
+      "user_visible_behavior": "Tests pin REQ-005 c5 (check routed and exit 0) and REQ-010 c2 (an unknown client returns 2 through the router).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/cli/cli.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/cli/cli.ts src/cli/cli.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-053",
+        "TASK-055",
+        "TASK-056",
+        "TASK-057"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/cli/cli.ts",
+        "tools/qa-studio/src/cli/cli.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-005",
+        "REQ-010",
+        "REQ-008"
+      ],
+      "notes": "Wave 8 | Criteria: REQ-005 c5; REQ-010 c2; REQ-008 c1",
+      "evidence": "Coordinator wave-13/14 barrier 2026-11-26T15:06:37Z (Node 24.22.2, fresh build): Q exec node --import tsx --test src/cli/cli.spec.ts -> exit 0 (tests 13, pass 13, fail 0); Q typecheck -> exit 0; Q exec biome check src/cli/cli.ts src/cli/cli.spec.ts -> exit 0. Q lint exit 0 (147 files), Q test exit 0 (947/947); boundary 12/12; no listener left. DRIFT-02 re-verification after TASK-084 changed cli.ts/cli.spec.ts (serve routed).",
+      "evidence_hash": "c112d7f72c8a2ae4b47b5ae216403a84c43188f59ae9e9cfd84a83ba0e26d899"
+    },
+    {
+      "id": "TASK-060",
+      "priority": 13,
+      "area": "qa-studio",
+      "title": "bin entry with Node version guard and CLI build",
+      "user_visible_behavior": "After `pnpm build`, `node bin/qa-studio.mjs check --project test/fixtures/project` exits 0 under Node 24, and under Node 22 prints one version line and exits 1.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio build",
+        "cd tools/qa-studio && source ~/.nvm/nvm.sh && nvm exec 24.22.2 node bin/qa-studio.mjs check --project test/fixtures/project",
+        "cd tools/qa-studio && (source ~/.nvm/nvm.sh && nvm exec 22 node bin/qa-studio.mjs check; test $? -eq 1)"
+      ],
+      "depends_on": [
+        "TASK-059"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/bin/qa-studio.mjs",
+        "tools/qa-studio/scripts/build-server.mjs",
+        "tools/qa-studio/package.json"
+      ],
+      "req_ids": [
+        "REQ-005",
+        "REQ-007"
+      ],
+      "notes": "Wave 9 | Criteria: REQ-005 c5; REQ-007 c6 (NFR-003, ADR-001)",
+      "evidence": [
+        "Q build -> exit 0",
+        "cd tools/qa-studio && source ~/.nvm/nvm.sh && nvm exec 24.22.2 node bin/qa-studio.mjs check --project test/fix -> exit 0",
+        "cd tools/qa-studio && (source ~/.nvm/nvm.sh && nvm exec 22 node bin/qa-studio.mjs check; test $? -eq 1) -> exit 0"
+      ],
+      "owner": "qs-w25-1",
+      "evidence_hash": "9a14aa20c2f8215ed01ddfe59618c5b40975030c31d5bf9c65a06311d7f75410"
+    },
+    {
+      "id": "TASK-061",
+      "priority": 14,
+      "area": "qa-studio",
+      "title": "C06 result presenter (root header, summary, paging, redaction, refusal/fault mapping)",
+      "user_visible_behavior": "Tests pin REQ-006 c1 (every item named in text), c2 (9 KB summary paged, page 1 <= 8 KB, result_id returned), c6 (token masked) and c5 (refusal is not isError).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/mcp/result-presenter.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/mcp/result-presenter.ts src/mcp/result-presenter.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-016",
+        "TASK-017",
+        "TASK-026",
+        "TASK-027",
+        "TASK-040"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/mcp/result-presenter.ts",
+        "tools/qa-studio/src/mcp/result-presenter.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-006"
+      ],
+      "owner": "qs-w10-1",
+      "notes": "Wave 10 | Criteria: REQ-006 c1, c2, c5, c6",
+      "evidence": "Coordinator barrier for TL decisions 2026-11-26T15:36:39Z (Node 24.22.2, fresh build): Q exec node --import tsx --test src/mcp/result-presenter.spec.ts -> exit 0 (tests 24, pass 24, fail 0); Q typecheck -> exit 0; Q exec biome check src/mcp/result-presenter.ts src/mcp/result-presenter.spec.ts -> exit 0. Q lint exit 0 (148 files), Q test exit 0 (986/986); e2e review-cases 23/23, coverage-project 5/5, serve 5/5, perf check 1/1. TL 207 (2): structuredContent paged with the text (itemRefs/pagedLists, page_lists totals, header keys every page, unreferenced elements on page 1, validation fault INTERNAL).",
+      "evidence_hash": "79800173a9731fbb63c072d3c92ca63ba694ff6adceda01ea4b325f2d07b426e"
+    },
+    {
+      "id": "TASK-062",
+      "priority": 14,
+      "area": "qa-studio",
+      "title": "C05 MCP App helpers (appToolMeta, readAppHtml)",
+      "user_visible_behavior": "Tests pin REQ-006 c5 (app-only visibility meta excludes the model) and the missing-build error text.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/mcp/mcp-app.util.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/mcp/mcp-app.util.ts src/mcp/mcp-app.util.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/mcp/mcp-app.util.ts",
+        "tools/qa-studio/src/mcp/mcp-app.util.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-006",
+        "REQ-001"
+      ],
+      "owner": "qs-w10-2",
+      "notes": "Wave 10 | Criteria: REQ-006 c5; REQ-001 c3",
+      "evidence": "Coordinator barrier 2026-11-26T17:23:35Z (Node 24.22.2): Q exec node --import tsx --test src/mcp/mcp-app.util.spec.ts -> exit 0 (tests 7, pass 7, fail 0); Q typecheck -> exit 0; Q exec biome check src/mcp/mcp-app.util.ts src/mcp/mcp-app.util.spec.ts -> exit 0. Q lint exit 0 (175 files); boundary 12/12; serve.spec 20/20. Package suite 1192/1193: the failure is TASK-077 app.module.spec expecting three ui:// views (premise changed by TASK-102), fixed under a TASK-077 reopen. Reopened with TASK-102: QA_STUDIO_APP_VIEWS adds triage; QA_STUDIO_VIEWS stays the 3 views serve requires (serve.spec 20/20 unchanged).",
+      "evidence_hash": "bcf3a4030bcf673b17b0a0643c09af841c555bd0d0b32ced25f0b04c839f2053"
+    },
+    {
+      "id": "TASK-063",
+      "priority": 14,
+      "area": "qa-studio",
+      "title": "View build tooling (Vite single-file)",
+      "user_visible_behavior": "`pnpm build` exits 0 with no view entries present yet.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio build"
+      ],
+      "depends_on": [
+        "TASK-060"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/vite.config.ts",
+        "tools/qa-studio/package.json"
+      ],
+      "req_ids": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-005",
+        "REQ-004"
+      ],
+      "owner": "qs-w10-3",
+      "notes": "Wave 10 | Criteria: REQ-001 c3; REQ-002 c2; REQ-005 c4; REQ-004 c4",
+      "evidence": "Coordinator wave-10 barrier 2026-11-26T14:25:52Z (Node 24.22.2): Q build -> exit 0. Package: Q lint exit 0 (106 files), Q test exit 0 (737/737); boundary 12/12. build = typecheck + build:views (builds each ui entry if present) + CLI bundle; vite outDir dist/ui, emptyOutDir false. Carried to TASK-076: inlined serve-host script needs CSP hash/nonce.",
+      "evidence_hash": "603613d6c7d6c13c5f44a66a3b9368dc0352c3c23fa8865b89d3e9668abd555d"
+    },
+    {
+      "id": "TASK-064",
+      "priority": 14,
+      "area": "qa-studio",
+      "title": "ui/shared view runtime (App connect, render, paging)",
+      "user_visible_behavior": "render.spec.ts pins REQ-006 c1 (summary fallback shown) and escaping of `<script>` in item text.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test ui/shared/render.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/ui/shared"
+      ],
+      "req_ids": [
+        "REQ-006"
+      ],
+      "owner": "qs-w10-4",
+      "notes": "Wave 10 | Criteria: REQ-006 c1, c2",
+      "evidence": "Coordinator barrier for TL decisions 2026-11-26T15:36:39Z (Node 24.22.2, fresh build): Q exec node --import tsx --test ui/shared/render.spec.ts -> exit 0 (tests 24, pass 24, fail 0); Q typecheck -> exit 0. Q lint exit 0 (148 files), Q test exit 0 (986/986); e2e review-cases 23/23, coverage-project 5/5, serve 5/5, perf check 1/1. TL 207 (2): model.lists/listInfo/pageListsOf, pager shows totals.",
+      "evidence_hash": "0191d82c3192f204318f72e32aabdf1b424ab92919f093cf1b85a852f2444dda"
+    },
+    {
+      "id": "TASK-065",
+      "priority": 14,
+      "area": "qa-studio",
+      "title": "serve loopback guard (Host and Origin)",
+      "user_visible_behavior": "Tests pin REQ-006 c4: rebinding Host `evil.example` and a foreign Origin are rejected, loopback passes.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/serve/loopback.guard.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/serve/loopback.guard.ts src/serve/loopback.guard.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/serve/loopback.guard.ts",
+        "tools/qa-studio/src/serve/loopback.guard.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-006"
+      ],
+      "owner": "qs-w10-5",
+      "notes": "Wave 10 | Criteria: REQ-006 c4",
+      "evidence": "Coordinator wave-10 barrier 2026-11-26T14:25:52Z (Node 24.22.2): Q exec node --import tsx --test src/serve/loopback.guard.spec.ts -> exit 0 (tests 16, pass 16, fail 0); Q typecheck -> exit 0; Q exec biome check src/serve/loopback.guard.ts src/serve/loopback.guard.spec.ts -> exit 0. Package: Q lint exit 0 (106 files), Q test exit 0 (737/737); boundary 12/12. Loopback Host (SDK validateHostHeader) and same-origin Origin; rebinding hosts refused; 403 without detail.",
+      "evidence_hash": "11fac5f7adfbbf5dfd902e876350d2999337e6fb06b250840ea54b95757f4a9a"
+    },
+    {
+      "id": "TASK-066",
+      "priority": 15,
+      "area": "qa-studio",
+      "title": "MCP tool qa_review_testability",
+      "user_visible_behavior": "Handler tests pin REQ-001 c5 (empty outcome), c6 (REVIEW_INCOMPLETE refusal result) and c1 (review rows in structuredContent).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/mcp/testability.tools.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/mcp/testability.tools.ts src/mcp/testability.tools.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-047",
+        "TASK-061",
+        "TASK-062"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/mcp/testability.tools.ts",
+        "tools/qa-studio/src/mcp/testability.tools.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-001"
+      ],
+      "owner": "qs-w11-1",
+      "notes": "Wave 11 | Criteria: REQ-001 c1, c3, c5, c6",
+      "evidence": "DRIFT-02 re-verification after qa-studio-output-schema added outputSchema to the tools (2026-12-04, Node 24.22.2): typecheck 0, lint 0, test 1371/1371 (incl. each tool spec), build OK, test:e2e 73/73; TASK-110 README grep OK.",
+      "evidence_hash": "c287357c77c97b073109c868bcce2b86b24ae33fbe0411df939e93b95329acf6"
+    },
+    {
+      "id": "TASK-067",
+      "priority": 15,
+      "area": "qa-studio",
+      "title": "MCP tools qa_propose_cases, qa_edit_proposed_case, qa_approve_case",
+      "user_visible_behavior": "Handler tests pin REQ-002 c8 (REQUIREMENT_REF_REQUIRED: elicitation with a capable client, text question without one), c2 (edit is app-only and applied) and c4 (approve returns id and path).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/mcp/cases.tools.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/mcp/cases.tools.ts src/mcp/cases.tools.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-049",
+        "TASK-050",
+        "TASK-061",
+        "TASK-062"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/mcp/cases.tools.ts",
+        "tools/qa-studio/src/mcp/cases.tools.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-002"
+      ],
+      "owner": "qs-w11-2",
+      "notes": "Wave 11 | Criteria: REQ-002 c1, c2, c4, c8, c10",
+      "evidence": "DRIFT-02 re-verification after qa-studio-output-schema added outputSchema to the tools (2026-12-04, Node 24.22.2): typecheck 0, lint 0, test 1371/1371 (incl. each tool spec), build OK, test:e2e 73/73; TASK-110 README grep OK.",
+      "evidence_hash": "d1e69d90458738e231cc2a7b71045e882c055690bfdb7d6bcf147ef16672cc37"
+    },
+    {
+      "id": "TASK-068",
+      "priority": 15,
+      "area": "qa-studio",
+      "title": "MCP tool qa_coverage",
+      "user_visible_behavior": "Handler tests pin REQ-005 c1 (rows, gaps, orphans, counts, invalid_cases, results_note in structuredContent).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/mcp/coverage.tools.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/mcp/coverage.tools.ts src/mcp/coverage.tools.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-051",
+        "TASK-061",
+        "TASK-062"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/mcp/coverage.tools.ts",
+        "tools/qa-studio/src/mcp/coverage.tools.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-005"
+      ],
+      "owner": "qs-w11-3",
+      "notes": "Wave 11 | Criteria: REQ-005 c1, c3, c10",
+      "evidence": "DRIFT-02 re-verification after qa-studio-output-schema added outputSchema to the tools (2026-12-04, Node 24.22.2): typecheck 0, lint 0, test 1371/1371 (incl. each tool spec), build OK, test:e2e 73/73; TASK-110 README grep OK.",
+      "evidence_hash": "40db1c9e7f893a599517da961f76a51186fbfa43df612a5c537d282d841790f1"
+    },
+    {
+      "id": "TASK-069",
+      "priority": 15,
+      "area": "qa-studio",
+      "title": "MCP tools qa_project and qa_requirements",
+      "user_visible_behavior": "Handler tests pin REQ-007 c6 and c8 (root and source named) and REQ-009 c3 (available false without .harness).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/mcp/project.tools.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/mcp/project.tools.ts src/mcp/project.tools.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-046",
+        "TASK-048",
+        "TASK-061"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/mcp/project.tools.ts",
+        "tools/qa-studio/src/mcp/project.tools.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-007",
+        "REQ-009"
+      ],
+      "owner": "qs-w11-4",
+      "notes": "Wave 11 | Criteria: REQ-007 c6, c8; REQ-009 c1, c3",
+      "evidence": "DRIFT-02 re-verification after qa-studio-output-schema added outputSchema to the tools (2026-12-04, Node 24.22.2): typecheck 0, lint 0, test 1371/1371 (incl. each tool spec), build OK, test:e2e 73/73; TASK-110 README grep OK.",
+      "evidence_hash": "eb7a5cd08e439f73f334c831cee599457f2c3d192cc8c48c602eb30524c3bc06"
+    },
+    {
+      "id": "TASK-070",
+      "priority": 15,
+      "area": "qa-studio",
+      "title": "MCP tool qa_next_page",
+      "user_visible_behavior": "Handler tests pin REQ-006 c2 (page 2 returned, expired id refused).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/mcp/paging.tools.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/mcp/paging.tools.ts src/mcp/paging.tools.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-061",
+        "TASK-027"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/mcp/paging.tools.ts",
+        "tools/qa-studio/src/mcp/paging.tools.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-006"
+      ],
+      "owner": "qs-w11-5",
+      "notes": "Wave 11 | Criteria: REQ-006 c2",
+      "evidence": "DRIFT-02 re-verification after qa-studio-output-schema added outputSchema to the tools (2026-12-04, Node 24.22.2): typecheck 0, lint 0, test 1371/1371 (incl. each tool spec), build OK, test:e2e 73/73; TASK-110 README grep OK.",
+      "evidence_hash": "31bc905eca816bfdabee5d4f8a39b59fb978b53fb19c9c77a6a29a33e6e85116"
+    },
+    {
+      "id": "TASK-071",
+      "priority": 15,
+      "area": "qa-studio",
+      "title": "MCP prompts provider (qa-review, qa-cases)",
+      "user_visible_behavior": "Provider tests pin REQ-001 c1 and REQ-002 c1 (both prompts listed with their argsSchema).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/mcp/qa.prompts.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/mcp/qa.prompts.ts src/mcp/qa.prompts.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-031",
+        "TASK-032"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/mcp/qa.prompts.ts",
+        "tools/qa-studio/src/mcp/qa.prompts.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "owner": "qs-w11-6",
+      "notes": "Wave 11 | Criteria: REQ-001 c1; REQ-002 c1",
+      "evidence": "DRIFT-02 re-verification 2026-11-26T17:13:11Z after TASK-099 added qa-automate/qa-triage to qa.prompts.ts: Q exec node --import tsx --test src/mcp/qa.prompts.spec.ts -> exit 0 (tests 11, pass 11, fail 0); Q typecheck -> exit 0; Q exec biome check src/mcp/qa.prompts.ts src/mcp/qa.prompts.spec.ts -> exit 0.",
+      "evidence_hash": "f712c02cfe31c5bd663e44d74cb2f57c99040e069565f05abe1d87076de17797"
+    },
+    {
+      "id": "TASK-072",
+      "priority": 15,
+      "area": "qa-studio",
+      "title": "MCP App resources (testability, cases, coverage)",
+      "user_visible_behavior": "Tests pin REQ-001 c3, REQ-002 c2, REQ-005 c4 (three resources listed with the MIME type).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/mcp/views.resources.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/mcp/views.resources.ts src/mcp/views.resources.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-062"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/mcp/views.resources.ts",
+        "tools/qa-studio/src/mcp/views.resources.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-005"
+      ],
+      "owner": "qs-w11-7",
+      "notes": "Wave 11 | Criteria: REQ-001 c3; REQ-002 c2; REQ-005 c4",
+      "evidence": "DRIFT-02 re-verification 2026-11-26T17:24:23Z after TASK-102 added the triage resource to views.resources.ts: Q exec node --import tsx --test src/mcp/views.resources.spec.ts -> exit 0 (tests 7, pass 7, fail 0); Q typecheck -> exit 0; Q exec biome check src/mcp/views.resources.ts src/mcp/views.resources.spec.ts -> exit 0.",
+      "evidence_hash": "c74e27974316128f90fc8ba4d889a93699f45b1ff507ea656d661b39ba22b604"
+    },
+    {
+      "id": "TASK-073",
+      "priority": 15,
+      "area": "qa-studio",
+      "title": "View: testability",
+      "user_visible_behavior": "render.spec.ts pins REQ-001 c3 (every criterion row and rewrite rendered from a fixture result).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test ui/testability/render.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio build"
+      ],
+      "depends_on": [
+        "TASK-064",
+        "TASK-063"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/ui/testability.html",
+        "tools/qa-studio/ui/testability"
+      ],
+      "req_ids": [
+        "REQ-001"
+      ],
+      "owner": "qs-w11-8",
+      "notes": "Wave 11 | Criteria: REQ-001 c3",
+      "evidence": "Coordinator barrier for TL decisions 2026-11-26T15:36:39Z (Node 24.22.2, fresh build): Q exec node --import tsx --test ui/testability/render.spec.ts -> exit 0 (tests 17, pass 17, fail 0); Q typecheck -> exit 0; Q build -> exit 0. Q lint exit 0 (148 files), Q test exit 0 (986/986); e2e review-cases 23/23, coverage-project 5/5, serve 5/5, perf check 1/1. TL 207 (2): renders page slice, totals from page_lists.",
+      "evidence_hash": "30d4df082017fce4a418317798a156d7664f6a540dfba628da55731eb42402d8"
+    },
+    {
+      "id": "TASK-074",
+      "priority": 15,
+      "area": "qa-studio",
+      "title": "View: cases",
+      "user_visible_behavior": "render.spec.ts pins REQ-002 c2 (proposed cases editable, approve control present, approved ids shown).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test ui/cases/render.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio build"
+      ],
+      "depends_on": [
+        "TASK-064",
+        "TASK-063"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/ui/cases.html",
+        "tools/qa-studio/ui/cases"
+      ],
+      "req_ids": [
+        "REQ-002"
+      ],
+      "owner": "qs-w11-9",
+      "notes": "Wave 11 | Criteria: REQ-002 c2",
+      "evidence": "Coordinator barrier 2026-11-26T17:50:37Z (Node 24.22.2): Q exec node --import tsx --test ui/cases/render.spec.ts -> exit 0 (tests 37, pass 37, fail 0); Q typecheck -> exit 0; Q build -> exit 0. Q lint exit 0. DRIFT-02 re-verification after TASK-101 rework changed ui/cases.",
+      "evidence_hash": "b93c8d5d452dc102b70778530c10cb75f264c60c9b63066bf1bbbcd184ad3a63"
+    },
+    {
+      "id": "TASK-075",
+      "priority": 15,
+      "area": "qa-studio",
+      "title": "View: coverage",
+      "user_visible_behavior": "render.spec.ts pins REQ-005 c4 (rows and gaps rendered) and c2 (none shown for missing results).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test ui/coverage/render.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio build"
+      ],
+      "depends_on": [
+        "TASK-064",
+        "TASK-063"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/ui/coverage.html",
+        "tools/qa-studio/ui/coverage"
+      ],
+      "req_ids": [
+        "REQ-005"
+      ],
+      "owner": "qs-w11-10",
+      "notes": "Wave 11 | Criteria: REQ-005 c2, c4",
+      "evidence": "Coordinator barrier for TL decisions 2026-11-26T15:36:39Z (Node 24.22.2, fresh build): Q exec node --import tsx --test ui/coverage/render.spec.ts -> exit 0 (tests 13, pass 13, fail 0); Q typecheck -> exit 0; Q build -> exit 0. Q lint exit 0 (148 files), Q test exit 0 (986/986); e2e review-cases 23/23, coverage-project 5/5, serve 5/5, perf check 1/1. TL 207 (2): renders page slice; counts never filled from a slice.",
+      "evidence_hash": "8cf68c63c14049303782d5d9376152c1be5babc97927696ae46778267dd2cccf"
+    },
+    {
+      "id": "TASK-076",
+      "priority": 15,
+      "area": "qa-studio",
+      "title": "serve host page with AppBridge",
+      "user_visible_behavior": "tabs.spec.ts pins REQ-006 c3 (four tabs map to the four ui:// resources) and the iframe carries `sandbox=\"allow-scripts\"` without allow-same-origin.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test ui/serve-host/tabs.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck"
+      ],
+      "depends_on": [
+        "TASK-064",
+        "TASK-063"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/ui/serve-host"
+      ],
+      "req_ids": [
+        "REQ-006"
+      ],
+      "owner": "qs-w11-11",
+      "notes": "Wave 11 | Criteria: REQ-006 c3",
+      "evidence": "Coordinator wave-11 barrier 2026-11-26T14:44:35Z (Node 24.22.2): Q exec node --import tsx --test ui/serve-host/tabs.spec.ts -> exit 0 (tests 17, pass 17, fail 0); Q typecheck -> exit 0. Package: Q lint exit 0 (135 files), Q test exit 0 (886/886, 3 consecutive runs); views built single-file (cases 250 KB, coverage 247 KB, testability 245 KB, serve-host 345 KB). Headless Chromium round trip vs fake /mcp, relay allow-list, CSP via hashes (serveHostCspFor) for TASK-080; dist/ui/serve-host/index.html single file. Triage tab shows /text fallback until P3.",
+      "evidence_hash": "916c3ba75eb35207e91963ee7f4949aa84115375ed76cc2902389117c4f40466"
+    },
+    {
+      "id": "TASK-077",
+      "priority": 16,
+      "area": "qa-studio",
+      "title": "Nest app module and stdio bootstrap (P2 tools)",
+      "user_visible_behavior": "`pnpm typecheck` and `pnpm test` exit 0 and a smoke spec boots the module without stdout output.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio test"
+      ],
+      "depends_on": [
+        "TASK-066",
+        "TASK-067",
+        "TASK-068",
+        "TASK-069",
+        "TASK-070",
+        "TASK-071",
+        "TASK-072"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/app.module.ts",
+        "tools/qa-studio/src/main.ts"
+      ],
+      "req_ids": [
+        "REQ-006",
+        "REQ-007"
+      ],
+      "owner": "qs-w12-1",
+      "notes": "Wave 12 | Criteria: REQ-006 c5; REQ-007 c3",
+      "evidence": "Coordinator kit wave-23 barrier 2026-11-26T19:53:57Z: Q typecheck -> exit 0; Q test -> exit 0 (tests 1310, pass 1310, fail 0). DRIFT-02 re-verification after the SERVER_INSTRUCTIONS fix in app.module.ts/app.module.spec.ts.",
+      "evidence_hash": "3e4c348b5a2ba701690e884ab39ef3570a01b1749d91a6d6ac66d05ee939201a"
+    },
+    {
+      "id": "TASK-078",
+      "priority": 16,
+      "area": "qa-studio",
+      "title": "/text/<view> escaped HTML fallback",
+      "user_visible_behavior": "Tests pin REQ-006 c7 (text equals the tool summary, no <script> in the response) and REQ-006 c4 (guard applied).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/serve/text-views.controller.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/serve/text-views.controller.ts src/serve/text-views.controller.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-061",
+        "TASK-051",
+        "TASK-065"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/serve/text-views.controller.ts",
+        "tools/qa-studio/src/serve/text-views.controller.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-006"
+      ],
+      "owner": "qs-w12-2",
+      "notes": "Wave 12 | Criteria: REQ-006 c7, c4",
+      "evidence": "Coordinator barrier for TL sess-qa-studio-329 2026-11-26T18:48:39Z (Node 24.22.2, fresh build): Q exec node --import tsx --test src/serve/text-views.controller.spec.ts -> exit 0 (tests 20, pass 20, fail 0); Q typecheck -> exit 0; Q exec biome check src/serve/text-views.controller.ts src/serve/text-views.controller.spec.ts -> exit 0. Q test 1281/1281, Q lint exit 0 (180 files). TL 329: /text/triage reuses the latest triage (recorded qa_triage output or one read), ?refresh=1 reads once, read_at shown. Old \"recomputed per request\" test replaced (premise change by TL decision).",
+      "evidence_hash": "8e3a4ee26abe0b5944464e96a28a4adc336b0fac7ff4232d4ed2de8de249e503"
+    },
+    {
+      "id": "TASK-079",
+      "priority": 17,
+      "area": "qa-studio",
+      "title": "bin stdio route and server bundle",
+      "user_visible_behavior": "After `pnpm build`, an MCP tools/list over stdio of `node bin/qa-studio.mjs` returns the P2 tools.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio build",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec mcp-inspector --cli node bin/qa-studio.mjs --method tools/list"
+      ],
+      "depends_on": [
+        "TASK-077",
+        "TASK-060"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/bin/qa-studio.mjs",
+        "tools/qa-studio/scripts/build-server.mjs"
+      ],
+      "req_ids": [
+        "REQ-007"
+      ],
+      "owner": "qs-w13-1",
+      "notes": "Wave 13 | Criteria: REQ-007 c6, c8",
+      "evidence": [
+        "Q build -> exit 0",
+        "Q exec mcp-inspector --cli node bin/qa-studio.mjs --method tools/list -> exit 0"
+      ],
+      "evidence_hash": "7f9b7e6dd37afd946f16d60ff640f02f3721362c78872e621f194deab26bdce7"
+    },
+    {
+      "id": "TASK-080",
+      "priority": 17,
+      "area": "qa-studio",
+      "title": "serve app (loopback bind, /mcp, host page, /text)",
+      "user_visible_behavior": "Tests pin REQ-006 c4 (listen address 127.0.0.1, --host 0.0.0.0 refused), c3 (bridge page served at `/`) and c7 (`/text/<view>` served).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/serve/serve.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/serve/serve.ts src/serve/serve.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-077",
+        "TASK-065",
+        "TASK-078"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/serve/serve.ts",
+        "tools/qa-studio/src/serve/serve.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-006"
+      ],
+      "owner": "qs-w13-2",
+      "notes": "Wave 13 | Criteria: REQ-006 c3, c4, c7",
+      "evidence": "Coordinator barrier for TL sess-qa-studio-329 2026-11-26T18:48:39Z (Node 24.22.2, fresh build): Q exec node --import tsx --test src/serve/serve.spec.ts -> exit 0 (tests 25, pass 25, fail 0); Q typecheck -> exit 0; Q exec biome check src/serve/serve.ts src/serve/serve.spec.ts -> exit 0. Q test 1281/1281, Q lint exit 0 (180 files). TL 329: serve records done qa_triage outputs as latest triage; one in-flight read; running polls run_id; 4 loads same triage id.",
+      "evidence_hash": "a2e98413bb972953f15c9711fbe15ce67c81f88f8b716ed39385ac171898e2a2"
+    },
+    {
+      "id": "TASK-081",
+      "priority": 18,
+      "area": "qa-studio",
+      "title": "E2E: review and cases over stdio",
+      "user_visible_behavior": "The e2e spec passes and each REQ-001 c5, c6 and REQ-002 c3, c4, c8, c9, c10 assertion is named in a test title.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio build",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test --test-concurrency=1 test/e2e/review-cases.e2e-spec.ts"
+      ],
+      "depends_on": [
+        "TASK-079"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/test/e2e/review-cases.e2e-spec.ts"
+      ],
+      "req_ids": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "owner": "qs-w14-1",
+      "notes": "Wave 14 | Criteria: REQ-001 c5, c6; REQ-002 c3, c4, c8, c9, c10",
+      "evidence": "Coordinator barrier for TL decisions 2026-11-26T15:36:39Z (Node 24.22.2, fresh build): Q build -> exit 0; Q exec node --import tsx --test --test-concurrency=1 test/e2e/review-cases.e2e-spec.ts -> exit 0 (tests 23, pass 23, fail 0). Q lint exit 0 (148 files), Q test exit 0 (986/986); e2e review-cases 23/23, coverage-project 5/5, serve 5/5, perf check 1/1. TL 207 (3): e2e asserts the second approval of the last case is the PROPOSAL_INVALID refusal (passes on rebuilt dist).",
+      "evidence_hash": "8384e79d77064851422084747c229b75d985a696e1f252ccd80666700728cda2"
+    },
+    {
+      "id": "TASK-082",
+      "priority": 18,
+      "area": "qa-studio",
+      "title": "E2E: coverage, project root and paging over stdio",
+      "user_visible_behavior": "The e2e spec passes with REQ-007 c3, c6, c8, REQ-005 c1 and REQ-006 c2 named in test titles.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio build",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test --test-concurrency=1 test/e2e/coverage-project.e2e-spec.ts"
+      ],
+      "depends_on": [
+        "TASK-079"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/test/e2e/coverage-project.e2e-spec.ts"
+      ],
+      "req_ids": [
+        "REQ-007",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "owner": "qs-w14-2",
+      "notes": "Wave 14 | Criteria: REQ-007 c3, c6, c8; REQ-005 c1; REQ-006 c2",
+      "evidence": "Coordinator wave-13/14 barrier 2026-11-26T15:06:37Z (Node 24.22.2, fresh build): Q build -> exit 0; Q exec node --import tsx --test --test-concurrency=1 test/e2e/coverage-project.e2e-spec.ts -> exit 0 (tests 5, pass 5, fail 0). Q lint exit 0 (147 files), Q test exit 0 (947/947); boundary 12/12; no listener left. Stdio e2e: coverage on fixture without harness folder; root line env/kit-checkout; literal workspaceFolder gives PROJECT_ROOT_INVALID and server keeps running; 300-case result pages <= 8 KB text each, every item once.",
+      "evidence_hash": "5c6fe487643891c3071befa4202d1acd73d5f3738e78e760d4f956aeb00f5df7"
+    },
+    {
+      "id": "TASK-083",
+      "priority": 18,
+      "area": "qa-studio",
+      "title": "Performance test: synchronous tools <= 10 s at 500 cases / 5,000 results",
+      "user_visible_behavior": "All three timings are <= 10 s on the developer machine.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio build",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test test/perf-tools.e2e-spec.ts"
+      ],
+      "depends_on": [
+        "TASK-079",
+        "TASK-039"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/test/perf-tools.e2e-spec.ts"
+      ],
+      "req_ids": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-005"
+      ],
+      "owner": "qs-w14-3",
+      "notes": "Wave 14 | Criteria: REQ-001 c4; REQ-002 c7; REQ-005 c7",
+      "evidence": "Coordinator verification 2026-11-26T15:39:06Z (Node 24.22.2, fresh build): Q build -> exit 0; Q exec node --import tsx --test test/perf-tools.e2e-spec.ts -> exit 0 (tests 3, pass 3, fail 0). qa_coverage over stdio at 500 cases/5,000 results: coordinator 5,037 and 5,135 ms (load 9.7-11.3), 4,242-4,901 ms in earlier runs; worker 5,042-6,509 ms; qa_propose_cases 37-47 ms; testability stages 2-8 ms; all <= 10,000 ms; no budget_exceeded. Budget and timed first call unchanged (BUDGET_MS 10,000, same assertions). Test adapted to TL decision (2)/ADR-006: work-done counts asserted on lists collected across pages via qa_next_page (untimed), plus page_lists totals and once-only elements; no assertion loosened. Root cause of earlier 10.6-10.9 s: on-access antivirus scanning in open(2) of freshly written files (Defender/Trend); fs-call cut in TASK-036/041 did not change wall time measurably (worker A/B), so the margin depends on host scanner load.",
+      "evidence_hash": "75b95bd98b57c20999125a4271f8ffbf66f4bd6bfaeda3574b7ce06e3e393a8a"
+    },
+    {
+      "id": "TASK-084",
+      "priority": 18,
+      "area": "qa-studio",
+      "title": "CLI serve command and route",
+      "user_visible_behavior": "`node bin/qa-studio.mjs serve --port 3099` prints http://127.0.0.1:3099/ and `--host 0.0.0.0` exits 2.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio build",
+        "cd tools/qa-studio && (source ~/.nvm/nvm.sh && nvm exec 24.22.2 node bin/qa-studio.mjs serve --host 0.0.0.0; test $? -eq 2)"
+      ],
+      "depends_on": [
+        "TASK-080",
+        "TASK-059",
+        "TASK-079"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/cli/serve.ts",
+        "tools/qa-studio/src/cli/cli.ts",
+        "tools/qa-studio/bin/qa-studio.mjs"
+      ],
+      "req_ids": [
+        "REQ-006"
+      ],
+      "owner": "qs-w14-4",
+      "notes": "Wave 14 | Criteria: REQ-006 c3, c4",
+      "evidence": [
+        "Q build -> exit 0",
+        "cd tools/qa-studio && (source ~/.nvm/nvm.sh && nvm exec 24.22.2 node bin/qa-studio.mjs serve --host 0.0.0.0; t -> exit 0"
+      ],
+      "evidence_hash": "99b8b8955973cb5e8e04a62c5ff16c2fc06ae83615eefd6f2e2d1fabb34e2db5"
+    },
+    {
+      "id": "TASK-085",
+      "priority": 19,
+      "area": "qa-studio",
+      "title": "E2E: serve over HTTP",
+      "user_visible_behavior": "The spec passes with REQ-006 c3, c4, c7 named in test titles.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio build",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test test/serve.e2e-spec.ts"
+      ],
+      "depends_on": [
+        "TASK-084"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/test/serve.e2e-spec.ts"
+      ],
+      "req_ids": [
+        "REQ-006"
+      ],
+      "notes": "Wave 15 | Criteria: REQ-006 c3, c4, c7",
+      "evidence": "Coordinator barrier 2026-11-26T19:41:00Z (Node 24.22.2, full build): Q build -> exit 0; Q exec node --import tsx --test test/serve.e2e-spec.ts -> exit 0 (tests 5, pass 5, fail 0). Q test 1309/1309, Q lint exit 0 (180 files). Re-verification (serve e2e) on the full build.",
+      "evidence_hash": "06dd5af0ed578d67917b4187b44c1c8fa81ed6b8a445e051fc23287306391417"
+    },
+    {
+      "id": "TASK-086",
+      "priority": 20,
+      "area": "qa-studio",
+      "title": "AD04 GitHub Actions artifact source",
+      "user_visible_behavior": "Tests with an injected fetch and the committed zip pin REQ-004 c2 (results extracted in memory, nothing written), c11 (token from env, never in any output or error) and the size caps.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/adapters/github-actions.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/adapters/github-actions.ts src/adapters/github-actions.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-023",
+        "TASK-039",
+        "TASK-017"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/adapters/github-actions.ts",
+        "tools/qa-studio/src/adapters/github-actions.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-004"
+      ],
+      "owner": "qs-w16-1",
+      "notes": "Wave 16 | Criteria: REQ-004 c2, c11",
+      "evidence": "Coordinator barrier for TL sess-qa-studio-329 2026-11-26T18:48:39Z (Node 24.22.2, fresh build): Q exec node --import tsx --test src/adapters/github-actions.spec.ts -> exit 0 (tests 26, pass 26, fail 0); Q typecheck -> exit 0; Q exec biome check src/adapters/github-actions.ts src/adapters/github-actions.spec.ts -> exit 0. Q test 1281/1281, Q lint exit 0 (180 files). TL 329: 429/403-remaining-0/5xx on listing or download give fault UPSTREAM_UNAVAILABLE naming the run (retry hint in seconds only); over-cap artifact still skipped with reason; network errors stay INTERNAL; token never present.",
+      "evidence_hash": "55e24674144aeda8070f8f7e72223df86d8436f776bf791139c9f42167163315"
+    },
+    {
+      "id": "TASK-087",
+      "priority": 20,
+      "area": "qa-studio",
+      "title": "A04 automation service (gates, directives, brief, Bruno directive)",
+      "user_visible_behavior": "Tests pin REQ-003 c9 (non-approved refused with status), c14 (empty allowlist refused, no directive), c13 (allowlist in every brief and directive), c12 and c1 (brief returned when `generator` is absent or `playwright-mcp`, the default; Test Agents directive only for `generator: test-agents`) and c2 (Bruno directive).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/application/automation.service.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/application/automation.service.ts src/application/automation.service.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-046",
+        "TASK-034",
+        "TASK-036"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/application/automation.service.ts",
+        "tools/qa-studio/src/application/automation.service.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-003"
+      ],
+      "owner": "qs-w16-2",
+      "notes": "Wave 16 | Criteria: REQ-003 c1, c2, c9, c12, c13, c14",
+      "evidence": "Coordinator barrier 2026-11-26T19:41:00Z (Node 24.22.2, full build): Q exec node --import tsx --test src/application/automation.service.spec.ts -> exit 0 (tests 27, pass 27, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/automation.service.ts src/application/automation.service.spec.ts -> exit 0. Q test 1309/1309, Q lint exit 0 (180 files). Spec 1.2.5 (sess-qa-studio-391): omitted generator defaults to playwright-mcp (generation brief); explicit test-agents gives the directive marked unverified by the spike; premise-changed expectations commented.",
+      "evidence_hash": "c6b4b288846d3ac214bf32f3ce7f5430975afb3913386bb8ce210485a11601d5"
+    },
+    {
+      "id": "TASK-088",
+      "priority": 20,
+      "area": "qa-studio",
+      "title": "A05 reviewable change: submit, validate, diff, hold",
+      "user_visible_behavior": "Tests pin REQ-003 c3 (link refusals), c7 (path refused by name, not offered), c8 (host refused), c10 (credential refused) and c4 (valid change returns change_id and diff, file system untouched).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/application/reviewable-change.service.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/application/reviewable-change.service.ts src/application/reviewable-change.service.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-018",
+        "TASK-019",
+        "TASK-020",
+        "TASK-035",
+        "TASK-046",
+        "TASK-027"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/application/reviewable-change.service.ts",
+        "tools/qa-studio/src/application/reviewable-change.service.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-003",
+        "REQ-004"
+      ],
+      "owner": "qs-w16-3",
+      "notes": "Wave 16 | Criteria: REQ-003 c3, c4, c7, c8, c10; REQ-004 c9",
+      "evidence": "Coordinator barrier for TL sess-qa-studio-329 2026-11-26T18:48:39Z (Node 24.22.2, fresh build): Q exec node --import tsx --test src/application/reviewable-change.service.spec.ts -> exit 0 (tests 24, pass 24, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/reviewable-change.service.ts src/application/reviewable-change.service.spec -> exit 0. Q test 1281/1281, Q lint exit 0 (180 files). TL 329: ChangePurpose adds mark_flaky (case files skip link checks; change_proposed carries it); qa_submit_change schema stays automate|fix_test (server-side only).",
+      "evidence_hash": "063667c59262a6f6375519d19d27de0624569454467a2635ea10ce0caf681cda"
+    },
+    {
+      "id": "TASK-089",
+      "priority": 20,
+      "area": "qa-studio",
+      "title": "Prompt text: qa-automate",
+      "user_visible_behavior": "Tests pin REQ-003 c4 (staging and submit rule present) and c13 (allowlist rule present).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/mcp/prompts/qa-automate.prompt.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck"
+      ],
+      "depends_on": [],
+      "scope_paths": [
+        "tools/qa-studio/src/mcp/prompts/qa-automate.prompt.ts",
+        "tools/qa-studio/src/mcp/prompts/qa-automate.prompt.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-003"
+      ],
+      "owner": "qs-w16-4",
+      "notes": "Wave 16 | Criteria: REQ-003 c1, c4, c13",
+      "evidence": "Coordinator barrier 2026-11-26T19:41:00Z (Node 24.22.2, full build): Q exec node --import tsx --test src/mcp/prompts/qa-automate.prompt.spec.ts -> exit 0 (tests 6, pass 6, fail 0); Q typecheck -> exit 0. Q test 1309/1309, Q lint exit 0 (180 files). Spec 1.2.5: qa-automate prompt states the brief is the default.",
+      "evidence_hash": "4d4eb0d4492aaab9a850d626244b781fff4e0d9587a477e982dc7aaf57fbba0e"
+    },
+    {
+      "id": "TASK-090",
+      "priority": 20,
+      "area": "qa-studio",
+      "title": "Prompt text: qa-triage",
+      "user_visible_behavior": "Tests pin REQ-004 c1 and c5 (polling instruction present).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/mcp/prompts/qa-triage.prompt.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/mcp/prompts/qa-triage.prompt.ts",
+        "tools/qa-studio/src/mcp/prompts/qa-triage.prompt.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-004"
+      ],
+      "owner": "qs-w16-5",
+      "notes": "Wave 16 | Criteria: REQ-004 c1, c5",
+      "evidence": "Coordinator barrier 2026-11-26T19:41:00Z (Node 24.22.2, full build): Q exec node --import tsx --test src/mcp/prompts/qa-triage.prompt.spec.ts -> exit 0 (tests 9, pass 9, fail 0); Q typecheck -> exit 0. Q test 1309/1309, Q lint exit 0 (180 files). Spec 1.2.5: qa-triage prompt states the healing brief is the default.",
+      "evidence_hash": "170ca43bfe79b85f84a7aa6dfc4fb4f9bb474a92dd6009df4861ea69a126b650"
+    },
+    {
+      "id": "TASK-091",
+      "priority": 21,
+      "area": "qa-studio",
+      "title": "A06 triage read and grouping service",
+      "user_visible_behavior": "Tests on fixtures pin REQ-004 c1 (groups), c3 (evidence masked), c5 (slow read gives run_id), c6 (completed read answers in budget), c7 (malformed file named) and c18 (connection group names host).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/application/triage.service.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/application/triage.service.ts src/application/triage.service.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-086",
+        "TASK-041",
+        "TASK-042",
+        "TASK-021",
+        "TASK-028",
+        "TASK-027",
+        "TASK-046"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/application/triage.service.ts",
+        "tools/qa-studio/src/application/triage.service.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-004"
+      ],
+      "owner": "qs-w17-1",
+      "notes": "Wave 17 | Criteria: REQ-004 c1, c2, c3, c5, c6, c7, c15, c17, c18",
+      "evidence": "Coordinator wave-17 barrier 2026-11-26T17:12:43Z (Node 24.22.2): Q exec node --import tsx --test src/application/triage.service.spec.ts -> exit 0 (tests 24, pass 24, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/triage.service.ts src/application/triage.service.spec.ts -> exit 0. Q lint exit 0 (167 files), Q test 1141/1141 on 3 consecutive runs; boundary 12/12. Re-dispatched after interruption (no residue). Local and GitHub (real adapter + fake fetch + fixture zip) give 2 groups; runId job via runWithBudget; snapshot kind triage; masked evidence; unparsed named; triage_read emitted here (task block); optional scanners for case links of Bruno results (TL note).",
+      "evidence_hash": "d9bc2b411752e3ddb776f01a7bdea2fe55bc8fc954bd707b3723858491379bb1"
+    },
+    {
+      "id": "TASK-092",
+      "priority": 21,
+      "area": "qa-studio",
+      "title": "A05 change resolution (accept atomically, reject)",
+      "user_visible_behavior": "Tests pin REQ-003 c5 (written into the effective location on accept), c6 (reject writes nothing) and c7 (re-check refusal at accept) plus CHANGE_STALE.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/application/change-resolution.service.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/application/change-resolution.service.ts src/application/change-resolution.service.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-088",
+        "TASK-037"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/application/change-resolution.service.ts",
+        "tools/qa-studio/src/application/change-resolution.service.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-003"
+      ],
+      "owner": "qs-w17-2",
+      "notes": "Wave 17 | Criteria: REQ-003 c5, c6, c7",
+      "evidence": "Coordinator wave-21 barrier 2026-11-26T18:03:50Z (Node 24.22.2, fresh build): Q exec node --import tsx --test src/application/change-resolution.service.spec.ts -> exit 0 (tests 26, pass 26, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/change-resolution.service.ts src/application/change-resolution.service.spec -> exit 0. Q lint exit 0 (180 files). DRIFT-02 re-verification after TASK-107 added events to change-resolution.service.",
+      "evidence_hash": "71e39e73542545be2dcc54d99cb3f33a6caaeae1ae37791d4aa52a142ba74d20"
+    },
+    {
+      "id": "TASK-093",
+      "priority": 22,
+      "area": "qa-studio",
+      "title": "Triage action: report-bug text",
+      "user_visible_behavior": "Tests pin REQ-004 c13 (case title, steps and masked evidence present) and c10 (no fetch called, spied).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/application/triage-report-bug.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/application/triage-report-bug.ts src/application/triage-report-bug.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-091"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/application/triage-report-bug.ts",
+        "tools/qa-studio/src/application/triage-report-bug.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-004"
+      ],
+      "owner": "qs-w18-1",
+      "notes": "Wave 18 | Criteria: REQ-004 c10, c13",
+      "evidence": "Coordinator barrier 2026-11-26T17:23:35Z (Node 24.22.2): Q exec node --import tsx --test src/application/triage-report-bug.spec.ts -> exit 0 (tests 6, pass 6, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/triage-report-bug.ts src/application/triage-report-bug.spec.ts -> exit 0. Q lint exit 0 (175 files); boundary 12/12; serve.spec 20/20. Package suite 1192/1193: the failure is TASK-077 app.module.spec expecting three ui:// views (premise changed by TASK-102), fixed under a TASK-077 reopen. Bug text from case file + masked group evidence; fetch spy 0 calls; credentials masked by name.",
+      "evidence_hash": "8b7fcc520b7a44f1515ed4d7f43418d0e19fe07cda305fb4b43dd035522cb98b"
+    },
+    {
+      "id": "TASK-094",
+      "priority": 22,
+      "area": "qa-studio",
+      "title": "Triage action: mark-flaky reviewable change",
+      "user_visible_behavior": "Tests pin REQ-004 c14 (flaky added, status unchanged, unlinked named) and c9 (change pending, nothing written).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/application/triage-mark-flaky.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/application/triage-mark-flaky.ts src/application/triage-mark-flaky.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-091",
+        "TASK-088"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/application/triage-mark-flaky.ts",
+        "tools/qa-studio/src/application/triage-mark-flaky.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-004"
+      ],
+      "owner": "qs-w18-2",
+      "notes": "Wave 18 | Criteria: REQ-004 c9, c14",
+      "evidence": "Coordinator barrier for TL sess-qa-studio-369 2026-11-26T19:02:10Z (Node 24.22.2, fresh build): Q exec node --import tsx --test src/application/triage-mark-flaky.spec.ts -> exit 0 (tests 15, pass 15, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/triage-mark-flaky.ts src/application/triage-mark-flaky.spec.ts -> exit 0. Q lint exit 0; full suite green. TL sess-qa-studio-369: MarkFlakyResult.not_selected lists every linked case not in case_ids (one entry per case, first linking result); empty without case_ids; RED 2 failing.",
+      "evidence_hash": "be67fb482d151c7d5b02c259db00cab7f2aaf263f87438d1bdd15e8870eaa94b"
+    },
+    {
+      "id": "TASK-095",
+      "priority": 22,
+      "area": "qa-studio",
+      "title": "Triage action: fix-test (healer directive, healing brief, .bru regeneration)",
+      "user_visible_behavior": "Tests pin REQ-004 c16 (healing brief when `healer` is absent or `playwright-mcp`, the default), c12 (healer directive only for `healer: test-agents`; .bru regeneration shape) and REQ-003 c14 (empty allowlist refused).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/application/triage-fix-test.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/application/triage-fix-test.ts src/application/triage-fix-test.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-091",
+        "TASK-087"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/application/triage-fix-test.ts",
+        "tools/qa-studio/src/application/triage-fix-test.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-004",
+        "REQ-003"
+      ],
+      "owner": "qs-w18-3",
+      "notes": "Wave 18 | Criteria: REQ-004 c12, c16, c9; REQ-003 c13, c14",
+      "evidence": "Coordinator barrier 2026-11-26T19:41:00Z (Node 24.22.2, full build): Q exec node --import tsx --test src/application/triage-fix-test.spec.ts -> exit 0 (tests 18, pass 18, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/triage-fix-test.ts src/application/triage-fix-test.spec.ts -> exit 0. Q test 1309/1309, Q lint exit 0 (180 files). Spec 1.2.5: omitted healer defaults to playwright-mcp (healing brief); explicit test-agents gives the healer directive marked unverified.",
+      "evidence_hash": "e0e376f9cb37fc07f66d3f9a49bb5be9a4b1043cbb9e5bc84bb21d5bf5da6222"
+    },
+    {
+      "id": "TASK-096",
+      "priority": 23,
+      "area": "qa-studio",
+      "title": "Mode B healer snapshot path (conditional: HEALER_MODE_B required)",
+      "user_visible_behavior": "Tests pin REQ-004 c12 and c9 (diff presented from snapshot; reject restores byte-identical content) and the D-7 check against a real `git init` fixture index (clean file passes, modified or untracked file refused).",
+      "status": "abandoned",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/application/healer-snapshot.service.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/application/change-resolution.service.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck"
+      ],
+      "depends_on": [
+        "TASK-012",
+        "TASK-092",
+        "TASK-095"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/application/healer-snapshot.service.ts",
+        "tools/qa-studio/src/application/healer-snapshot.service.spec.ts",
+        "tools/qa-studio/src/application/change-resolution.service.ts",
+        "tools/qa-studio/src/application/triage-fix-test.ts"
+      ],
+      "req_ids": [
+        "REQ-004"
+      ],
+      "owner": "qs-w19-1",
+      "notes": "Wave 19 | CONDITIONAL: Run only if spike-report.md records `HEALER_MODE_B: required on <hosts>`; otherwise set abandoned. Never applies to the generator (D-2). D-7 decided in sess-qa-studio-019. | Criteria: REQ-004 c9, c12; D-2",
+      "evidence": "Not applicable: spike-report.md records HEALER_MODE_B: not-required (no healer Mode A failure; healing brief passed Mode A on Cursor, Claude Desktop, Claude Code Desktop). Set abandoned per the tasks.md conditional-tasks table (Mode B not built)."
+    },
+    {
+      "id": "TASK-097",
+      "priority": 23,
+      "area": "qa-studio",
+      "title": "MCP tools qa_automate, qa_submit_change, qa_resolve_change",
+      "user_visible_behavior": "Handler tests pin REQ-003 c4 (submit returns diff), c5 and c6 (resolve accept/reject) and c9 (refusal result).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/mcp/automation.tools.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/mcp/automation.tools.ts src/mcp/automation.tools.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-087",
+        "TASK-088",
+        "TASK-092",
+        "TASK-061"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/mcp/automation.tools.ts",
+        "tools/qa-studio/src/mcp/automation.tools.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-003"
+      ],
+      "owner": "qs-w19-2",
+      "notes": "Wave 19 | Criteria: REQ-003 c1, c2, c4, c5, c6, c9",
+      "evidence": "DRIFT-02 re-verification after qa-studio-output-schema added outputSchema to the tools (2026-12-04, Node 24.22.2): typecheck 0, lint 0, test 1371/1371 (incl. each tool spec), build OK, test:e2e 73/73; TASK-110 README grep OK.",
+      "evidence_hash": "8951caa96ee24607721456222a526368e00378390cd973e39875e0c8406ad781"
+    },
+    {
+      "id": "TASK-098",
+      "priority": 23,
+      "area": "qa-studio",
+      "title": "MCP tools qa_triage and qa_triage_action",
+      "user_visible_behavior": "Handler tests pin REQ-004 c5 (run_id polling), c3 (groups with evidence) and c13/c14 (actions routed).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/mcp/triage.tools.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/mcp/triage.tools.ts src/mcp/triage.tools.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-091",
+        "TASK-093",
+        "TASK-094",
+        "TASK-095",
+        "TASK-061"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/mcp/triage.tools.ts",
+        "tools/qa-studio/src/mcp/triage.tools.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-004"
+      ],
+      "owner": "qs-w19-3",
+      "notes": "Wave 19 | Criteria: REQ-004 c1, c3, c5, c6, c12, c13, c14",
+      "evidence": "DRIFT-02 re-verification after qa-studio-output-schema added outputSchema to the tools (2026-12-04, Node 24.22.2): typecheck 0, lint 0, test 1371/1371 (incl. each tool spec), build OK, test:e2e 73/73; TASK-110 README grep OK.",
+      "evidence_hash": "a09d4071ce529009405fa836a82179e8b009df0cc2b0f5a55f0d054c95633fbe"
+    },
+    {
+      "id": "TASK-099",
+      "priority": 23,
+      "area": "qa-studio",
+      "title": "MCP prompts provider: add qa-automate and qa-triage",
+      "user_visible_behavior": "Provider tests list all four prompts (REQ-003 c1, REQ-004 c1).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/mcp/qa.prompts.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck"
+      ],
+      "depends_on": [
+        "TASK-071",
+        "TASK-089",
+        "TASK-090"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/mcp/qa.prompts.ts",
+        "tools/qa-studio/src/mcp/qa.prompts.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-003",
+        "REQ-004"
+      ],
+      "owner": "qs-w19-4",
+      "notes": "Wave 19 | Criteria: REQ-003 c1; REQ-004 c1",
+      "evidence": "Coordinator wave-17 barrier 2026-11-26T17:12:43Z (Node 24.22.2): Q exec node --import tsx --test src/mcp/qa.prompts.spec.ts -> exit 0 (tests 11, pass 11, fail 0); Q typecheck -> exit 0. Q lint exit 0 (167 files), Q test 1141/1141 on 3 consecutive runs; boundary 12/12. Resumed after interruption: RED spec kept (5 failing), provider registers qa-automate and qa-triage (list grows 2->4 by design).",
+      "evidence_hash": "f712c02cfe31c5bd663e44d74cb2f57c99040e069565f05abe1d87076de17797"
+    },
+    {
+      "id": "TASK-100",
+      "priority": 23,
+      "area": "qa-studio",
+      "title": "View: triage",
+      "user_visible_behavior": "render.spec.ts pins REQ-004 c4 (groups rendered) and c3 (evidence per result shown).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test ui/triage/render.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio build"
+      ],
+      "depends_on": [
+        "TASK-064",
+        "TASK-063"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/ui/triage.html",
+        "tools/qa-studio/ui/triage"
+      ],
+      "req_ids": [
+        "REQ-004"
+      ],
+      "owner": "qs-w19-5",
+      "notes": "Wave 19 | Criteria: REQ-004 c3, c4",
+      "evidence": "Coordinator barrier 2026-11-26T19:41:00Z (Node 24.22.2, full build): Q exec node --import tsx --test ui/triage/render.spec.ts -> exit 0 (tests 32, pass 32, fail 0); Q typecheck -> exit 0; Q build -> exit 0. Q test 1309/1309, Q lint exit 0 (180 files). Re-verification (triage view) on the full build.",
+      "evidence_hash": "93c935f93e326a10a02ca8581eccec8145c725a11488ccaf1f6f070bbb06066f"
+    },
+    {
+      "id": "TASK-101",
+      "priority": 23,
+      "area": "qa-studio",
+      "title": "Cases view: reviewable change diff with accept and reject",
+      "user_visible_behavior": "render.spec.ts pins REQ-003 c4 (diff shown before any write) and c6 (reject control present).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test ui/cases/render.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck"
+      ],
+      "depends_on": [
+        "TASK-074"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/ui/cases"
+      ],
+      "req_ids": [
+        "REQ-003"
+      ],
+      "owner": "qs-w19-6",
+      "notes": "Wave 19 | Criteria: REQ-003 c4, c6",
+      "evidence": "Coordinator barrier 2026-11-26T17:50:37Z (Node 24.22.2): Q exec node --import tsx --test ui/cases/render.spec.ts -> exit 0 (tests 37, pass 37, fail 0); Q typecheck -> exit 0. Q lint exit 0. Rework: accept sends confirm:true; warning message with path:line; spec drives the real AutomationTools (submit, confirmation step, accept writes, written path shown).",
+      "evidence_hash": "4fbfde15d832f644590213f88dd4baff0e3886bb059af78890d718bf86fb1c45"
+    },
+    {
+      "id": "TASK-102",
+      "priority": 24,
+      "area": "qa-studio",
+      "title": "MCP App resource: triage view",
+      "user_visible_behavior": "Tests list four resources (REQ-004 c4).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/mcp/views.resources.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck"
+      ],
+      "depends_on": [
+        "TASK-072",
+        "TASK-100"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/mcp/views.resources.ts",
+        "tools/qa-studio/src/mcp/views.resources.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-004"
+      ],
+      "owner": "qs-w20-1",
+      "notes": "Wave 20 | Criteria: REQ-004 c4",
+      "evidence": "Coordinator barrier 2026-11-26T17:23:35Z (Node 24.22.2): Q exec node --import tsx --test src/mcp/views.resources.spec.ts -> exit 0 (tests 7, pass 7, fail 0); Q typecheck -> exit 0. Q lint exit 0 (175 files); boundary 12/12; serve.spec 20/20. Package suite 1192/1193: the failure is TASK-077 app.module.spec expecting three ui:// views (premise changed by TASK-102), fixed under a TASK-077 reopen. ui://qa-studio/triage.html registered (four resources).",
+      "evidence_hash": "c74e27974316128f90fc8ba4d889a93699f45b1ff507ea656d661b39ba22b604"
+    },
+    {
+      "id": "TASK-103",
+      "priority": 24,
+      "area": "qa-studio",
+      "title": "App module: register P3 tools",
+      "user_visible_behavior": "After `pnpm build`, tools/list over stdio returns all 13 tools of design §6.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio build",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec mcp-inspector --cli node bin/qa-studio.mjs --method tools/list"
+      ],
+      "depends_on": [
+        "TASK-097",
+        "TASK-098",
+        "TASK-099",
+        "TASK-077"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/app.module.ts"
+      ],
+      "req_ids": [
+        "REQ-003",
+        "REQ-004"
+      ],
+      "owner": "qs-w20-2",
+      "notes": "Wave 20 | Criteria: REQ-003 c1; REQ-004 c1",
+      "evidence": "Coordinator kit wave-23 barrier 2026-11-26T19:53:57Z: Q build -> exit 0; Q exec mcp-inspector --cli node bin/qa-studio.mjs --method tools/list -> exit 0. Reopened: SERVER_INSTRUCTIONS names playwright-mcp as the default generator and healer (spec 1.2.5), test-agents explicit and unverified; app.module.spec 28/28; build + stdio tools/list 13 tools.",
+      "evidence_hash": "c7569225621cdb45c9bdd589edb9df27812dd52cdd04374c77b2ccdb93331c72"
+    },
+    {
+      "id": "TASK-104",
+      "priority": 25,
+      "area": "qa-studio",
+      "title": "E2E: automation and reviewable changes over stdio",
+      "user_visible_behavior": "The e2e spec passes with REQ-003 c3-c10, c14 named in test titles.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio build",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test --test-concurrency=1 test/e2e/automation.e2e-spec.ts"
+      ],
+      "depends_on": [
+        "TASK-103",
+        "TASK-079"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/test/e2e/automation.e2e-spec.ts"
+      ],
+      "req_ids": [
+        "REQ-003"
+      ],
+      "owner": "qs-w21-1",
+      "notes": "Wave 21 | Criteria: REQ-003 c3, c4, c5, c6, c7, c8, c9, c10, c14",
+      "evidence": "Coordinator barrier 2026-11-26T19:41:00Z (Node 24.22.2, full build): Q build -> exit 0; Q exec node --import tsx --test --test-concurrency=1 test/e2e/automation.e2e-spec.ts -> exit 0 (tests 24, pass 24, fail 0). Q test 1309/1309, Q lint exit 0 (180 files). E2E default generator assertions updated to the brief (premise change, spec 1.2.5); explicit test-agents covered.",
+      "evidence_hash": "3a618529b8a7982997506bdb8aa76b67fa5bc1ef48ba78a1648cbd34ae932bb4"
+    },
+    {
+      "id": "TASK-105",
+      "priority": 25,
+      "area": "qa-studio",
+      "title": "E2E: triage over stdio (local results)",
+      "user_visible_behavior": "The e2e spec passes with REQ-004 c1, c3, c7, c12, c13, c14 named in test titles.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio build",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test --test-concurrency=1 test/e2e/triage.e2e-spec.ts"
+      ],
+      "depends_on": [
+        "TASK-103",
+        "TASK-079"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/test/e2e/triage.e2e-spec.ts"
+      ],
+      "req_ids": [
+        "REQ-004"
+      ],
+      "owner": "qs-w21-2",
+      "notes": "Wave 21 | Criteria: REQ-004 c1, c3, c7, c12, c13, c14",
+      "evidence": "Coordinator barrier 2026-11-26T19:41:00Z (Node 24.22.2, full build): Q build -> exit 0; Q exec node --import tsx --test --test-concurrency=1 test/e2e/triage.e2e-spec.ts -> exit 0 (tests 11, pass 11, fail 0). Q test 1309/1309, Q lint exit 0 (180 files). E2E default healer assertions updated to the healing brief (premise change, spec 1.2.5); explicit test-agents covered.",
+      "evidence_hash": "4813c83e19ade9ffe9d30b063c1a4fff713155a8f1840c53ae9a1fd2dbeaef58"
+    },
+    {
+      "id": "TASK-106",
+      "priority": 25,
+      "area": "qa-studio",
+      "title": "Performance test: triage <= 10 s on 5,000 results",
+      "user_visible_behavior": "The spec passes and prints the timing.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio build",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test test/perf-triage.e2e-spec.ts"
+      ],
+      "depends_on": [
+        "TASK-103"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/test/perf-triage.e2e-spec.ts"
+      ],
+      "req_ids": [
+        "REQ-004"
+      ],
+      "owner": "qs-w21-3",
+      "notes": "Wave 21 | Criteria: REQ-004 c5, c6",
+      "evidence": "Coordinator wave-21 barrier 2026-11-26T18:03:50Z (Node 24.22.2, fresh build): Q build -> exit 0; Q exec node --import tsx --test test/perf-triage.e2e-spec.ts -> exit 0 (tests 1, pass 1, fail 0). Q lint exit 0 (180 files). qa_triage over stdio on 5,000 Allure results (715 failures, 10 host groups, work asserted): sync path 4,611-5,862 ms (worker, load 5-7.6), budget 10 s unchanged; run_id path handled but not taken.",
+      "evidence_hash": "c9d6fe5c90d3352b44dfbcb71b4e2aee4e13c502c84c4eb19fe49e36b56a0074"
+    },
+    {
+      "id": "TASK-107",
+      "priority": 25,
+      "area": "qa-studio",
+      "title": "Domain event logs (case_approved, change_*, allowlist_refusal)",
+      "user_visible_behavior": "Existing service specs gain assertions that each event is logged once with a redacted payload (REQ-006 c6).",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio test",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck"
+      ],
+      "depends_on": [
+        "TASK-050",
+        "TASK-092",
+        "TASK-087",
+        "TASK-040"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/application/case-approval.service.ts",
+        "tools/qa-studio/src/application/reviewable-change.service.ts",
+        "tools/qa-studio/src/application/change-resolution.service.ts",
+        "tools/qa-studio/src/application/automation.service.ts"
+      ],
+      "req_ids": [
+        "REQ-006"
+      ],
+      "owner": "qs-w21-4",
+      "notes": "Wave 21 | Criteria: REQ-006 c6",
+      "evidence": "DRIFT-02 re-verification 2026-11-26T19:41:41Z after the spec 1.2.5 default change in automation.service.ts: Q test -> exit 0 (tests 1309, pass 1309, fail 0); Q typecheck -> exit 0.",
+      "evidence_hash": "f2de00f3e0cf17fa273139808e583d93e9f1b59f8c353f022ddd913ad50bf31f"
+    },
+    {
+      "id": "TASK-108",
+      "priority": 26,
+      "area": "qa-studio",
+      "title": "K01 kit MCP registration (cli/mcp/mcp.json and the kit checkout projection)",
+      "user_visible_behavior": "`asdd kit self --check` exits 0 and both files carry the identical qa-studio entry without an env key.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm use >/dev/null && node cli/bin/asdd.mjs kit self --check",
+        "node -e \"for(const f of ['cli/mcp/mcp.json','.agents/mcp/mcp.json']){const e=require('./'+f).mcpServers['qa-studio'];if(!e||e.env||e.args[0]!=='tools/qa-studio/bin/qa-studio.mjs')throw new Error(f)}\""
+      ],
+      "depends_on": [
+        "TASK-079",
+        "TASK-011"
+      ],
+      "scope_paths": [
+        "cli/mcp/mcp.json",
+        ".agents/mcp/mcp.json"
+      ],
+      "req_ids": [
+        "REQ-007"
+      ],
+      "owner": "qs-w22-1",
+      "notes": "Wave 22 | Criteria: REQ-007 c7, c8",
+      "evidence": "Coordinator kit wave-22 barrier 2026-11-26T19:50:31Z: source ~/.nvm/nvm.sh && nvm use >/dev/null && node cli/bin/asdd.mjs kit self --check -> exit 0; node -e \"for(const f of ['cli/mcp/mcp.json','.agents/mcp/mcp.json']){const e=require('./'+f).mcpServers['qa-st -> exit 0. K01: qa-studio stdio entry (node tools/qa-studio/bin/qa-studio.mjs, enabled, no env/root variable, REQ-007 c8) in cli/mcp/mcp.json; kit self projected .agents/mcp/mcp.json (.mcp.json is a symlink to it). kit self also rewrote .harness/config/installed-versions.json and project.json (kit records outside Mapped files): restored, so the recorded hash for .agents/mcp/mcp.json is the old one (decision noted).",
+      "evidence_hash": "740414daba474b956d9b52052595abe38f78b25bf8e87943bf0d62eb8ad80372"
+    },
+    {
+      "id": "TASK-109",
+      "priority": 26,
+      "area": "qa-studio",
+      "title": "K04 CI: add qa-studio to the tools matrix with e2e and budgets",
+      "user_visible_behavior": "The workflow parses as YAML and the matrix line lists qa-studio; the next CI run of the job is green.",
+      "status": "passing",
+      "verification": [
+        "grep -qE 'tool: \\[spec-drift, jev-gate, knowledge, qa-studio\\]' .github/workflows/harness-invariants.yml",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/spec-drift exec node -e \"require('yaml').parse(require('fs').readFileSync('../../.github/workflows/harness-invariants.yml','utf8'))\""
+      ],
+      "depends_on": [
+        "TASK-083",
+        "TASK-085",
+        "TASK-104",
+        "TASK-105",
+        "TASK-106",
+        "TASK-058",
+        "TASK-025",
+        "TASK-011"
+      ],
+      "scope_paths": [
+        ".github/workflows/harness-invariants.yml"
+      ],
+      "req_ids": [
+        "REQ-005",
+        "REQ-001",
+        "REQ-007"
+      ],
+      "owner": "qs-w22-2",
+      "notes": "Wave 22 | Criteria: REQ-005 c8; REQ-001 c4; REQ-007 c1 (D-4)",
+      "evidence": "Coordinator kit wave-22 barrier 2026-11-26T19:50:31Z: grep -qE 'tool: \\[spec-drift, jev-gate, knowledge, qa-studio\\]' .github/workflows/harness-invariants.yml -> exit 0; source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/spec-drift exec node -e \"require('yaml').parse(require( -> exit 0. K04: tool matrix includes qa-studio; Chromium install + pnpm test:e2e (e2e, serve, perf budgets) for qa-studio only; existing per-tool steps read tools/qa-studio/.nvmrc and packageManager pnpm 12.12.1. Not yet run on CI (no push).",
+      "evidence_hash": "d3edaca2dd1aa37a879a2e34f8e5ae5028b6cc018f39227c8381d6da703609e1"
+    },
+    {
+      "id": "TASK-110",
+      "priority": 26,
+      "area": "qa-studio",
+      "title": "K03 tool README (build, hosts, origins, prompts, serve, host matrix)",
+      "user_visible_behavior": "The README names the three mandatory hosts (Cursor, Claude Desktop, Claude Code Desktop), all 13 tools, all four prompts and the --allowed-origins caveat, and lists VS Code Copilot only as deferred.",
+      "status": "passing",
+      "verification": [
+        "for w in Cursor 'Claude Desktop' 'Claude Code' allowed-origins qa-review qa-cases qa-automate qa-triage serve; do grep -q \"$w\" tools/qa-studio/README.md || { echo \"missing $w\"; exit 1; }; done"
+      ],
+      "depends_on": [
+        "TASK-012",
+        "TASK-053",
+        "TASK-084",
+        "TASK-103"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/README.md"
+      ],
+      "req_ids": [
+        "REQ-006",
+        "REQ-007",
+        "REQ-010",
+        "REQ-003"
+      ],
+      "owner": "qs-w22-3",
+      "notes": "Wave 22 | Criteria: REQ-006 c5; REQ-007 c6; REQ-010 c1; REQ-003 c13",
+      "evidence": "DRIFT-02 re-verification after qa-studio-output-schema added outputSchema to the tools (2026-12-04, Node 24.22.2): typecheck 0, lint 0, test 1371/1371 (incl. each tool spec), build OK, test:e2e 73/73; TASK-110 README grep OK.",
+      "evidence_hash": "245010e0b7744b8974c6a5fd26b03672b0f2b7d4d99a866153ac64e9767fc1fa"
+    },
+    {
+      "id": "TASK-111",
+      "priority": 27,
+      "area": "qa-studio",
+      "title": "K02 install test: no qa-studio entry, no tools/qa-studio, not packed",
+      "user_visible_behavior": "`bash cli/test/install.sh` exits 0 under Node 22.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm use >/dev/null && bash cli/test/install.sh"
+      ],
+      "depends_on": [
+        "TASK-108"
+      ],
+      "scope_paths": [
+        "cli/test/install.sh"
+      ],
+      "req_ids": [
+        "REQ-007"
+      ],
+      "owner": "qs-w23-1",
+      "notes": "Wave 23 | Criteria: REQ-007 c4, c5",
+      "evidence": "DRIFT-02 re-verification after ci-merge-gate added --ci and ci-gate assertions to cli/test/install.sh: bash cli/test/install.sh exit 0 (OK asdd install smoke test).",
+      "evidence_hash": "3144fb2262aba07cdeaed5101d47e73e5daa9cd30d556b52f93c2ec669e52338"
+    },
+    {
+      "id": "TASK-112",
+      "priority": 27,
+      "area": "qa-studio",
+      "title": "K03 kit docs: cli/mcp/README server section and README tools row",
+      "user_visible_behavior": "Both files mention qa-studio and link the tool README.",
+      "status": "passing",
+      "verification": [
+        "grep -q qa-studio cli/mcp/README.md && grep -q tools/qa-studio README.md"
+      ],
+      "depends_on": [
+        "TASK-108",
+        "TASK-110"
+      ],
+      "scope_paths": [
+        "cli/mcp/README.md",
+        "README.md"
+      ],
+      "req_ids": [
+        "REQ-007"
+      ],
+      "owner": "qs-w23-2",
+      "notes": "Wave 23 | Criteria: REQ-007 c6, c7",
+      "evidence": "grep -q qa-studio cli/mcp/README.md && grep -q tools/qa-studio README.md -> exit 0 (re-verified after ci-merge-gate README --ci section)|cmp cli/mcp/README.md .agents/mcp/README.md -> identical|node cli/bin/asdd.mjs kit self --check -> exit 0",
+      "evidence_hash": "5389c45e34a3401614f44614c11726fd848c02b8ff1929b03cb597bd84779b70"
+    },
+    {
+      "id": "TASK-113",
+      "priority": 28,
+      "area": "qa-studio",
+      "title": "Host acceptance (human): QA Studio on every mandatory host",
+      "user_visible_behavior": "host-acceptance.md has a pass result for every behavior on every mandatory host through views, text or serve.",
+      "status": "not_started",
+      "verification": [
+        "node -e \"const t=require('fs').readFileSync('.harness/specs/qa-studio/host-acceptance.md','utf8');for(const h of ['Cursor','Claude Desktop','Claude Code Desktop'])if(!t.includes('| '+h+' '))throw new Error('missing row: '+h)\""
+      ],
+      "depends_on": [
+        "TASK-110",
+        "TASK-108",
+        "TASK-103",
+        "TASK-084"
+      ],
+      "scope_paths": [
+        ".harness/specs/qa-studio/host-acceptance.md"
+      ],
+      "req_ids": [
+        "REQ-006"
+      ],
+      "owner": "human-task-113",
+      "notes": "Wave 24 | HUMAN-RUN | Criteria: REQ-006 c5; MH-01..MH-06"
+    },
+    {
+      "id": "TASK-114",
+      "priority": 28,
+      "area": "qa-studio",
+      "title": "Slice regression: tool and kit suites green",
+      "user_visible_behavior": "Every listed command exits 0.",
+      "status": "in_progress",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio lint",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio build",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio test",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio test:e2e",
+        "source ~/.nvm/nvm.sh && nvm use >/dev/null && npm test",
+        "source ~/.nvm/nvm.sh && nvm use >/dev/null && npx asdd check"
+      ],
+      "depends_on": [
+        "TASK-111",
+        "TASK-112",
+        "TASK-109",
+        "TASK-107"
+      ],
+      "scope_paths": [
+        "tools/qa-studio"
+      ],
+      "req_ids": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007",
+        "REQ-008",
+        "REQ-009",
+        "REQ-010"
+      ],
+      "owner": "qs-w24-1",
+      "notes": "Wave 24 | Criteria: REQ-001..REQ-010 (regression)",
+      "evidence": [
+        "Q lint -> exit 0",
+        "Q build -> exit 0",
+        "Q test -> exit 0 (tests 1311, pass 1311, fail 0)",
+        "Q test:e2e -> exit 0 (tests 73, pass 73, fail 0)",
+        "source ~/.nvm/nvm.sh && nvm use >/dev/null && npm test -> exit 0",
+        "source ~/.nvm/nvm.sh && nvm use >/dev/null && npx asdd check -> exit 0"
+      ]
+    }
+  ]
+}

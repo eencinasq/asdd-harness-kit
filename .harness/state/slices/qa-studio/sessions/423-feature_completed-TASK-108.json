@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-423",
+  "timestamp": "2026-11-26T19:50:31.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-108",
+  "owner": "qs-w22-1",
+  "scope_paths": [
+    "cli/mcp/mcp.json",
+    ".agents/mcp/mcp.json"
+  ],
+  "evidence": "Coordinator kit wave-22 barrier 2026-11-26T19:50:31Z: source ~/.nvm/nvm.sh && nvm use >/dev/null && node cli/bin/asdd.mjs kit self --check -> exit 0; node -e \"for(const f of ['cli/mcp/mcp.json','.agents/mcp/mcp.json']){const e=require('./'+f).mcpServers['qa-st -> exit 0. K01: qa-studio stdio entry (node tools/qa-studio/bin/qa-studio.mjs, enabled, no env/root variable, REQ-007 c8) in cli/mcp/mcp.json; kit self projected .agents/mcp/mcp.json (.mcp.json is a symlink to it). kit self also rewrote .harness/config/installed-versions.json and project.json (kit records outside Mapped files): restored, so the recorded hash for .agents/mcp/mcp.json is the old one (decision noted).",
+  "concerns": []
+}

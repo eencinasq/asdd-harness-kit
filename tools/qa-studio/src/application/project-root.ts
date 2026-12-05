@@ -1,0 +1,158 @@
+/**
+ * Project root resolution (ADR-007; REQ-007 c6, c8).
+ *
+ * Application layer: no fs and no `process` reads. The caller injects the environment, the working directory, the kit
+ * checkout (derived from the `bin` location by the entry point) and a directory probe backed by an adapter.
+ *
+ * Order:
+ * - CLI: `--project <dir>`, else `QA_STUDIO_PROJECT_ROOT`, else the working directory.
+ * - Server: `QA_STUDIO_PROJECT_ROOT`, else the kit checkout (REQ-007 c8). MCP client roots are not used.
+ *
+ * Fail closed: a chosen value that still contains an unexpanded `${…}` or `$NAME`, that is not absolute (variable),
+ * or that is not an existing directory throws QaFault `PROJECT_ROOT_INVALID` naming the value. There is no fallback to
+ * the next source.
+ */
+import { QaFault } from '../domain/errors.ts';
+
+export const PROJECT_ROOT_ENV = 'QA_STUDIO_PROJECT_ROOT';
+
+/** Where the root came from; named in the first line of every summary and in `structuredContent.project`. */
+export type ProjectRootSource = 'flag' | 'env' | 'cwd' | 'kit-checkout';
+
+export interface ProjectRoot {
+	readonly root: string;
+	readonly source: ProjectRootSource;
+}
+
+/** Tiny existence check injected by the caller (an adapter over `fs.stat`). */
+export interface ProjectRootProbe {
+	isDirectory(absolutePath: string): Promise<boolean>;
+}
+
+interface CommonInput {
+	/** The process environment, injected (never read from `process` here). */
+	readonly env: Readonly<Record<string, string | undefined>>;
+	/** The working directory, absolute; base for a relative `--project`. */
+	readonly cwd: string;
+	readonly probe: ProjectRootProbe;
+}
+
+export interface CliProjectRootInput extends CommonInput {
+	readonly mode: 'cli';
+	/** The raw `--project` value, when the flag was given. */
+	readonly flag?: string;
+}
+
+export interface ServerProjectRootInput extends CommonInput {
+	readonly mode: 'server';
+	/** The kit checkout's absolute path, derived from the `bin` location (REQ-007 c8). */
+	readonly kitCheckout: string;
+}
+
+export type ProjectRootInput = CliProjectRootInput | ServerProjectRootInput;
+
+const UNEXPANDED_VARIABLE = /\$\{[^}]*\}|\$[A-Za-z_][A-Za-z0-9_]*/;
+
+/** True when the value still holds a shell or host placeholder such as `${workspaceFolder}` or `$HOME`. */
+export function containsUnexpandedVariable(value: string): boolean {
+	return UNEXPANDED_VARIABLE.test(value);
+}
+
+export async function resolveProjectRoot(input: ProjectRootInput): Promise<ProjectRoot> {
+	if (input.mode === 'cli' && input.flag !== undefined) {
+		return validate(input.flag, 'flag', input);
+	}
+	const variable = input.env[PROJECT_ROOT_ENV];
+	if (variable !== undefined && variable.trim() !== '') {
+		return validate(variable, 'env', input);
+	}
+	if (input.mode === 'cli') {
+		return validate(input.cwd, 'cwd', input);
+	}
+	return validate(input.kitCheckout, 'kit-checkout', input);
+}
+
+async function validate(value: string, source: ProjectRootSource, input: ProjectRootInput): Promise<ProjectRoot> {
+	if (value.trim() === '') {
+		throw invalid(value, source, 'is empty');
+	}
+	if (containsUnexpandedVariable(value)) {
+		throw invalid(value, source, 'contains an unexpanded variable');
+	}
+	let candidate: string;
+	if (isAbsolutePath(value)) {
+		candidate = normalizePath(value);
+	} else if (source === 'flag') {
+		candidate = normalizePath(joinPath(input.cwd, value));
+	} else {
+		throw invalid(value, source, 'is not an absolute path');
+	}
+	let isDirectory: boolean;
+	try {
+		isDirectory = await input.probe.isDirectory(candidate);
+	} catch (cause) {
+		throw invalid(value, source, 'cannot be read', cause);
+	}
+	if (!isDirectory) {
+		throw invalid(value, source, 'is not an existing directory');
+	}
+	return { root: candidate, source };
+}
+
+function invalid(value: string, source: ProjectRootSource, reason: string, cause?: unknown): QaFault {
+	const origin = SOURCE_LABEL[source];
+	return new QaFault(
+		'PROJECT_ROOT_INVALID',
+		`Project root from ${origin} ${reason}: "${value}". QA Studio does not fall back to another root.`,
+		[{ kind: 'value', name: value, detail: origin }],
+		cause === undefined ? undefined : { cause },
+	);
+}
+
+const SOURCE_LABEL: Record<ProjectRootSource, string> = {
+	flag: '--project',
+	env: PROJECT_ROOT_ENV,
+	cwd: 'the working directory',
+	'kit-checkout': 'the kit checkout',
+};
+
+const WINDOWS_DRIVE = /^[A-Za-z]:[\\/]/;
+
+function isAbsolutePath(value: string): boolean {
+	return value.startsWith('/') || value.startsWith('\\\\') || WINDOWS_DRIVE.test(value);
+}
+
+function separatorOf(path: string): '/' | '\\' {
+	return path.startsWith('/') ? '/' : '\\';
+}
+
+function joinPath(base: string, relative: string): string {
+	return `${base}${separatorOf(base)}${relative}`;
+}
+
+/** Collapses `.`, `..`, repeated and trailing separators of an absolute path, keeping its own separator style. */
+function normalizePath(path: string): string {
+	const separator = separatorOf(path);
+	let prefix: string;
+	let rest: string;
+	if (path.startsWith('\\\\')) {
+		prefix = '\\\\';
+		rest = path.slice(2);
+	} else if (WINDOWS_DRIVE.test(path)) {
+		prefix = `${path.slice(0, 2)}\\`;
+		rest = path.slice(3);
+	} else {
+		prefix = '/';
+		rest = path.slice(1);
+	}
+	const segments: string[] = [];
+	for (const segment of rest.split(/[\\/]+/)) {
+		if (segment === '' || segment === '.') continue;
+		if (segment === '..') {
+			segments.pop();
+			continue;
+		}
+		segments.push(segment);
+	}
+	return prefix + segments.join(separator);
+}

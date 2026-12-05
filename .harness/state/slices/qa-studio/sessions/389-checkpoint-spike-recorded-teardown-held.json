@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-389",
+  "timestamp": "2026-11-26T19:29:23.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "scope_paths": [".harness/specs/qa-studio/spike-report.md"],
+  "evidence": "Human-run spike recorded from the engineer's summary report (2026-11-26): TASK-004..010 passing (verifications exit 0; host versions not recorded; Claude Desktop S1 fail with decided fallback text summary + serve; VS Code not-run, deferred out of v1). TASK-011 passing: .harness/specs/qa-studio/spike-report.md (P1/P2 exit: recorded). spike-report S4 section: GENERATOR_PATH: brief-only, HEALER_PATH: brief-only, HEALER_MODE_B: not-required; TASK-096 set abandoned per the conditional-tasks table. TASK-012 teardown NOT executed: TASK-012 briefly marked in_progress then reverted to not_started (dependency TASK-011 was not yet passing; invariant). asdd check --live 0.",
+  "concerns": [
+    "Teardown held (decision needed): deleting tools/qa-studio/spike/ makes passing TASK-001/002/003 fail DRIFT-05 (scope path missing) and TASK-012 itself would fail DRIFT-05 (its scope_paths include tools/qa-studio/spike). The plan defines no teardown handling. Options: (A) task planning amends scope: TASK-012 scope_paths -> spike-report.md only (deletion proven by its test ! -e check) and TASK-001..003 set abandoned with evidence kept and a 'throwaway, removed by TASK-012 per design §0' note; (B) keep the spike folders until the harness has a retired-artifact mechanism. Recommendation: A.",
+    "TL: GENERATOR_PATH/HEALER_PATH brief-only (S4 verified Mode A only on the playwright-mcp path; no test-agents S4 row) while P3 defaults generator/healer to test-agents (REQ-003 c1). Options in spike-report Design impact: run S4 test-agents rows on Claude Code Desktop, switch defaults to playwright-mcp, or keep defaults as unverified.",
+    "Evidence gaps: host versions not recorded (TASK-004 acceptance asks for them); S3 LAN curl paste and S5 init-agents --help paste still TODO; S6 does not say form vs text fallback."
+  ]
+}

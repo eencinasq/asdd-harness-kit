@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-221",
+  "timestamp": "2026-11-26T15:36:22.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-083",
+  "owner": "qs-w14-3",
+  "scope_paths": [
+    "tools/qa-studio/test/perf-tools.e2e-spec.ts"
+  ],
+  "evidence": "Unblocked per TL sess-qa-studio-207 (1): read-path perf reworked (TASK-036/041); qa_coverage now 4.2-4.9 s over stdio under load 7.7-8.3. Remaining failures are not timing: the work-done assertions read full lists from page 1, which TL decision (2) / ADR-006 now pages. Fix: collect lists across pages via qa_next_page (untimed); timed call and 10 s budget unchanged.",
+  "concerns": []
+}

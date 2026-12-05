@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-019",
+  "timestamp": "2026-11-26T12:15:30.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "override",
+  "phase": "task_planning",
+  "note": "Tech Lead overrides the SP-002 BLOCK (sess-qa-studio-018): the 3 full-suite failures are p99 ≤ 50 ms latency tests from other slices that fail only under parallel load and pass in isolation; recorded in docs/agent-failure-log.md (signature test-suite:latency-p99-under-parallel-load). Planning gate QG-TPL-01 itself PASS (0.87). D-7 decided: for the conditional Mode B healer path (TASK-096, only if S4 records HEALER_MODE_B: required), the server checks 'no uncommitted changes' by comparing the file's git blob hash with its .git/index entry (read-only, no process). Planned owners on parallel waves accepted; coordinator may rename at dispatch.",
+  "evidence": "TL decision in chat (AskUserQuestion), 2026-11-26",
+  "concerns": []
+}

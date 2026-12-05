@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-394",
+  "timestamp": "2026-11-26T19:33:24.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-012",
+  "owner": "qs-w1-1",
+  "scope_paths": [
+    ".harness/specs/qa-studio/spike-report.md"
+  ],
+  "evidence": "TASK-012 teardown per tasks 1.1.6 (sess-qa-studio-392): delete tools/qa-studio/spike/; TASK-013 reopened to drop the stale spike excludes in tsconfig.json/biome.json. One owner (qs-teardown-1).",
+  "concerns": []
+}

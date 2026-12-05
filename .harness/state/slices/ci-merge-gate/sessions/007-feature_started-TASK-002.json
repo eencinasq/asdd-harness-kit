@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-ci-merge-gate-007",
+  "timestamp": "2026-11-27T15:05:00.000Z",
+  "agent": "asdd-lite-agent",
+  "human": "eencinas",
+  "slice_id": "ci-merge-gate",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "mode": "lite",
+  "feature_id": "TASK-002",
+  "scope_paths": ["cli/src/doctor.mjs", "cli/test/install.sh"],
+  "evidence": "Started: doctor ci-gate, REQ-004.",
+  "concerns": []
+}

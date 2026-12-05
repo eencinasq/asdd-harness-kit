@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-430",
+  "timestamp": "2026-11-26T19:54:08.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-111",
+  "owner": "qs-w23-1",
+  "scope_paths": [
+    "cli/test/install.sh"
+  ],
+  "evidence": "Coordinator kit wave-23 barrier 2026-11-26T19:53:57Z: source ~/.nvm/nvm.sh && nvm use >/dev/null && bash cli/test/install.sh -> exit 0. K02: install.sh asserts no qa-studio entry in the project mcp.json, test ! -e existing-app/tools/qa-studio, and npm pack --dry-run lists no tools/qa-studio/ path (reuses the existing pack output); RED: assertion fails when pointed at a shipped path; full script OK asdd install smoke test (Node 22).",
+  "concerns": []
+}

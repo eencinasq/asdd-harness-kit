@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-234",
+  "timestamp": "2026-11-26T15:39:06.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-083",
+  "owner": "qs-w14-3",
+  "scope_paths": [
+    "tools/qa-studio/test/perf-tools.e2e-spec.ts"
+  ],
+  "evidence": "Coordinator verification 2026-11-26T15:39:06Z (Node 24.22.2, fresh build): Q build -> exit 0; Q exec node --import tsx --test test/perf-tools.e2e-spec.ts -> exit 0 (tests 3, pass 3, fail 0). qa_coverage over stdio at 500 cases/5,000 results: coordinator 5,037 and 5,135 ms (load 9.7-11.3), 4,242-4,901 ms in earlier runs; worker 5,042-6,509 ms; qa_propose_cases 37-47 ms; testability stages 2-8 ms; all <= 10,000 ms; no budget_exceeded. Budget and timed first call unchanged (BUDGET_MS 10,000, same assertions). Test adapted to TL decision (2)/ADR-006: work-done counts asserted on lists collected across pages via qa_next_page (untimed), plus page_lists totals and once-only elements; no assertion loosened. Root cause of earlier 10.6-10.9 s: on-access antivirus scanning in open(2) of freshly written files (Defender/Trend); fs-call cut in TASK-036/041 did not change wall time measurably (worker A/B), so the margin depends on host scanner load.",
+  "concerns": []
+}

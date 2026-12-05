@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-012",
+  "timestamp": "2026-11-26T02:05:05.000Z",
+  "agent": "asdd-validation-agent",
+  "slice_id": "qa-studio",
+  "event_type": "phase_completed",
+  "phase": "validation",
+  "mode": "full",
+  "scope_paths": [
+    ".harness/specs/qa-studio/spec-validation-report.md"
+  ],
+  "evidence": "Re-validation (QG-VAL-05) of requirements 1.2.1: gate PASS (QG-VAL-04, PASSED), report .harness/specs/qa-studio/spec-validation-report.md v1.1 (v1.0 kept as history). BLOCKING 0, HIGH 0, MEDIUM 2, LOW 7. Both v1.0 HIGH findings resolved in the spec: CON-001 (host agent runs Playwright Test Agents; REQ-003 c1/c11/c13/c14, REQ-004 c8/c12), ACT-001 (REQ-008 c2/c6/c7). All other v1.0 findings resolved in the spec or by the Tech Lead/PO in sess-qa-studio-008 and -010, except NFR-002 partly (see AMB-009) and DOM-001/DOM-002 (Domain phase). All eight Design deferrals accepted in sess-qa-studio-008 and correctly PENDING_DEFINITION, each with a spec floor. Verified: asdd drift --requirements lists only REQ-001..008 as MUST (TRC-002); intent Mapped files widened (CON-003); capability aligned with 008/010. Open: AMB-009 MEDIUM (REQ-003 c2, REQ-004 c12: producer of Bruno requests unstated while the server calls no model; spec agent); DOM-001 MEDIUM and DOM-002 LOW (Domain agent, QG-DMN-02); CON-004 LOW (REQ-006 c3 should be conditional on the bridge; spec agent); AMB-010 LOW (REQ-007 c8 default root for any entry; Design); RSK-004 LOW (host-side allowlist advisory, init auto-records hosts; Design); TRC-005 LOW (REQ-008 c5 fold-in obligation; spec agent/Design); GOV-002 LOW (AP-7 Learning-gate proposal not filed; Tech Lead); RSK-005 LOW (OI-5 host writes before acceptance; P0 spike, PO if infeasible). Validation confidence 0.88. Uncertainty factors (QG-DEC-10): (1) Playwright Test Agents / Playwright MCP behavior per mandatory host is external, carried by OI-5; (2) host-side environment allowlist is advisory, enforced only on output by REQ-003 c8; (3) REQ traceability checked by reading because asdd knowledge trace has no qa-studio REQ nodes. Next: @asdd-domain-agent.",
+  "concerns": []
+}

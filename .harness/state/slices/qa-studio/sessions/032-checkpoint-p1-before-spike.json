@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-032",
+  "timestamp": "2026-11-26T13:23:32.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "note": "Tech Lead decision 2026-11-26: start P1 implementation now, with the human-run P0 spike (TASK-004..010) in parallel. P1 host-independent work (scaffold, domain, ports/adapters, Allure/Bruno readers, scanners, coverage, init, CLI init/coverage/check/config, prompt texts) no longer waits for TASK-011. P2 (MCP App views, serve, bridge) and P3 (automation, held writes, healer) stay gated on the spike report TASK-011 and TASK-012.",
+  "evidence": "AskUserQuestion answer 'P1 ya, spike en paralelo'.",
+  "concerns": []
+}

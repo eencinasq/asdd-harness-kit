@@ -1,0 +1,12 @@
+id: TC-003
+title: Login API returns a session token
+requirement_ref: PROJ-142
+kind: positive
+type: API
+priority: medium
+preconditions: A registered account exists; its password is in env QA_LOGIN_PASSWORD
+steps:
+  - POST the account email and password to /api/login
+expected: The response status is 200 and the body holds a string token
+status: approved
+credentials: [QA_LOGIN_PASSWORD]

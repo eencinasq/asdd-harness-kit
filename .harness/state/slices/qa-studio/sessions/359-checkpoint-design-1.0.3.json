@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-359",
+  "timestamp": "2026-11-26T18:50:55.000Z",
+  "agent": "asdd-design-agent",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "mode": "full",
+  "scope_paths": [
+    ".harness/specs/qa-studio/design.md",
+    ".harness/specs/qa-studio/adr/ADR-006-redaction-and-paging.md"
+  ],
+  "note": "Design revision 1.0.3 (no new gate; phase stays implementation). Documents Tech Lead decisions sess-qa-studio-329 as implemented (sess-qa-studio-357): refusal TOO_MANY_LINKED_CASES (mark-flaky, more than 5 linked cases, names them) and fault UPSTREAM_UNAVAILABLE (429/403 without quota or 5xx; names the run; retry seconds only when GitHub sends them); GitHub row in 3.5 (oversize artifact skipped with reason, rate limit or 5xx aborts the whole run and loses fetched artifacts, network error INTERNAL); A05 purposes automate/fix_test (qa_submit_change) and mark_flaky (server-side only, adds the flaky map without reformatting); Bruno fix-test returns the .bru path and masked evidence, never content; ADR-006 digit-run mask exempts paths and file names, URL path/query/fragment digits masked except file-name segments, file:// URLs are paths; /text/triage reuses the latest triage, ?refresh=1 re-reads, shows read time.",
+  "evidence": "design.md 1.0.3: header, 3.3 codes, 3.4 /text/triage, 3.5 GitHub row, A05 row, 6 qa_submit_change and qa_triage_action rows, 7 Sensitive data bullet; ADR-006 decision 2 item 6. Not touched: code, requirements.md, tasks.md, features tracker.",
+  "concerns": []
+}

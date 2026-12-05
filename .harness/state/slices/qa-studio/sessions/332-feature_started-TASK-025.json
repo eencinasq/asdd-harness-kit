@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-332",
+  "timestamp": "2026-11-26T18:39:46.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-025",
+  "owner": "qs-w2-12",
+  "scope_paths": [
+    "tools/qa-studio/test/boundary.spec.ts"
+  ],
+  "evidence": "Reopened per TL sess-qa-studio-329 (6): boundary test matches .harness as a path segment (no false positive on property names), still catching every cli/ import and .harness path read.",
+  "concerns": []
+}

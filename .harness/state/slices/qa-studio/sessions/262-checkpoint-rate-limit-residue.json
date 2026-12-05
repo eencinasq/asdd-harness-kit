@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-262",
+  "timestamp": "2026-11-26T17:04:20.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "scope_paths": ["tools/qa-studio/src/serve/serve.spec.ts", "tools/qa-studio/src/cli/serve.spec.ts", "tools/qa-studio/src/mcp/qa.prompts.spec.ts"],
+  "evidence": "Four workers (TASK-080 spec fixes, TASK-091, TASK-092, TASK-099) were cut off by an API rate limit. Residue frozen (sha256 9be21f7945ef serve.spec.ts, 1a52149ff4d1 cli/serve.spec.ts, 5b81ee5ba53c qa.prompts.ts, 75236e1a0141 qa.prompts.spec.ts): TASK-091 and TASK-092 wrote no files; TASK-080 fixes not applied (VIEW_FILES still 3 views, 4 tick() sites; serve.spec 19/20); TASK-099 RED spec complete (qa.prompts.spec 6 pass / 5 fail as intended), provider not yet changed. Re-dispatching only the missing parts per the session-loop timeout rule.",
+  "concerns": []
+}

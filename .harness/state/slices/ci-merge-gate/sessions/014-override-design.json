@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-ci-merge-gate-014",
+  "timestamp": "2026-11-27T13:24:17.968Z",
+  "agent": "human",
+  "human": "Edwin Encinas",
+  "slice_id": "ci-merge-gate",
+  "event_type": "override",
+  "phase": "design",
+  "note": "TL accepts E1-scope-spread risk: slice escalated by design; continue TASK-004 (tools/spec-drift reads cli/templates/ci) and TASK-005 (README.md). B-12 cut confirmed; Node-first tests step accepted.",
+  "evidence": "gate-decide by Edwin Encinas",
+  "concerns": []
+}

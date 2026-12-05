@@ -19,7 +19,7 @@
         "node --test cli/src/harness/semgrep-lib.test.mjs cli/src/harness/audit-codebase.test.mjs",
         "npm test"
       ],
-      "evidence": "semgrep-lib + audit-codebase tests: 18 pass (union: two --config flags; .semgrep folder selected; languagesFrom reads prose). npm test 495 pass. Live scan of the kit: selected+generated, .semgrep sets + 2 generated rules, 1 finding (audit.service.ts:144, fixed by TASK-003). Re-verified 2026-11-21 after cli-args (registry args/flags, run(argv) on parseArgs): verification commands pass (registry 35, versions 5, conformance 8, semgrep-lib+audit 18, init-flow 2, telemetry-lib+command-gate 99, validators/telemetry 12, profile 6; npm test 502).",
+      "evidence": "DRIFT-02 re-verification after ci-merge-gate changed SPT-04 in cli/steering/spec-drift.md: node --test semgrep-lib.test.mjs audit-codebase.test.mjs exit 0; npm test: build, vendor/self checks, install/lifecycle/full-pipeline scripts and lints OK; node --test 502/505, the 3 failures are the p99<=50 ms latency proofs tracked by slice latency-tests-hotfix, and those three files rerun alone (--test-concurrency=1) pass 135/135.",
       "scope_paths": [
         "cli/src/harness/semgrep-lib.mjs",
         "cli/src/harness/semgrep-lib.test.mjs",
@@ -27,7 +27,7 @@
         "cli/steering/spec-drift.md",
         "tools/spec-drift/src/harness/semgrep-lib.mjs"
       ],
-      "evidence_hash": "c1c776afea10ed6162c3c7ea3c0bbe7249b19bec36112e114a3e96190b82d206"
+      "evidence_hash": "9b682d62e8e690a4513209dc99f4d3ff3ba2d849705b13e85732c14c0b43cf83"
     },
     {
       "id": "TASK-002",
@@ -64,13 +64,13 @@
       "verification": [
         "cd tools/spec-drift && pnpm typecheck && pnpm lint && pnpm build && node --import tsx --test src/audit/*.spec.ts && node --import tsx --test --test-concurrency=1 test/audit.e2e-spec.ts test/empty-audit.e2e-spec.ts test/output-schemas.e2e-spec.ts test/mcp.e2e-spec.ts"
       ],
-      "evidence": "typecheck, lint, build OK; audit unit 6 pass; e2e 40 pass (node v24.22.3)",
+      "evidence": "DRIFT-02 re-verification after spec-drift-apps REQ-005 edited test/output-schemas.e2e-spec.ts, 2026-12-04: typecheck OK, lint exit 0, build OK, test 297/297 (incl. src/audit specs), test:e2e 154/154 (incl. audit, empty-audit, output-schemas, mcp).",
       "scope_paths": [
         "tools/spec-drift/src/audit/audit.service.ts",
         "tools/spec-drift/test/empty-audit.e2e-spec.ts",
         "tools/spec-drift/test/output-schemas.e2e-spec.ts"
       ],
-      "evidence_hash": "c9c442669c93d9e5a4262e7ed4d2e6582bc00de1f997141b3dfe37144efcc703"
+      "evidence_hash": "744e70595619911d5b2032de8be2a1a7812b75a7f6d40e16d3f8b34b9b1440e4"
     },
     {
       "id": "TASK-004",

@@ -78,8 +78,9 @@ nvm install && pnpm install && pnpm build
 45 tools (all toolsets). Five are **dashboard-only** (`visibility: ["app"]`): the dashboard calls them, and hosts that
 support MCP Apps visibility hide them from the model.
 
-**Typed results.** Every analysis and harness-audit tool declares an `outputSchema` (zod, in `*.output.ts`), and
-its `structuredContent` validates against it; clients — including code-mode hosts that generate a typed API from
+**Typed results.** Every analysis, harness-audit, security-audit and PR review tool declares an `outputSchema` (zod,
+in `*.output.ts`), and its `structuredContent` validates against it — including the text-only PR review tools
+(`pr_review_read_file`, `pr_review_search`, `pr_review_metrics`), which return the same text as `structuredContent.text`; clients — including code-mode hosts that generate a typed API from
 the tool list — know each result's shape. The schemas are loose objects over the known fields, so a new field
 never turns a result into an error; `{ error }` results are tool errors (`isError`) and carry no schema.
 

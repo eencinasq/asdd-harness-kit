@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-334",
+  "timestamp": "2026-11-26T18:39:46.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-080",
+  "owner": "qs-w13-2",
+  "scope_paths": [
+    "tools/qa-studio/src/serve/serve.ts",
+    "tools/qa-studio/src/serve/serve.spec.ts"
+  ],
+  "evidence": "Reopened per TL sess-qa-studio-329 (4): /text/triage reuses the latest triage snapshot instead of storing one per page load.",
+  "concerns": []
+}

@@ -331,7 +331,7 @@
       "verification": [
         "cd tools/spec-drift && PATH=$HOME/.nvm/versions/node/v24.22.3/bin:$PATH node --import tsx --test src/pr-review/findings/findings-inbox.spec.ts && PATH=$HOME/.nvm/versions/node/v24.22.3/bin:$PATH pnpm typecheck && PATH=$HOME/.nvm/versions/node/v24.22.3/bin:$PATH pnpm lint && PATH=$HOME/.nvm/versions/node/v24.22.3/bin:$PATH pnpm build && PATH=$HOME/.nvm/versions/node/v24.22.3/bin:$PATH node --import tsx --test --test-concurrency=1 test/ui.e2e-spec.ts"
       ],
-      "evidence": "GREEN 2026-11-17: Findings inbox (filters + Add selected/high/Skip/Undo); pr_review_import_findings; Pin unmet as inline; publish preview “N inline · M in summary · event”; findings-inbox.spec 4/4; typecheck/lint/build OK; ui.e2e 7/7.",
+      "evidence": "DRIFT-02 re-verification after spec-drift-apps REQ-005 (pr_review outputSchema), 2026-12-04, Node 24.22.2 (.nvmrc): findings-inbox.spec OK, typecheck OK, lint exit 0, build OK, test/ui.e2e-spec OK.",
       "scope_paths": [
         "tools/spec-drift/src/pr-review/findings/**",
         "tools/spec-drift/src/pr-review/architecture/architecture-import.ts",
@@ -342,7 +342,7 @@
         "tools/spec-drift/ui/pr-review/main.ts",
         "tools/spec-drift/test/ui.e2e-spec.ts"
       ],
-      "evidence_hash": "5a4897faa42179f391c866fbd94d6e4b36fa46a60415d9982bba8e7c259814c8"
+      "evidence_hash": "35b202b3ade77d9037f8d62ce261efe1ad0f27256aa331c0d190b3045d11d82f"
     },
     {
       "id": "TASK-014",

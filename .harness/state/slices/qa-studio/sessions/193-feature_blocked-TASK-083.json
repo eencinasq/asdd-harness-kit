@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-193",
+  "timestamp": "2026-11-26T15:06:24.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_blocked",
+  "phase": "implementation",
+  "feature_id": "TASK-083",
+  "owner": "qs-w14-3",
+  "scope_paths": [
+    "tools/qa-studio/test/perf-tools.e2e-spec.ts"
+  ],
+  "evidence": "Blocked after 2 failures: qa_coverage 10,900 ms and 10,616 ms over stdio at 500 cases/5,000 results (budget 10,000 ms; one rerun 7,851 ms; worker 5,497-8,164 ms) under load avg 7-10. Cause: ~6 async fs calls per result file via NodeProjectFs on the 4-thread libuv pool. Failure log signature perf:qa-coverage-sync-budget-under-load. TL decision needed (perf fix in AD01/AD02 or idle-machine budget).",
+  "concerns": []
+}

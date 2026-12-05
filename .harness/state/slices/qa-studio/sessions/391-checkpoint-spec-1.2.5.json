@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-391",
+  "timestamp": "2026-11-26T19:31:37.000Z",
+  "agent": "asdd-spec",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "spec",
+  "mode": "full",
+  "note": "requirements.md 1.2.5: default generator/healer path is playwright-mcp per human checkpoint sess-qa-studio-390. Recorded as a checkpoint so the derived phase (implementation) does not move back.",
+  "evidence": "Spec 1.2.5. Anti-pattern score 1.0 (unchanged), no finding, all criteria EARS (grep-verified), 10 REQs, no renumbering. Spec confidence 0.95 (unchanged: the default now rests on a spike-verified path, while test-agents stays unverified as an explicit option). Changes, citing sess-qa-studio-390 and spike-report.md S4 (Mode A held on the playwright-mcp path for generator and healer on Cursor, Claude Desktop, Claude Code Desktop; no test-agents rows): REQ-003 c1 default = generation brief + Playwright MCP; REQ-003 c12 = explicit test-agents option, unverified; REQ-003 c11 names both host-side paths; REQ-004 c16 default fix-test (web) = healing brief + Playwright MCP; REQ-004 c12 refers to c16 by default, test-agents healer as the explicit option; REQ-003 Description, header factor 1, glossary Generation brief and Healing brief updated.",
+  "concerns": []
+}

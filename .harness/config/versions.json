@@ -1,10 +1,12 @@
 {
   "schema_version": "1.0",
   "kit_version": "3.15.0",
-  "generated_at": "2026-11-23T23:44:31.447Z",
+  "generated_at": "2026-11-27T12:55:26.213Z",
   "artifacts": {
     ".github/CODEOWNERS.harness.example": "3.15.0",
     ".github/workflows/harness-audit.yml.example": "3.15.0",
+    "cli/templates/ci/harness-gates.github.yml": "3.15.0",
+    "cli/templates/ci/harness-gates.gitlab-ci.yml": "3.15.0",
     "cli/scaffold/audits/README.md": "3.15.0",
     "cli/scaffold/config/project.schema.json": "3.15.0",
     "cli/scaffold/config/README.md": "3.15.0",

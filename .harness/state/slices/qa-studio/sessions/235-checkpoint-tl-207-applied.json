@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-235",
+  "timestamp": "2026-11-26T15:39:18.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "scope_paths": ["tools/qa-studio"],
+  "evidence": "TL decisions sess-qa-studio-207 applied. (1) Read path reworked (TASK-036/041: cached dir realpath, open inside verified dir, one fstat, no per-file stat); TASK-083 passing: qa_coverage 4.2-5.1 s coordinator, 5.0-6.5 s worker, budget 10 s unchanged. (2) structuredContent paged with the text (TASK-061 presenter itemRefs/pagedLists/page_lists; TASK-066/067/068 tools; TASK-064 ui/shared; TASK-073/074/075 views; TASK-083 perf test collects lists across pages). (3) Second approval of the last case is PROPOSAL_INVALID (TASK-049 tombstone; TASK-081 e2e). (4) serve exit 1 accepted; design change routed by coordinator. Q test 986/986, Q lint clean (148 files), e2e review-cases 23/23, coverage-project 5/5, serve 5/5, perf check 1/1, perf-tools 3/3.",
+  "concerns": [
+    "Perf margin is host-dependent: the cold cost is on-access antivirus scanning (Microsoft Defender/Trend Micro) when opening freshly written result files; the fs-call cut did not change wall time measurably in an interleaved A/B. qa_coverage passed at 4.2-6.5 s under load 5.7-11.3, but a host with heavier scanning can exceed 10 s. Options if it recurs: UV_THREADPOOL_SIZE 16-32 (about 10-15% measured), or a scanner exclusion for the CI/dev temp folder.",
+    "TASK-083 test adapted to the paged contract (decision 2): work counts now collected across qa_next_page pages; timed call and 10 s budget unchanged.",
+    "Tombstoned proposals count toward the proposal session cap (200, oldest evicted) until their 24 h TTL."
+  ]
+}

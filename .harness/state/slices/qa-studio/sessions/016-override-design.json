@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-016",
+  "timestamp": "2026-11-26T02:30:12.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "override",
+  "phase": "design",
+  "note": "Tech Lead/PO acknowledge the design WARN (sess-qa-studio-015, concerns D-1..D-4) with decisions: D-1 fold design §14 text into requirements (REQ-004 c17/c18 closing OI-2; REQ-008 c5 replacement closing OI-4a) as spec 1.2.3 checkpoint, no renumbering, before Task Planning freezes tasks.md. D-2 if S4 Mode A fails, Mode B (snapshot, in-place write, diff, restore on reject) is allowed only for the Playwright healer and only when the target file has no uncommitted changes; the generator requires Mode A with the generation brief as fallback. D-3 ADR-003 natural keys accepted. D-4 intent Mapped files widened to .github/workflows/harness-invariants.yml. D-5 ADRs stay in the slice (.harness/specs/qa-studio/adr/). D-6 adding qa-studio to KNOWN_TOOL_SERVERS in cli/src/install/phases.mjs deferred to a follow-up slice.",
+  "evidence": "TL/PO decision in chat (AskUserQuestion), 2026-11-26",
+  "concerns": []
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-135",
+  "timestamp": "2026-11-26T14:18:27.000Z",
+  "agent": "asdd-task-planning-agent",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "mode": "full",
+  "features_path": ".harness/features/qa-studio.features.json",
+  "scope_paths": [
+    ".harness/specs/qa-studio/tasks.md",
+    ".harness/features/qa-studio.features.json"
+  ],
+  "note": "tasks.md 1.1.4 per Tech Lead decision sess-qa-studio-134: P2 (waves 10-15, TASK-061..085) no longer waits for TASK-011/012; TASK-076 bridge page is unconditional on the provisional S3 evidence of TASK-003, with the /text fallback (TASK-078) kept; elicitation handlers keep the text fallback; P3 and kit (waves 16-24) stay gated. Header now cites design 1.0.1 (sess-qa-studio-133). IDs, scope_paths, statuses, evidence and owners unchanged.",
+  "evidence": "depends_on: TASK-011 removed from TASK-061, 062, 063, 064, 065, 071; TASK-012 removed from TASK-076. TASK-011 added to the P3/kit tasks that would otherwise have lost their gate through P2: TASK-100 (Triage view), TASK-101 (Cases review view), TASK-108 (K01 MCP registration); TASK-086 and TASK-090 keep TASK-011. Text: TASK-076 no longer conditional (title, notes, description cite TASK-003 headless Chromium round trip); TASK-080/085 always serve the bridge page and /text; TASK-011 reports whether the human S3 run confirms the bridge; TASK-067 asks via elicitation only for clients declaring the capability, else the text question (S6-independent). Generator assertions pass: dependencies only to earlier waves (acyclic), no same-wave scope overlap, every REQ-001..010 criterion covered, no task in waves 1-15 reaches TASK-011/012, every task from wave 16 on does. Conditional tasks: TASK-096 only. No P2 task kept gated: P2 builds both host paths (views and text summary plus serve), so no P2 behavior depends on a spike outcome; spike-driven rework is the accepted risk of sess-qa-studio-134. Dispatchable now: TASK-061, 062, 063, 064, 065, 071 and human-run TASK-004..009.",
+  "concerns": []
+}

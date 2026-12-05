@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-367",
+  "timestamp": "2026-11-26T18:55:18.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "scope_paths": ["tools/qa-studio/src/application/triage-mark-flaky.ts", "tools/qa-studio/src/mcp/triage.tools.ts", "tools/qa-studio/ui/triage"],
+  "evidence": "TL decision sess-qa-studio-358 applied (reopened TASK-094, TASK-098, TASK-100): qa_triage_action mark_flaky takes optional case_ids (1-5 unique TC ids, refused for other actions); only those cases are marked in one change; an ID not linked by the group is refused with existing NO_LINKED_RESULT naming it (kind case); >5 TOO_MANY_LINKED_CASES; without case_ids the TOO_MANY_LINKED_CASES text explains how to call again with case_ids. Triage view: per-group multi-select of linked cases. Q test 1297/1297, lint clean, triage e2e 10/10 on fresh build; asdd drift clean, check --live 0.",
+  "concerns": [
+    "Design text to add (design agent): §6 qa_triage_action input gains case_ids (mark_flaky only, 1-5 TC ids linked to the group); refusals NO_LINKED_RESULT (unlinked id, kind case) and TOO_MANY_LINKED_CASES (with the case_ids hint); A06 mark-flaky subset rule; Triage view case selection.",
+    "Behaviour to confirm: with case_ids, results linked to unchosen cases are omitted silently (only unlinked results are reported as skipped)."
+  ]
+}

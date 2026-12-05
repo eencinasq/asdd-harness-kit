@@ -1,66 +1,40 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { PROJECT_ROOT } from '../config/paths.ts';
 import type { AuditPayload } from './audit.types.ts';
 
 export const CI_PROVIDERS = ['github', 'gitlab'] as const;
 export type CiProvider = (typeof CI_PROVIDERS)[number];
 
-const CI_TEMPLATES: Record<CiProvider, { path: string; content: string }> = {
-	github: {
-		path: '.github/workflows/harness-gates.yml',
-		content: `name: harness-gates
+/**
+ * One template source: the merge-gate files `asdd install --ci <provider>` writes (cli/templates/ci/). PROJECT_ROOT is
+ * tools/spec-drift both under tsx (src/) and bundled (dist/server/), and the kit checkout and the asdd-harness-kit
+ * package both hold cli/templates two levels above it.
+ */
+const TEMPLATE_DIR = path.resolve(PROJECT_ROOT, '../../cli/templates/ci');
 
-on:
-  push:
-  pull_request:
-
-jobs:
-  harness:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Harness invariants and spec drift
-        env:
-          HARNESS_PR_BRANCH: \${{ github.head_ref }}
-          HARNESS_PR_BODY: \${{ github.event.pull_request.body }}
-          HARNESS_DRIFT_BASE: \${{ github.event.pull_request.base.sha }}
-        run: |
-          npm i -g "asdd-harness-kit@\$(node -p "require('./.harness/config/project.json').kit.version")"
-          asdd sync
-          asdd check
-`,
-	},
-	gitlab: {
-		path: '.gitlab-ci.yml (job harness-gates)',
-		content: `harness-gates:
-  image: node:22
-  variables:
-    GIT_DEPTH: "0"
-    HARNESS_PR_BRANCH: $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME
-    HARNESS_PR_BODY: $CI_MERGE_REQUEST_DESCRIPTION
-    HARNESS_DRIFT_BASE: $CI_MERGE_REQUEST_DIFF_BASE_SHA
-  script:
-    - npm i -g "asdd-harness-kit@\$(node -p "require('./.harness/config/project.json').kit.version")"
-    - asdd sync
-    - asdd check
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH
-`,
-	},
+const CI_TEMPLATES: Record<CiProvider, { path: string; file: string }> = {
+	github: { path: '.github/workflows/harness-gates.yml', file: 'harness-gates.github.yml' },
+	gitlab: { path: '.gitlab-ci.yml', file: 'harness-gates.gitlab-ci.yml' },
 };
 
-/** CI job text that runs check-invariants (spec drift included). Text only: thresholds live in quality-gates.md. */
+/** CI job text that runs the project's tests, then asdd sync and asdd check. Text only: thresholds live in quality-gates.md. */
 export const generateCiGate = (provider: string): AuditPayload => {
 	const template = CI_TEMPLATES[provider as CiProvider];
 	if (!template) return { error: `unknown provider "${provider}"`, available: [...CI_PROVIDERS] };
+	const file = path.join(TEMPLATE_DIR, template.file);
+	let content: string;
+	try {
+		content = readFileSync(file, 'utf8');
+	} catch {
+		return {
+			error: `merge-gate template not found: ${file} (spec-drift runs from the asdd-harness-kit checkout or package)`,
+		};
+	}
 	return {
 		provider,
 		suggested_path: template.path,
-		content: template.content,
-		note: 'Text only. The job fails when check-invariants exits non-zero; thresholds live in quality-gates.md, not here. Write the file only when a mapped task names this path.',
+		content,
+		note: 'Text only: the same template asdd install --ci writes. The job fails when the tests or asdd check fail; thresholds live in quality-gates.md, not here. Write the file only when a mapped task names this path; for GitLab, add the job to an existing .gitlab-ci.yml. Make the job a required status check.',
 	};
 };

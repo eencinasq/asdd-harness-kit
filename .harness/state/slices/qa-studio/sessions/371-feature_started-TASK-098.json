@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-371",
+  "timestamp": "2026-11-26T18:59:25.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-098",
+  "owner": "qs-w19-3",
+  "scope_paths": [
+    "tools/qa-studio/src/mcp/triage.tools.ts",
+    "tools/qa-studio/src/mcp/triage.tools.spec.ts"
+  ],
+  "evidence": "Reopened per TL sess-qa-studio-369: with case_ids, mark_flaky lists linked-but-not-selected cases (text summary + structuredContent). TASK-098 reopened too: markFlakyOutput in triage.tools.ts builds the summary. One owner (qs-flaky-ids-1).",
+  "concerns": []
+}

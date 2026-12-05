@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-388",
+  "timestamp": "2026-11-26T19:28:49.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-011",
+  "owner": "qs-task-011",
+  "scope_paths": [
+    ".harness/specs/qa-studio/spike-report.md"
+  ],
+  "evidence": "Coordinator verification 2026-11-26T19:28:49Z: for s in S1 S2 S3 S5 S6 S7; do grep -q \"| $s \" .harness/specs/qa-studio/spike-report.md || exit 1; done; grep  -> exit 0. spike-report.md: host x item matrix for S1, S2, S3, S5, S6, S7 from the engineer-reported evidence (versions not recorded); per-host fallback: Claude Desktop S1 fail -> text summary + serve (bridge, /text); VS Code not-run (deferred, sess-qa-studio-029); S3 human run confirms the TASK-076 bridge; facts list; P1/P2 exit: recorded. Gaps noted in the report: S3 LAN curl paste and S5 init-agents --help paste still TODO (paragraph lines, not rows); S6 form vs text fallback not distinguished.",
+  "concerns": []
+}
