@@ -49,6 +49,35 @@ test('deriveGates: concerns give WARN, a TL override acknowledges it', () => {
   assert.equal(gates.validation.status, 'PASS');
 });
 
+test('gate-handoffs REQ-001 REQ-003: a phase_completed with only handoffs is PASS and lists them, never as concerns', () => {
+  const handoffs = ['qa: pin REQ-004 error path', 'asdd-knowledge-agent: index SP-014'];
+  const gates = deriveGates([{ event_type: 'phase_completed', phase: 'spec', handoffs, agent: 'a' }]);
+  assert.equal(gates.spec.status, 'PASS');
+  assert.deepEqual(gates.spec.handoffs, handoffs);
+  assert.deepEqual(gates.spec.concerns, []);
+});
+
+test('gate-handoffs REQ-002 REQ-003: concerns stay WARN with handoffs; handoffs are not merged into concerns', () => {
+  const gates = deriveGates([
+    { event_type: 'phase_completed', phase: 'spec', concerns: ['REQ-003 vague'], handoffs: ['design: pin AMB-005'], agent: 'a' },
+  ]);
+  assert.equal(gates.spec.status, 'WARN');
+  assert.deepEqual(gates.spec.concerns, ['REQ-003 vague']);
+  assert.deepEqual(gates.spec.handoffs, ['design: pin AMB-005']);
+});
+
+test('gate-handoffs REQ-004: absent, empty, or non-array handoffs add no handoffs key', () => {
+  const gates = deriveGates([
+    { event_type: 'phase_completed', phase: 'discovery', agent: 'a' },
+    { event_type: 'phase_completed', phase: 'spec', handoffs: [], agent: 'a' },
+    { event_type: 'phase_completed', phase: 'design', handoffs: 'qa: x', agent: 'a' },
+  ]);
+  for (const p of ['discovery', 'spec', 'design']) {
+    assert.equal(gates[p].status, 'PASS');
+    assert.equal('handoffs' in gates[p], false, p);
+  }
+});
+
 test('predecessorOf: domain is optional, refactor follows qa', () => {
   assert.equal(predecessorOf('design', {}), 'validation');
   assert.equal(predecessorOf('design', { domain: { status: 'PASS' } }), 'domain');

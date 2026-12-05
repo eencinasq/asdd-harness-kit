@@ -72,7 +72,7 @@
         {
           "at": "2026-12-05T02:08:09.271Z",
           "slice_id": "agents-use-scripts",
-          "last_at": "2026-12-05T02:40:53.760Z"
+          "last_at": "2026-12-05T02:49:21.460Z"
         }
       ],
       "examples": [
@@ -148,7 +148,7 @@
         {
           "at": "2026-12-05T02:08:09.271Z",
           "slice_id": null,
-          "last_at": "2026-12-05T02:40:53.760Z"
+          "last_at": "2026-12-05T02:49:21.460Z"
         }
       ],
       "examples": [
@@ -224,7 +224,7 @@
         {
           "at": "2026-12-05T02:08:09.271Z",
           "slice_id": null,
-          "last_at": "2026-12-05T02:40:53.760Z"
+          "last_at": "2026-12-05T02:49:21.460Z"
         }
       ],
       "examples": [
@@ -258,6 +258,10 @@
         {
           "at": "2026-12-05T01:17:26.435Z",
           "slice_id": null
+        },
+        {
+          "at": "2026-12-05T02:49:21.460Z",
+          "slice_id": null
         }
       ],
       "examples": [
@@ -273,10 +277,16 @@
           "at": "2026-12-04T12:28:24.460Z",
           "slice_id": null,
           "last_at": "2026-12-04T12:29:38.440Z"
+        },
+        {
+          "at": "2026-12-05T02:45:26.362Z",
+          "slice_id": "gate-handoffs",
+          "last_at": "2026-12-05T02:49:21.460Z"
         }
       ],
       "examples": [
-        "CTX-REFS slice \"context-pack-adoption\" 022-phase_completed-spec.json: no context_refs (record an override session with context_refs, move drift.context_refs_cutover, or lower drift.context_refs)"
+        "CTX-REFS slice \"context-pack-adoption\" 022-phase_completed-spec.json: no context_refs (record an override session with context_refs, move drift.context_refs_cutover, or lower drift.context_refs)",
+        "CTX-REFS slice \"gate-handoffs\" 002-phase_completed-spec.json: no context_refs (record an override session with context_refs, move drift.context_refs_cutover, or lower drift.context_refs)"
       ]
     },
     "sensor:<path>: feature TASK-N cannot own shared harness state path \"*\"": {

@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-gate-handoffs-002",
+  "timestamp": "2026-12-05T02:44:59.000Z",
+  "agent": "asdd-lite-agent",
+  "human": "eencinas",
+  "slice_id": "gate-handoffs",
+  "event_type": "phase_completed",
+  "phase": "discovery",
+  "mode": "lite",
+  "features_path": ".harness/features/gate-handoffs.features.json",
+  "evidence": "boot fallback: asdd context gate-handoffs exit 0 with 'degraded: Knowledge index stale'; reference reads made (structure.md, product.md, registry.json, domain-model.md). Lite spec/design/tasks written: REQ-001..004 deriveGates handoffs (cli/src/harness/sync-state.mjs:226-239), REQ-005 QG-SPEC-08 (SP-015). session-loop.md line out of scope: inclusion always, always-loaded 36624 B vs guidance.test.mjs cap < 36627 (2 B room). No ADR, no new domain term. Features TASK-001/002 not_started.",
+  "concerns": []
+}
