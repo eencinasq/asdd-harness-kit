@@ -32,3 +32,16 @@
 - **Files:** `cli/steering/quality-gates.md`, `.harness/steering/quality-gates.md`, `cli/src/harness/sync-state.test.mjs`
 - **Verification:** `node --test --test-timeout=60000 --test-name-pattern="gate-handoffs" cli/src/harness/sync-state.test.mjs`;
   `node cli/bin/asdd.mjs kit self --check`; `node --test --test-timeout=60000 cli/test/guidance.test.mjs`
+
+## TASK-004 — QA coverage tests (UNCOV-001 REQ-005, UNCOV-002 REQ-003, OBS-002 REQ-006 b)
+
+- **Description:** add tests only; behavior does not change.
+  - Pin the QG-SPEC-08 text in both copies: clause (a), clause (b), and the unchanged 95% threshold.
+  - Pin `deriveGates` `phase_blocked` and `dissent` with a `handoffs` field present: the gate is unchanged and
+    handoffs are not concerns.
+  - Pin per file that `quality-gates.md` is `inclusion: auto` and that `session-loop.md` carries no `handoffs` line.
+  - The behavior already exists, so each test is shown to fail on a temporary mutation (text or branch), then
+    reverted.
+- **Files:** `cli/src/harness/sync-state.test.mjs`
+- **Verification:** `node --test --test-timeout=60000 --test-name-pattern="gate-handoffs" cli/src/harness/sync-state.test.mjs`;
+  `node --test --test-timeout=60000 cli/src/harness/sync-state.test.mjs`
