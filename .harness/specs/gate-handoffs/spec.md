@@ -27,12 +27,17 @@ when the coverage report says so and cites the criteria.
   error-path covered when (a) a test pins one of its error-behavior (`If … then …`) criteria, or (b) none of its
   criteria is an error-behavior criterion and the coverage report states `error path: n/a (no error-behavior
   criterion)` citing the criteria. The 95% threshold is unchanged.
+- **REQ-006.** `cli/steering/quality-gates.md` and its installed copy shall state, right after QG-GATE-02, that a
+  next-step item owned by a later phase or agent goes in the session's `handoffs` array, never in `concerns`, and that
+  `handoffs` do not make the gate WARN. No always-loaded steering file shall grow. This was decided by the TL on
+  2026-12-05 (option a) and replaces the `session-loop.md` line.
 
 ## Scope
 
 - **In:** `cli/src/harness/sync-state.mjs` (`deriveGates`) and its vendored copies under `tools/*/src/harness/`
   (only through `asdd kit vendor`); `cli/src/harness/sync-state.test.mjs`; `cli/steering/quality-gates.exec.md` and
-  `.harness/steering/quality-gates.exec.md` (through `asdd kit self`).
+  `.harness/steering/quality-gates.exec.md` (through `asdd kit self`); `cli/steering/quality-gates.md` and its
+  installed copy, for REQ-006 (TL decision 2026-12-05).
 - **Out:** the `cli/steering/session-loop.md` line. `session-loop.md` is `inclusion: always`. The kit measures 36,624
   always-loaded bytes, and `cli/test/guidance.test.mjs:114` requires fewer than 36,627, so there are 2 bytes of room.
   The line goes back to the Tech Lead as a handoff. Also out: agent profile text, `validators/manifest.mjs` type

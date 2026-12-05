@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-gate-handoffs-009",
+  "timestamp": "2026-12-05T03:03:14.000Z",
+  "agent": "asdd-lite-agent",
+  "human": "eencinas",
+  "slice_id": "gate-handoffs",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-003",
+  "scope_paths": [
+    "cli/steering/quality-gates.md",
+    ".harness/steering/quality-gates.md",
+    "cli/src/harness/sync-state.test.mjs"
+  ],
+  "evidence": "Start TASK-003 on the TL decision of 2026-12-05 (eencinas, option a): the SP-014 guidance line goes after QG-GATE-02 in the auto file quality-gates.md, not in the always-loaded session-loop.md.",
+  "concerns": []
+}

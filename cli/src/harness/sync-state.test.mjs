@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { deriveGates, derivePaths, derivePhase } from './sync-state.mjs';
 import { phaseChainFindings, predecessorOf } from './validators/phase-chain.mjs';
 import { STEERING_TAGS, parseSteeringFrontmatter } from './validators/steering-tags.mjs';
@@ -75,6 +76,16 @@ test('gate-handoffs REQ-004: absent, empty, or non-array handoffs add no handoff
   for (const p of ['discovery', 'spec', 'design']) {
     assert.equal(gates[p].status, 'PASS');
     assert.equal('handoffs' in gates[p], false, p);
+  }
+});
+
+test('gate-handoffs REQ-006: quality-gates.md (source and installed copy) puts later-phase items in handoffs right after QG-GATE-02', () => {
+  const kitRoot = new URL('../../../', import.meta.url);
+  for (const rel of ['cli/steering/quality-gates.md', '.harness/steering/quality-gates.md']) {
+    const lines = readFileSync(new URL(rel, kitRoot), 'utf8').split('\n');
+    const at = lines.findIndex((l) => l.startsWith('- **QG-GATE-02.**'));
+    assert.ok(at >= 0, rel);
+    assert.match(lines[at + 1], /`handoffs`.*never `concerns`/, rel);
   }
 });
 

@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-gate-handoffs-011",
+  "timestamp": "2026-12-05T03:04:05.000Z",
+  "agent": "asdd-lite-agent",
+  "human": "eencinas",
+  "slice_id": "gate-handoffs",
+  "event_type": "checkpoint",
+  "phase": "qa",
+  "evidence": "Applied the TL decision of 2026-12-05 (eencinas, option a). The SP-014 guidance line is now right after QG-GATE-02 in cli/steering/quality-gates.md (inclusion auto) and its installed copy. session-loop.md is unchanged, and the always-loaded size stays at 36624 B. REQ-006 and TASK-003 were added (spec.md, requirements.md, tasks.md, tracker); TASK-003 passing, TASK-001 re-stamped. The slice stays at qa.",
+  "concerns": [],
+  "handoffs": [
+    "main session: add the SP-014 note that the guidance line lives after QG-GATE-02 in quality-gates.md (TL option a), not in session-loop.md, citing the commit of this change.",
+    "asdd-validation-agent: the escalated slice continues at Validation/QA on requirements.md REQ-001..REQ-006."
+  ]
+}

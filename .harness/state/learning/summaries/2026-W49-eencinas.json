@@ -72,11 +72,12 @@
         {
           "at": "2026-12-05T02:08:09.271Z",
           "slice_id": "agents-use-scripts",
-          "last_at": "2026-12-05T02:49:21.460Z"
+          "last_at": "2026-12-05T03:03:55.216Z"
         }
       ],
       "examples": [
-        "QG-DEC-09 slice \"agents-use-scripts\": qa completed (sess-agents-use-scripts-009) with no implementation gate recorded"
+        "QG-DEC-09 slice \"agents-use-scripts\": qa completed (sess-agents-use-scripts-009) with no implementation gate recorded",
+        "QG-DEC-09 slice \"gate-handoffs\": implementation completed (sess-gate-handoffs-008) with no task_planning gate recorded"
       ]
     },
     "warn:DRIFT-04": {
@@ -148,7 +149,7 @@
         {
           "at": "2026-12-05T02:08:09.271Z",
           "slice_id": null,
-          "last_at": "2026-12-05T02:49:21.460Z"
+          "last_at": "2026-12-05T03:02:46.302Z"
         }
       ],
       "examples": [
@@ -224,7 +225,7 @@
         {
           "at": "2026-12-05T02:08:09.271Z",
           "slice_id": null,
-          "last_at": "2026-12-05T02:49:21.460Z"
+          "last_at": "2026-12-05T03:02:46.302Z"
         }
       ],
       "examples": [
@@ -261,7 +262,8 @@
         },
         {
           "at": "2026-12-05T02:49:21.460Z",
-          "slice_id": null
+          "slice_id": null,
+          "last_at": "2026-12-05T03:03:40.537Z"
         }
       ],
       "examples": [
@@ -281,7 +283,7 @@
         {
           "at": "2026-12-05T02:45:26.362Z",
           "slice_id": "gate-handoffs",
-          "last_at": "2026-12-05T02:49:21.460Z"
+          "last_at": "2026-12-05T03:03:55.216Z"
         }
       ],
       "examples": [

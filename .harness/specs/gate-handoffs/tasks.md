@@ -22,3 +22,13 @@
 - **Files:** `cli/steering/quality-gates.exec.md`, `.harness/steering/quality-gates.exec.md`
 - **Verification:** `grep -c "error path: n/a (no error-behavior criterion)" cli/steering/quality-gates.exec.md .harness/steering/quality-gates.exec.md`
   (1 each); `node cli/bin/asdd.mjs kit self --check`; `node --test --test-timeout=60000 cli/test/guidance.test.mjs`
+
+## TASK-003 — Handoffs guidance line after QG-GATE-02 (REQ-006; TL decision 2026-12-05, option a)
+
+- **Description:** add one line right after QG-GATE-02 in `cli/steering/quality-gates.md` (`inclusion: auto`). It
+  says that a next-step item owned by a later phase or agent goes in `handoffs`, never in `concerns`. Refresh the
+  installed copy with `asdd kit self`. The always-loaded size stays unchanged. This replaces the SP-014
+  `session-loop.md` line, which would have exceeded the always-loaded cap.
+- **Files:** `cli/steering/quality-gates.md`, `.harness/steering/quality-gates.md`, `cli/src/harness/sync-state.test.mjs`
+- **Verification:** `node --test --test-timeout=60000 --test-name-pattern="gate-handoffs" cli/src/harness/sync-state.test.mjs`;
+  `node cli/bin/asdd.mjs kit self --check`; `node --test --test-timeout=60000 cli/test/guidance.test.mjs`

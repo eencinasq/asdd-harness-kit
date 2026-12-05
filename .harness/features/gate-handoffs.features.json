@@ -29,8 +29,8 @@
         "node --test --test-timeout=60000 cli/src/harness/sync-state.test.mjs",
         "node cli/bin/asdd.mjs kit vendor --check"
       ],
-      "evidence": "2026-12-05: RED first: node --test --test-timeout=60000 --test-name-pattern=\"gate-handoffs\" cli/src/harness/sync-state.test.mjs -> 2 fail (gates.spec.handoffs undefined), 1 pass (REQ-004 guard). GREEN: same command -> exit 0, 3/3; node --test --test-timeout=60000 cli/src/harness/sync-state.test.mjs -> exit 0, 25/25; asdd kit vendor rewrote the 3 tools/*/src/harness/sync-state.mjs copies (+2 lines each), kit vendor --check OK; asdd check --live --slice gate-handoffs exit 0.",
-      "evidence_hash": "b26b409db63dcdcceced3a0a225f3258785c8a6a780e137ff7ed9bb876316cfd"
+      "evidence": "2026-12-05: RED first: node --test --test-timeout=60000 --test-name-pattern=\"gate-handoffs\" cli/src/harness/sync-state.test.mjs -> 2 fail (gates.spec.handoffs undefined), 1 pass (REQ-004 guard). GREEN: same command -> exit 0, 3/3; node --test --test-timeout=60000 cli/src/harness/sync-state.test.mjs -> exit 0, 25/25; asdd kit vendor rewrote the 3 tools/*/src/harness/sync-state.mjs copies (+2 lines each), kit vendor --check OK; asdd check --live --slice gate-handoffs exit 0. | re-stamp 2026-12-05T03:03:53Z (TASK-003 added the REQ-006 test to sync-state.test.mjs; DRIFT-02 reopen): gate-handoffs pattern 4/4, sync-state.test.mjs 26/26, kit vendor --check OK.",
+      "evidence_hash": "9c7539fca6a43fac8ea4b327342edd180afbbfe3472ab724f4255b1aa5028746"
     },
     {
       "id": "TASK-002",
@@ -54,6 +54,30 @@
       ],
       "evidence": "2026-12-05: RED first: grep -c \"error path: n/a (no error-behavior criterion)\" on both copies -> 0/0. GREEN: QG-SPEC-08 amended in cli/steering/quality-gates.exec.md, asdd kit self refreshed .harness/steering/quality-gates.exec.md (installed-versions.json/project.json churn restored); grep -> 1/1; kit self --check OK; node --test --test-timeout=60000 cli/test/guidance.test.mjs -> 10/10 (always-loaded 36624 B unchanged); check --live --slice gate-handoffs exit 0.",
       "evidence_hash": "0926d08e281c5839ecb8ae8961232be0abfd53bab5eca30457372e8c5c59dae1"
+    },
+    {
+      "id": "TASK-003",
+      "title": "Handoffs guidance line after QG-GATE-02",
+      "user_visible_behavior": "quality-gates.md (auto) and its installed copy state, right after QG-GATE-02, that next-step items owned by a later phase or agent go in handoffs, never concerns; always-loaded steering size unchanged.",
+      "status": "passing",
+      "priority": 3,
+      "owner": "asdd-lite-agent",
+      "req_ids": [
+        "REQ-006"
+      ],
+      "depends_on": [],
+      "scope_paths": [
+        "cli/steering/quality-gates.md",
+        ".harness/steering/quality-gates.md",
+        "cli/src/harness/sync-state.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 --test-name-pattern=\"gate-handoffs\" cli/src/harness/sync-state.test.mjs",
+        "node cli/bin/asdd.mjs kit self --check",
+        "node --test --test-timeout=60000 cli/test/guidance.test.mjs"
+      ],
+      "evidence": "2026-12-05T03:03:53Z: RED first: node --test --test-timeout=60000 --test-name-pattern=\"gate-handoffs\" cli/src/harness/sync-state.test.mjs -> 1 fail (REQ-006 line missing after QG-GATE-02), 3 pass. GREEN: line added after QG-GATE-02 in cli/steering/quality-gates.md (inclusion auto), asdd kit self refreshed .harness/steering/quality-gates.md (installed-versions.json/project.json churn restored); same command 4/4; sync-state.test.mjs 26/26; kit self --check OK; guidance.test.mjs 10/10; always-loaded 36624 B unchanged.",
+      "evidence_hash": "85ad726fe3848070f26dd9adc1b7e3327f4fd07b55669db6306b3ed071a795c0"
     }
   ]
 }
