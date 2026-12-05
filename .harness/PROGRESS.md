@@ -35,7 +35,7 @@
 | egm-shaping | full | knowledge | DONE | 0 |
 | executable-contracts | full | discovery | in_progress | 0 |
 | full-flow-fixture | hotfix | knowledge | DONE | 0 |
-| gate-handoffs | escalated | qa | in_progress | 0 |
+| gate-handoffs | escalated | knowledge | in_progress | 0 |
 | grounded-shaping | escalated | knowledge | DONE | 0 |
 | guidance-proposal-skip | hotfix | knowledge | DONE | 0 |
 | harness-green | escalated | knowledge | DONE | 0 |

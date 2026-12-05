@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-gate-handoffs-016",
+  "timestamp": "2026-12-05T03:19:27.000Z",
+  "agent": "asdd-qa-agent",
+  "human": "eencinas",
+  "slice_id": "gate-handoffs",
+  "event_type": "phase_completed",
+  "phase": "qa",
+  "features_path": ".harness/features/gate-handoffs.features.json",
+  "evidence": "Verdict: CONVERGED (Author: asdd-qa-agent, Model/Tool: claude-opus-5-5). Report v2: .harness/specs/gate-handoffs/spec-coverage-report.md, Gate Decision PASSED (QG-SPEC-05 6/6, QG-SPEC-06 9/9, QG-SPEC-08 6/6). Audited 455dafb. Tests one file at a time: sync-state.test.mjs 29/29, guidance.test.mjs 10/10, mutation-testing.test.mjs 4/4, pattern gate-handoffs 7/7; npm test exit 0 (771/771 + 135/135). UNCOV-001 resolved by sync-state.test.mjs:110, UNCOV-002 by :92, OBS-002 by :121. kit vendor --check OK; kit self --check OK. Mutation unconfigured (INFO). Domain placement: Active findings none, no HIGH. drift --requirements: no DRIFT-02..04 for this slice.",
+  "concerns": [],
+  "handoffs": [
+    "asdd-knowledge-agent: DOM-001 add optional handoffs attribute to the Session row of docs/architecture/domain-model.md:11.",
+    "asdd-knowledge-agent or TL: per-file byte check of always-loaded session-loop.md (today only the aggregate cap in cli/test/guidance.test.mjs:114 bounds growth).",
+    "asdd-knowledge-agent: index the slice and SP-014/SP-015 outcome; OBS-001 DRIFT-01 on other slices' files belongs to those slices."
+  ],
+  "context_refs": [
+    "spec:gate-handoffs:requirements",
+    "spec:gate-handoffs:design",
+    "spec:gate-handoffs:tasks",
+    "req:gate-handoffs:REQ-001",
+    "req:gate-handoffs:REQ-002",
+    "req:gate-handoffs:REQ-003",
+    "req:gate-handoffs:REQ-004",
+    "req:gate-handoffs:REQ-005",
+    "req:gate-handoffs:REQ-006",
+    "feature:gate-handoffs:TASK-001",
+    "feature:gate-handoffs:TASK-002",
+    "feature:gate-handoffs:TASK-003",
+    "feature:gate-handoffs:TASK-004",
+    "file:cli/src/harness/sync-state.mjs",
+    "file:cli/src/harness/sync-state.test.mjs"
+  ]
+}
