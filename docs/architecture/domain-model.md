@@ -1,7 +1,7 @@
 # Domain Model — asdd-harness-kit
 
 > Project binding for the kit itself. Never shipped: projects get the stub from `cli/templates/docs/domain-model.md`.
-> Ubiquitous Language of the harness. Seeded by the `kit-hygiene` slice (Domain phase); Module and Gate decision added by `jev-module`. Telemetry terms added by `telemetry-emitters`; bounded context "QA Studio (kit tool)" added by `qa-studio`; Context pack terms added by `context-pack`; Pipeline agent, boot step, `context_refs`, and Usage span added by `context-pack-adoption`; Out-of-scope steering, Kit verification threshold, and per-pack Boot step limits added by `context-pack-boot-scope`.
+> Ubiquitous Language of the harness. Seeded by the `kit-hygiene` slice (Domain phase); Module and Gate decision added by `jev-module`. Telemetry terms added by `telemetry-emitters`; bounded context "QA Studio (kit tool)" added by `qa-studio`; Context pack terms added by `context-pack`; Pipeline agent, boot step, `context_refs`, and Usage span added by `context-pack-adoption`; Out-of-scope steering, Kit verification threshold, and per-pack Boot step limits added by `context-pack-boot-scope`; Report item, Knowledge query pack, Measurement report parts, Cut order, Fit rule, Print order, and Pack drift added by `context-pack-query-hygiene`.
 
 ## Core Entities
 
@@ -385,7 +385,7 @@ does not count as killed.
 
 | Term | Definition | Key attributes | Relationships |
 |---|---|---|---|
-| **Context pack** | The output of one `asdd context <slice-id\|query> [--budget <n>]` run: spec-side items with excerpts, their traces, code-side symbols, one Contrast verdict per item, and a summary of what the budget left out | Pack items, dropped summary (count, count per type, first 20 ids), estimated-token size (ceil(UTF-8 bytes / 4), labeled "estimated tokens"), budget (default 8,000) | reads the Knowledge index and the Codegraph index; writes nothing; read first by a Pipeline agent in its Boot step; a Session cites its Knowledge-index node ids (not its `sym:` ids) in `context_refs` (defined by `context-pack-adoption`, section Context pack adoption) |
+| **Context pack** | The output of one `asdd context <slice-id\|query> [--budget <n>]` run: spec-side items with excerpts, their traces, code-side symbols, one Contrast verdict per item, and a summary of what the budget left out | Pack items, dropped summary (count, count per type, first 20 dropped ids in Cut order; since `context-pack` 1.5.0 the dropped items need not be a suffix of the cut order, see Fit rule and Print order in section Context pack query hygiene), estimated-token size (ceil(UTF-8 bytes / 4), labeled "estimated tokens"), budget (default 8,000) | reads the Knowledge index and the Codegraph index; writes nothing; read first by a Pipeline agent in its Boot step; a Session cites its Knowledge-index node ids (not its `sym:` ids) in `context_refs` (defined by `context-pack-adoption`, section Context pack adoption) |
 | **Pack item** | One entry of a Context pack: a Requirement, AC, spec section, Feature, file, or code symbol | id (knowledge node id `req:`/`ac:`/`spec:`/`feature:`/`file:`, or a code symbol `sym:<path>:<line>:<name>`, path repo-relative, REQ-003), excerpt, Contrast verdict | belongs to one Context pack; traces to Requirements and Features via the Knowledge index |
 | **Slice bundle** | The output of `asdd knowledge slice <slice-id>`: the slice node, its spec documents, Requirements, Features, and session/log counts (formerly called "context pack" in `cli/steering/knowledge.md` KNO-03 and two agent profiles; the `knowledge-query.mjs` docstring calls it a "Context bundle") | knowledge nodes of one slice | reads the Knowledge index; distinct from a Context pack; the guidance-file wording is changed by `context-pack-adoption` REQ-002 |
 
@@ -542,3 +542,85 @@ threshold — kit-only configuration (projection: yes for `36627` and `after <= 
 Terms to avoid:
 - **"Gate rule" for a kit-only cutoff**: say Kit verification threshold; a Gate rule lives in `quality-gates.md`.
 - **"8,000 per phase"**: the budget is per pack.
+
+## Context pack query hygiene (added by `context-pack-query-hygiene`, Domain phase)
+
+> **Author:** asdd-domain-agent · **Model/Tool:** claude-opus-5-5 · 2026-12-05 (session 010; restored 2026-12-05 after a
+> merge dropped the uncommitted section). Bounded contexts: **Process (shipped)** for Report item, Knowledge query pack,
+> Cut order, Fit rule, Print order; **Distribution (kit-only)** for Measurement report, Measurement method, Pack drift.
+> Source: `.harness/specs/context-pack-query-hygiene/requirements.md` 1.0.1 (READY; Definitions, REQ-001…REQ-005),
+> `.harness/specs/context-pack/requirements.md` 1.5.1 (Definitions "Generated report item", "Cut order"; REQ-008
+> AC1, AC6), `glossary.md` (Discovery and Spec additions), validation report 2.0.0 DOM-001, DOM-002. Current behavior is
+> cited at its code path (working tree, 2026-12-05); behavior only the requirements state is "required by REQ-n".
+
+| Term | Definition | Key attributes | Relationships | Source |
+|---|---|---|---|---|
+| **Report item** | A `spec:` Pack item whose Knowledge index chunk doc type is a Report doc type. Every other `spec:` Pack item is a specification item. A derived classification of a Pack item, never printed. The spec texts call it "Generated report item" (accepted alias until the next Spec edit; DOM-002) | doc type (the indexed file name without `.md`, `cli/src/harness/knowledge-lib.mjs:168`) | a Pack item; stays in the Knowledge index (REQ-002 AC3); ranked by Cut order in query mode | `context-pack` 1.5.1 Definitions; REQ-002; DOM-002 |
+| **Knowledge query pack** | The Context pack printed by `asdd context "design decision ADR <slice-id>" --budget 8000` (query mode), the Knowledge agent's Boot step pack | slice id in the query, budget 8,000 | a Context pack in query mode; read by the Knowledge agent; one per Baseline slice in REQ-001 AC2 / REQ-002 AC2 | requirements Definitions; `context-pack-boot-scope` REQ-002 |
+| **Measurement report** | The written result of one Measurement method: `.harness/specs/context-pack-adoption/measurement.md` (adoption method) or `.harness/specs/context-pack-boot-scope/measurement.md` (boot-scope method), unchanged from HEAD 4bced8e | Recorded commit, Pinned table, Pack lines, per-pair values, totals | read by `asdd kit measure-boot --check`, never written by it (REQ-003 AC7); official figures 6.28% / 31.23% (CPQ-4) | requirements Definitions; REQ-003, REQ-004 |
+| **Recorded commit** | The commit named in a Measurement report's `- Commit:` line (adoption `2d7484b`, boot-scope `9f03a04`) | commit sha | part of a Measurement report; `--check` resolves Set globs against the files tracked at it (required by REQ-003 AC1) | requirements Definitions; REQ-003 AC1 |
+| **Pinned table** | The Measurement report section `## Pinned (not tracked at the measured commit)` (written at `cli/src/harness/measure-boot-context.mjs:817`) | paths (and their recorded bytes) | part of a Measurement report; its paths join the Recorded commit's tracked files for `--check` | requirements Definitions; REQ-003 AC1 |
+| **Pack line** | A line of the Measurement report section `## Per-pair file lists` of the form `` - `asdd context <arg> --budget 8000 (stdout)` <tokens> ``; `<tokens>` is the recorded size of that Pack output | pack arg, estimated tokens | part of a Measurement report; the only source of pack sizes for `--check` totals, gate, and match (required by REQ-003 AC2); a missing one fails closed (REQ-003 AC4) | requirements Definitions; REQ-003 AC2, AC4 |
+| **Pack output** | The stdout of one `asdd context` run (per slice or per query) counted in a measurement | pack arg, estimated tokens | recorded as a Pack line; run live only for Pack drift | glossary (Discovery) |
+| **Set glob** | A glob or directory entry of a measured read set (for example `.harness/specs/*/design.md`), resolved to files | pattern | part of a Measurement method's read sets; resolved against the working tree today (`measure-boot-context.mjs:310-336`), against the Recorded commit plus the Pinned table under `--check` (required by REQ-003 AC1) | requirements Definitions; REQ-003 AC1 |
+
+### Value objects
+
+- **Report doc type**: one of `measurement`, `spec-coverage-report`, `spec-validation-report`, `code-review-report`
+  (PO Q2). Any other doc type (for example `anti-patterns`, `glossary`, `lessons`, `intent`, `capability`,
+  `requirements`, `design`, `tasks`) is not a Report doc type. Source: `context-pack` 1.5.1 Definitions.
+- **Cut order (mode-dependent)**: slice mode — Contrast verdict in verdict order, then lexical score descending, then
+  id ascending by UTF-16 code units (the 1.4.0 order; current `compareItems`, `cli/src/harness/context-pack.mjs:758-760`,
+  mode-blind). Query mode — verdict first, then every specification item before every Report item of the same
+  verdict, then score descending, then id (required by `context-pack` REQ-008 AC6; REQ-002 AC1, AC4). A Report item of
+  an earlier verdict stays before a specification item of a later verdict.
+- **Fit rule**: visit every Pack item once in Cut order; keep it when the complete output of the items kept so far plus
+  that item, with every other item dropped (size and dropped summary included), is within the budget; otherwise drop
+  it and go on, so a later item that fits is kept after an earlier one that did not (required by `context-pack`
+  REQ-008 AC1 1.5.0, PO Q1 option d3). Replaces the longest prefix (current `fitBudget`,
+  `cli/src/harness/context-pack.mjs:962`, `best` = largest k at :985-986). The `over budget` case (REQ-008 AC4) is
+  unchanged.
+- **Print order**: kept Pack items in the Cut order of the run's mode; each item's parent ids with the parents that
+  are Pack items first in that same Cut order (in query mode Report items last within a verdict), then the other
+  parent ids by id ascending in UTF-16 code units (required by `context-pack` REQ-008 AC6 1.5.1). Current:
+  `renderUnsized` `context-pack.mjs:849-851` and `sortedParents` `:784-791` sort with the mode-blind `compareItems`.
+- **Measurement method**: the adoption method (gate: after sum ≤ before sum, CPA-4) or the boot-scope method (gate:
+  unrounded reduction ≥ 0.25, CPA-5); each writes one Measurement report and has its own set of distinct packs.
+  Current `--check` measures at the recorded commit with the Pinned bytes but runs packs live
+  (`defaultContextRunner`, `measure-boot-context.mjs:614`; `checkMeasurement` `:929`).
+- **Pack drift**: the sum over a Measurement method's distinct packs of (live estimated tokens − Pack line tokens),
+  printed as a signed integer of estimated tokens, or as unavailable with the failed pack named when a live run exits
+  non-zero (line wording: Design). Information only (CPQ-1). Source: requirements Definitions; REQ-005.
+
+### Invariants
+
+- **CPQ-1 Pack drift never decides.** The Pack drift line never changes the gate, the match, or the exit status of
+  `--check`; those are decided from the Measurement report before drift is computed. Source: REQ-005 AC2, AC3.
+- **CPQ-2 `--check` reproduces from the report and writes nothing.** With a Recorded commit, `--check` takes read sets
+  from the Recorded commit's tracked files plus the Pinned table and pack sizes from Pack lines; it runs no
+  `asdd context` for totals, gate, or match, and writes no file. Source: REQ-003 AC1, AC2, AC7.
+- **CPQ-3 Reorder, not remove.** Report items are ranked later in query mode, never removed from a Context pack's
+  candidates or from the Knowledge index (chunk counts per Report doc type unchanged). Source: REQ-002 AC1, AC3.
+- **CPQ-4 Official figures are fixed.** 6.28% (adoption) and 31.23% (boot-scope) stay the official figures; a
+  re-measurement goes to a scratch path outside `.harness/specs/` and is stated as non-official; neither
+  `measurement.md` is rewritten. Source: REQ-003 AC5, AC7; REQ-004 AC3; PO Q5.
+
+### State ownership (binding: `domain-layer.project.md`)
+
+| Concept | State classification | Port / owner | Projection exists in code (2026-12-05) |
+|---|---|---|---|
+| Report item, Report doc type | derived, transient (in-memory classification of a `spec:` item, never printed) | `asdd context` (`context-pack.mjs`); doc type from the Knowledge index | no — gap for Design / Task Planning (REQ-002) |
+| Cut order, Fit rule, Print order | derived, transient (stdout only) | `asdd context` | partial — mode-blind `compareItems` :758-760 and longest-prefix `fitBudget` :962; mode-dependent order and Fit rule missing (REQ-001, REQ-002) |
+| Knowledge query pack | derived, transient (stdout only) | `asdd context` (query mode) | yes (query mode exists); its budget fill is REQ-001 |
+| Measurement report (Recorded commit, Pinned table, Pack lines) | durable, versioned kit documentation (tracked Markdown) | `.harness/specs/context-pack-{adoption,boot-scope}/measurement.md` | partial — Recorded commit and Pinned table parsed (`parseReport` `measure-boot-context.mjs:881`); Pack lines not parsed (REQ-003 AC2) |
+| Pack drift | derived, transient (stdout / `--json` only) | `asdd kit measure-boot --check` | no — REQ-005 |
+
+### Terms to avoid
+
+- **"Generated report (item)"**: say **Report item** (and Report doc type). "Generated" collides with the `generated`
+  state classification (Knowledge index, Codegraph index). The alias stays in `context-pack` requirements 1.5.1 and
+  this slice's requirements 1.0.1 until the next Spec edit (DOM-002).
+- **"Query pack" alone for the Knowledge agent's pack**: say **Knowledge query pack** when the `design decision ADR
+  <slice-id>` query is meant; a query-mode Context pack is any `asdd context "<query>"` output.
+- **"Longest prefix"** for how a Context pack is cut: say **Fit rule** (since `context-pack` 1.5.0).
+- **"crowded"** without a size: state the Knowledge query pack size in estimated tokens.
