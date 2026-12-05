@@ -95,6 +95,21 @@ describe('context-pack-boot-scope TASK-001 baseline invariants', () => {
       assert.equal(bootParagraph(now), bootParagraph(base), `${p} Boot step changed`);
     }
   });
+
+  test('context-pack-boot-scope TASK-001 REQ-001 AC2 no whole-dir steering row in any cli/agents profile', () => {
+    // Regex equivalent of: grep -n '| `.harness/steering/` *|' cli/agents/*.md
+    const WHOLE_DIR = /\| `\.harness\/steering\/` *\|/;
+    const offending = (text, file) =>
+      lines(text).flatMap((l, i) => (WHOLE_DIR.test(l) ? [`${file}:${i + 1}: ${l}`] : []));
+    // Non-vacuity: the check matches the baseline design profile, which still had the row.
+    const baseDesign = atBase('cli/agents/asdd-design-agent.md');
+    assert.notEqual(baseDesign, null, `asdd-design-agent.md did not exist at ${BASE}`);
+    assert.ok(offending(baseDesign, 'asdd-design-agent.md').length > 0, `check finds no row in the ${BASE} design profile`);
+    const files = readdirSync(join(ROOT, 'cli/agents')).filter((f) => f.endsWith('.md'));
+    assert.ok(files.length >= 15, `expected at least 15 cli/agents/*.md, found ${files.length}`);
+    const hits = files.flatMap((f) => offending(read(`cli/agents/${f}`), `cli/agents/${f}`));
+    assert.deepEqual(hits, [], `whole-dir steering rows found:\n${hits.join('\n')}`);
+  });
 });
 
 function wholeDirGroup(prefix, profiles) {

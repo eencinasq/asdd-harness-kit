@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-boot-scope-014",
+  "timestamp": "2026-12-04T16:02:35.656Z",
+  "agent": "asdd-implementation",
+  "human": "eencinas",
+  "slice_id": "context-pack-boot-scope",
+  "event_type": "phase_completed",
+  "phase": "implementation",
+  "features_path": ".harness/features/context-pack-boot-scope.features.json",
+  "context_refs": [
+    "spec:context-pack-boot-scope:requirements",
+    "spec:context-pack-boot-scope:design",
+    "spec:context-pack-boot-scope:tasks",
+    "spec:context-pack-boot-scope:measurement",
+    "req:context-pack-boot-scope:REQ-001",
+    "req:context-pack-boot-scope:REQ-002",
+    "req:context-pack-boot-scope:REQ-003",
+    "req:context-pack-boot-scope:REQ-004",
+    "req:context-pack-boot-scope:REQ-005",
+    "feature:context-pack-boot-scope:TASK-007",
+    "feature:context-pack-boot-scope:TASK-014",
+    "feature:context-pack-boot-scope:TASK-015",
+    "file:cli/src/harness/measure-boot-context.mjs",
+    "file:cli/agents/asdd-knowledge-agent.md",
+    "file:cli/registry/contribution-points.json"
+  ],
+  "evidence": "Verdict: CONVERGED (Author: asdd-implementation-agent, Model/Tool: claude-opus-5-5). 16 of 16 features passing with evidence (.harness/features/context-pack-boot-scope.features.json; tasks.md all [x] with confidence/uncertainty comments). TASK-015 at user commit 9f03a04: write mode before 4821412, after 3315790, official reduction 31.23% (TL decision eencinas 2026-12-04 \"si\", option c); --check gate PASS (ratio 0.323231 unrounded), match: no accepted by TL as a known limitation (measurement.md, once indexed, crowds the Knowledge query pack); follow-up slice context-pack-query-hygiene. Per-pair increases only asdd-qa-agent 8/88 (known increase (PO Q5)). Report: .harness/specs/context-pack-boot-scope/measurement.md. Combined-diff audit 63f08c8..HEAD + working tree vs design.md: all paths mapped to the slice (profiles + 3 rendered copies each, measure-boot-context.mjs/.test.mjs, guidance test, package.json, registry + self copy, README, adoption KB back pointer, failure log, slice specs/state); only unmapped path docs/knowledge-base/steering-proposals/SP-019.md (Knowledge agent, user-committed, not this phase). Steering rows match design 3.1 exactly; Knowledge boot/Inputs match 3.2; method table, Appendix A drift check, 0.25 unrounded gate, --slice/exit 2/degraded/[out] match 3.3-3.5, 6, ADR-001..004; adoption parity with 63f08c8 proven by tests (TL decision c; live adoption --check is QA-004). Invariants: cli/src/harness/context-pack.mjs unchanged since 63f08c8 (REQ-003); AGENTS.md and .harness/steering untouched (REQ-004); .claude/settings.json byte-identical (cmp). npm test exit 0 (836 pass, 0 fail, last full run); measure-boot-context.test.mjs 63/63; asdd check exit 0. Implementation confidence 0.82. Uncertainty factors: (1) live pack outputs move with the knowledge index, so --check match is not reproducible (follow-up slice); (2) adoption parity is proven on stub inputs only (QA-004 live probe expected match: no); (3) two TASK-013 checkMeasurement tests depend on repo content. Tools: asdd context, asdd knowledge slice/trace/sync, codegraph (sub-agents), node --test, kit self/versions/vendor/agents-lint/regen --check, kit measure-boot (write + --check), asdd sync/learn/drift/check. Handoff: asdd-qa-agent (features, QA-001..QA-004).",
+  "concerns": [
+    "match: no on the boot-scope --check is accepted by the TL; reproducibility and query-pack crowding move to slice context-pack-query-hygiene."
+  ]
+}

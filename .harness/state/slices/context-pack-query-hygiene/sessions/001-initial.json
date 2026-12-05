@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-query-hygiene-001",
+  "timestamp": "2026-12-04T16:01:59.345Z",
+  "agent": "human",
+  "human": "squad",
+  "slice_id": "context-pack-query-hygiene",
+  "event_type": "phase_started",
+  "phase": "discovery",
+  "mode": "full",
+  "evidence": "Slice initialized",
+  "concerns": []
+}

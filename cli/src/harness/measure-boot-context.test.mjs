@@ -939,20 +939,62 @@ test('context-pack-boot-scope TASK-013 each method describes its gate', () => {
   assert.equal(T008_BOOT().gateLabel(t013Result(0, 0)), 'reduction >= 25%, ratio 0.000000 unrounded');
 });
 
-test('context-pack-boot-scope TASK-013 checkMeasurement fails below 0.25 and passes at or above, report n/a', () => {
+test('context-pack-boot-scope TASK-014 checkMeasurement fails below 0.25; at or above, requireReport needs a matching report', () => {
   const dir = mkdtempSync(join(tmpdir(), 'measure-boot-'));
   try {
     const outPath = join(dir, 'measurement.md');
     const low = measure({ root: ROOT, ...quick, contextRunner: t013Pack(40000), method: T008_BOOT() });
     assert.ok(low.ratio < 0.25 && low.after_sum <= low.before_sum, `ratio ${low.ratio} must be under 0.25 yet pass after <= before`);
-    const fail = checkMeasurement({ root: ROOT, ...quick, contextRunner: t013Pack(40000), method: T008_BOOT(), outPath });
+    const fail = checkMeasurement({ root: ROOT, ...quick, contextRunner: t013Pack(40000), method: T008_BOOT(), outPath, requireReport: true });
     assert.equal(fail.check.gate, 'FAIL');
     assert.equal(fail.check.match, 'n/a');
     assert.equal(fail.check.exitCode, 1);
-    const pass = checkMeasurement({ root: ROOT, ...quick, contextRunner: t013Pack(0), method: T008_BOOT(), outPath });
-    assert.ok(pass.ratio >= 0.25, `ratio ${pass.ratio}`);
+    // (ii) REQ-005 AC5: gate PASS but no report in --slice mode -> exit 1
+    const missing = checkMeasurement({ root: ROOT, ...quick, contextRunner: t013Pack(0), method: T008_BOOT(), outPath, requireReport: true });
+    assert.ok(missing.ratio >= 0.25, `ratio ${missing.ratio}`);
+    assert.equal(missing.check.gate, 'PASS');
+    assert.equal(missing.check.match, 'n/a');
+    assert.equal(missing.check.exitCode, 1);
+    // (iv) adoption-mode reading C2: without requireReport, no report and gate PASS -> exit 0
+    const c2 = checkMeasurement({ root: ROOT, ...quick, contextRunner: t013Pack(0), method: T008_BOOT(), outPath });
+    assert.equal(c2.check.gate, 'PASS');
+    assert.equal(c2.check.match, 'n/a');
+    assert.equal(c2.check.exitCode, 0);
+    // (iii) with a matching report -> PASS, match yes, exit 0
+    writeMeasurement({ root: ROOT, ...quick, contextRunner: t013Pack(0), method: T008_BOOT(), outPath });
+    const pass = checkMeasurement({ root: ROOT, ...quick, contextRunner: t013Pack(0), method: T008_BOOT(), outPath, requireReport: true });
     assert.equal(pass.check.gate, 'PASS');
+    assert.equal(pass.check.match, 'yes');
     assert.equal(pass.check.exitCode, 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('context-pack-boot-scope TASK-014 --slice --check without a report exits 1', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'measure-boot-'));
+  try {
+    const out = join(dir, 'missing.md');
+    const io = capture();
+    const code = run(['--check', out, '--slice', 'context-pack-boot-scope'], { root: ROOT, ...quick, contextRunner: t013Pack(0), log: io.log, error: io.log });
+    assert.ok(io.lines.some((l) => l.startsWith('gate: PASS')), io.text());
+    assert.ok(io.lines.includes('match: n/a (no measurement.md)'), io.text());
+    assert.equal(code, 1);
+    assert.equal(existsSync(out), false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('context-pack-boot-scope TASK-014 --check without --slice and without a report keeps exit 0 (adoption, reading C2)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'measure-boot-'));
+  try {
+    const out = join(dir, 'missing.md');
+    const io = capture();
+    const code = run(['--check', out], { root: ROOT, ...quick, contextRunner: t013Pack(0), log: io.log, error: io.log });
+    assert.ok(io.lines.includes('gate: PASS (after <= before)'), io.text());
+    assert.ok(io.lines.includes('match: n/a (no measurement.md)'), io.text());
+    assert.equal(code, 0);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

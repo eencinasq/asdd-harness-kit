@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-boot-scope-019",
+  "timestamp": "2026-12-05T00:24:48.000Z",
+  "agent": "asdd-knowledge",
+  "human": "eencinas",
+  "slice_id": "context-pack-boot-scope",
+  "event_type": "phase_completed",
+  "phase": "knowledge",
+  "features_path": ".harness/features/context-pack-boot-scope.features.json",
+  "context_refs": [
+    "spec:context-pack-boot-scope:requirements",
+    "spec:context-pack-boot-scope:design",
+    "spec:context-pack-boot-scope:tasks",
+    "spec:context-pack-boot-scope:measurement",
+    "spec:context-pack-boot-scope:spec-coverage-report",
+    "spec:context-pack-boot-scope:capability",
+    "req:context-pack-boot-scope:REQ-001",
+    "req:context-pack-boot-scope:REQ-002",
+    "req:context-pack-boot-scope:REQ-005",
+    "feature:context-pack-boot-scope:TASK-007",
+    "feature:context-pack-boot-scope:TASK-015",
+    "file:cli/src/harness/measure-boot-context.mjs"
+  ],
+  "evidence": "Verdict: CONVERGED (Author: asdd-knowledge-agent, Model/Tool: claude-opus-5-5). Boot step: asdd context context-pack-boot-scope exit 0 and asdd context 'design decision ADR context-pack-boot-scope' exit 0 (12 kept, 7947 tokens), no degraded line; no on-demand other-slice design read (only cross-slice design item was spec:rule-coverage:design, a gap, not needed). Entry gate QG-DEC-09: qa PASS (session 018). Slice notes: docs/knowledge-base/slices/context-pack-boot-scope.md (outcome, per-profile table, target history 70 -> 28 -> 25, KL-001/KL-002, design.md:264 erratum, lessons L-1..L-4, confidence trend). Official reduction 31.23% at 9f03a04 (4821412 -> 3315790); per-profile sums from measurement.md: knowledge -58.7% (brief said -63%; per-pair max -66.6%), lite -35.6, implementation -32.0, discovery -31.0, validation -29.5, design -28.3, task-planning -23.6, domain -17.4, refactor -9.2, spec -7.8, qa +37.1 (PO Q5). Learning loop: asdd learn 64 patterns, 5 open (LP-b05001e2, LP-eb7bb53b, LP-7cfcb3eb, LP-c5d0eb9a, LP-e19c5fd7), all slices [] -> QG-LEARN-04 satisfied; slice-contributed LP-c1649146->SP-018, LP-bade7092->SP-016, LP-088cc4d8->SP-019 proposed (not decided), LP-e9c4ddb0->SP-009 rejected, LP-85b118ac/LP-30a330d2 watching; no new proposal. Dissent log: no entry; no cross-slice conflict. Confidence trend (INFO QG-DEC-10): 0.74 -> 0.88 ... implementation 0.6 (blocked) -> 0.85 -> 0.82; root cause: gate on scratch estimates and live-input --check. Handoffs: (1) slice context-pack-query-hygiene owns KL-001 (measurement.md crowds the Knowledge query pack ~7900 -> ~1230 tokens, degrades the real Knowledge boot) and KL-002 (adoption --check drift); (2) design.md:264 erratum at next Design touch: --slice --check without report exits 1 per REQ-005 AC5 (code measure-boot-context.mjs:937,971). Tools: asdd context (slice + query), asdd learn (--json), asdd knowledge status/trace, awk over measurement.md, grep/sed, asdd sync/check; codegraph not used (no code analysis needed beyond a cited line read).",
+  "concerns": []
+}

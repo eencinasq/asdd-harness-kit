@@ -297,7 +297,7 @@ Mechanical consequences planned in scope (lessons from `context-pack-adoption`):
 
 ### Wave 8: Cross-cutting & polish (measurement run; back pointer)
 
-- [ ] TASK-015: Run the boot-scope measurement and gate it
+- [x] TASK-015: Run the boot-scope measurement and gate it <!-- TL decision eencinas 2026-12-04 ("si", option c): gate PASS, official reduction 31.23% (write mode at 9f03a04); verification note: --check gate PASS, match: no accepted by TL (measurement.md crowds the Knowledge query pack once indexed; follow-up slice context-pack-query-hygiene). Confidence 0.8; uncertainty: live pack outputs move with the index; QA probe QA-004 adoption check still expected match: no -->
   - **Type:** test
   - **File(s):** `.harness/specs/context-pack-boot-scope/measurement.md`
   - **Writable scope:** same as File(s) (exclusive in Wave 8)
@@ -430,3 +430,8 @@ Task planning confidence 0.85 (QG-TPL-01..04 PASS). Uncertainty factors: (1) the
 run until TASK-015 (what-if 28.98%–30.33%); a FAIL routes to the TL, not to tuning. (2) TASK-015 needs a commit of the
 profile and tool changes, which only the user can request. (3) The microkernel-polish re-stamp depends on
 `kit regen --check`, today red on `learn` only. (4) OQ-1..3 planned on design defaults, pending TL confirmation.
+
+> **QA follow-up (2026-12-04, TL option a):** UNCOV-001 fixed — `kit measure-boot --slice <id> --check` exits 1 when the
+> report is missing (adoption mode unchanged; deviates from design.md:264, requirements take precedence). UNCOV-002 —
+> TASK-001 test runs the REQ-001 AC2 grep over every `cli/agents/*.md`. UNCOV-003 (REQ-003 AC2, process rule) waived
+> by the TL.

@@ -48,6 +48,26 @@
           "at": "2026-12-04T14:07:30.429Z",
           "slice_id": "agents-use-scripts",
           "last_at": "2026-12-04T14:46:58.585Z"
+        },
+        {
+          "at": "2026-12-04T15:17:55.035Z",
+          "slice_id": "agents-use-scripts",
+          "last_at": "2026-12-04T15:17:57.719Z"
+        },
+        {
+          "at": "2026-12-04T15:57:20.023Z",
+          "slice_id": "agents-use-scripts",
+          "last_at": "2026-12-04T16:09:37.885Z"
+        },
+        {
+          "at": "2026-12-04T20:23:11.042Z",
+          "slice_id": "agents-use-scripts",
+          "last_at": "2026-12-04T20:37:05.341Z"
+        },
+        {
+          "at": "2026-12-05T00:16:51.979Z",
+          "slice_id": "agents-use-scripts",
+          "last_at": "2026-12-05T00:25:21.496Z"
         }
       ],
       "examples": [
@@ -99,6 +119,26 @@
           "at": "2026-12-04T14:07:30.429Z",
           "slice_id": null,
           "last_at": "2026-12-04T14:46:58.585Z"
+        },
+        {
+          "at": "2026-12-04T15:17:55.035Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T15:17:57.719Z"
+        },
+        {
+          "at": "2026-12-04T15:57:20.023Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T16:09:37.885Z"
+        },
+        {
+          "at": "2026-12-04T20:23:11.042Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T20:37:05.341Z"
+        },
+        {
+          "at": "2026-12-05T00:16:51.979Z",
+          "slice_id": null,
+          "last_at": "2026-12-05T00:25:21.496Z"
         }
       ],
       "examples": [
@@ -150,6 +190,26 @@
           "at": "2026-12-04T14:07:30.429Z",
           "slice_id": null,
           "last_at": "2026-12-04T14:46:58.585Z"
+        },
+        {
+          "at": "2026-12-04T15:17:55.035Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T15:17:57.719Z"
+        },
+        {
+          "at": "2026-12-04T15:57:20.023Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T16:09:37.885Z"
+        },
+        {
+          "at": "2026-12-04T20:23:11.042Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T20:37:05.341Z"
+        },
+        {
+          "at": "2026-12-05T00:16:51.979Z",
+          "slice_id": null,
+          "last_at": "2026-12-05T00:25:21.496Z"
         }
       ],
       "examples": [
@@ -170,6 +230,14 @@
         },
         {
           "at": "2026-12-04T14:46:58.585Z",
+          "slice_id": null
+        },
+        {
+          "at": "2026-12-04T20:37:05.341Z",
+          "slice_id": null
+        },
+        {
+          "at": "2026-12-05T00:16:51.979Z",
           "slice_id": null
         }
       ],
@@ -202,6 +270,30 @@
       ],
       "examples": [
         ".harness/features/context-pack-boot-scope.features.json: feature TASK-011 cannot own shared harness state path \".harness/features/microkernel-polish.features.json\""
+      ]
+    },
+    "sensor:<path>: feature TASK-N is in_progress before dependency TASK-N is passing": {
+      "source": "sensor",
+      "episodes": [
+        {
+          "at": "2026-12-05T00:16:51.979Z",
+          "slice_id": null
+        }
+      ],
+      "examples": [
+        ".harness/features/context-pack-boot-scope.features.json: feature TASK-012 is in_progress before dependency TASK-010 is passing"
+      ]
+    },
+    "sensor:<path>: concurrent features TASK-N and TASK-N have overlapping scopes: <path> / ": {
+      "source": "sensor",
+      "episodes": [
+        {
+          "at": "2026-12-05T00:16:51.979Z",
+          "slice_id": null
+        }
+      ],
+      "examples": [
+        ".harness/features/context-pack-boot-scope.features.json: concurrent features TASK-010 and TASK-012 have overlapping scopes: cli/src/harness/measure-boot-context.mjs / cli/src/harness/measure-boot-context.mjs"
       ]
     }
   }

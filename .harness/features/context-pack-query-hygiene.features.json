@@ -1,0 +1,6 @@
+{
+  "schema_version": "1.0",
+  "slice_id": "context-pack-query-hygiene",
+  "source_tasks": ".harness/specs/context-pack-query-hygiene/tasks.md",
+  "features": []
+}

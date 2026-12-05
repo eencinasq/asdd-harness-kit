@@ -921,10 +921,12 @@ export function reportMatches(result, parsed) {
 /**
  * `--check` (design 3.5, ADR-005): measure, write nothing; gate with `method.gate`; match against the report.
  * TASK-013 (CPA-5): only the method gate and the match set the exit code; a per-pair increase never does.
- * Reading C2: with no report at the path, match is `n/a` and the exit code follows the gate alone (exit 0 on PASS);
- * a present report must also match for exit 0.
+ * Reading C2 (adoption mode only, `requireReport` false): with no report at the path, match is `n/a` and the exit
+ * code follows the gate alone (exit 0 on PASS). In `--slice` mode (`requireReport` true) the report must exist:
+ * a missing report keeps match `n/a` but exits 1 (REQ-005 AC5; deviates from design.md:264 "exit 0 ... match n/a",
+ * requirements take precedence). A present report must also match for exit 0.
  */
-export function checkMeasurement({ root, method = DEFAULT_METHOD, outPath = join(root, method.reportPath), ...opts }) {
+export function checkMeasurement({ root, method = DEFAULT_METHOD, outPath = join(root, method.reportPath), requireReport = false, ...opts }) {
   const reportPath = resolve(root, outPath);
   const parsed = existsSync(reportPath) && statSync(reportPath).isFile() ? parseReport(readFileSync(reportPath, 'utf8')) : null;
   // reading B4/F-02: measure at the commit the report records (HEAD when there is no report or no recorded commit)
@@ -932,7 +934,7 @@ export function checkMeasurement({ root, method = DEFAULT_METHOD, outPath = join
   const result = measure({ root, ...opts, method, ...(parsed?.commit ? { commit: parsed.commit } : {}), pinned: parsed ? parsed.pinned : null });
   const gate = method.gate(result) ? 'PASS' : 'FAIL';
   const match = parsed ? (reportMatches(result, parsed) ? 'yes' : 'no') : 'n/a';
-  const exitCode = gate === 'PASS' && match !== 'no' ? 0 : 1;
+  const exitCode = gate === 'PASS' && match !== 'no' && !(requireReport && !parsed) ? 0 : 1;
   return { ...result, check: { gate, match, report: reportPath, exitCode } };
 }
 
@@ -966,7 +968,7 @@ export function run(argv = [], deps = {}) {
       log(values.json ? json(r) : `${totals(r)}\nwrote ${outPath}`);
       return 0;
     }
-    const r = checkMeasurement({ root, ...opts, method, outPath });
+    const r = checkMeasurement({ root, ...opts, method, outPath, requireReport: values.slice !== undefined }); // REQ-005 AC5
     for (const rel of r.unpinned) error(`note: ${rel} is not tracked at ${r.commit} and not in the Pinned table of the report; read live from the working tree`);
     if (values.json) log(json(r));
     else {
