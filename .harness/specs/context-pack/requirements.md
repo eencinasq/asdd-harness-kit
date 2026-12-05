@@ -3,7 +3,7 @@
 **Author:** asdd-spec-agent
 **Model/Tool:** claude-opus-5-5 (Claude Code sub-agent; skills `domain-language-extraction`, `anti-pattern-detection`)
 
-Spec version: 1.4.0
+Spec version: 1.5.1
 Status: READY
 Scope: ad-hoc / `context-pack` (must_have)
 Governance Mode: PEER-REVIEW-ONLY
@@ -12,8 +12,10 @@ Uncertainty Factors: (1) REQ-009 AC5 picks `gap` + label `degraded source` for c
 Codegraph index; the capability has no text for it (validation AMB-002, PO-approved correction pass). (2) REQ-005 AC3
 gives `gap` to a Feature whose `scope_paths` cover no file, derived from the BEH-04 `gap` meaning (spec without code);
 pending PO confirmation. (3) DOM-001 (domain model `sym:` id form, `context_refs` relationship) is open with the
-Domain agent; it does not change any term used here.
-Last updated: 2026-11-27
+Domain agent; it does not change any term used here. (4) 1.5.0: "Generated report item" is not in the domain model
+yet (Domain agent to rule, via slice `context-pack-query-hygiene`); the report rule applies within one verdict and in
+query mode only, pending PO question SQ-1 of that slice.
+Last updated: 2026-12-05
 Owner: Tech Lead (squad)
 
 Source: `.harness/specs/context-pack/capability.md` CAP-001, BEH-01…BEH-07 and its Non-Functional Requirements.
@@ -43,9 +45,18 @@ Out of scope: former BEH-08…BEH-10, `context_refs`, span attribution (slice `c
   lists every parent.
 - **Dropped summary:** the number of dropped Pack items, that number per item type (`req`, `ac`, `spec`, `feature`,
   `file`, `symbol`, each type with at least one dropped item, in that order), and the ids of the first 20 dropped
-  items in cut order (1.3.0).
+  items in cut order (1.3.0). Since 1.5.0 the dropped items need not be a suffix of the cut order; the 20 ids are the
+  first 20 dropped items in cut order, kept items skipped.
 - **Verdict order / worst verdict:** the order `gap`, `stale`, `unspecified`, `implemented`; the worst verdict of a set
   is the first verdict of that order present in the set.
+- **Generated report item (1.5.0; 1.5.1 doc type only):** a `spec:` Pack item whose Knowledge index chunk doc type
+  is `measurement`, `spec-coverage-report`, `spec-validation-report`, or `code-review-report` (the doc type is the
+  indexed file's name without `.md`). Every other `spec:` Pack item (for example `anti-patterns`, `glossary`, `lessons`, `intent`,
+  `capability`, `requirements`, `design`, `tasks`) is not a Generated report item (`context-pack-query-hygiene` PO Q2).
+- **Cut order (1.5.0):** Contrast verdict in verdict order; within one verdict, in query mode only, every Pack item that
+  is not a Generated report item before every Generated report item; then lexical score descending; then item id
+  ascending by UTF-16 code unit comparison. In slice mode the cut order is the 1.4.0 order (verdict, score, id). The
+  slice-mode candidate item set is unchanged; the slice-mode kept set may change under REQ-008 AC1 (1.5.1 note).
 - **Degraded source:** the Knowledge index when `asdd knowledge sync --check` exits non-zero; the Codegraph index when
   `codegraph` cannot be started or `codegraph status --json` reports `initialized: false`.
 
@@ -229,21 +240,31 @@ summary of what it dropped.
 **Actor:** Pipeline agent
 
 **Acceptance Criteria (EARS):**
-- When the Pack items do not fit the budget, the system shall keep items in this order: Contrast verdict `gap`, then
-  `stale`, then `unspecified`, then `implemented`; within one verdict, lexical score descending; within one score, item
-  id ascending by UTF-16 code unit comparison. It shall keep the longest prefix of that order whose complete output,
-  the size and the dropped summary of that prefix included, is within the budget, and drop the rest.
+- When the Pack items do not fit the budget, the system shall visit the items once in cut order (Definitions) and
+  keep an item when the complete output of the items kept so far plus that item, with every other item dropped (the
+  size and the dropped summary of that set included), is within the budget; otherwise it shall drop that item and go on
+  with the next one, so a later item that still fits is kept after an earlier item that did not (1.5.0, replaces "the
+  longest prefix"; `context-pack-query-hygiene` PO Q1 option d3).
 - When the system drops one or more Pack items, it shall print the dropped summary in the Context pack: the number
-  of dropped items, the number per item type, and the ids of the first 20 dropped items in the same order (1.3.0).
+  of dropped items, the number per item type, and the ids of the first 20 dropped items in cut order (1.3.0; 1.5.0:
+  dropped items may lie between kept items in cut order).
 - When no Pack item is dropped, the system shall state that 0 items were dropped.
-- If the header, the degraded-source statements, and the dropped summary alone exceed the budget, then the system shall
-  still print all of them, keep 0 items, and state `over budget` with the size in estimated tokens
-  (PO-accepted 2026-11-27, Q-S3).
+- If no Pack item can be kept under AC1 and the header, the degraded-source statements, and the dropped summary of all
+  items alone exceed the budget, then the system shall still print all of them, keep 0 items, and state `over budget`
+  with the size in estimated tokens (PO-accepted 2026-11-27, Q-S3).
+- When the system decides which Pack items to keep, it shall use only the cut order, the output of each candidate set,
+  and the budget, so the same items, verdicts, scores, ids, budget, and format give the same kept set (REQ-010).
+- When the system prints a Context pack, it shall print the kept Pack items in cut order of the run's mode, and shall
+  print the parent ids of each Pack item with the parents that are Pack items first, in that same cut order (in query
+  mode: Generated report items after the other items of the same verdict), then the parent ids that are not Pack
+  items, by id ascending in UTF-16 code units (1.5.1).
 
 **Domain Entities:** Context pack, Pack item, Contrast verdict
 **Non-Functional Classification:** PERFORMANCE (context size)
 **Priority:** MUST
-**Traceability:** capability.md → BEH-05; anti-patterns.md (discovery) F-1
+**Traceability:** capability.md → BEH-05; anti-patterns.md (discovery) F-1; 1.5.0: amendment
+`.harness/specs/context-pack/amendments/2026-12-05T00-34-58-856Z.md`, `context-pack-query-hygiene` capability BEH-01,
+BEH-02 and requirements REQ-001, REQ-002
 
 ### REQ-013: Name the stale owners behind a `stale` verdict
 
@@ -378,6 +399,7 @@ takes 0.23 s here)
 | BEH-07 | REQ-010 |
 | NFR Performance | REQ-011, REQ-007 |
 | NFR Security | REQ-012, REQ-002, REQ-010 |
+| Amendment 1.5.0/1.5.1 (`context-pack-query-hygiene` BEH-01, BEH-02) | REQ-008 AC1, AC2, AC4, AC5, AC6; Definitions "Generated report item", "Cut order", "Dropped summary" |
 
 ## PO decisions (resolved 2026-11-27)
 
@@ -398,6 +420,29 @@ The PO accepted all four recommendations as written ("Sí, las tres", 2026-11-27
   (validation ACT-001) it is REQ-007 AC3/AC4; Design records the rest of the command contract.
 
 ## Changelog
+
+- **1.5.1 (2026-12-05)** — Errata from `context-pack-query-hygiene` validation (`spec-validation-report.md`; PO/TL
+  eencinas "si", option a). AMB-003: new REQ-008 AC6 makes the print order normative: kept Pack items print in the
+  cut order of the run's mode, and parent ids that are Pack items print in that same cut order (query mode: the 1.5.0
+  order with Generated report items last within a verdict), then non-item parent ids by id; this matches the current
+  `renderUnsized` and `sortedParents` (`context-pack.mjs:849`, `:784-788`), which use the cut comparator. AMB-004:
+  "Generated report item" is decided by chunk doc type only ("directly under" removed). CON-001: Definitions note that
+  the slice-mode candidate set is unchanged and the slice-mode kept set may change. No other wording changed.
+
+- **1.5.0 (2026-12-05)** — Amendment (PO eencinas 2026-12-04, Q1 of slice `context-pack-query-hygiene`; `asdd slice
+  amend` 2026-12-05T00:34:58.856Z). (1) REQ-008 AC1: the budget cut visits items in cut order and keeps every item that
+  still fits after an earlier one did not (option d3), instead of the longest prefix; one oversized Pack item (a
+  `measurement.md` section of 49,601 estimated tokens) no longer ends the pack (query packs of 7 of 8 baseline slices
+  held 734–1,659 of 8,000). Applies in both modes, so slice packs can change too; the two official boot figures are
+  protected by `context-pack-query-hygiene` REQ-003 (recorded pack tokens), not by this contract. (2) Definitions
+  "Generated report item" and "Cut order": in query mode, Generated report items come after every other item of the
+  same Contrast verdict (option b). Interaction with verdict ranks: the verdict stays the first key, so a Generated
+  report item of verdict `gap` still precedes a specification item of verdict `implemented`; Design may pin a
+  different position only through a further amendment (slice question SQ-1). (3) AC2/Definitions "Dropped summary":
+  dropped ids may lie between kept items; the first 20 dropped ids in cut order are printed. (4) AC4: `over budget`
+  when no item can be kept. (5) AC5: the kept set depends only on the cut order, candidate outputs, and budget
+  (REQ-010 unchanged; REQ-007 output ≤ budget unchanged; REQ-013 stale owner text still counts in each candidate
+  output). Validated with slice `context-pack-query-hygiene` (its Validation phase).
 
 - **1.4.0 (2026-12-03)** — Amendment (PO/TL eencinas, `asdd slice amend`): REQ-013 documents the stale owner
   attribution built by slice `context-pack-stale-owner` (`stale from` / `stale_from`, `stale_from_count`) and lowers

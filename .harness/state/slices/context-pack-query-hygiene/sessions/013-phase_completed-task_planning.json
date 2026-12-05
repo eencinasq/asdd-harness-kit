@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-query-hygiene-013",
+  "timestamp": "2026-12-05T01:11:26.000Z",
+  "agent": "asdd-task-planning-agent",
+  "human": "eencinas",
+  "slice_id": "context-pack-query-hygiene",
+  "event_type": "phase_completed",
+  "phase": "task_planning",
+  "features_path": ".harness/features/context-pack-query-hygiene.features.json",
+  "evidence": "Verdict: CONVERGED. QG-TPL PASS: task planning confidence 0.86 >= 0.85. Boot: asdd context context-pack-query-hygiene exit 0, no degraded line (no boot fallback). Inputs: design.md 1.0.0 READY (gate PASS session 011), requirements.md 1.0.1, context-pack requirements 1.5.1 (open amendment). tasks.md 1.0.0 READY: 14 tasks in 8 waves, lanes C (context-pack.mjs/test), M (measure-boot-context.mjs/test), guidance test, context-pack design.md; same-wave scopes disjoint, all dependencies on earlier waves, REQ-001..REQ-005 covered (generator check). Order per TL: TASK-001 A-3 proof test (todo until TASK-012; throwing contextRunner, exact sums both reports, git diff --exit-code), then Fit rule (TASK-002 mask render, TASK-004 fitBudget), comparator (TASK-006 isReportItem, TASK-008 cutComparator), --check (TASK-005 commitFs, TASK-007 resolvers, TASK-009 Pack lines, TASK-010 pack sources, TASK-012 checkMeasurement), drift (TASK-013 packDrift, TASK-014 CLI line). TL OQ-1: TASK-011 doc-only context-pack design 1.1.0 (section 3.5 :179, ADR-005 :608-613 -> Fit rule, ADR-001). OQ-2 (AMB-008, TRC-003, Report item rename): left for the next Spec edit (Spec write boundary, normative text). Mechanical consequence found: cli/test/context-pack-boot-scope-guidance.test.mjs:64-68 asserts context-pack.mjs unchanged since 63f08c8 (in npm test) -> TASK-003 bounds it to 63f08c8..4bced8e (git diff empty, verified); TL question Q-1. No package.json/registry/README/vendored change (only importers: the two test files, gitignored cli/dist). Verification reproducible (L-1): synthetic packs, temp/clone fixtures, git objects of 2d7484b/9f03a04 (present locally); live index/asdd context/timing checks moved to QA-001..QA-005; node --test serial with --test-timeout=60000 (L-2); test names 'query-hygiene T0NN' avoid context-pack TASK-0NN patterns. Baseline: measure-boot-context.test.mjs 65/65 (15.1 s), context-pack.test.mjs 113/113 (6.9 s). Collision scan: context-pack (in_progress) TASK-002..013, 016 passing own context-pack.mjs/test -> coordinator re-stamps after TASK-002/004/006/008 by their own verification (TASK-013 npm test after TASK-003; TASK-014 after asdd knowledge sync); DONE slices adoption/boot-scope/stale-owner historical; kit-playbook TASK-002 package.json untouched. Coordinator actions, not owned scope; shared harness state not in scope_paths. Uncertainty factors: (1) TASK-012 may need more legacy --check test updates than the one named; (2) full-file measure-boot runs include pre-existing tests reading tracked ROOT files; (3) Recorded-commit objects needed (CI fetch-depth 0). Tools: asdd context, asdd knowledge trace/search, git cat-file/diff, grep/sed, node --test baseline, scratch tracker generator.",
+  "context_refs": [
+    "spec:context-pack-query-hygiene:design",
+    "spec:context-pack-query-hygiene:requirements",
+    "req:context-pack-query-hygiene:REQ-001",
+    "req:context-pack-query-hygiene:REQ-002",
+    "req:context-pack-query-hygiene:REQ-003",
+    "req:context-pack-query-hygiene:REQ-004",
+    "req:context-pack-query-hygiene:REQ-005",
+    "req:context-pack:REQ-008",
+    "spec:context-pack:design",
+    "feature:context-pack:TASK-012",
+    "file:cli/src/harness/context-pack.mjs",
+    "file:cli/src/harness/measure-boot-context.mjs"
+  ]
+}

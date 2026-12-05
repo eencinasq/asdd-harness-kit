@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-query-hygiene-002",
+  "timestamp": "2026-12-05T00:32:11.000Z",
+  "agent": "asdd-discovery",
+  "human": "eencinas",
+  "slice_id": "context-pack-query-hygiene",
+  "event_type": "phase_blocked",
+  "phase": "discovery",
+  "evidence": "Discovery Gate BLOCK (QG-DIS-01): confidence 0.78 < 0.85; anti-pattern score 1.0 (no unresolved finding). Boot step: asdd context context-pack-query-hygiene exit 0, no degraded line, 598 est. tokens, 0 spec items, 13 stale code symbols. capability.md CAP-004 BEH-01..04 (+BEH-05 nice-to-have) written as DRAFT with glossary.md and anti-patterns.md. Problem 1 reproduced at 4bced8e: query pack 'design decision ADR context-pack' 1,233 est. tokens, 4 kept / 72 dropped, first dropped spec:context-pack-boot-scope:measurement#e785d980 (49,601 tokens); cause = longest-prefix cut (context-pack REQ-008 AC1, fitBudget) + uncapped section chunks (scanKnowledge). Baseline query packs 734-1,659 tokens for 7 of 8 slices (boot-scope 7,775). Oversized chunks > 8k: measurement x2 (58,950; 49,601), tasks '## Tasks' x3 (13,653; 9,487; 8,850). Simulated options (8k budget): exclude reports 4,088-7,948; rank below same; skip-fit 7,984-7,997; exclude+cap1500 7,193-7,953; own-slice scope 2,081-7,985. Problem 2 reproduced: adoption --check 4,725,948/4,434,218 (6.17%) match no (set globs read working tree); boot-scope --check before 4,821,412 = recorded, after 3,262,984 (32.32%) match no (live packs only). Both reports already record every pack's tokens in Per-pair file lists (8 / 16 packs). Uncertainty factors: Q1 mechanism (b)+(d3) vs index-side; Q2 generated-report list; Q3 own-slice relevance (0 own chunks in top 25 for 3 of 10 slices); Q4 --check source of truth; Q5 re-measure/restate rule; A-1 two problems in one slice; A-3 adoption reproducibility unproved; estimates from scratch simulation; codegraph MCP not connected.",
+  "concerns": [
+    "Q1 Problem 1 fix layer: recommend (b) rank generated reports below other spec-side items + (d3) keep later items that fit, one context-pack amendment 1.5.0 (REQ-008 AC1)",
+    "Q2 generated reports = measurement.md, spec-coverage-report.md, spec-validation-report.md, code-review-report.md (recommend)",
+    "Q3 own-slice relevance of the cross-slice query: recommend out of scope, known limitation",
+    "Q4 --check matches on recorded pack tokens + commit tracked tree and Pinned table; no report rewrite; 6.28% and 31.23% unchanged (recommend)",
+    "Q5 re-measure to a scratch path gated >= 25%, official 31.23% restated in QA evidence (recommend)"
+  ],
+  "context_refs": [
+    "spec:context-pack-query-hygiene:intent",
+    "req:context-pack:REQ-008",
+    "req:context-pack:REQ-011",
+    "req:context-pack-boot-scope:REQ-002",
+    "req:context-pack-boot-scope:REQ-005",
+    "spec:context-pack-boot-scope:measurement",
+    "spec:context-pack-adoption:measurement",
+    "file:cli/src/harness/context-pack.mjs",
+    "file:cli/src/harness/knowledge-lib.mjs",
+    "file:cli/src/harness/measure-boot-context.mjs"
+  ]
+}

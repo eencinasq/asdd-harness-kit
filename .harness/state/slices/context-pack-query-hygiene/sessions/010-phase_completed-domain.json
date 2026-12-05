@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-query-hygiene-010",
+  "timestamp": "2026-12-05T00:54:54.000Z",
+  "agent": "asdd-domain-agent",
+  "human": "eencinas",
+  "slice_id": "context-pack-query-hygiene",
+  "event_type": "phase_completed",
+  "phase": "domain",
+  "evidence": "Verdict: CONVERGED. Entry gate QG-DEC-09: validation PASS (session 009, report 2.0.0). Boot step: asdd context context-pack-query-hygiene exit 0, no degraded line. docs/architecture/domain-model.md amended (new section 'Context pack query hygiene'; Context pack row and header note updated; no rename, no delete, no BREAKING_CHANGE). DOM-001 resolved: Report item (derived classification of Pack item), Knowledge query pack, Measurement report with Recorded commit, Pinned table, Pack line (and Pack output) as its parts, Set glob; value objects Report doc type, Cut order (mode-dependent), Fit rule (context-pack REQ-008 AC1 fit-each-item), Print order (REQ-008 AC6; Report items last within a verdict in query mode), Measurement method, Pack drift; invariants CPQ-1..CPQ-4 (Pack drift never decides gate/match/exit; --check reproduces from report and writes nothing; reorder not remove; official figures 6.28%/31.23% fixed). Current behavior cited: compareItems context-pack.mjs:758-760 (mode-blind), fitBudget :962/:986 (longest prefix), renderUnsized :849-851, sortedParents :784-791, knowledge-lib.mjs:168 (doc type), measure-boot-context.mjs:781/:817/:828/:892/:319/:614. DOM-002 resolved: canonical term Report item (Report doc type for the four doc types); 'Generated report (item)' listed under Terms to avoid (collides with the 'generated' state classification), accepted alias in context-pack 1.5.1 and slice requirements 1.0.1 until the next Spec edit. QG-DMN: confidence 0.87. Uncertainty factors: (1) the alias stays in two normative spec texts until Spec renames it (wording only); (2) domain-model.md keeps its table format, not the profile YAML schema (file convention of earlier slices); (3) Fit rule and mode-aware comparator have no projection yet. Handoffs - Spec (next edit, LOW): AMB-008 mark SQ-1 resolved (i) in requirements header and Open questions (PO 2026-12-05, session 006), also the context-pack 1.5.0 changelog; TRC-003 anti-patterns.md:76 'REQ-003 AC8 (1.0.0) = AC9 (1.0.1)'; replace 'Generated report item' with 'Report item' in context-pack Definitions/REQ-008 AC6 and slice requirements. Design: TRC-001 (context-pack design.md:179, :613 longest prefix -> Fit rule); RSK-001 A-3 proof test first (REQ-003 AC5 on the unchanged adoption report; on failure escalate to TL, never rewrite the report); RSK-002/003 Fit rule and its cost (one visit per item, full-output size check each, REQ-001 AC5 p95 <= 3,000 ms); mode-dependent sort (compareItems mode-aware for cut, render and sortedParents; slice mode unchanged); Pack drift line wording (signed integer, unavailable with failed pack named, REQ-005). Tools: asdd context (boot), codegraph explore (shell), grep/sed reads, skill domain-language-extraction.",
+  "context_refs": [
+    "spec:context-pack-query-hygiene:requirements",
+    "spec:context-pack-query-hygiene:spec-validation-report",
+    "spec:context-pack-query-hygiene:glossary",
+    "req:context-pack-query-hygiene:REQ-001",
+    "req:context-pack-query-hygiene:REQ-002",
+    "req:context-pack-query-hygiene:REQ-003",
+    "req:context-pack-query-hygiene:REQ-004",
+    "req:context-pack-query-hygiene:REQ-005",
+    "spec:context-pack:requirements",
+    "req:context-pack:REQ-008",
+    "file:cli/src/harness/context-pack.mjs",
+    "file:cli/src/harness/measure-boot-context.mjs",
+    "file:cli/src/harness/knowledge-lib.mjs"
+  ]
+}

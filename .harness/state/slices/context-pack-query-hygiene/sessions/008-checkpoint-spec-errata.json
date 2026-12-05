@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-query-hygiene-008",
+  "timestamp": "2026-12-05T00:51:16.000Z",
+  "agent": "asdd-spec-agent",
+  "human": "eencinas",
+  "slice_id": "context-pack-query-hygiene",
+  "event_type": "checkpoint",
+  "phase": "spec",
+  "note": "Spec errata 1.0.1 (validation correction pass, PO/TL eencinas 'si' option a); checkpoint without status so the derived phase (domain) does not move back.",
+  "evidence": "Verdict: CONVERGED (errata). requirements.md 1.0.0 -> 1.0.1 per spec-validation-report.md (PASSED_WITH_WARNINGS): AMB-001 REQ-003 AC4 fails closed (note, match: no, exit 1, either method; PO SQ-2); AMB-002 REQ-004 AC1/AC2 judge printed gate PASS/exit 0 and gate FAIL/non-zero exit; AMB-004 Generated report item by doc type only; AMB-005 REQ-003 AC1 'count ... in any before or after read set'; AMB-006 REQ-001 AC2/REQ-002 AC2 after asdd knowledge sync; AMB-007 REQ-002 AC3 per-doc-type chunk counts; DUP-001 cited ACs phrased as verification of context-pack criteria; CON-001 Coverage note (slice-mode candidate set unchanged, kept set may change); EARS-001 REQ-003 AC5 split into AC5 (When) + AC6 (If) + process note (AC7..AC9 renumbered). context-pack requirements 1.5.0 -> 1.5.1 errata: AMB-003 REQ-008 AC6 (kept items and parent ids print in the mode's cut order; parent non-items after, by id), AMB-004, CON-001 note; context-pack checkpoint session 028. Spec gate: confidence 0.87 (SQ-2 resolved), anti-pattern score 1.0 (QG-SPC-02/04 PASS). Uncertainty: new terms (DOM-001/DOM-002, Domain agent); A-3 unproved (RSK-001); SQ-1 open. Handoffs: Validation may re-run report 1.1.0 on 1.0.1/1.5.1 (TL call); asdd-domain-agent DOM-001, DOM-002; asdd-design-agent TRC-001 (context-pack design.md longest-prefix text), RSK-001 A-3 proof test first, RSK-002 fit rule, RSK-003 cost, drift line wording.",
+  "concerns": [
+    "SQ-1 (report rank scope) still open",
+    "A-3 unproved (RSK-001, Design proof test first)",
+    "Validation report describes 1.0.0/1.5.0; re-run as 1.1.0 is a TL call"
+  ],
+  "context_refs": [
+    "spec:context-pack-query-hygiene:spec-validation-report",
+    "spec:context-pack-query-hygiene:requirements",
+    "spec:context-pack-query-hygiene:capability",
+    "req:context-pack:REQ-008",
+    "req:context-pack:REQ-010",
+    "req:context-pack-query-hygiene:REQ-003",
+    "req:context-pack-query-hygiene:REQ-004",
+    "file:cli/src/harness/context-pack.mjs",
+    "file:cli/src/harness/measure-boot-context.mjs"
+  ]
+}

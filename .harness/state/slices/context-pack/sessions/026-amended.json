@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-026",
+  "timestamp": "2026-12-05T00:34:58.856Z",
+  "agent": "eencinas",
+  "human": "eencinas",
+  "slice_id": "context-pack",
+  "event_type": "checkpoint",
+  "status": "in_progress",
+  "amend": true,
+  "phase": "implementation",
+  "evidence": "context-pack-query-hygiene Q1 (PO 2026-12-04): requirements 1.5.0 — REQ-008 AC1 keeps later items that still fit the budget (d3); generated reports (measurement.md, spec-coverage-report.md, spec-validation-report.md, code-review-report.md) rank below other spec items (b).",
+  "amendment_path": ".harness/specs/context-pack/amendments/2026-12-05T00-34-58-856Z.md",
+  "concerns": []
+}

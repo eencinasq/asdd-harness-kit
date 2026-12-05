@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-query-hygiene-003",
+  "timestamp": "2026-12-05T00:34:34.000Z",
+  "agent": "asdd-discovery",
+  "human": "eencinas",
+  "slice_id": "context-pack-query-hygiene",
+  "event_type": "phase_completed",
+  "phase": "discovery",
+  "evidence": "Verdict: CONVERGED. Discovery Gate PASS (QG-DIS-04): confidence 0.88, anti-pattern score 1.0 (no unresolved finding, re-scored after PO answers). PO answers ('si', eencinas, 2026-12-04, relayed by the coordinator): Q1 (b) rank generated reports below other spec-side items + (d3) keep later items that still fit, one context-pack amendment 1.5.0 (REQ-008 AC1) via Spec, plus Design; Q2 generated reports = measurement.md, spec-coverage-report.md, spec-validation-report.md, code-review-report.md (anti-patterns, glossary, lessons, intent, capability, tasks.md stay spec); Q3 own-slice relevance out of scope, known limitation KL-Q3; Q4 --check matches on recorded pack tokens + recorded commit tracked files + Pinned table, no report rewrite, BEH-05 live drift note included; Q5 QA live boot-scope measurement to a scratch path gated >= 25%, 31.23% restated official. Assumptions A-1..A-4 confirmed; A-3 (adoption report reproducible from git objects + report) to be proved in Design/Implementation. capability.md CAP-004 BEH-01..BEH-05; glossary.md and anti-patterns.md updated. Uncertainty factors: A-3 unproved; estimates from scratch simulation (7,984-7,997 tokens per query pack under d3; live boot-scope ~30.7-31.2%); (b) vs verdict-rank interaction left to Design; codegraph MCP not connected. Handoffs: asdd-spec-agent writes requirements.md for this slice AND the context-pack requirements amendment 1.4.0 -> 1.5.0 (REQ-008 AC1 cut rule, report ranking); Design then records the mechanism and the A-3 proof plan; Task Planning pins verification inputs (lesson L-1) and runs test files serially with --test-timeout (L-2).",
+  "concerns": [
+    "A-3 adoption report reproducibility unproved (Design/Implementation)",
+    "context-pack 1.5.0 amendment changes slice-mode packs too (d3); official figures protected only by BEH-03 recorded packs"
+  ],
+  "context_refs": [
+    "spec:context-pack-query-hygiene:intent",
+    "spec:context-pack-query-hygiene:capability",
+    "req:context-pack:REQ-008",
+    "req:context-pack:REQ-011",
+    "req:context-pack-boot-scope:REQ-002",
+    "req:context-pack-boot-scope:REQ-005",
+    "spec:context-pack-boot-scope:measurement",
+    "spec:context-pack-adoption:measurement",
+    "file:cli/src/harness/context-pack.mjs",
+    "file:cli/src/harness/measure-boot-context.mjs"
+  ]
+}

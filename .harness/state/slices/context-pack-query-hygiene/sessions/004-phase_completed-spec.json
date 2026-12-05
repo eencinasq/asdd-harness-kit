@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-query-hygiene-004",
+  "timestamp": "2026-12-05T00:39:57.000Z",
+  "agent": "asdd-spec-agent",
+  "human": "eencinas",
+  "slice_id": "context-pack-query-hygiene",
+  "event_type": "phase_completed",
+  "phase": "spec",
+  "evidence": "Verdict: CONVERGED. Spec Gate PASS (QG-SPC-04): spec confidence 0.86 >= 0.85; anti-pattern score 1.0 (QG-SPC-02, no unresolved CRITICAL; AP-7 on REQ-003 resolved by moving the 60 s bound to REQ-005 AC4); all ACs EARS, new terms flagged (QG-SPC-03). Boot: asdd context context-pack-query-hygiene exit 0, no degraded line (36 kept, 0 dropped). requirements.md 1.0.0 READY: REQ-001 (BEH-01, d3: query pack keeps later items that fit, >= 7,000 est. tokens for the 8 baseline slices, p95 <= 3,000 ms, byte-identical), REQ-002 (BEH-02, b: generated report items after every other item of the same verdict in query mode; reports stay indexed), REQ-003 (BEH-03: --check resolves set globs at recorded commit + Pinned table, pack tokens from Pack lines, match: yes exit 0 for both reports and after an extra knowledge sync, no report write; A-3 made detectable by AC5 exact adoption sums 4,648,148/4,356,055 else match: no exit 1, escalate to TL), REQ-004 (BEH-04: QA live boot-scope to scratch path, ratio >= 0.25, 6.28%/31.23% stay official), REQ-005 (BEH-05: live Pack drift line, exit code unchanged, <= 60 s per method). Also context-pack requirements amendment 1.4.0 -> 1.5.0 (REQ-008 AC1 d3 greedy keep in cut order, AC2/AC4/AC5, Definitions Generated report item and Cut order; verdict stays the first key) and amendment Delta filled; context-pack checkpoint session 027. Current behavior verified: context-pack.mjs:758-760 compareItems, :985-986 longest prefix; knowledge-lib.mjs:168 doc type; measure-boot-context.mjs:929-938, :310-336, :614. Uncertainty factors: (1) new terms not in domain-model.md (Generated report, Query pack, Set glob, Recorded commit, Pack output/line, Pinned table, Pack drift) for the Domain agent; (2) A-3 unproved (detectable via REQ-003 AC5); (3) report rule scope (verdict-first, query mode only) PO SQ-1; REQ-003 AC4 derived, PO SQ-2. Handoffs: asdd-validation-agent validates requirements.md 1.0.0 and context-pack requirements 1.5.0 together; Domain agent rules the new terms; Design pins the fit loop (incl. whether the 1.4.0 kept prefix must stay a subset), drift line wording, and the A-3 proof test.",
+  "concerns": [
+    "PO SQ-1: generated-report rank scope (verdict-first, query mode only) vs below all verdicts or slice mode too",
+    "PO SQ-2: missing Pack line fails closed (no match: yes) vs live run",
+    "A-3 unproved; REQ-003 AC5 detects failure",
+    "d3 changes slice-mode packs too; official figures protected only by REQ-003 recorded pack tokens"
+  ],
+  "context_refs": [
+    "spec:context-pack-query-hygiene:capability",
+    "spec:context-pack-query-hygiene:glossary",
+    "spec:context-pack-query-hygiene:anti-patterns",
+    "req:context-pack:REQ-008",
+    "req:context-pack:REQ-010",
+    "req:context-pack:REQ-011",
+    "req:context-pack-boot-scope:REQ-002",
+    "req:context-pack-boot-scope:REQ-005",
+    "spec:context-pack-boot-scope:measurement",
+    "spec:context-pack-adoption:measurement",
+    "file:cli/src/harness/context-pack.mjs",
+    "file:cli/src/harness/measure-boot-context.mjs"
+  ]
+}

@@ -2,5 +2,312 @@
   "schema_version": "1.0",
   "slice_id": "context-pack-query-hygiene",
   "source_tasks": ".harness/specs/context-pack-query-hygiene/tasks.md",
-  "features": []
+  "features": [
+    {
+      "id": "TASK-001",
+      "title": "A-3 proof test: --check reproduces both unchanged reports with no asdd context run",
+      "user_visible_behavior": "The two `query-hygiene T001` tests (adoption 4,648,148/4,356,055/6.28%; boot-scope 4,821,412/3,315,790/ratio >= 0.25; match yes, exit 0, git diff --exit-code on the report; throwing contextRunner) exist marked todo: the name-filtered run exits 0 with \"# tests 2\", both reported as TODO and failing on today's code because contextRunner is called.",
+      "status": "not_started",
+      "priority": 1,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-003"
+      ],
+      "depends_on": [],
+      "scope_paths": [
+        "cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T001\" cli/src/harness/measure-boot-context.test.mjs",
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T001\" cli/src/harness/measure-boot-context.test.mjs | grep -qx \"# tests 2\""
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "title": "Render with a kept mask (dropped ids may lie between kept items)",
+      "user_visible_behavior": "renderPack accepts a boolean kept mask over the cut order as well as a prefix length: kept items print in cut order, the dropped summary lists the non-kept items in cut order, and the mask of the first k items renders byte-identical to renderPack(pack, k).",
+      "status": "not_started",
+      "priority": 2,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-001"
+      ],
+      "depends_on": [],
+      "scope_paths": [
+        "cli/src/harness/context-pack.mjs",
+        "cli/src/harness/context-pack.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T002\" cli/src/harness/context-pack.test.mjs",
+        "node --test --test-timeout=60000 cli/src/harness/context-pack.test.mjs"
+      ]
+    },
+    {
+      "id": "TASK-003",
+      "title": "Bound the boot-scope \"context-pack.mjs unchanged\" invariant to 63f08c8..4bced8e",
+      "user_visible_behavior": "The context-pack-boot-scope guidance test checks that context-pack.mjs is unchanged in the closed span 63f08c8..4bced8e instead of against the working tree and HEAD, so npm test stays green while this slice changes context-pack.mjs.",
+      "status": "not_started",
+      "priority": 3,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-001"
+      ],
+      "depends_on": [],
+      "scope_paths": [
+        "cli/test/context-pack-boot-scope-guidance.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 cli/test/context-pack-boot-scope-guidance.test.mjs"
+      ]
+    },
+    {
+      "id": "TASK-004",
+      "title": "fitBudget keeps every item in cut order that still fits (Fit rule, ADR-001)",
+      "user_visible_behavior": "asdd context keeps each later Pack item that still fits after an oversized one: fitBudget output equals a render-per-visit oracle on synthetic packs (text and JSON; all-dropped over budget; (+m more) boundary; byte-identical reruns), and the context-pack TASK-012 tests assert the Fit rule.",
+      "status": "not_started",
+      "priority": 4,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-001"
+      ],
+      "depends_on": [
+        "TASK-002"
+      ],
+      "scope_paths": [
+        "cli/src/harness/context-pack.mjs",
+        "cli/src/harness/context-pack.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T004\" cli/src/harness/context-pack.test.mjs",
+        "node --test --test-timeout=60000 --test-name-pattern=\"TASK-012\" cli/src/harness/context-pack.test.mjs",
+        "node --test --test-timeout=60000 cli/src/harness/context-pack.test.mjs",
+        "node cli/bin/asdd.mjs kit vendor --check"
+      ]
+    },
+    {
+      "id": "TASK-005",
+      "title": "Commit file view commitFs and working-tree view workTreeFs",
+      "user_visible_behavior": "commitFs over the adoption Recorded commit sees only tracked and Pinned paths, reads tracked text from git objects, refuses Pinned-only text and a non-hex commit with exit 2 before any git run, and the module starts git only with argument arrays.",
+      "status": "not_started",
+      "priority": 5,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-003"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "scope_paths": [
+        "cli/src/harness/measure-boot-context.mjs",
+        "cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T005\" cli/src/harness/measure-boot-context.test.mjs",
+        "node --test --test-timeout=60000 cli/src/harness/measure-boot-context.test.mjs"
+      ]
+    },
+    {
+      "id": "TASK-006",
+      "title": "Report item classification on spec: items (never printed)",
+      "user_visible_behavior": "isReportItem is true exactly for spec: items of doc type measurement, spec-coverage-report, spec-validation-report, code-review-report; the internal doc_type field never changes text or JSON output.",
+      "status": "not_started",
+      "priority": 6,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-002"
+      ],
+      "depends_on": [
+        "TASK-004"
+      ],
+      "scope_paths": [
+        "cli/src/harness/context-pack.mjs",
+        "cli/src/harness/context-pack.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T006\" cli/src/harness/context-pack.test.mjs",
+        "node --test --test-timeout=60000 cli/src/harness/context-pack.test.mjs"
+      ]
+    },
+    {
+      "id": "TASK-007",
+      "title": "Set resolvers read through a file view",
+      "user_visible_behavior": "Before sets resolved through commitFs at the adoption commit list only paths tracked there or pinned, and checkAppendixA at the boot-scope commit returns 7 rows; working-tree callers are unchanged.",
+      "status": "not_started",
+      "priority": 7,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-003"
+      ],
+      "depends_on": [
+        "TASK-005"
+      ],
+      "scope_paths": [
+        "cli/src/harness/measure-boot-context.mjs",
+        "cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T007\" cli/src/harness/measure-boot-context.test.mjs",
+        "node --test --test-timeout=60000 cli/src/harness/measure-boot-context.test.mjs"
+      ]
+    },
+    {
+      "id": "TASK-008",
+      "title": "Mode-dependent cut comparator for every sort of a run (ADR-002)",
+      "user_visible_behavior": "In query mode a Report item comes after every specification item of the same verdict (kept items, dropped ids, parent ids) and before items of a later verdict; slice-mode packs keep the compareItems order byte for byte.",
+      "status": "not_started",
+      "priority": 8,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-002"
+      ],
+      "depends_on": [
+        "TASK-006"
+      ],
+      "scope_paths": [
+        "cli/src/harness/context-pack.mjs",
+        "cli/src/harness/context-pack.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T008\" cli/src/harness/context-pack.test.mjs",
+        "node --test --test-timeout=60000 --test-name-pattern=\"TASK-011\" cli/src/harness/context-pack.test.mjs",
+        "node --test --test-timeout=60000 cli/src/harness/context-pack.test.mjs"
+      ]
+    },
+    {
+      "id": "TASK-009",
+      "title": "parseReport returns the Pack lines",
+      "user_visible_behavior": "parseReport reads 8 Pack lines from the adoption report and 16 from the boot-scope report with no conflict, lists an argument with two different token values in packConflicts, and round-trips renderReport pack tokens.",
+      "status": "not_started",
+      "priority": 9,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-003"
+      ],
+      "depends_on": [
+        "TASK-007"
+      ],
+      "scope_paths": [
+        "cli/src/harness/measure-boot-context.mjs",
+        "cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T009\" cli/src/harness/measure-boot-context.test.mjs",
+        "node --test --test-timeout=60000 cli/src/harness/measure-boot-context.test.mjs"
+      ]
+    },
+    {
+      "id": "TASK-010",
+      "title": "measure takes a file view and a pack-size source (live or recorded)",
+      "user_visible_behavior": "measure with recorded Pack line tokens never runs asdd context and uses the recorded values; write mode (kit measure-boot <out> --slice context-pack-boot-scope) still runs each distinct pack once and writes only the given path.",
+      "status": "not_started",
+      "priority": 10,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-003",
+        "REQ-004"
+      ],
+      "depends_on": [
+        "TASK-009"
+      ],
+      "scope_paths": [
+        "cli/src/harness/measure-boot-context.mjs",
+        "cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T010\" cli/src/harness/measure-boot-context.test.mjs",
+        "node --test --test-timeout=60000 cli/src/harness/measure-boot-context.test.mjs"
+      ]
+    },
+    {
+      "id": "TASK-011",
+      "title": "context-pack design 1.1.0 points to the Fit rule (TRC-001, TL OQ-1)",
+      "user_visible_behavior": "context-pack design.md is version 1.1.0, its section 3.5 and ADR-005 state the Fit rule and cite context-pack-query-hygiene ADR-001 instead of the longest prefix.",
+      "status": "not_started",
+      "priority": 11,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-001"
+      ],
+      "depends_on": [
+        "TASK-004",
+        "TASK-008"
+      ],
+      "scope_paths": [
+        ".harness/specs/context-pack/design.md"
+      ],
+      "verification": [
+        "grep -q '^Design version: 1.1.0$' .harness/specs/context-pack/design.md",
+        "grep -q 'Amended by context-pack-query-hygiene ADR-001' .harness/specs/context-pack/design.md",
+        "! grep -q 'The cut keeps a prefix of this order' .harness/specs/context-pack/design.md"
+      ]
+    },
+    {
+      "id": "TASK-012",
+      "title": "checkMeasurement measures at the Recorded commit with recorded packs",
+      "user_visible_behavior": "kit measure-boot --check reproduces both unchanged reports from git objects, the Pinned table and Pack lines (the query-hygiene T001 tests pass without todo); a missing or conflicting Pack line gives match no and exit 1; Pinned-only text or an invalid commit exits 2; totals repeat.",
+      "status": "not_started",
+      "priority": 12,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-003"
+      ],
+      "depends_on": [
+        "TASK-010"
+      ],
+      "scope_paths": [
+        "cli/src/harness/measure-boot-context.mjs",
+        "cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T001\" cli/src/harness/measure-boot-context.test.mjs",
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T012\" cli/src/harness/measure-boot-context.test.mjs",
+        "node --test --test-timeout=60000 cli/src/harness/measure-boot-context.test.mjs"
+      ]
+    },
+    {
+      "id": "TASK-013",
+      "title": "packDrift after the exit code is decided (ADR-004)",
+      "user_visible_behavior": "checkMeasurement reports pack_drift (signed live minus recorded tokens, pack and degraded counts, or the first failing pack as unavailable) without changing gate, match, or exit code; no test spawns asdd context.",
+      "status": "not_started",
+      "priority": 13,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-005"
+      ],
+      "depends_on": [
+        "TASK-012"
+      ],
+      "scope_paths": [
+        "cli/src/harness/measure-boot-context.mjs",
+        "cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T013\" cli/src/harness/measure-boot-context.test.mjs",
+        "node --test --test-timeout=60000 cli/src/harness/measure-boot-context.test.mjs"
+      ]
+    },
+    {
+      "id": "TASK-014",
+      "title": "kit measure-boot --check prints Pack notes and the Pack drift line",
+      "user_visible_behavior": "kit measure-boot --check prints the missing/conflicting Pack line notes on stderr and, after match:, one pack drift line in the design section 6 wording (+N, -N, degraded, unavailable), with exit codes unchanged.",
+      "status": "not_started",
+      "priority": 14,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-005",
+        "REQ-003"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "cli/src/harness/measure-boot-context.mjs",
+        "cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T014\" cli/src/harness/measure-boot-context.test.mjs",
+        "node --test --test-timeout=60000 cli/src/harness/measure-boot-context.test.mjs"
+      ]
+    }
+  ]
 }

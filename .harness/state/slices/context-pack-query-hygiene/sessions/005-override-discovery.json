@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-query-hygiene-005",
+  "timestamp": "2026-12-05T00:43:46.830Z",
+  "agent": "human",
+  "human": "eencinas",
+  "slice_id": "context-pack-query-hygiene",
+  "event_type": "override",
+  "phase": "discovery",
+  "note": "TL override 2026-12-05 (eencinas): Discovery WARN accepted. Concerns: A-3 (adoption report reproducible from git objects + report) unproved — REQ-003 AC5 makes failure detectable; d3 also changes slice-mode packs — official figures protected by REQ-003 recorded pack tokens.",
+  "evidence": "gate-decide by eencinas",
+  "concerns": []
+}

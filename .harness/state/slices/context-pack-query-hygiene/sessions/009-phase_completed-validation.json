@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-query-hygiene-009",
+  "timestamp": "2026-12-05T00:53:09.000Z",
+  "agent": "asdd-validation-agent",
+  "human": "eencinas",
+  "slice_id": "context-pack-query-hygiene",
+  "event_type": "phase_completed",
+  "phase": "validation",
+  "evidence": "Verdict: CONVERGED. Validation Gate PASSED (QG-VAL-04), run 2: 0 BLOCKING, 0 HIGH, 0 MEDIUM, 2 LOW open; validation confidence 0.86 (>= 0.75). QG-VAL-05: run 1 had no BLOCKING; run-1 HIGH AMB-001 resolved (REQ-003 AC4 match: no, exit 1, either method, PO SQ-2). Report: .harness/specs/context-pack-query-hygiene/spec-validation-report.md 2.0.0. Validated requirements.md 1.0.1 (session 008) and context-pack requirements 1.5.1 (session 028). Resolved: AMB-001..007, DUP-001, CON-001, EARS-001. REQ-003 renumbering (AC5 -> AC5/AC6, 6..8 -> 7..9) consistent in Coverage (Security AC9, Determinism AC8, A-3 AC5/AC6). context-pack REQ-008 AC6 print order matches code (renderUnsized context-pack.mjs:849-851, sortedParents :784-791) and REQ-010. AP-7 reading on REQ-003 (9 criteria) agreed: AP-7 counts capability behaviors/entities (CAP-004: 5/5). SQ-1 resolved (i) per override session 006. Open LOW: AMB-008 requirements header/Open questions still list SQ-1 open; TRC-003 anti-patterns.md:76 cites REQ-003 AC8 for the no-shell criterion (now AC9). Deferred: DOM-001 (MEDIUM), DOM-002 -> asdd-domain-agent; TRC-001 (context-pack design.md:179/:613 prefix), RSK-001 (A-3 proof test first) -> asdd-design-agent. Uncertainty factors: (1) A-3 unproved; (2) >= 7,000 target from Discovery simulation; (3) new domain terms pending. Event phase_completed (not checkpoint): validation precedes domain, slice phase stays domain. Handoffs: asdd-domain-agent next, then asdd-design-agent. Tools: asdd context, codegraph explore (shell), asdd knowledge trace, git diff, grep/sed.",
+  "context_refs": [
+    "spec:context-pack-query-hygiene:requirements",
+    "spec:context-pack-query-hygiene:capability",
+    "spec:context-pack-query-hygiene:anti-patterns",
+    "req:context-pack-query-hygiene:REQ-002",
+    "req:context-pack-query-hygiene:REQ-003",
+    "req:context-pack-query-hygiene:REQ-004",
+    "spec:context-pack:requirements",
+    "spec:context-pack:design",
+    "req:context-pack:REQ-008",
+    "req:context-pack:REQ-010",
+    "file:cli/src/harness/context-pack.mjs",
+    "file:cli/src/harness/measure-boot-context.mjs"
+  ]
+}
