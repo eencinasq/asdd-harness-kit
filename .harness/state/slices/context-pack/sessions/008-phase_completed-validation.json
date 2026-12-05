@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-008",
+  "timestamp": "2026-11-28T05:00:00.000Z",
+  "agent": "asdd-validation",
+  "human": "squad",
+  "slice_id": "context-pack",
+  "event_type": "phase_completed",
+  "phase": "validation",
+  "evidence": "spec-validation-report.md (.harness/specs/context-pack/spec-validation-report.md) PASSED_WITH_WARNINGS (QG-VAL-02) on requirements.md 1.0.0 REQ-001..012. 0 BLOCKING, 1 HIGH (CON-001), 5 MEDIUM (AMB-001, AMB-002, AMB-003, CON-002, CON-003), 5 LOW (AMB-004, DUP-001, DOM-001, ACT-001, EARS-001). Validation confidence 0.82. Uncertainty factors: CON-001 reads REQ-005 AC2 inheritance list as exhaustive; verdicts under degraded Codegraph have no capability text; code claims spot-checked only (sync-knowledge.mjs:178-196). DOM-001 is LOW and does not invalidate the Domain phase.",
+  "concerns": [
+    "CON-001 HIGH: REQ-005 AC3 fallback gives `implemented` to a Requirement whose Features are all stale/gap and to a non-stale Feature with missing files; contradicts REQ-004 AC5, BEH-04, domain model. TL override or Spec fix required before Design.",
+    "AMB-001 MEDIUM: multi-parent Pack items and 'worst verdict wins' (Q-S1) not in any AC; item id uniqueness undefined",
+    "AMB-002 MEDIUM: with a degraded Codegraph index no file is a code file, so verdicts fail open to `implemented`",
+    "AMB-003 MEDIUM: Feature with no recorded evidence_hash undefined for `stale`",
+    "CON-002 MEDIUM: REQ-007 unconditional budget vs REQ-008 AC4 over-budget",
+    "CON-003 MEDIUM: REQ-002 AC3 invalid absolute scope path may be printed, vs REQ-010 AC2 / REQ-012 AC4",
+    "LOW: AMB-004 size fixed point, DUP-001, DOM-001 (domain: record sym: id form, cite REQ-004/005, mark context_refs pending), ACT-001 (Q-S4 exit codes have no AC), EARS-001"
+  ]
+}

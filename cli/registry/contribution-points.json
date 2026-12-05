@@ -1416,6 +1416,30 @@
           }
         }
       },
+      "context": {
+        "script": "context-pack.mjs",
+        "help": "budgeted spec-vs-code context pack for a slice or a query",
+        "args": [
+          {
+            "name": "target",
+            "required": true,
+            "variadic": true,
+            "help": "a slice id, or search words"
+          }
+        ],
+        "flags": {
+          "budget": {
+            "type": "string",
+            "value": "n",
+            "default": "8000",
+            "help": "estimated-token budget"
+          },
+          "json": {
+            "type": "boolean",
+            "help": "print JSON instead of text"
+          }
+        }
+      },
       "learn": {
         "script": "learn.mjs",
         "help": "learning patterns: derive, list, export, propose",
@@ -1775,6 +1799,31 @@
           "check": {
             "type": "boolean",
             "help": "change nothing; exit 1 while a copy is stale"
+          }
+        }
+      },
+      "measure-boot": {
+        "module": "./harness/measure-boot-context.mjs",
+        "help": "REQ-006 boot-context measurement (write measurement.md, or --check print-only)",
+        "args": [
+          {
+            "name": "out",
+            "help": "report path (default: the method's report; without --slice .harness/specs/context-pack-adoption/measurement.md)"
+          }
+        ],
+        "flags": {
+          "slice": {
+            "type": "string",
+            "value": "id",
+            "help": "measure with the method registered for this slice (default context-pack-adoption)"
+          },
+          "check": {
+            "type": "boolean",
+            "help": "write nothing; print totals, gate and match against the report; exit 1 on FAIL or mismatch"
+          },
+          "json": {
+            "type": "boolean",
+            "help": "print the result as JSON"
           }
         }
       },

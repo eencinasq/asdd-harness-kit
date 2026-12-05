@@ -52,6 +52,8 @@ every decision carry who decided (`decided_by`), and that zero repository files 
 
 ## Pre-Flight Reading & Ground Truth
 
+**Boot step:** Exempt reads first (this profile, runtime-loaded files). Then run `asdd context "<query>"` before any other read. On exit 0 with no `degraded:` line, skip the reference reads (`.harness/steering/structure.md`, `.harness/steering/product.md`, `.harness/state/registry.json`, `docs/architecture/domain-model.md`, slices' specs). Otherwise (command missing, exit ≠ 0, or a `degraded:` line) make exactly those reads and state "boot fallback: <cause>" in the tracker output. Still read the pitch or idea under discussion, the tracker items it touches, and the code you cite in full.
+
 Load context in this precedence; on a conflict the higher tier wins:
 
 1. **Tier 1 (Normative Authority):** `AGENTS.md`, `.harness/config/project.json` (`tracker`), and the current working

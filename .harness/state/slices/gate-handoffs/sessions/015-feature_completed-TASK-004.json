@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-gate-handoffs-015",
+  "timestamp": "2026-12-05T03:16:13.000Z",
+  "agent": "asdd-lite-agent",
+  "human": "eencinas",
+  "slice_id": "gate-handoffs",
+  "event_type": "feature_completed",
+  "phase": "qa",
+  "feature_id": "TASK-004",
+  "scope_paths": ["cli/src/harness/sync-state.test.mjs"],
+  "evidence": "Tests for the QA BLOCK in session 013: UNCOV-001 (REQ-005 QG-SPEC-08 clauses a, b, 95% in both copies), UNCOV-002 (REQ-003 phase_blocked/dissent with handoffs present), OBS-002 (REQ-006 b per file: quality-gates.md inclusion auto, no handoffs line in session-loop.md, both copies). 7 mutations each made a new test fail, then were reverted. GREEN: pattern 7/7, sync-state.test.mjs 29/29; TASK-001 and TASK-003 re-stamped by their own verification; npm test exit 0 (771/771, 135/135); check --live --slice gate-handoffs exit 0.",
+  "concerns": [],
+  "handoffs": [
+    "asdd-qa-agent: re-run QA for gate-handoffs. UNCOV-001 is pinned in sync-state.test.mjs (REQ-005 test), UNCOV-002 in sync-state.test.mjs (REQ-003 phase_blocked/dissent test), and OBS-002 per file (REQ-006 (b) test).",
+    "asdd-knowledge-agent: OBS-002 remainder. The per-file byte comparison of session-loop.md against 5ff3650^ (8723 B both) is not pinned, because a git-history test is fragile. The REQ-006 (b) test pins the inclusion and the absence of a handoffs line instead.",
+    "asdd-knowledge-agent: DOM-001 is still open (the Session row in docs/architecture/domain-model.md:11 lacks handoffs)."
+  ]
+}

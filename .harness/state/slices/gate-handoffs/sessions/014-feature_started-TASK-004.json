@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-gate-handoffs-014",
+  "timestamp": "2026-12-05T03:13:23.000Z",
+  "agent": "asdd-lite-agent",
+  "human": "eencinas",
+  "slice_id": "gate-handoffs",
+  "event_type": "feature_started",
+  "phase": "qa",
+  "feature_id": "TASK-004",
+  "scope_paths": ["cli/src/harness/sync-state.test.mjs"],
+  "evidence": "Start TASK-004: tests for the QA BLOCK in session 013 (UNCOV-001 REQ-005, UNCOV-002 REQ-003) plus OBS-002 per file.",
+  "concerns": []
+}

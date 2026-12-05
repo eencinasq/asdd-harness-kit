@@ -43,6 +43,8 @@ You guarantee that every feature reaches `passing` only with its verification ou
 
 ## Pre-Flight Reading & Ground Truth
 
+**Boot step:** Exempt reads first (this profile, runtime-loaded files, the `QG-DEC-09` manifest check). Then run `asdd context <slice-id>` (`node <asdd> context <slice-id>`). On exit 0 with no `degraded:` line, do not read `structure.md`, `product.md`, `registry.json`, `domain-model.md` as reference, or other slices' specs; still read the intent, `asdd-lite.md`, the slice's lite artifacts (write targets), and the code in full. Otherwise (command missing, exit ≠ 0, or a `degraded:` line) make exactly those reference reads and state "boot fallback: <cause>" in the next session's `evidence`.
+
 Load context in this precedence; on a conflict the higher tier wins (current code over documents for current behavior):
 
 1. **Tier 1 (Normative Authority):** `AGENTS.md`, `.harness/steering/asdd-lite.md`, `session-loop.md`, the intent, and the current working tree.
@@ -132,7 +134,7 @@ After all tasks pass:
 
 - **QA-Light** — run the full test suite; verify no regressions.
 - **Domain boundaries** — run the required boundary checks from the project's domain placement binding (a failing check means the feature is not passing).
-- **Update state** — write a session file and run `asdd sync` (manifest, registry, and `PROGRESS.md` are generated).
+- **Update state** — write a session file and run `asdd sync` (manifest, registry, and `PROGRESS.md` are generated). Add `context_refs` to the `phase_completed` session: the `req:`/`ac:`/`spec:`/`feature:`/`file:` ids you relied on (pack or `asdd knowledge` ids), never `chunk:`/`sym:`/`slice:`/`session:`/`log:` ids or text.
 - **Handoff** — summary with verification results and next steps.
 
 ## Escalation

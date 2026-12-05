@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-query-hygiene-007",
+  "timestamp": "2026-12-05T00:48:20.000Z",
+  "agent": "asdd-validation-agent",
+  "human": "eencinas",
+  "slice_id": "context-pack-query-hygiene",
+  "event_type": "phase_completed",
+  "phase": "validation",
+  "evidence": "Verdict: NEEDS_REVISION. Validation Gate PASSED_WITH_WARNINGS (QG-VAL-02, WARN): 0 BLOCKING, 1 HIGH, 4 MEDIUM, 9 LOW; validation confidence 0.82 (>= 0.75, QG-VAL-03 not triggered); QG-VAL-05 n/a (no prior report for this slice; context-pack prior report Run 2 PASSED, no open BLOCKING). Report: .harness/specs/context-pack-query-hygiene/spec-validation-report.md 1.0.0. Validated requirements.md 1.0.0 (REQ-001..005) vs capability CAP-004 and context-pack requirements 1.5.0 (REQ-008 AC1/AC2/AC4/AC5, Definitions Generated report item, Cut order, Dropped summary) vs REQ-006/007/010/013 and domain-model.md: no conflict (non-empty kept set fit-checked <= budget; 0 kept -> AC4 over budget; total cut order; stale owner text counted). HIGH AMB-001: REQ-003 AC4 forbids only match: yes; PO SQ-2 says fail closed but checkMeasurement exits 0 on match n/a in the default method (measure-boot-context.mjs:936-937); correction: print match: no and exit 1. MEDIUM: AMB-002 REQ-004 AC1 unrounded ratio not printed (use gate PASS/exit 0, CPA-5); AMB-003 kept-item print order not normative in context-pack (code prints in cut order, context-pack.mjs:849-851; sortedParents :784-788) though REQ-002 AC2 depends on it; DOM-001 new terms absent from domain model; RSK-001 A-3 unproved. Boot: asdd context context-pack-query-hygiene exit 0, no degraded line (17 kept, 31 dropped). Verified: knowledge-lib.mjs:167-168 recursive walk, doc type = basename; both measurement.md Pack lines one token value per distinct pack (adoption 8, boot-scope 16); measure-boot [out] positional exists (:941, :962); context-pack.mjs and measure-boot emit no spans. Uncertainty factors: (1) A-3 unproved; (2) print order of kept items not normative; (3) >= 7,000 targets from Discovery simulation. Handoffs: TL override for validation (or Spec errata requirements 1.0.1 for AMB-001/002 and context-pack 1.5.1 for AMB-003/004, then re-validate) -> asdd-domain-agent (DOM-001, DOM-002) -> asdd-design-agent (AMB-003 if no errata, TRC-001 context-pack design.md:179/:613 prefix text, RSK-001 A-3 proof test first, RSK-002 greedy vs prefix, RSK-003 fit cost, drift line wording). Tools: asdd context, codegraph explore (shell), asdd knowledge trace, git diff, grep/sed.",
+  "concerns": [
+    "HIGH AMB-001: REQ-003 AC4 does not set match value/exit status; PO SQ-2 fail closed requires match: no and exit 1",
+    "MEDIUM AMB-002: REQ-004 AC1 relies on an unrounded ratio that measure-boot does not print",
+    "MEDIUM AMB-003: context-pack 1.5.0 does not state that kept Pack items print in cut order; REQ-002 AC2 depends on it",
+    "MEDIUM DOM-001: Generated report item, Knowledge query pack, Set glob, Recorded commit, Pack line, Pinned table, Pack drift, Measurement report not in domain-model.md",
+    "MEDIUM RSK-001: A-3 unproved; REQ-003 AC5 may be unsatisfiable for the adoption report (escalate, never rewrite)"
+  ],
+  "context_refs": [
+    "spec:context-pack-query-hygiene:requirements",
+    "spec:context-pack-query-hygiene:capability",
+    "req:context-pack-query-hygiene:REQ-001",
+    "req:context-pack-query-hygiene:REQ-002",
+    "req:context-pack-query-hygiene:REQ-003",
+    "req:context-pack-query-hygiene:REQ-004",
+    "req:context-pack-query-hygiene:REQ-005",
+    "spec:context-pack:requirements",
+    "spec:context-pack:design",
+    "req:context-pack:REQ-006",
+    "req:context-pack:REQ-007",
+    "req:context-pack:REQ-008",
+    "req:context-pack:REQ-010",
+    "req:context-pack:REQ-013",
+    "spec:context-pack-adoption:measurement",
+    "spec:context-pack-boot-scope:measurement",
+    "file:cli/src/harness/context-pack.mjs",
+    "file:cli/src/harness/measure-boot-context.mjs"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-023",
+  "timestamp": "2026-11-30T00:10:00.000Z",
+  "agent": "asdd-knowledge-agent",
+  "human": "squad",
+  "slice_id": "context-pack",
+  "event_type": "phase_completed",
+  "phase": "knowledge",
+  "evidence": "Verdict: CONVERGED. Author: asdd-knowledge-agent; Model/Tool: claude-opus-5-5. Supersedes the NEEDS_REVISION checkpoint (session 022) after the TL-approved fixes applied by the main session 2026-11-29, verified in the working tree: design.md:8 and tasks.md:8 'Requirements version: 1.3.0'; design.md section 3.3 has no node_id (only a historical implementation note at tasks.md:101 keeps it); tasks.md REQ-012 refs at :62 AC6, :120 AC5, :132 AC3/AC4, :156 AC6, :180 AC5, :204 AC1-AC6 match the 1.1.0->1.3.0 map; 'predate 1.2.0' note gone; drift-lib.mjs EXEMPT_PREFIXES includes docs/knowledge-base/slices and docs/knowledge-base/spikes in cli/src/harness (:32-33) and the three tools/ copies. Slice notes: docs/knowledge-base/slices/context-pack.md (L-1 end-to-end run found .json/.yml code-file false gap and unbounded dropped list, fixed by 1.3.0 + ADR-005 amendment; L-2 OBS-004 over_budget byte asymmetry; L-3 design premises first checked in Implementation; OBS-001 cross-slice stale follow-up: 34 stale Features in 23 other slices on shared hub files; confidence trend flat 0.85-0.90, INFO). Gate: (1) no new proposal this run; SP-014 (LP-b1ebd24a) and SP-015 (LP-262b4267) each name one LP, a success criterion and a rollback, status proposed; (2) asdd learn: 4 open patterns, none lists context-pack (QG-LEARN-04 PASS); (3) asdd check exit 0; (4) this run wrote only sessions 022/023 and the generated state from asdd sync / asdd knowledge sync; design.md, tasks.md, drift-lib and the slice-notes move were applied by the main session with TL approval.",
+  "concerns": [
+    "TL: decide SP-015 (LP-262b4267, QG-SPEC-08 loosen-sensor) and SP-014 (LP-b1ebd24a), both proposed.",
+    "OBS-001 follow-up placement: (1) pack names the owner Feature behind channel-1 stale (changes asdd context output; outside context-pack-adoption scope) -> new intent or context-pack spec amendment before adoption; (2) re-stamp 34 stale Features of finished slices or a closed-slice policy for channel 1 -> separate hygiene intent; related LP-f374bf6d (DRIFT-02).",
+    "PO: reading of REQ-008 AC4 for OBS-004 (over_budget true/false byte asymmetry).",
+    "Validation: re-run on the requirements 1.2.0/1.3.0 delta (OBS-005, TL-accepted as not re-validated).",
+    "Global asdd is 3.14.0 without the context command; the repo is 3.15.0."
+  ]
+}

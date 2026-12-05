@@ -1,0 +1,424 @@
+{
+  "schema_version": "1.0",
+  "slice_id": "context-pack",
+  "source_tasks": ".harness/specs/context-pack/tasks.md",
+  "features": [
+    {
+      "id": "TASK-001",
+      "title": "Extract checkKnowledgeIndex from sync-knowledge --check (H-1)",
+      "user_visible_behavior": "On the ok, missing, and stale fixtures, sync-knowledge.mjs --check prints the pre-refactor strings with exit 0/1/1, and checkKnowledgeIndex(root).state is ok exactly when the exit is 0.",
+      "status": "passing",
+      "priority": 1,
+      "area": "context-pack",
+      "req_ids": [
+        "REQ-009",
+        "REQ-012"
+      ],
+      "depends_on": [],
+      "scope_paths": [
+        "cli/src/harness/knowledge-check.mjs",
+        "cli/src/harness/sync-knowledge.mjs",
+        "cli/src/harness/sync-knowledge.test.mjs",
+        "tools/knowledge/src/harness/sync-knowledge.mjs",
+        "tools/knowledge/src/harness/knowledge-check.mjs",
+        "tools/jev-gate/src/harness/sync-knowledge.mjs",
+        "tools/jev-gate/src/harness/knowledge-check.mjs",
+        "tools/spec-drift/src/harness/sync-knowledge.mjs",
+        "tools/spec-drift/src/harness/knowledge-check.mjs"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"context-pack TASK-001\" cli/src/harness/sync-knowledge.test.mjs",
+        "node --test cli/src/harness/sync-knowledge.test.mjs",
+        "node cli/src/harness/sync-knowledge.mjs --check",
+        "node cli/bin/asdd.mjs kit vendor --check"
+      ],
+      "owner": "impl-sub-task-001",
+      "evidence": "2026-11-29 (TL approved kit vendor): node --test --test-name-pattern=\"context-pack TASK-001\" cli/src/harness/sync-knowledge.test.mjs -> exit 0, 7/7 (RED first: ERR_MODULE_NOT_FOUND); node --test cli/src/harness/sync-knowledge.test.mjs -> exit 0, 14/14; node cli/src/harness/sync-knowledge.mjs --check -> exit 0 OK (after asdd knowledge sync; was real staleness); node cli/bin/asdd.mjs kit vendor --check -> exit 0 after asdd kit vendor (6 tools/ copies). Missing index reports counts 0/0/0 with state missing (TL-approved).",
+      "notes": "Signature on first block: design:vendor-closure-premise-false. Reopened microkernel-polish TASK-001 re-verified and re-stamped.",
+      "evidence_hash": "7b6f9111cab28eced46062376ef770af50cff7bfbe031cbf7cdb2c36523cb067"
+    },
+    {
+      "id": "TASK-002",
+      "title": "Codegraph contract and read-only probe on a temp fixture repo, daemon stopped (H-4)",
+      "user_visible_behavior": "On a temp fixture repo with no daemon, the four ADR-003 codegraph calls leave .codegraph/ byte- and mtime-identical with no daemon files, and the empty-query dump length equals status nodeCount (tests run, not skipped).",
+      "status": "passing",
+      "priority": 2,
+      "area": "context-pack",
+      "req_ids": [
+        "REQ-012",
+        "REQ-003"
+      ],
+      "depends_on": [],
+      "scope_paths": [
+        "cli/src/harness/context-pack.test.mjs",
+        "package.json"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"TASK-002\" cli/src/harness/context-pack.test.mjs",
+        "node -e \"const s=require('./package.json').scripts.test;process.exit(s.includes('cli/src/harness/context-pack.test.mjs')?0:1)\""
+      ],
+      "owner": "impl-sub-task-002",
+      "evidence": "Coordinator re-stamp (asdd-implementation-agent, context-pack-query-hygiene wave 4-5 end: comparator TASK-008 in context-pack.mjs; DRIFT-02 reopen). TASK-013 npm test after TASK-003; TASK-014 after asdd knowledge sync. Verified 2026-12-05T01:43:38.000Z (coordinator re-run, own verification unchanged): `node --test --test-name-pattern=\"TASK-002\" cli/src/harness/context-pack.test.mjs` exit 0 (tests 5 pass 5 fail 0 cancelled 0 skipped 0 todo 0); `node -e \"const s=require('./package.json').scripts.test;process.exit(s.includes('cli/src/harness/context-pack.` exit 0; | Previous evidence: 2026-11-29 (REQ-012 1.2.0, PO option B): node --test --test-name-pattern=\"TASK-002\" cli/src/harness/context-pack.test.mjs -> exit 0, pass 2 fail 0 skipped 0 (codegraph 1.6.2; 3/3 sub-agent runs + coordinator run). Test 1 asserts same file set/size/sha256/mtimeMs under fixture incl .git and .codegraph, no -wal/-shm after each of the 4 sequential calls, no daemon.* files, no fixture codegraph process. Test 2 dump length == nodeCount (4). package.json scripts.test include check -> exit 0. adapter env: none. | Re-verified 2026-11-29 after TASK-003 appended to the shared test file: TASK-002 pattern …",
+      "notes": "Signature on first block: codegraph:cli-transient-wal-writes-under-read-only-req. REQ-012 AC numbering moved in 1.2.0 (old AC2..AC5 are now AC3..AC6).",
+      "evidence_hash": "2d7805e9d6b068e02c4156992d7d82267b0412be0b0f971fb249f9912df9ad8a"
+    },
+    {
+      "id": "TASK-003",
+      "title": "Registry entry commands.harness.context and the command contract U1..U8 (H-5)",
+      "user_visible_behavior": "Every U1..U8 example exits 2 with empty stdout and a stderr message plus usage line; asdd context -- -x is query mode; help and completion list context.",
+      "status": "passing",
+      "priority": 3,
+      "area": "context-pack",
+      "req_ids": [
+        "REQ-007"
+      ],
+      "depends_on": [
+        "TASK-002"
+      ],
+      "scope_paths": [
+        "cli/src/harness/context-pack.mjs",
+        "cli/src/harness/context-pack.test.mjs",
+        "cli/registry/contribution-points.json",
+        ".harness/config/contribution-points.json"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"TASK-003\" cli/src/harness/context-pack.test.mjs",
+        "node --test cli/test/registry.test.mjs",
+        "node cli/bin/asdd.mjs context --help",
+        "node cli/bin/asdd.mjs completion zsh | grep -q context",
+        "node cli/bin/asdd.mjs kit self --check"
+      ],
+      "owner": "impl-sub-task-003",
+      "evidence": "Coordinator re-stamp (asdd-implementation-agent, context-pack-query-hygiene wave 4-5 end: comparator TASK-008 in context-pack.mjs; DRIFT-02 reopen). TASK-013 npm test after TASK-003; TASK-014 after asdd knowledge sync. Verified 2026-12-05T01:43:40.000Z (coordinator re-run, own verification unchanged): `node --test --test-name-pattern=\"TASK-003\" cli/src/harness/context-pack.test.mjs` exit 0 (tests 25 pass 25 fail 0 cancelled 0 skipped 0 todo 0); `node --test cli/test/registry.test.mjs` exit 0 (tests 35 pass 35 fail 0 cancelled 0 skipped 0 todo 0); `node cli/bin/asdd.mjs context --help` exit 0; `node cli/bin/asdd.mjs completion zsh | grep -q context` exit 0; `node cli/bin/asdd.mjs kit self --check` exit 0; | Previous evidence: 2026-11-29 (TL standing rule): node --test --test-name-pattern=\"TASK-003\" cli/src/harness/context-pack.test.mjs -> exit 0, 25/25 (RED first: U1 failed, command absent); node --test cli/test/registry.test.mjs -> exit 0, 35/35 (count 30->31 under the rule); node cli/bin/asdd.mjs context --help -> exit 0, lists <target>…, --budget <n>, --json; completion zsh|grep -q context -> exit 0 (bash too); --help lists context; kit self --check -> exit 0; full-pipeline.sh -> exit 0 (context in SKIP until TASK-013). | Re-verified 2026-11-29 by asdd-implementation-agent (reopened by context-pack generated/cou …",
+      "notes": "Re-applied pending/TASK-003-registry.patch. Out-of-scope edits under the TL standing rule: cli/test/registry.test.mjs:366, cli/test/full-pipeline.sh SKIP, generated .harness/config/{contribution-points,installed-versions}.json.",
+      "evidence_hash": "65de783360116ff60dc4e0e2a517259a460d227d9b54cbf5ad631987c1d334d5"
+    },
+    {
+      "id": "TASK-004",
+      "title": "Knowledge port: check, store open, degraded Knowledge statement",
+      "user_visible_behavior": "On the Knowledge-missing and Knowledge-stale fixtures, buildContextPack returns a degraded entry naming the state and the exact repo-relative files, without throwing.",
+      "status": "passing",
+      "priority": 4,
+      "area": "context-pack",
+      "req_ids": [
+        "REQ-009"
+      ],
+      "depends_on": [
+        "TASK-001",
+        "TASK-003"
+      ],
+      "scope_paths": [
+        "cli/src/harness/context-pack.mjs",
+        "cli/src/harness/context-pack.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"TASK-004\" cli/src/harness/context-pack.test.mjs",
+        "node cli/bin/asdd.mjs kit vendor --check"
+      ],
+      "owner": "impl-sub-task-004",
+      "evidence": "Coordinator re-stamp (asdd-implementation-agent, context-pack-query-hygiene wave 4-5 end: comparator TASK-008 in context-pack.mjs; DRIFT-02 reopen). TASK-013 npm test after TASK-003; TASK-014 after asdd knowledge sync. Verified 2026-12-05T01:43:41.000Z (coordinator re-run, own verification unchanged): `node --test --test-name-pattern=\"TASK-004\" cli/src/harness/context-pack.test.mjs` exit 0 (tests 5 pass 5 fail 0 cancelled 0 skipped 0 todo 0); `node cli/bin/asdd.mjs kit vendor --check` exit 0; | Previous evidence: 2026-11-29: node --test --test-name-pattern=\"TASK-004\" cli/src/harness/context-pack.test.mjs -> exit 0 (pass 5 fail 0 skipped 0); node cli/bin/asdd.mjs kit vendor --check -> exit 0; node --test cli/src/harness/context-pack.test.mjs -> exit 0 (pass 32 fail 0 skipped 0). Forbidden-identifier audit of context-pack.mjs clean. RED first: 5 TASK-004 tests failed 'not implemented'. REQ-009 AC1 missing/stale/never-synced/openStore-null fixtures. Added optional ports.openStore test seam (defaults to openStore). | 2026-11-29 re-stamped after requirements 1.3.0 fix (code file by symbols; dropped summary) …",
+      "evidence_hash": "4fb912fe1c3a9b52370b666d1abb5c0fb0418812d24611bfb9edbef32b18e3bc"
+    },
+    {
+      "id": "TASK-005",
+      "title": "Spec-side Pack items in slice mode and query mode",
+      "user_visible_behavior": "Query mode yields the top 25 lexical hits in score-then-id order; slice mode yields one item per req/ac/spec chunk with score 0; excerpts are chunks, never whole files.",
+      "status": "passing",
+      "priority": 5,
+      "area": "context-pack",
+      "req_ids": [
+        "REQ-001"
+      ],
+      "depends_on": [
+        "TASK-004"
+      ],
+      "scope_paths": [
+        "cli/src/harness/context-pack.mjs",
+        "cli/src/harness/context-pack.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"TASK-005\" cli/src/harness/context-pack.test.mjs"
+      ],
+      "owner": "impl-sub-task-005",
+      "evidence": "Coordinator re-stamp (asdd-implementation-agent, context-pack-query-hygiene wave 4-5 end: comparator TASK-008 in context-pack.mjs; DRIFT-02 reopen). TASK-013 npm test after TASK-003; TASK-014 after asdd knowledge sync. Verified 2026-12-05T01:43:41.000Z (coordinator re-run, own verification unchanged): `node --test --test-name-pattern=\"TASK-005\" cli/src/harness/context-pack.test.mjs` exit 0 (tests 7 pass 7 fail 0 cancelled 0 skipped 0 todo 0); | Previous evidence: 2026-11-29: node --test --test-name-pattern=\"TASK-005\" cli/src/harness/context-pack.test.mjs -> exit 0 (pass 7 fail 0 skipped 0); node --test cli/src/harness/context-pack.test.mjs -> exit 0 (pass 39 fail 0 skipped 0); node cli/bin/asdd.mjs kit vendor --check -> exit 0. Forbidden-identifier audit of context-pack.mjs clean. RED first: 7 TASK-005 tests failed (pack.items undefined). Design-vs-code: store chunk field is 'node' not 'node_id' (§3.3), filtered on chunk.node. | 2026-11-29 re-stamped after requirements 1.3.0 fix (code file by symbols; dropped summary): node --test cli/src/harness/conte …",
+      "evidence_hash": "4fb912fe1c3a9b52370b666d1abb5c0fb0418812d24611bfb9edbef32b18e3bc"
+    },
+    {
+      "id": "TASK-006",
+      "title": "Trace Requirement to Feature to file, with scope-path normalization",
+      "user_visible_behavior": "Absolute and .. scope entries each give one invalid scope path notice (slice and feature id, no entry text) and no item; a file covered by two Features is one item with both parents; dangling links are ignored.",
+      "status": "passing",
+      "priority": 6,
+      "area": "context-pack",
+      "req_ids": [
+        "REQ-002",
+        "REQ-012"
+      ],
+      "depends_on": [
+        "TASK-005"
+      ],
+      "scope_paths": [
+        "cli/src/harness/context-pack.mjs",
+        "cli/src/harness/context-pack.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"TASK-006\" cli/src/harness/context-pack.test.mjs"
+      ],
+      "owner": "impl-sub-task-006",
+      "evidence": "Coordinator re-stamp (asdd-implementation-agent, context-pack-query-hygiene wave 4-5 end: comparator TASK-008 in context-pack.mjs; DRIFT-02 reopen). TASK-013 npm test after TASK-003; TASK-014 after asdd knowledge sync. Verified 2026-12-05T01:43:42.000Z (coordinator re-run, own verification unchanged): `node --test --test-name-pattern=\"TASK-006\" cli/src/harness/context-pack.test.mjs` exit 0 (tests 8 pass 8 fail 0 cancelled 0 skipped 0 todo 0); | Previous evidence: 2026-11-29: node --test --test-name-pattern=\"TASK-006\" cli/src/harness/context-pack.test.mjs -> exit 0 (pass 8 fail 0 skipped 0); node --test cli/src/harness/context-pack.test.mjs -> exit 0 (pass 47 fail 0 skipped 0); node cli/bin/asdd.mjs kit vendor --check -> exit 0. Forbidden-identifier audit of context-pack.mjs clean. RED first: AC1 TypeError + 5 AssertionErrors. TASK-005 tests now filter pack.items to req/ac/spec ids (single item map per §3.2); spec assertions unchanged (coordinator reviewed). REQ-012 1.2.0 AC5/AC6 covered. | 2026-11-29 re-stamped after requirements 1.3.0 fix (code file b …",
+      "evidence_hash": "4fb912fe1c3a9b52370b666d1abb5c0fb0418812d24611bfb9edbef32b18e3bc"
+    },
+    {
+      "id": "TASK-007",
+      "title": "Codegraph adapter: four JSON calls and fail-closed error mapping",
+      "user_visible_behavior": "ENOENT, initialized:false, and a short dump each yield one degraded Codegraph entry (codegraph missing, not initialized, not initialized) and no symbols; argv arrays are exact and shell is false.",
+      "status": "passing",
+      "priority": 7,
+      "area": "context-pack",
+      "req_ids": [
+        "REQ-009",
+        "REQ-012"
+      ],
+      "depends_on": [
+        "TASK-006",
+        "TASK-002"
+      ],
+      "scope_paths": [
+        "cli/src/harness/context-pack.mjs",
+        "cli/src/harness/context-pack.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"TASK-007\" cli/src/harness/context-pack.test.mjs"
+      ],
+      "owner": "impl-sub-task-007",
+      "evidence": "Coordinator re-stamp (asdd-implementation-agent, context-pack-query-hygiene wave 4-5 end: comparator TASK-008 in context-pack.mjs; DRIFT-02 reopen). TASK-013 npm test after TASK-003; TASK-014 after asdd knowledge sync. Verified 2026-12-05T01:43:42.000Z (coordinator re-run, own verification unchanged): `node --test --test-name-pattern=\"TASK-007\" cli/src/harness/context-pack.test.mjs` exit 0 (tests 13 pass 13 fail 0 cancelled 0 skipped 0 todo 0); | Previous evidence: 2026-11-29: node --test --test-name-pattern=\"TASK-007\" cli/src/harness/context-pack.test.mjs -> exit 0 (pass 13 fail 0 skipped 0); node --test cli/src/harness/context-pack.test.mjs -> exit 0 (pass 60 fail 0 skipped 0); node cli/bin/asdd.mjs kit vendor --check -> exit 0. Forbidden-identifier audit of context-pack.mjs clean. RED first: 13 TASK-007 tests failed. Adapter env none (TASK-002). Earlier TASK-004..006 tests now pass a ready fake runCodegraph port; assertions unchanged. | 2026-11-29 re-stamped after requirements 1.3.0 fix (code file by symbols; dropped summary): node --test cli/src/harn …",
+      "evidence_hash": "4fb912fe1c3a9b52370b666d1abb5c0fb0418812d24611bfb9edbef32b18e3bc"
+    },
+    {
+      "id": "TASK-008",
+      "title": "Code-side symbols, not indexed, and the vendored filter",
+      "user_visible_behavior": "A vendored traced file and its symbols are left out and counted (vendored_left_out 1); a non-vendored traced file lists every symbol whose kind is not file or import; an unindexed file is labeled not indexed.",
+      "status": "passing",
+      "priority": 8,
+      "area": "context-pack",
+      "req_ids": [
+        "REQ-003"
+      ],
+      "depends_on": [
+        "TASK-007"
+      ],
+      "scope_paths": [
+        "cli/src/harness/context-pack.mjs",
+        "cli/src/harness/context-pack.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"TASK-008\" cli/src/harness/context-pack.test.mjs"
+      ],
+      "owner": "impl-sub-task-008",
+      "evidence": "Coordinator re-stamp (asdd-implementation-agent, context-pack-query-hygiene wave 4-5 end: comparator TASK-008 in context-pack.mjs; DRIFT-02 reopen). TASK-013 npm test after TASK-003; TASK-014 after asdd knowledge sync. Verified 2026-12-05T01:43:43.000Z (coordinator re-run, own verification unchanged): `node --test --test-name-pattern=\"TASK-008\" cli/src/harness/context-pack.test.mjs` exit 0 (tests 10 pass 10 fail 0 cancelled 0 skipped 0 todo 0); | Previous evidence: 2026-11-29: node --test --test-name-pattern=\"TASK-008\" cli/src/harness/context-pack.test.mjs -> exit 0 (pass 10 fail 0 skipped 0); node --test cli/src/harness/context-pack.test.mjs -> exit 0 (pass 70 fail 0 skipped 0); node cli/bin/asdd.mjs kit vendor --check -> exit 0. Forbidden-identifier audit of context-pack.mjs clean. RED first: 8/10 new tests failed. TASK-007 placeholder 'symbols are TASK-008' replaced by an exact (stricter) symbol assertion; coordinator reviewed. | 2026-11-29 re-stamped after requirements 1.3.0 fix (code file by symbols; dropped summary): node --test cli/src/harness/con …",
+      "evidence_hash": "4fb912fe1c3a9b52370b666d1abb5c0fb0418812d24611bfb9edbef32b18e3bc"
+    },
+    {
+      "id": "TASK-009",
+      "title": "evaluateVerdicts steps 1, 2, 4: evidence, file, symbol verdicts",
+      "user_visible_behavior": "Each step-1/2/4 rule yields its verdict and label; a .env scope entry gives evidence unchecked with no stale decision and the .env file is never read.",
+      "status": "passing",
+      "priority": 9,
+      "area": "context-pack",
+      "req_ids": [
+        "REQ-004",
+        "REQ-009",
+        "REQ-012"
+      ],
+      "depends_on": [
+        "TASK-008"
+      ],
+      "scope_paths": [
+        "cli/src/harness/context-pack.mjs",
+        "cli/src/harness/context-pack.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"TASK-009\" cli/src/harness/context-pack.test.mjs"
+      ],
+      "owner": "impl-sub-task-009",
+      "evidence": "Coordinator re-stamp (asdd-implementation-agent, context-pack-query-hygiene wave 4-5 end: comparator TASK-008 in context-pack.mjs; DRIFT-02 reopen). TASK-013 npm test after TASK-003; TASK-014 after asdd knowledge sync. Verified 2026-12-05T01:43:43.000Z (coordinator re-run, own verification unchanged): `node --test --test-name-pattern=\"TASK-009\" cli/src/harness/context-pack.test.mjs` exit 0 (tests 11 pass 11 fail 0 cancelled 0 skipped 0 todo 0); | Previous evidence: 2026-11-29: node --test --test-name-pattern=\"TASK-009\" cli/src/harness/context-pack.test.mjs -> exit 0 (pass 11 fail 0 skipped 0); node --test cli/src/harness/context-pack.test.mjs -> exit 0 (pass 81 fail 0 skipped 0); node cli/bin/asdd.mjs kit vendor --check -> exit 0. Forbidden-identifier audit of context-pack.mjs clean. RED first: 10/11 new tests failed 'not implemented'. evaluateVerdicts pure (no fs, idempotent); hashes computed in gather; .env Features never hashed or opened (REQ-012 AC6 in 1.2.0). | 2026-11-29 re-stamped after requirements 1.3.0 fix (code file by symbols; dropped summary …",
+      "evidence_hash": "4fb912fe1c3a9b52370b666d1abb5c0fb0418812d24611bfb9edbef32b18e3bc"
+    },
+    {
+      "id": "TASK-010",
+      "title": "evaluateVerdicts steps 3, 5, 6: roll-up, channel 2, stale evidence",
+      "user_visible_behavior": "The AMB-005 example gives V(a)=gap, V(b)=implemented, V(F)=gap; the CON-004 case gives V(F)=gap with stale evidence on F and its gap file; every item has exactly one verdict.",
+      "status": "passing",
+      "priority": 10,
+      "area": "context-pack",
+      "req_ids": [
+        "REQ-005",
+        "REQ-004"
+      ],
+      "depends_on": [
+        "TASK-009"
+      ],
+      "scope_paths": [
+        "cli/src/harness/context-pack.mjs",
+        "cli/src/harness/context-pack.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"TASK-010\" cli/src/harness/context-pack.test.mjs"
+      ],
+      "owner": "impl-sub-task-010",
+      "evidence": "Coordinator re-stamp (asdd-implementation-agent, context-pack-query-hygiene wave 4-5 end: comparator TASK-008 in context-pack.mjs; DRIFT-02 reopen). TASK-013 npm test after TASK-003; TASK-014 after asdd knowledge sync. Verified 2026-12-05T01:43:44.000Z (coordinator re-run, own verification unchanged): `node --test --test-name-pattern=\"TASK-010\" cli/src/harness/context-pack.test.mjs` exit 0 (tests 9 pass 9 fail 0 cancelled 0 skipped 0 todo 0); | Previous evidence: 2026-11-29: node --test --test-name-pattern=\"TASK-010\" cli/src/harness/context-pack.test.mjs -> exit 0 (pass 9 fail 0 skipped 0); node --test cli/src/harness/context-pack.test.mjs -> exit 0 (pass 90 fail 0 skipped 0); node cli/bin/asdd.mjs kit vendor --check -> exit 0. Forbidden-identifier audit of context-pack.mjs clean. RED first: 9/9 failed. AMB-005 and CON-004 required tests present; all three AC/spec-section parent branches; degraded Codegraph -> nothing implemented. | 2026-11-29 re-stamped after requirements 1.3.0 fix (code file by symbols; dropped summary): node --test cli/src/harness/c …",
+      "evidence_hash": "4fb912fe1c3a9b52370b666d1abb5c0fb0418812d24611bfb9edbef32b18e3bc"
+    },
+    {
+      "id": "TASK-011",
+      "title": "renderPack text and JSON, estimateTokens, the comparator",
+      "user_visible_behavior": "For a fixed pack, text and JSON equal golden strings, contain no absolute path and no \"no prior art\", and the printed size equals estimateTokens of the printed byte length.",
+      "status": "passing",
+      "priority": 11,
+      "area": "context-pack",
+      "req_ids": [
+        "REQ-006",
+        "REQ-009",
+        "REQ-010",
+        "REQ-012"
+      ],
+      "depends_on": [
+        "TASK-010"
+      ],
+      "scope_paths": [
+        "cli/src/harness/context-pack.mjs",
+        "cli/src/harness/context-pack.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"TASK-011\" cli/src/harness/context-pack.test.mjs"
+      ],
+      "owner": "impl-sub-task-011",
+      "evidence": "Coordinator re-stamp (asdd-implementation-agent, context-pack-query-hygiene wave 4-5 end: comparator TASK-008 in context-pack.mjs; DRIFT-02 reopen). TASK-013 npm test after TASK-003; TASK-014 after asdd knowledge sync. Verified 2026-12-05T01:43:44.000Z (coordinator re-run, own verification unchanged): `node --test --test-name-pattern=\"TASK-011\" cli/src/harness/context-pack.test.mjs` exit 0 (tests 9 pass 9 fail 0 cancelled 0 skipped 0 todo 0); | Previous evidence: 2026-11-29: node --test --test-name-pattern=\"TASK-011\" cli/src/harness/context-pack.test.mjs -> exit 0 (pass 9 fail 0 skipped 0); node --test cli/src/harness/context-pack.test.mjs -> exit 0 (pass 99 fail 0 skipped 0); node cli/bin/asdd.mjs kit vendor --check -> exit 0. Forbidden-identifier audit of context-pack.mjs clean. RED first: 9/9 failed. Golden text/JSON, digit-boundary fixed point (B=35->10, B=394->100, sweep <5000), no 'no prior art', no absolute paths. | 2026-11-29 re-stamped after requirements 1.3.0 fix (code file by symbols; dropped summary): node --test cli/src/harness/context-pac …",
+      "evidence_hash": "4fb912fe1c3a9b52370b666d1abb5c0fb0418812d24611bfb9edbef32b18e3bc"
+    },
+    {
+      "id": "TASK-012",
+      "title": "fitBudget: largest fitting prefix by binary search, over budget",
+      "user_visible_behavior": "For every budget the kept items are the longest prefix whose complete output fits (brute-force reference); below the mandatory size 0 items are kept and over budget is printed.",
+      "status": "passing",
+      "priority": 12,
+      "area": "context-pack",
+      "req_ids": [
+        "REQ-008",
+        "REQ-007"
+      ],
+      "depends_on": [
+        "TASK-011"
+      ],
+      "scope_paths": [
+        "cli/src/harness/context-pack.mjs",
+        "cli/src/harness/context-pack.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"TASK-012\" cli/src/harness/context-pack.test.mjs"
+      ],
+      "owner": "impl-sub-task-012",
+      "evidence": "Coordinator re-stamp (asdd-implementation-agent, context-pack-query-hygiene wave 4-5 end: comparator TASK-008 in context-pack.mjs; DRIFT-02 reopen). TASK-013 npm test after TASK-003; TASK-014 after asdd knowledge sync. Verified 2026-12-05T01:43:44.000Z (coordinator re-run, own verification unchanged): `node --test --test-name-pattern=\"TASK-012\" cli/src/harness/context-pack.test.mjs` exit 0 (tests 3 pass 3 fail 0 cancelled 0 skipped 0 todo 0); | Previous evidence: 2026-11-29: node --test --test-name-pattern=\"TASK-012\" cli/src/harness/context-pack.test.mjs -> exit 0 (pass 3 fail 0 skipped 0); node --test cli/src/harness/context-pack.test.mjs -> exit 0 (pass 102 fail 0 skipped 0); node cli/bin/asdd.mjs kit vendor --check -> exit 0. Forbidden-identifier audit of context-pack.mjs clean. RED first: 3/3 failed (stub). Budget sweep 1..full in text and JSON vs brute-force renderPack reference; ADR-005 monotonicity per item type; over budget case. Note: one transient exit 7 of the filtered run in the coordinator's first attempt (no failing subtest reported), the …",
+      "evidence_hash": "4fb912fe1c3a9b52370b666d1abb5c0fb0418812d24611bfb9edbef32b18e3bc"
+    },
+    {
+      "id": "TASK-013",
+      "title": "Wire run end to end: exit 0 with a pack, no writes, byte-identical reruns",
+      "user_visible_behavior": "asdd context <fixture-slice> exits 0 with a Context pack, reruns are byte-identical in text and JSON, and the fixture tree (.harness/knowledge/, .codegraph/) is unchanged.",
+      "status": "passing",
+      "priority": 13,
+      "area": "context-pack",
+      "req_ids": [
+        "REQ-007",
+        "REQ-010",
+        "REQ-012"
+      ],
+      "depends_on": [
+        "TASK-012"
+      ],
+      "scope_paths": [
+        "cli/src/harness/context-pack.mjs",
+        "cli/src/harness/context-pack.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=\"TASK-013\" cli/src/harness/context-pack.test.mjs",
+        "node --test cli/src/harness/context-pack.test.mjs",
+        "npm test"
+      ],
+      "owner": "impl-sub-task-013",
+      "evidence": "Coordinator re-stamp (asdd-implementation-agent, context-pack-query-hygiene wave 4-5 end: comparator TASK-008 in context-pack.mjs; DRIFT-02 reopen). TASK-013 npm test after TASK-003; TASK-014 after asdd knowledge sync. Verified 2026-12-05T01:45:13.000Z (coordinator re-run, own verification unchanged): `node --test --test-name-pattern=\"TASK-013\" cli/src/harness/context-pack.test.mjs` exit 0 (tests 4 pass 4 fail 0 cancelled 0 skipped 0 todo 0); `node --test cli/src/harness/context-pack.test.mjs` exit 0 (tests 129 pass 129 fail 0 cancelled 0 skipped 0 todo 0); `npm test` exit 0 (tests 744 pass 741 fail 0 cancelled 0 skipped 1 todo 2 tests 135 pass 135 fail 0 cancelled 0 skipped 0 todo 0); | Previous evidence: 2026-11-29: node --test --test-name-pattern=\"TASK-013\" cli/src/harness/context-pack.test.mjs -> exit 0 (pass 4 fail 0 skipped 0); node --test cli/src/harness/context-pack.test.mjs -> exit 0 (pass 106 fail 0 skipped 0); npm test -> exit 0 (pass 642 fail 0 skipped 0); node cli/bin/asdd.mjs kit vendor --check -> exit 0. Forbidden-identifier audit of context-pack.mjs clean. RED first: e2e text exit 1 (pack.items not iterable) and exit-1 test. Indexed e2e ran (codegraph 1.6.2): byte-identical reruns text+JSON, fixture snapshot equal incl .git/.harness/knowledge/.codegraph, no -wal/-shm left. full-p …",
+      "evidence_hash": "4fb912fe1c3a9b52370b666d1abb5c0fb0418812d24611bfb9edbef32b18e3bc"
+    },
+    {
+      "id": "TASK-014",
+      "title": "REQ-011 measurement: p95 of asdd context context-pack (H-3)",
+      "user_visible_behavior": "1 warm-up plus 10 timed runs of asdd context context-pack on this repository give a nearest-rank p95 of at most 3000 ms, every run exit 0 with no degraded line.",
+      "status": "passing",
+      "priority": 14,
+      "area": "context-pack",
+      "req_ids": [
+        "REQ-011"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "cli/src/harness/context-pack.mjs"
+      ],
+      "verification": [
+        "node cli/bin/asdd.mjs knowledge sync --check",
+        "node -e \"const {spawnSync}=require('child_process');const r=()=>{const t=process.hrtime.bigint();const p=spawnSync('node',['cli/bin/asdd.mjs','context','context-pack'],{encoding:'utf8'});if(p.status!==0||/^degraded:/m.test(p.stdout))process.exit(2);return Number(process.hrtime.bigint()-t)/1e6};r();const d=Array.from({length:10},r).sort((a,b)=>a-b);const p95=d[Math.ceil(0.95*10)-1];console.log(d.map(x=>x.toFixed(0)).join(' '),'p95',p95.toFixed(0));process.exit(p95<=3000?0:1)\""
+      ],
+      "owner": "impl-coordinator-014",
+      "evidence": "Coordinator re-stamp (asdd-implementation-agent, context-pack-query-hygiene wave 4-5 end: comparator TASK-008 in context-pack.mjs; DRIFT-02 reopen). TASK-013 npm test after TASK-003; TASK-014 after asdd knowledge sync. Verified 2026-12-05T01:46:45.000Z (coordinator re-run, own verification unchanged): `node cli/bin/asdd.mjs knowledge sync --check` exit 0; `node -e \"const {spawnSync}=require('child_process');const r=()=>{const t=process.hrtime.bigint();const p=spawn` exit 0; | Previous evidence: 2026-11-29 on this repo (codegraph 1.6.2 index initialized, 9299 nodes): node cli/bin/asdd.mjs knowledge sync --check -> exit 0 OK (after asdd knowledge sync); p95 command (1 warm-up + 10 timed runs of node cli/bin/asdd.mjs context context-pack, nearest-rank) -> exit 0; durations ms: 787 787 794 797 805 811 821 844 860 937; p95 937 ms <= 3000; every run exit 0 with no degraded: line. No performance change needed; context-pack.mjs untouched by this task. | 2026-11-29 re-stamped after requirements 1.3.0 fix (code file by symbols; dropped summary): node --test cli/src/harness/context-pack.test.mj …",
+      "evidence_hash": "3fd4fc442182bd7307ef864f141161d5576e29703ea50872826a1c3a300f04bd"
+    },
+    {
+      "id": "TASK-015",
+      "title": "cli/README.md command row for asdd context",
+      "user_visible_behavior": "The Commands table of cli/README.md has exactly one asdd context row whose usage matches the generated asdd context --help usage line.",
+      "status": "passing",
+      "priority": 15,
+      "area": "context-pack",
+      "req_ids": [
+        "REQ-007"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "cli/README.md"
+      ],
+      "verification": [
+        "node -e \"const s=require('fs').readFileSync('cli/README.md','utf8');process.exit((s.match(/^[|] \\x60asdd context /gm)||[]).length===1?0:1)\""
+      ],
+      "owner": "impl-sub-task-015",
+      "evidence": "2026-11-29: README row count check (node -e ... /^[|] `asdd context /gm === 1) -> exit 0; row usage `asdd context <target>… [options]` equals the generated context --help usage line (tasks.md suggestion superseded by generated help); diff 1 insertion in the ## Commands table only. | 2026-12-05 re-verified by the main session after context-pack was reopened for the 1.5.0 amendment (shared files changed by later slices): own verification unchanged, all commands exit 0 | 2026-12-05 re-verified by the main session after the corrected merge of origin/main (1d8a10d): own verification unchanged, all commands exit 0 (npm test exit 0 on 1d8a10d).",
+      "evidence_hash": "f2301753cf535671314ad81aa7e34380fb66bdb039b7e2e5e47a023cb7c7d64e"
+    },
+    {
+      "id": "TASK-016",
+      "title": "Amendment 2026-12-03: stale owner limit 5 and REQ-013 contract",
+      "user_visible_behavior": "A stale Pack item names at most 5 stale owner Features (stale from … (+m more) / stale_from, stale_from_count), per requirements 1.4.0 REQ-013.",
+      "status": "passing",
+      "priority": 16,
+      "area": "context-pack",
+      "req_ids": [
+        "REQ-013"
+      ],
+      "depends_on": [
+        "TASK-012"
+      ],
+      "scope_paths": [
+        "cli/src/harness/context-pack.mjs",
+        "cli/src/harness/context-pack.test.mjs"
+      ],
+      "verification": [
+        "node --test cli/src/harness/context-pack.test.mjs"
+      ],
+      "owner": "eencinas",
+      "evidence": "Coordinator re-stamp (asdd-implementation-agent, context-pack-query-hygiene wave 4-5 end: comparator TASK-008 in context-pack.mjs; DRIFT-02 reopen). TASK-013 npm test after TASK-003; TASK-014 after asdd knowledge sync. Verified 2026-12-05T01:43:45.000Z (coordinator re-run, own verification unchanged): `node --test cli/src/harness/context-pack.test.mjs` exit 0 (tests 129 pass 129 fail 0 cancelled 0 skipped 0 todo 0); | Previous evidence: 2026-12-03 amendment: limit test RED with STALE_OWNER_LIMIT 20 (0/1), GREEN with 5 (1/1); node --test cli/src/harness/context-pack.test.mjs 113/113; real repo asdd context context-pack 7850 estimated tokens, 41 kept (was 33).",
+      "evidence_hash": "4fb912fe1c3a9b52370b666d1abb5c0fb0418812d24611bfb9edbef32b18e3bc"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-adoption-019",
+  "timestamp": "2026-12-04T03:06:15.474Z",
+  "agent": "asdd-implementation",
+  "human": "eencinas",
+  "slice_id": "context-pack-adoption",
+  "event_type": "phase_blocked",
+  "phase": "implementation",
+  "features_path": ".harness/features/context-pack-adoption.features.json",
+  "evidence": "Verdict: BLOCKED (Author: asdd-implementation-agent, Model/Tool: claude-opus-5-5). Implementation confidence 0.86. 28 of 30 features passing (.harness/features/context-pack-adoption.features.json; marks in .harness/specs/context-pack-adoption/tasks.md). TL/PO decisions 2026-12-03 (eencinas si) applied: TASK-025 option (a) context_refs doc moved to cli/steering/knowledge.md (always-loaded 36,624 <= 36,627), passing; scope widenings TASK-016/TASK-002 accepted; telemetry-phase2 TASK-003 verification path fixed to cli/src/harness/validators/telemetry.test.mjs; steering-conformance TASK-001/003 and telemetry-phase2 TASK-001/003/004 re-verified (own commands) and passing. npm test exit 0 (756 pass, 0 fail, 1 skipped: TASK-030 AC8 skips on a stale index in npm test; tracker verification enforces it on a fresh index). asdd check exit 0. .claude/settings.json byte-identical. Uncertainty factors: (1) always-loaded headroom 3 bytes; (2) knowledge profile boot skip list deviates from design 3.1 (its mandatory inputs) for QA; (3) scratch measurement 19.4% reduction vs capability 70% metric (gate no-regression only).",
+  "concerns": [
+    "TASK-015 pending user action: registers SubagentStop in .claude/settings.json and the installer hook recipe; not run, no settings/hook file edited",
+    "TASK-031 needs a commit: measurement.md must be written on a clean commit of the shipped profiles; the user has not asked for a commit"
+  ]
+}

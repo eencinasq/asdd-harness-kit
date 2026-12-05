@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-028",
+  "timestamp": "2026-12-05T00:51:16.000Z",
+  "agent": "asdd-spec-agent",
+  "human": "eencinas",
+  "slice_id": "context-pack",
+  "event_type": "checkpoint",
+  "phase": "knowledge",
+  "note": "Spec errata 1.5.1 recorded; phase and status unchanged (checkpoint without status).",
+  "evidence": "Requirements errata 1.5.0 -> 1.5.1 from context-pack-query-hygiene validation (PO/TL eencinas 'si', option a): AMB-003 new REQ-008 AC6 (kept Pack items print in the mode's cut order; parent ids that are Pack items in that cut order, then non-item parent ids by UTF-16 id; matches renderUnsized context-pack.mjs:849 and sortedParents :784-788); AMB-004 Generated report item by chunk doc type only; CON-001 slice-mode candidate set unchanged, kept set may change. Amendment 2026-12-05T00-34-58-856Z Delta updated. Verification pending in context-pack-query-hygiene QA.",
+  "amendment_path": ".harness/specs/context-pack/amendments/2026-12-05T00-34-58-856Z.md",
+  "concerns": [
+    "context-pack design.md still states the longest prefix (TRC-001, Design)"
+  ]
+}

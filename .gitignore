@@ -9,6 +9,8 @@ node_modules/
 dist/
 build/
 coverage/
+# The QA Studio coverage view source is code, not a coverage report (qa-studio TASK-075).
+!tools/qa-studio/ui/coverage/
 .next/
 .codegraph/
 .harness/knowledge/

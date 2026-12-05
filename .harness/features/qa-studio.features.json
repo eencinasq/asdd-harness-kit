@@ -2100,15 +2100,24 @@
       ],
       "scope_paths": [
         "tools/qa-studio/ui/coverage.html",
-        "tools/qa-studio/ui/coverage"
+        "tools/qa-studio/ui/coverage",
+        ".gitignore"
       ],
       "req_ids": [
         "REQ-005"
       ],
       "owner": "qs-w11-10",
       "notes": "Wave 11 | Criteria: REQ-005 c2, c4",
-      "evidence": "Coordinator barrier for TL decisions 2026-11-26T15:36:39Z (Node 24.22.2, fresh build): Q exec node --import tsx --test ui/coverage/render.spec.ts -> exit 0 (tests 13, pass 13, fail 0); Q typecheck -> exit 0; Q build -> exit 0. Q lint exit 0 (148 files), Q test exit 0 (986/986); e2e review-cases 23/23, coverage-project 5/5, serve 5/5, perf check 1/1. TL 207 (2): renders page slice; counts never filled from a slice.",
-      "evidence_hash": "8cf68c63c14049303782d5d9376152c1be5babc97927696ae46778267dd2cccf"
+      "evidence": [
+        "2026-12-05T03:38:56Z rebuild per TL decision (eencinas, option b): ui/coverage/{render.spec.ts,render.ts,main.ts} reconstructed from design §6 qa_coverage output, coverage.html CSS classes, the sibling views and serve.e2e (coverage-row). Node 24.22.3 (24.22.2 not installed on this machine; pnpm 12.12.1 via packageManager).",
+        "RED 2026-12-05T03:36:54Z: Q exec node --import tsx --test ui/coverage/render.spec.ts -> exit 1 (ERR_MODULE_NOT_FOUND ui/coverage/render.ts)",
+        "GREEN: Q exec node --import tsx --test ui/coverage/render.spec.ts -> exit 0 (tests 18, pass 18, fail 0; REQ-005 c4 rows/gaps/counts/orphans/invalid files, c2 none for missing results, c10 results note, ADR-006 page slice, real CoverageTools output)",
+        "Q typecheck -> exit 0",
+        "Q build -> exit 0 (dist/ui/coverage.html 248.66 kB single file)",
+        "Q lint -> exit 0 (183 files); Q test -> exit 0 (tests 1376, pass 1376); Q test:e2e -> exit 0 (73: 72 pass, 1 skipped: browser Coverage view test, Chromium not installed); coverage-project e2e green",
+        "History: passing 2026-11-26 (sess-qa-studio-233); reopened 2026-12-05 (DRIFT-05) because the root .gitignore coverage/ rule kept ui/coverage/ out of git; re-included at 3e6b317."
+      ],
+      "evidence_hash": "f0fcd9aff12a95c428d3e26929bf89d1e79f3611046fbacfbb07c3fd7afd0fd2"
     },
     {
       "id": "TASK-076",
@@ -3129,8 +3138,8 @@
       ],
       "owner": "qs-w23-1",
       "notes": "Wave 23 | Criteria: REQ-007 c4, c5",
-      "evidence": "DRIFT-02 re-verification after ci-merge-gate added --ci and ci-gate assertions to cli/test/install.sh: bash cli/test/install.sh exit 0 (OK asdd install smoke test).",
-      "evidence_hash": "3144fb2262aba07cdeaed5101d47e73e5daa9cd30d556b52f93c2ec669e52338"
+      "evidence": "DRIFT-02 re-verification after ci-merge-gate added --ci and ci-gate assertions to cli/test/install.sh: bash cli/test/install.sh exit 0 (OK asdd install smoke test). | 2026-12-05 re-verified by the main session after the corrected merge of origin/main (1d8a10d): own verification unchanged, all commands exit 0 (npm test exit 0 on 1d8a10d).",
+      "evidence_hash": "e223e29cb956e6ca6912874945ea2f683f8b6e259787520fbf0d11279cdf4c75"
     },
     {
       "id": "TASK-112",
@@ -3220,7 +3229,7 @@
         "REQ-010"
       ],
       "owner": "qs-w24-1",
-      "notes": "Wave 24 | Criteria: REQ-001..REQ-010 (regression)",
+      "notes": "Wave 24 | Criteria: REQ-001..REQ-010 (regression) | 2026-12-05 parked to pending and restored to in_progress around the TASK-075 rebuild (overlapping scope tools/qa-studio/ui/coverage).",
       "evidence": [
         "Q lint -> exit 0",
         "Q build -> exit 0",

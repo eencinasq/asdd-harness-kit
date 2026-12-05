@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-005",
+  "timestamp": "2026-11-28T04:30:00.000Z",
+  "agent": "asdd-domain",
+  "human": "squad",
+  "slice_id": "context-pack",
+  "event_type": "phase_completed",
+  "phase": "domain",
+  "evidence": "Domain update (discovery handoff Q2, PO-accepted 2026-11-27). docs/architecture/domain-model.md: added section 'Context pack' with Context pack, Pack item, Slice bundle, value object Contrast verdict (implemented/gap/unspecified/stale per capability BEH-04), invariants, state ownership, terms to avoid (pending rename of 'context pack' -> 'slice bundle' in cli/steering/knowledge.md KNO-03 and agent profiles, owned by context-pack-adoption). Feature attribute evidence_commit -> evidence_hash, verified at cli/src/harness/scope-lib.mjs:88-104 (evidenceHash) and cli/src/harness/sync-state.mjs:543,564-566 (drops evidence_commit), 569-570 (stamps evidence_hash). Confidence 0.85. Uncertainty factors: requirements.md written in parallel, so no REQ ids cited; code-side Pack item id form and context_refs carrier still open for Spec/Design; domain-model.md is table-based markdown, not the profile's YAML schema (followed existing file format).",
+  "concerns": [
+    "Pending rename 'context pack' -> 'slice bundle' in cli/steering/knowledge.md:27,41 and cli/agents/asdd-spec-agent.md, asdd-implementation-agent.md belongs to slice context-pack-adoption",
+    "Cite REQ ids in the Context pack section once requirements.md lands",
+    "No spec-validation-report.md existed for this run; scope came from the discovery handoff Q2"
+  ]
+}

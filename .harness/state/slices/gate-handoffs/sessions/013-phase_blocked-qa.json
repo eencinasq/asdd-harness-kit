@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-gate-handoffs-013",
+  "timestamp": "2026-12-05T03:12:29.000Z",
+  "agent": "asdd-qa-agent",
+  "human": "eencinas",
+  "slice_id": "gate-handoffs",
+  "event_type": "phase_blocked",
+  "phase": "qa",
+  "features_path": ".harness/features/gate-handoffs.features.json",
+  "evidence": "Verdict: BLOCKED (Author: asdd-qa-agent, Model/Tool: claude-opus-5-5). Report: .harness/specs/gate-handoffs/spec-coverage-report.md, Gate Decision BLOCKED (QG-SPEC-05 MUST REQ coverage 4/6; QG-SPEC-06 MUST EARS 6/9). Boot: asdd context gate-handoffs exit 0, no degraded line. Tests: sync-state.test.mjs 26/26, guidance.test.mjs 10/10, mutation-testing.test.mjs 4/4, pattern gate-handoffs 4/4; npm test exit 0 (768/768 + 135/135). kit vendor --check OK; kit self --check OK. REQ-005/006 text identical in cli/steering and .harness/steering (quality-gates.exec.md:39, quality-gates.md:68). Mutation unconfigured (INFO). Domain placement: Active findings none, no HIGH; boundary gate npm test exit 0. drift --requirements: no DRIFT-03/04 for this slice. QG-SPEC-08 per SP-015: error path n/a cited for REQ-001/002/003/006; REQ-004 If-then pinned at sync-state.test.mjs:70.",
+  "concerns": [
+    "UNCOV-001 HIGH REQ-005: no executed test asserts the amended QG-SPEC-08 text (clauses a, b, 95% threshold) in cli/steering/quality-gates.exec.md and .harness/steering/quality-gates.exec.md; only a grep in TASK-002 verification. Precedent: cli/test/mutation-testing.test.mjs:28. Owner: asdd-implementation-agent.",
+    "UNCOV-002 MEDIUM REQ-003 second sentence: deriveGates phase_blocked and dissent branches (sync-state.mjs:242-258) have no test; only override is pinned (sync-state.test.mjs:42). Owner: asdd-implementation-agent."
+  ],
+  "handoffs": [
+    "asdd-implementation-agent: add tests for UNCOV-001 and UNCOV-002 (RED/GREEN not applicable for already-present behavior; tests must fail on a mutated text/branch), then re-run QA.",
+    "asdd-knowledge-agent: OBS-002 aggregate always-loaded cap (guidance.test.mjs:114) pins REQ-006 non-growth only to 3 bytes of room, not per file.",
+    "asdd-knowledge-agent: DOM-001 from validation still open (Session row in docs/architecture/domain-model.md:11 lacks handoffs)."
+  ],
+  "context_refs": [
+    "spec:gate-handoffs:requirements",
+    "spec:gate-handoffs:design",
+    "spec:gate-handoffs:tasks",
+    "req:gate-handoffs:REQ-001",
+    "req:gate-handoffs:REQ-002",
+    "req:gate-handoffs:REQ-003",
+    "req:gate-handoffs:REQ-004",
+    "req:gate-handoffs:REQ-005",
+    "req:gate-handoffs:REQ-006",
+    "feature:gate-handoffs:TASK-001",
+    "feature:gate-handoffs:TASK-002",
+    "feature:gate-handoffs:TASK-003",
+    "file:cli/src/harness/sync-state.mjs",
+    "file:cli/src/harness/sync-state.test.mjs"
+  ]
+}

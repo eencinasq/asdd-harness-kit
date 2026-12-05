@@ -1,0 +1,355 @@
+{
+  "schema_version": "1.0",
+  "slice_id": "context-pack-query-hygiene",
+  "source_tasks": ".harness/specs/context-pack-query-hygiene/tasks.md",
+  "features": [
+    {
+      "id": "TASK-001",
+      "title": "A-3 proof test: --check reproduces both unchanged reports with no asdd context run",
+      "user_visible_behavior": "The two `query-hygiene T001` tests (adoption 4,648,148/4,356,055/6.28%; boot-scope 4,821,412/3,315,790/ratio >= 0.25; match yes, exit 0, git diff --exit-code on the report; throwing contextRunner) exist marked todo: the name-filtered run exits 0 with \"# tests 2\", both reported as TODO and failing on today's code because contextRunner is called.",
+      "status": "passing",
+      "priority": 1,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-003"
+      ],
+      "depends_on": [],
+      "scope_paths": [
+        "cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T001\" cli/src/harness/measure-boot-context.test.mjs",
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T001\" cli/src/harness/measure-boot-context.test.mjs | grep -qx \"# tests 2\""
+      ],
+      "owner": "impl-w1-task-001",
+      "evidence": "Coordinator re-stamp (wave 8: TASK-014 edited measure-boot-context.mjs/test; DRIFT-02 reopen). Verified 2026-12-05T02:09:02.000Z (coordinator re-run, own verification unchanged): `node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T001\" cli/src/harness/measure-boot-context` exit 0 (tests 2 pass 2 fail 0 cancelled 0 skipped 0 todo 0); `node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T001\" cli/src/harness/measure-boot-context` exit 0; | Previous evidence: RED (owner impl-w1-task-001): two tests 'query-hygiene T001 adoption/boot-scope report reproduces' with todo 'red until TASK-012' fail on today's code with 'asdd context must not run for --check totals' (measure() calls contextRunner inside checkMeasurement); name-filtered run exit 0, '# tests 2', todo 2; full file 67 tests, pass 65, todo 2, fail 0. Assertions: adoption 4648148/4356055/6.28, boot-scope 4821412/3315790/ratio>=0.25/31.23, gate PASS, match yes, exitCode 0, git diff --exit-code on the report (argument array). driftRunner passed through opts (consumed from TASK-013). Reports untouc …",
+      "evidence_hash": "32ee8894e278b95fe033c2393fa9cd8a381d2eb3d4ba03d54459916237954d4b"
+    },
+    {
+      "id": "TASK-002",
+      "title": "Render with a kept mask (dropped ids may lie between kept items)",
+      "user_visible_behavior": "renderPack accepts a boolean kept mask over the cut order as well as a prefix length: kept items print in cut order, the dropped summary lists the non-kept items in cut order, and the mask of the first k items renders byte-identical to renderPack(pack, k).",
+      "status": "passing",
+      "priority": 2,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-001"
+      ],
+      "depends_on": [],
+      "scope_paths": [
+        "cli/src/harness/context-pack.mjs",
+        "cli/src/harness/context-pack.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T002\" cli/src/harness/context-pack.test.mjs",
+        "node --test --test-timeout=60000 cli/src/harness/context-pack.test.mjs"
+      ],
+      "owner": "impl-w1-task-002",
+      "evidence": "Coordinator re-stamp (wave 4: TASK-008 edited context-pack.mjs/test; DRIFT-02 reopen). Verified 2026-12-05T01:42:48.000Z (coordinator re-run, own verification unchanged): `node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T002\" cli/src/harness/context-pack.test.mj` exit 0 (tests 3 pass 3 fail 0 cancelled 0 skipped 0 todo 0); `node --test --test-timeout=60000 cli/src/harness/context-pack.test.mjs` exit 0 (tests 129 pass 129 fail 0 cancelled 0 skipped 0 todo 0); | Previous evidence: RED (owner impl-w1-task-002): 3 'query-hygiene T002' tests 0/3 (array keep was used as a slice count). GREEN: renderPack/renderUnsized/droppedSummary take keep = k or a boolean mask over the cut order; kept items in cut order, dropped count/per-type/first 20 ids from non-kept items in cut order; numeric path unchanged; fitBudget/packLengths/compareItems unchanged. T002 3/3, context-pack.test.mjs 116/116 (113 + 3), kit vendor --check OK. Verified 2026-12-05T01:30:09.000Z (coordinator re-run, own verification unchanged): `node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T002\"  …",
+      "evidence_hash": "4fb912fe1c3a9b52370b666d1abb5c0fb0418812d24611bfb9edbef32b18e3bc"
+    },
+    {
+      "id": "TASK-003",
+      "title": "Bound the boot-scope \"context-pack.mjs unchanged\" invariant to 63f08c8..4bced8e",
+      "user_visible_behavior": "The context-pack-boot-scope guidance test checks that context-pack.mjs is unchanged in the closed span 63f08c8..4bced8e instead of against the working tree and HEAD, so npm test stays green while this slice changes context-pack.mjs.",
+      "status": "passing",
+      "priority": 3,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-001"
+      ],
+      "depends_on": [],
+      "scope_paths": [
+        "cli/test/context-pack-boot-scope-guidance.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 cli/test/context-pack-boot-scope-guidance.test.mjs"
+      ],
+      "owner": "impl-w1-task-003",
+      "evidence": "RED (owner impl-w1-task-003): with the working-tree context-pack.mjs changed by TASK-002 the original test failed ('working tree differs from baseline', 34/35); RED proof of the new assertion with the range 774d836^..4bced8e (includes the commit that created the file; no later commit touches it): 34/35, 'changed in ...'. GREEN: one assertion git diff 63f08c8..4bced8e -- cli/src/harness/context-pack.mjs is empty (argument array), comment names context-pack-query-hygiene (TL Q-1), test name kept; 35/35. Verified 2026-12-05T01:30:43.000Z (coordinator re-run, own verification unchanged): `node --test --test-timeout=60000 cli/test/context-pack-boot-scope-guidance.test.mjs` exit 0 (tests 35 pass 35 fail 0 cancelled 0 skipped 0 todo 0);",
+      "evidence_hash": "3580056bbc0b0d7b21fc39749b713fbda160822224cfde74d442f5114fa483aa"
+    },
+    {
+      "id": "TASK-004",
+      "title": "fitBudget keeps every item in cut order that still fits (Fit rule, ADR-001)",
+      "user_visible_behavior": "asdd context keeps each later Pack item that still fits after an oversized one: fitBudget output equals a render-per-visit oracle on synthetic packs (text and JSON; all-dropped over budget; (+m more) boundary; byte-identical reruns), and the context-pack TASK-012 tests assert the Fit rule.",
+      "status": "passing",
+      "priority": 4,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-001"
+      ],
+      "depends_on": [
+        "TASK-002"
+      ],
+      "scope_paths": [
+        "cli/src/harness/context-pack.mjs",
+        "cli/src/harness/context-pack.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T004\" cli/src/harness/context-pack.test.mjs",
+        "node --test --test-timeout=60000 --test-name-pattern=\"TASK-012\" cli/src/harness/context-pack.test.mjs",
+        "node --test --test-timeout=60000 cli/src/harness/context-pack.test.mjs",
+        "node cli/bin/asdd.mjs kit vendor --check"
+      ],
+      "owner": "impl-w2-task-004",
+      "evidence": "Coordinator re-stamp (wave 4: TASK-008 edited context-pack.mjs/test; DRIFT-02 reopen). Verified 2026-12-05T01:42:56.000Z (coordinator re-run, own verification unchanged): `node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T004\" cli/src/harness/context-pack.test.mj` exit 0 (tests 5 pass 5 fail 0 cancelled 0 skipped 0 todo 0); `node --test --test-timeout=60000 --test-name-pattern=\"TASK-012\" cli/src/harness/context-pack.test.mjs` exit 0 (tests 3 pass 3 fail 0 cancelled 0 skipped 0 todo 0); `node --test --test-timeout=60000 cli/src/harness/context-pack.test.mjs` exit 0 (tests 129 pass 129 fail 0 cancelled 0 skipped 0 todo 0); `node cli/bin/asdd.mjs kit vendor --check` exit 0; | Previous evidence: RED (owner impl-w2-task-004): 5 'query-hygiene T004' tests 1/5 (prefix rule has no kept mask and drops items after an oversized one; determinism test already passed). GREEN: fitBudget Fit rule per design 3.1/ADR-001: one pass in cut order, kept count/bytes, bounded dropped-before state (count, per-type, first 20 ids), suffix per-type counts, exact candidate size incl. digits/JSON comma/summary, no render in the loop; one render with the mask + post-render throw; returns {k, kept, overBudget, output}; summaryOf helper shared with droppedSummary. Oracle = render per visit (renderPack(mask+i)). T …",
+      "evidence_hash": "4fb912fe1c3a9b52370b666d1abb5c0fb0418812d24611bfb9edbef32b18e3bc"
+    },
+    {
+      "id": "TASK-005",
+      "title": "Commit file view commitFs and working-tree view workTreeFs",
+      "user_visible_behavior": "commitFs over the adoption Recorded commit sees only tracked and Pinned paths, reads tracked text from git objects, refuses Pinned-only text and a non-hex commit with exit 2 before any git run, and the module starts git only with argument arrays.",
+      "status": "passing",
+      "priority": 5,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-003"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "scope_paths": [
+        "cli/src/harness/measure-boot-context.mjs",
+        "cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T005\" cli/src/harness/measure-boot-context.test.mjs",
+        "node --test --test-timeout=60000 cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "owner": "impl-w2-task-005",
+      "evidence": "Coordinator re-stamp (wave 8: TASK-014 edited measure-boot-context.mjs/test; DRIFT-02 reopen). Verified 2026-12-05T02:09:07.000Z (coordinator re-run, own verification unchanged): `node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T005\" cli/src/harness/measure-boot-context` exit 0 (tests 7 pass 7 fail 0 cancelled 0 skipped 0 todo 0); `node --test --test-timeout=60000 cli/src/harness/measure-boot-context.test.mjs` exit 0 (tests 109 pass 109 fail 0 cancelled 0 skipped 0 todo 0); | Previous evidence: RED (owner impl-w2-task-005): 7 'query-hygiene T005' tests 1/7 (commitFs/workTreeFs not exported; the no-execSync/no-shell source check passed already). GREEN: exports workTreeFs(root) and commitFs(root, commit, pinned, treeReader=defaultTreeReader): hex commit check before any git run (exit 2), defaultTreeReader result reused as .tree, newline path exit 2, Pinned (Map/Set/array) files for isFile/list only, Pinned-only readText exit 2 'cannot reproduce: <path> is pinned by bytes only', memoized git-object reads, argument arrays only. Deviation (coordinator-checked with git ls-tree 2d7484b): .h …",
+      "evidence_hash": "b07afe2d1df62bb2594b18c5fe681d707152b1811ab85aacf0f6c66bf43c0a50"
+    },
+    {
+      "id": "TASK-006",
+      "title": "Report item classification on spec: items (never printed)",
+      "user_visible_behavior": "isReportItem is true exactly for spec: items of doc type measurement, spec-coverage-report, spec-validation-report, code-review-report; the internal doc_type field never changes text or JSON output.",
+      "status": "passing",
+      "priority": 6,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-002"
+      ],
+      "depends_on": [
+        "TASK-004"
+      ],
+      "scope_paths": [
+        "cli/src/harness/context-pack.mjs",
+        "cli/src/harness/context-pack.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T006\" cli/src/harness/context-pack.test.mjs",
+        "node --test --test-timeout=60000 cli/src/harness/context-pack.test.mjs"
+      ],
+      "owner": "impl-w3-task-006",
+      "evidence": "Coordinator re-stamp (wave 4: TASK-008 edited context-pack.mjs/test; DRIFT-02 reopen). Verified 2026-12-05T01:43:05.000Z (coordinator re-run, own verification unchanged): `node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T006\" cli/src/harness/context-pack.test.mj` exit 0 (tests 4 pass 4 fail 0 cancelled 0 skipped 0 todo 0); `node --test --test-timeout=60000 cli/src/harness/context-pack.test.mjs` exit 0 (tests 129 pass 129 fail 0 cancelled 0 skipped 0 todo 0); | Previous evidence: RED (owner impl-w3-task-006): 4 'query-hygiene T006' tests 1/4 (exports missing; render byte-identity already held because itemText/itemJson print listed fields only). GREEN: REPORT_DOC_TYPES (frozen 4 doc types), isReportItem (type spec + doc_type in list), docTypeOf(chunk.node) third segment of spec:<slice>:<docType> else null, specItem exported (same signature) sets internal doc_type; never printed (text/JSON byte-identical with/without doc_type); knowledge-lib.mjs untouched; kit vendor --check OK. Verified 2026-12-05T01:39:06.000Z (coordinator re-run, own verification unchanged): `node --t …",
+      "evidence_hash": "4fb912fe1c3a9b52370b666d1abb5c0fb0418812d24611bfb9edbef32b18e3bc"
+    },
+    {
+      "id": "TASK-007",
+      "title": "Set resolvers read through a file view",
+      "user_visible_behavior": "Before sets resolved through commitFs at the adoption commit list only paths tracked there or pinned, and checkAppendixA at the boot-scope commit returns 7 rows; working-tree callers are unchanged.",
+      "status": "passing",
+      "priority": 7,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-003"
+      ],
+      "depends_on": [
+        "TASK-005"
+      ],
+      "scope_paths": [
+        "cli/src/harness/measure-boot-context.mjs",
+        "cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T007\" cli/src/harness/measure-boot-context.test.mjs",
+        "node --test --test-timeout=60000 cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "owner": "impl-w3-task-007",
+      "evidence": "Coordinator re-stamp (wave 8: TASK-014 edited measure-boot-context.mjs/test; DRIFT-02 reopen). Verified 2026-12-05T02:10:02.000Z (coordinator re-run, own verification unchanged): `node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T007\" cli/src/harness/measure-boot-context` exit 0 (tests 4 pass 4 fail 0 cancelled 0 skipped 0 todo 0); `node --test --test-timeout=60000 cli/src/harness/measure-boot-context.test.mjs` exit 0 (tests 109 pass 109 fail 0 cancelled 0 skipped 0 todo 0); | Previous evidence: RED (owner impl-w3-task-007): 4 'query-hygiene T007' tests 2/4 (before set at 2d7484b listed working-tree files, e.g. .harness/specs/ci-merge-gate/design.md; empty-view test saw working-tree files). GREEN: directMarkdown/expandGlob/bindingPath/linkedPitch/acceptedProposals/resolveRef(steering-tagged) read only through fs; resolveBeforeSetDetailed/resolveBeforeSet/tagScopedSet/checkAppendixA take fs = workTreeFs(root) last; readPinnedProfile, measure, checkMeasurement untouched. Adoption commit: before set of context-pack for all 11 SLICE_MODE_PROFILES only tracked-or-pinned; checkAppendixA at  …",
+      "evidence_hash": "b07afe2d1df62bb2594b18c5fe681d707152b1811ab85aacf0f6c66bf43c0a50"
+    },
+    {
+      "id": "TASK-008",
+      "title": "Mode-dependent cut comparator for every sort of a run (ADR-002)",
+      "user_visible_behavior": "In query mode a Report item comes after every specification item of the same verdict (kept items, dropped ids, parent ids) and before items of a later verdict; slice-mode packs keep the compareItems order byte for byte.",
+      "status": "passing",
+      "priority": 8,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-002"
+      ],
+      "depends_on": [
+        "TASK-006"
+      ],
+      "scope_paths": [
+        "cli/src/harness/context-pack.mjs",
+        "cli/src/harness/context-pack.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T008\" cli/src/harness/context-pack.test.mjs",
+        "node --test --test-timeout=60000 --test-name-pattern=\"TASK-011\" cli/src/harness/context-pack.test.mjs",
+        "node --test --test-timeout=60000 cli/src/harness/context-pack.test.mjs"
+      ],
+      "owner": "impl-w4-task-008",
+      "evidence": "RED (owner impl-w4-task-008): 4 'query-hygiene T008' tests 1/4 (exports missing; query order put measurement before design; slice-mode test already green). GREEN: compareQueryItems (verdict rank, isReportItem, score desc, byId), cutComparator(mode) ('query' -> compareQueryItems, else compareItems unchanged); sortedParents takes the comparator; renderUnsized/packLengths/fitBudget choose it once per call (cut, render, dropped summary, parents). Existing TASK-011 compareItems test unchanged (9/9). Test adjusted: 'query-hygiene T006 ... byte-identical with and without doc_type' fixture scores swapped (design 0.4, measurement 0.3) because in query mode doc_type now legitimately reorders; assertions unchanged. Live (info): asdd context \"design decision ADR context-pack\" --budget 8000 size 7982, 16 kept / 65 dropped, no Report item present. Verified 2026-12-05T01:42:40.000Z (coordinator re-run, own verification unchanged): `node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T008\" cli/src/harness/context-pack.test.mj` exit 0 (tests 4 pass 4 fail 0 cancelled 0 skipped 0 todo 0); `node --test --test-timeout=60000 --test-name-pattern=\"TASK-011\" cli/src/harness/context-pack.test.mjs` exit 0 (tests 9 pass 9 fail 0 cancelled 0 skipped 0 todo 0); `node --test --test-timeout=60000 cli/src/harness/context-pack.test.mjs` exit 0 (tests 129 pass 129 fail 0 cancelled 0 skipped 0 todo 0);",
+      "evidence_hash": "4fb912fe1c3a9b52370b666d1abb5c0fb0418812d24611bfb9edbef32b18e3bc"
+    },
+    {
+      "id": "TASK-009",
+      "title": "parseReport returns the Pack lines",
+      "user_visible_behavior": "parseReport reads 8 Pack lines from the adoption report and 16 from the boot-scope report with no conflict, lists an argument with two different token values in packConflicts, and round-trips renderReport pack tokens.",
+      "status": "passing",
+      "priority": 9,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-003"
+      ],
+      "depends_on": [
+        "TASK-007"
+      ],
+      "scope_paths": [
+        "cli/src/harness/measure-boot-context.mjs",
+        "cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T009\" cli/src/harness/measure-boot-context.test.mjs",
+        "node --test --test-timeout=60000 cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "owner": "impl-w4-task-009",
+      "evidence": "Coordinator re-stamp (wave 8: TASK-014 edited measure-boot-context.mjs/test; DRIFT-02 reopen). Verified 2026-12-05T02:10:59.000Z (coordinator re-run, own verification unchanged): `node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T009\" cli/src/harness/measure-boot-context` exit 0 (tests 5 pass 5 fail 0 cancelled 0 skipped 0 todo 0); `node --test --test-timeout=60000 cli/src/harness/measure-boot-context.test.mjs` exit 0 (tests 109 pass 109 fail 0 cancelled 0 skipped 0 todo 0); | Previous evidence: RED (owner impl-w4-task-009): 5 'query-hygiene T009' tests 0/5 (packs/packConflicts undefined). GREEN: parseReport returns packs Map<unquoted arg, tokens> and sorted packConflicts, read only from '## Per-pair file lists' lines (regex anchored, trailing whitespace allowed); adoption 8 packs = BASELINE_SLICES, boot-scope 16 (8 + 8 'design decision ADR <slice>'), no conflicts; synthetic conflict listed; outside-section lines ignored; renderReport->parseReport round-trips pack tokens. Args are Map keys only (SEC-09). Verified 2026-12-05T01:40:29.000Z (coordinator re-run, own verification unchanged …",
+      "evidence_hash": "b07afe2d1df62bb2594b18c5fe681d707152b1811ab85aacf0f6c66bf43c0a50"
+    },
+    {
+      "id": "TASK-010",
+      "title": "measure takes a file view and a pack-size source (live or recorded)",
+      "user_visible_behavior": "measure with recorded Pack line tokens never runs asdd context and uses the recorded values; write mode (kit measure-boot <out> --slice context-pack-boot-scope) still runs each distinct pack once and writes only the given path.",
+      "status": "passing",
+      "priority": 10,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-003",
+        "REQ-004"
+      ],
+      "depends_on": [
+        "TASK-009"
+      ],
+      "scope_paths": [
+        "cli/src/harness/measure-boot-context.mjs",
+        "cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T010\" cli/src/harness/measure-boot-context.test.mjs",
+        "node --test --test-timeout=60000 cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "owner": "impl-w5-task-010",
+      "evidence": "Coordinator re-stamp (wave 8: TASK-014 edited measure-boot-context.mjs/test; DRIFT-02 reopen). Verified 2026-12-05T02:11:56.000Z (coordinator re-run, own verification unchanged): `node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T010\" cli/src/harness/measure-boot-context` exit 0 (tests 6 pass 6 fail 0 cancelled 0 skipped 0 todo 0); `node --test --test-timeout=60000 cli/src/harness/measure-boot-context.test.mjs` exit 0 (tests 109 pass 109 fail 0 cancelled 0 skipped 0 todo 0); | Previous evidence: RED (owner impl-w5-task-010): 6 'query-hygiene T010' tests 1/6 (recordedPacks missing; measure ignored fs for the spec-dir check and fs.tree; write-mode run test already green, pins REQ-004 AC1). GREEN: livePacks(root, runner, method) (today's runner call, degraded check, same messages) and recordedPacks(parsed) {tokens, missing, conflicting}; measure({fs = workTreeFs(root), packTokens = livePacks(...)}) uses fs for checkAppendixA, spec-dir check, before sets, fs.tree ?? treeReader, packTokens for every pack; checkMeasurement/writeMeasurement/run unchanged. Recorded packs equal Pack lines (ado …",
+      "evidence_hash": "b07afe2d1df62bb2594b18c5fe681d707152b1811ab85aacf0f6c66bf43c0a50"
+    },
+    {
+      "id": "TASK-011",
+      "title": "context-pack design 1.1.0 points to the Fit rule (TRC-001, TL OQ-1)",
+      "user_visible_behavior": "context-pack design.md is version 1.1.0, its section 3.5 and ADR-005 state the Fit rule and cite context-pack-query-hygiene ADR-001 instead of the longest prefix.",
+      "status": "passing",
+      "priority": 11,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-001"
+      ],
+      "depends_on": [
+        "TASK-004",
+        "TASK-008"
+      ],
+      "scope_paths": [
+        ".harness/specs/context-pack/design.md"
+      ],
+      "verification": [
+        "grep -q '^Design version: 1.1.0$' .harness/specs/context-pack/design.md",
+        "grep -q 'Amended by context-pack-query-hygiene ADR-001' .harness/specs/context-pack/design.md",
+        "! grep -q 'The cut keeps a prefix of this order' .harness/specs/context-pack/design.md"
+      ],
+      "owner": "impl-w5-task-011",
+      "evidence": "Doc-only (owner impl-w5-task-011), TL OQ-1 + Q-2: context-pack design.md 1.1.0 (Requirements 1.5.1, 2026-12-05): §3.5 Fit rule replaces the longest-prefix paragraph citing context-pack-query-hygiene design §3.1/ADR-001; Q-2 pointer sentence on query-mode Report ranking (ADR-002); ADR-005 status 'Accepted · Amended by context-pack-query-hygiene ADR-001 (2026-12-05)', Context/Decision state the Fit rule; new Changelog 1.1.0 with Author/Model-Tool. Remaining: ADR-005 title 'binary search', Alternatives/Consequences unchanged (out of the given scope, superseded by the status line). RED: the three greps failed on 1.0.0 (version line, amended marker absent, prefix phrase present). Verified 2026-12-05T01:47:04.000Z (coordinator re-run, own verification unchanged): `grep -q '^Design version: 1.1.0$' .harness/specs/context-pack/design.md` exit 0; `grep -q 'Amended by context-pack-query-hygiene ADR-001' .harness/specs/context-pack/design.md` exit 0; `! grep -q 'The cut keeps a prefix of this order' .harness/specs/context-pack/design.md` exit 0;",
+      "evidence_hash": "a1471d5be010ee98839a04ed559fcd15be4cda2641a89fdcaca66ee09d969821"
+    },
+    {
+      "id": "TASK-012",
+      "title": "checkMeasurement measures at the Recorded commit with recorded packs",
+      "user_visible_behavior": "kit measure-boot --check reproduces both unchanged reports from git objects, the Pinned table and Pack lines (the query-hygiene T001 tests pass without todo); a missing or conflicting Pack line gives match no and exit 1; Pinned-only text or an invalid commit exits 2; totals repeat.",
+      "status": "passing",
+      "priority": 12,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-003"
+      ],
+      "depends_on": [
+        "TASK-010"
+      ],
+      "scope_paths": [
+        "cli/src/harness/measure-boot-context.mjs",
+        "cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T001\" cli/src/harness/measure-boot-context.test.mjs",
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T012\" cli/src/harness/measure-boot-context.test.mjs",
+        "node --test --test-timeout=60000 cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "owner": "impl-w6-task-012",
+      "evidence": "Coordinator re-stamp (wave 8: TASK-014 edited measure-boot-context.mjs/test; DRIFT-02 reopen). Verified 2026-12-05T02:12:52.000Z (coordinator re-run, own verification unchanged): `node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T001\" cli/src/harness/measure-boot-context` exit 0 (tests 2 pass 2 fail 0 cancelled 0 skipped 0 todo 0); `node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T012\" cli/src/harness/measure-boot-context` exit 0 (tests 8 pass 8 fail 0 cancelled 0 skipped 0 todo 0); `node --test --test-timeout=60000 cli/src/harness/measure-boot-context.test.mjs` exit 0 (tests 109 pass 109 fail 0 cancelled 0 skipped 0 todo 0); | Previous evidence: RED (owner impl-w6-task-012; tests written after a first implementation, RED then recorded by restoring the old checkMeasurement): pattern 'query-hygiene T0(01|12)' 0/10 (asdd context ran during --check; Pinned-only and invalid commit threw a plain Error, not exit 2). GREEN: checkMeasurement with a Recorded commit builds commitFs first (hex check before any git run), recordedPacks, measure(fs, packTokens, commit, pinned); match no on missing/conflicting Pack lines (check.packs_missing / packs_conflicting labels, quoted args); no report/commit path unchanged. A-3 PROVED: T001 adoption 4648148/4 …",
+      "evidence_hash": "b07afe2d1df62bb2594b18c5fe681d707152b1811ab85aacf0f6c66bf43c0a50"
+    },
+    {
+      "id": "TASK-013",
+      "title": "packDrift after the exit code is decided (ADR-004)",
+      "user_visible_behavior": "checkMeasurement reports pack_drift (signed live minus recorded tokens, pack and degraded counts, or the first failing pack as unavailable) without changing gate, match, or exit code; no test spawns asdd context.",
+      "status": "passing",
+      "priority": 13,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-005"
+      ],
+      "depends_on": [
+        "TASK-012"
+      ],
+      "scope_paths": [
+        "cli/src/harness/measure-boot-context.mjs",
+        "cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T013\" cli/src/harness/measure-boot-context.test.mjs",
+        "node --test --test-timeout=60000 cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "owner": "impl-w7-task-013",
+      "evidence": "Coordinator re-stamp (wave 8: TASK-014 edited measure-boot-context.mjs/test; DRIFT-02 reopen). Verified 2026-12-05T02:13:59.000Z (coordinator re-run, own verification unchanged): `node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T013\" cli/src/harness/measure-boot-context` exit 0 (tests 6 pass 6 fail 0 cancelled 0 skipped 0 todo 0); `node --test --test-timeout=60000 cli/src/harness/measure-boot-context.test.mjs` exit 0 (tests 109 pass 109 fail 0 cancelled 0 skipped 0 todo 0); | Previous evidence: RED (owner impl-w7-task-013): 6 'query-hygiene T013' tests 1/6 (pack_drift undefined, no drift calls). GREEN: packDrift(root, method, packs, runner, slices): distinct args the method derives (slices + extraPacks, never report text), one runner call each, signed sum of live estimate minus recorded, degraded count; first non-zero status/throw -> {unavailable: label, status} and stop. checkMeasurement(driftRunner = defaultContextRunner) runs it after exitCode, only with a Recorded commit and Pack lines, catch-all; gate/match/exitCode identical to a zero-drift run for +N/-N. driftRunner stubs adde …",
+      "evidence_hash": "b07afe2d1df62bb2594b18c5fe681d707152b1811ab85aacf0f6c66bf43c0a50"
+    },
+    {
+      "id": "TASK-014",
+      "title": "kit measure-boot --check prints Pack notes and the Pack drift line",
+      "user_visible_behavior": "kit measure-boot --check prints the missing/conflicting Pack line notes on stderr and, after match:, one pack drift line in the design section 6 wording (+N, -N, degraded, unavailable), with exit codes unchanged.",
+      "status": "passing",
+      "priority": 14,
+      "area": "context-pack-query-hygiene",
+      "req_ids": [
+        "REQ-005",
+        "REQ-003"
+      ],
+      "depends_on": [
+        "TASK-013"
+      ],
+      "scope_paths": [
+        "cli/src/harness/measure-boot-context.mjs",
+        "cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "verification": [
+        "node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T014\" cli/src/harness/measure-boot-context.test.mjs",
+        "node --test --test-timeout=60000 cli/src/harness/measure-boot-context.test.mjs"
+      ],
+      "owner": "impl-w8-task-014",
+      "evidence": "RED (owner impl-w8-task-014): 6 'query-hygiene T014' tests 2/6 (drift line and notes missing; absence and JSON checks already held). GREEN: packDriftLine (+N incl. +0, -N, degraded, unavailable '<label> exited <status|null>', catch-all string as is); run text mode prints stderr notes per packs_missing/packs_conflicting ('note: <check.report absolute path> has no Pack line for <label>; match: no' / '... has Pack lines with different tokens for <label>; match: no') and one stdout 'pack drift:' line right after 'match:' only when pack_drift exists; JSON via json(r) includes check.pack_drift; exit codes unchanged; registry/README/completion untouched. DONE-slice test 'context-pack-boot-scope TASK-014 adoption parity' now excludes the pack drift line (asserts at most one, last) before comparing to the 63f08c8 module. Verified 2026-12-05T02:07:57.000Z (coordinator re-run, own verification unchanged): `node --test --test-timeout=60000 --test-name-pattern=\"query-hygiene T014\" cli/src/harness/measure-boot-context` exit 0 (tests 6 pass 6 fail 0 cancelled 0 skipped 0 todo 0); `node --test --test-timeout=60000 cli/src/harness/measure-boot-context.test.mjs` exit 0 (tests 109 pass 109 fail 0 cancelled 0 skipped 0 todo 0);",
+      "evidence_hash": "b07afe2d1df62bb2594b18c5fe681d707152b1811ab85aacf0f6c66bf43c0a50"
+    }
+  ]
+}

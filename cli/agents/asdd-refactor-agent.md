@@ -62,6 +62,8 @@ You guarantee that every change preserves observable behavior (the full test sui
 
 ## Pre-Flight Reading & Ground Truth
 
+**Boot step:** Exempt reads first (this profile, runtime-loaded files, the `QG-DEC-09` manifest check). Then run `asdd context <slice-id>` (`node <asdd> context <slice-id>`). On exit 0 with no `degraded:` line, do not read `structure.md`, `product.md`, `registry.json`, `domain-model.md` as reference, or other slices' specs; still read the scan target code, its tests, the slice's `design.md` and `requirements.md`, and the accepted steering proposal (Self-Healing) in full. Otherwise (command missing, exit ≠ 0, or a `degraded:` line) make exactly those reference reads and state "boot fallback: <cause>" in the next session's `evidence`.
+
 Load context in this precedence; on a conflict the higher tier wins (current code over documents for current behavior):
 
 1. **Tier 1 (Normative Authority):** `AGENTS.md`, `.harness/steering/domain-layer.md` + binding, the accepted proposal, and the current working tree.
@@ -102,7 +104,7 @@ Read the following before producing any output:
 |---|---|---|
 | Implemented code | Repository source | Mandatory |
 | Architecture design | `.harness/specs/[spec-name]/design.md` | Mandatory |
-| Steering rules | `.harness/steering/` | Mandatory |
+| Steering rules (tag-scoped set) | `.harness/steering/` `inclusion: always` files, `inclusion: auto` files tagged `refactor`, and the steering files named in this profile; not `structure.md`, `product.md` (Boot step) | Mandatory |
 | Domain placement contract + project binding | `.harness/steering/domain-layer.md` and binding listed in steering README | Mandatory |
 | Requirements | `.harness/specs/[spec-name]/requirements.md` | Mandatory |
 | Existing tests | Repository tests | Mandatory |
@@ -195,6 +197,8 @@ Record `phase_completed` (`Verdict: CONVERGED`) only when every check passes:
 2. Each finding in the report cites `file:line` and a detection category.
 3. `asdd check` exits 0.
 4. Negative check: `git status --porcelain` lists no path this run changed outside the Operational Boundary.
+
+Add `context_refs` to the `phase_completed` session: the `req:`/`ac:`/`spec:`/`feature:`/`file:` ids you relied on (pack or `asdd knowledge` ids), never `chunk:`/`sym:`/`slice:`/`session:`/`log:` ids or text.
 
 ## Escalation Gate
 

@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-adoption-026",
+  "timestamp": "2026-12-04T12:47:22.979Z",
+  "agent": "asdd-implementation",
+  "human": "eencinas",
+  "slice_id": "context-pack-adoption",
+  "event_type": "phase_completed",
+  "phase": "implementation",
+  "features_path": ".harness/features/context-pack-adoption.features.json",
+  "context_refs": [
+    "req:context-pack-adoption:REQ-006",
+    "spec:context-pack-adoption:requirements",
+    "spec:context-pack-adoption:design",
+    "spec:context-pack-adoption:spec-coverage-report",
+    "feature:context-pack-adoption:TASK-008",
+    "feature:context-pack-adoption:TASK-016",
+    "feature:context-pack-adoption:TASK-031",
+    "file:cli/src/harness/measure-boot-context.mjs"
+  ],
+  "evidence": "Verdict: CONVERGED (Author: asdd-implementation-agent, Model/Tool: claude-opus-5-5). QA follow-up (F-01 a+c, F-02 option b; requirements 1.3.2). 30 of 30 features passing (.harness/features/context-pack-adoption.features.json). TASK-008 reopened: Appendix A rule (10), the Knowledge profile keeps registry.json and every .harness/specs/*/design.md on both sides (RED 19/20 -> GREEN). TASK-016 reopened: tracked set files are read from the measured commit (git cat-file); untracked generated files are pinned by the byte counts recorded in the measurement.md Pinned section and reused by --check (RED 21/3 -> GREEN 24/24; a sync between write and --check gives match: yes with registry.json counted). TASK-031 re-measured at HEAD 2d7484b: before 4,648,148, after 4,356,055 estimated tokens, reduction 6.28%, gate PASS (after <= before); 29 of 88 pairs after > before (domain, qa, refactor, knowledge); 9 pinned files; after knowledge sync + asdd sync, kit measure-boot --check prints gate: PASS and match: yes (exit 0). npm test exit 0 (762 pass, 0 fail, 1 skipped). Implementation confidence 0.85. Uncertainty factors: (1) the after set includes a live asdd context run, so it can move by about 0.05%; --check matches against the report; (2) 6.28% vs the capability 70% metric (gate is no regression; the reduction of the Knowledge reads moves to context-pack-boot-scope, PO/TL c); (3) the pinned byte counts are trusted from write time.",
+  "concerns": []
+}

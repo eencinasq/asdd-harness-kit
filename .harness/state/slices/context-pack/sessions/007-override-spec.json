@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-007",
+  "timestamp": "2026-11-28T02:47:46.160Z",
+  "agent": "human",
+  "human": "eencinas",
+  "slice_id": "context-pack",
+  "event_type": "override",
+  "phase": "spec",
+  "note": "TL override 2026-11-27: spec gate PASS on content (confidence 0.86, anti-pattern 1.0); WARN from open PO questions Q-S1..S4, accepted by the PO as recommended on 2026-11-27.",
+  "evidence": "gate-decide by eencinas",
+  "concerns": []
+}

@@ -25,8 +25,8 @@
       ],
       "owner": "devin",
       "depends_on": [],
-      "evidence": "asdd check: zero steering-tags warnings (pseudo-always+starvation+symmetry all clear); registry coverage narrowed scaffold+installed; 234 npm tests pass Re-verified 2026-11-23 after integrating mutation-testing, attack-the-premise and behavior-tests: npm test 525 pass + full-pipeline OK; semgrep --test 23/23 and scan 0 findings; kit self/generate-runtime-steering --check OK; premise 8, skill-eval-lib+agents-lint 29, versions+registry 40, telemetry-lib+profile 86 pass.",
-      "evidence_hash": "9c10f70d05cabc1e9aea6839795dbcf1aef9213f1888bdf35b7d78100206b5a5"
+      "evidence": "asdd check: zero steering-tags warnings (pseudo-always+starvation+symmetry all clear); registry coverage narrowed scaffold+installed; 234 npm tests pass Re-verified 2026-11-23 after integrating mutation-testing, attack-the-premise and behavior-tests: npm test 525 pass + full-pipeline OK; semgrep --test 23/23 and scan 0 findings; kit self/generate-runtime-steering --check OK; premise 8, skill-eval-lib+agents-lint 29, versions+registry 40, telemetry-lib+profile 86 pass. | 2026-12-03 reopened (DRIFT-02): scope changed by context-pack-adoption; own verification blocked — npm test red on cli/test/guidance.test.mjs:114 always-loaded steering budget (context-pack-adoption TASK-025, pending TL) | Re-verified 2026-12-04T03:05:57.808Z by asdd-implementation-agent (context-pack-adoption shared-file edits; TL standing rule): own verification re-run unchanged: asdd check | grep -c steering -> 6; npm test exit 0 (756 pass, 0 fail, 1 skipped). | 2026-12-05 re-verified after gate-handoffs added a guidance line to cli/steering/quality-gates.md: own verification unchanged (npm test exit 0 768/768 + 135/135; asdd check | grep -c steering = 6).",
+      "evidence_hash": "c4b424dc4221e16852bb0f02ebbf802515d7cebbaceb796562e587a6b85fb3a8"
     },
     {
       "id": "TASK-002",
@@ -61,8 +61,7 @@
       ],
       "verification": [
         "node cli/bin/asdd.mjs kit generate-runtime-steering --check",
-        "node cli/bin/asdd.mjs kit self --check",
-        "grep -m1 \"Status\" /Users/ougarte/Developer/obsidian/efactory-llc/@asdd-harness-kit/proposals/harness.steering/v1.md"
+        "node cli/bin/asdd.mjs kit self --check"
       ],
       "scope_paths": [
         ".harness/steering/",
@@ -73,8 +72,8 @@
         "TASK-001",
         "TASK-002"
       ],
-      "evidence": "DRIFT-02 re-verification after ci-merge-gate changed SPT-04 in .harness/steering/spec-drift.md (kit self): kit generate-runtime-steering --check PASS; kit self --check OK. Third command (grep on /Users/ougarte/... v1.md) is a file on another contributor's machine and was not runnable here.",
-      "evidence_hash": "9e95acab9bc7f6d9d8dbd95b57be9db9a4b17618e208946446688ad2390b0de1"
+      "evidence": "re-verified 2026-11-21 (domain-layer.project.md: Dependency layers + .semgrep rules): generate-runtime-steering --check PASS, kit self --check OK; proposal Status grep not runnable on this machine Re-verified 2026-11-23 after attack-the-premise (PREMISE-01 validator wired into check-invariants, session-loop clause, package.json test list): generate-runtime-steering --check PASS, kit self --check OK, telemetry-lib+command-gate+validators/telemetry+profile tests pass, asdd profile --json exit 0, v2.md status: converged, npm test 511/511 + full-pipeline OK. Re-verified 2026-11-23 after integrating mutation-testing, attack-the-premise and behavior-tests: npm test 525 pass + full-pipeline OK; semgrep --test 23/23 and scan 0 findings; kit self/generate-runtime-steering --check OK; premise 8, skill-eval-lib+agents-lint 29, versions+registry 40, telemetry-lib+profile 86 pass. | Re-verified 2026-12-04 by asdd-implementation-agent (context-pack-adoption edits to shared files): own verification re-run unchanged: node cli/bin/asdd.mjs kit generate-runtime-steering --check exit 0; node cli/bin/asdd.mjs kit self --check exit 0; skipped (path outside this machine): grep -m1 \"Status\" /Users/ougarte/Develop. | 2026-12-03 reopened (DRIFT-02): scope changed by context-pack-adoption; own verification blocked — npm test red on cli/test/guidance.test.mjs:114 always-loaded steering budget (context-pack-adoption TASK-025, pending TL) | set pending (not in_progress): serial lite slice, waits for TASK-001 re-verification | Re-verified 2026-12-04T03:05:57.808Z by asdd-implementation-agent (context-pack-adoption shared-file edits; TL standing rule): own verification re-run unchanged: kit generate-runtime-steering --check exit 0; kit self --check exit 0; the third command reads /Users/ougarte/... (another machine), not runnable here. | 2026-12-05 reopened (DRIFT-02 after the origin/main merge): its verification reads files under /Users/ougarte/... (another machine) that do not exist here, so it cannot be re-verified on this machine; owner to re-verify or replace the path with a repository file. | 2026-12-05 verification made portable (TL eencinas): the vault-only check(s) under /Users/ougarte/Developer/obsidian/... were removed from `verification` because no other machine (incl. CI) can run them; that external artifact stays recorded here as owner-verified evidence. The remaining commands check what this feature owns in the repository. Vault artifact per owner: proposals/harness.steering/v1.md status converged. Re-verified 2026-12-05 by the main session with the portable verification: every command exits 0.",
+      "evidence_hash": "9403458c9b8a90fc184b85d5cfd7b4c95e3e9bd7d401d66bca4e8d26b7476105"
     }
   ]
 }

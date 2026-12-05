@@ -34,7 +34,8 @@
   },
   "modules": {},
   "drift": {
-    "contract": "warn"
+    "contract": "warn",
+    "context_refs_cutover": "2026-12-04T02:17:03.559Z"
   },
   "capabilities": {
     "codegraph": {

@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-gate-handoffs-017",
+  "timestamp": "2026-12-05T03:20:53.096Z",
+  "agent": "asdd-knowledge-agent",
+  "human": "eencinas",
+  "slice_id": "gate-handoffs",
+  "event_type": "phase_completed",
+  "phase": "knowledge",
+  "evidence": "Verdict: CONVERGED (Author: asdd-knowledge-agent, Model/Tool: claude-opus-5-5). Boot: asdd context gate-handoffs and query pack exit 0, no degraded line. Slice notes: docs/knowledge-base/slices/gate-handoffs.md (outcome SP-014/017/020/021/022/024 + SP-015 applied 5ff3650, guidance line c5a6cee after QG-GATE-02 in quality-gates.md:68, TL option a; sessions 012/016 needed no TL override; lessons L-1 always-loaded budget ~3 B, L-2 lite+vendored code escalates on E1 (LP-a9dc05fe, SP-001 proposed), L-3 concerns vs handoffs). DOM-001 closed: Session row of docs/architecture/domain-model.md:11 lists optional handoffs (does not affect gate; deriveGates sync-state.mjs:229-240). asdd learn: 5 open patterns, none contributed by this slice (QG-LEARN-04 holds); no new proposal.",
+  "concerns": [],
+  "handoffs": [
+    "tech-lead: implementation gate (session 008) is WARN on the DRIFT-02 concern with no override (QG-DEC-09); record an override or a resolution.",
+    "tech-lead or asdd-implementation-agent: add a per-file byte check for always-loaded session-loop.md in cli/test/guidance.test.mjs (today only the aggregate cap at :114), and consider freeing always-loaded budget (about 3 B left) before the next guidance proposal on an always-loaded file.",
+    "tech-lead: SP-018, SP-019, SP-023 stay proposed until eval results exist; SP-001 (LP-a9dc05fe, E1 scope spread) gains one more lite-to-escalated case from this slice."
+  ],
+  "context_refs": [
+    "spec:gate-handoffs:design",
+    "spec:gate-handoffs:requirements",
+    "req:gate-handoffs:REQ-001",
+    "req:gate-handoffs:REQ-003",
+    "req:gate-handoffs:REQ-006",
+    "feature:gate-handoffs:TASK-001",
+    "feature:gate-handoffs:TASK-003",
+    "file:cli/src/harness/sync-state.mjs"
+  ]
+}

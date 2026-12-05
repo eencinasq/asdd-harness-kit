@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-query-hygiene-011",
+  "timestamp": "2026-12-05T01:02:13.000Z",
+  "agent": "asdd-design-agent",
+  "human": "eencinas",
+  "slice_id": "context-pack-query-hygiene",
+  "event_type": "phase_completed",
+  "phase": "design",
+  "evidence": "Verdict: CONVERGED. Design Gate PASS (QG-DES-01): design confidence 0.88 >= 0.85; requirements 1.0.1 READY; validation PASS (report 2.0.0, session 009); entry gate QG-DEC-09 domain PASS (session 010). Design: .harness/specs/context-pack-query-hygiene/design.md 1.0.0 READY (11 sections + section 0 A-3 proof; REQ-001..REQ-005 all ACs traced; 4 Mermaid blocks parsed with mermaid 11 + jsdom in scratch, a broken block rejected as control). Boot: asdd context context-pack-query-hygiene exit 0, no degraded line. RSK-001 / A-3 PROVED FIRST (scratch probe, not committed): current measure() over git archive of the Recorded commit + Pinned placeholders, defaultTreeReader at the commit, pack tokens from Pack lines, no asdd context run: adoption 2d7484b before 4648148 after 4356055 (6.28%), boot-scope 9f03a04 before 4821412 after 3315790 (31.23%, ratio 0.312278); reportMatches true for 88/88 pairs each, 0 unpinned, 0 missing packs, ~0.9 s each; checkAppendixA at 9f03a04 no drift. ADRs inline: ADR-001 Fit rule as one incremental pass over the cut order (O(n*20), kept mask; supersedes context-pack design ADR-005/§3.5 in part; kept set need not contain the 1.4.0 prefix); ADR-002 mode-dependent comparator cutComparator(mode) (query: verdict, spec before Report item, score, id; slice = compareItems 1.4.0) used by cut, render, dropped summary, packLengths, sortedParents; doc type from chunk.node, internal doc_type never printed; ADR-003 --check reproduces from in-memory commitFs (ls-tree + cat-file, argument arrays, commit validated ^[0-9a-f]{7,40}$) + Pinned table + Pack lines, missing/conflicting Pack line -> note, match no, exit 1, Pinned-only text needed -> exit 2, no write; ADR-004 Pack drift one summed signed line after match: 'pack drift: <+N|-N> estimated tokens (live minus recorded, <p> packs; not gated)', unavailable form names the first failing pack, exit decided before drift. Current behavior cited: context-pack.mjs:70 specItem, :758 compareItems, :784 sortedParents, :849 renderUnsized, :962-994 fitBudget, :1004 run; measure-boot-context.mjs:263 readPinnedProfile, :319 expandGlob (working tree), :614 live packs, :637 defaultTreeReader, :881 parseReport, :929 checkMeasurement; asdd context context-pack 541-611 ms (3 runs). Vendored: asdd kit vendor --check OK; context-pack.mjs and measure-boot-context.mjs not vendored; knowledge-lib.mjs vendored but unchanged (REQ-002 AC3). Uncertainty factors: (1) REQ-001 AC2 >= 7,000 rests on the Discovery simulation; (2) --check needs Recorded-commit objects (CI fetch-depth 0); (3) TRC-001 edit outside this run's boundary. Handoffs: TRC-001 -> TL/OQ-1: context-pack design.md :179 and ADR-005 (:608-613) to be amended to cite ADR-001 (context-pack design 1.1.0); asdd-task-planning-agent: first task = A-3 test in measure-boot-context.test.mjs (design 9.4 item 1, throwing contextRunner, exact sums both reports), then fit rule, comparator, commitFs/recordedPacks, packDrift; pin verification inputs (L-1); run node --test files serially with --test-timeout (L-2). Spec (LOW, inherited): AMB-008, TRC-003, alias Generated report item -> Report item. Tools: asdd context, codegraph explore (shell), asdd knowledge trace, asdd kit vendor --check, git archive/ls-tree/cat-file (scratch probe), mermaid parse (scratch), grep/sed.",
+  "context_refs": [
+    "spec:context-pack-query-hygiene:requirements",
+    "spec:context-pack-query-hygiene:spec-validation-report",
+    "req:context-pack-query-hygiene:REQ-001",
+    "req:context-pack-query-hygiene:REQ-002",
+    "req:context-pack-query-hygiene:REQ-003",
+    "req:context-pack-query-hygiene:REQ-004",
+    "req:context-pack-query-hygiene:REQ-005",
+    "spec:context-pack:requirements",
+    "spec:context-pack:design",
+    "req:context-pack:REQ-008",
+    "spec:context-pack-adoption:measurement",
+    "spec:context-pack-boot-scope:measurement",
+    "file:cli/src/harness/context-pack.mjs",
+    "file:cli/src/harness/measure-boot-context.mjs"
+  ]
+}

@@ -1,0 +1,367 @@
+{
+  "schema_version": "1.0",
+  "author": "eencinas",
+  "week": "2026-W49",
+  "signatures": {
+    "warn:QG-DEC-09": {
+      "source": "warn",
+      "episodes": [
+        {
+          "at": "2026-11-30T00:01:36.002Z",
+          "slice_id": "agents-use-scripts",
+          "last_at": "2026-11-30T01:21:54.554Z"
+        },
+        {
+          "at": "2026-12-03T23:16:31.732Z",
+          "slice_id": "agents-use-scripts",
+          "last_at": "2026-12-03T23:28:15.772Z"
+        },
+        {
+          "at": "2026-12-04T02:02:05.597Z",
+          "slice_id": "agents-use-scripts",
+          "last_at": "2026-12-04T02:03:48.337Z"
+        },
+        {
+          "at": "2026-12-04T02:34:24.630Z",
+          "slice_id": "agents-use-scripts",
+          "last_at": "2026-12-04T03:08:17.814Z"
+        },
+        {
+          "at": "2026-12-04T03:43:57.628Z",
+          "slice_id": "agents-use-scripts",
+          "last_at": "2026-12-04T03:49:29.565Z"
+        },
+        {
+          "at": "2026-12-04T04:39:12.348Z",
+          "slice_id": "agents-use-scripts"
+        },
+        {
+          "at": "2026-12-04T11:47:32.032Z",
+          "slice_id": "agents-use-scripts"
+        },
+        {
+          "at": "2026-12-04T12:20:41.617Z",
+          "slice_id": "agents-use-scripts",
+          "last_at": "2026-12-04T13:34:45.293Z"
+        },
+        {
+          "at": "2026-12-04T14:07:30.429Z",
+          "slice_id": "agents-use-scripts",
+          "last_at": "2026-12-04T14:46:58.585Z"
+        },
+        {
+          "at": "2026-12-04T15:17:55.035Z",
+          "slice_id": "agents-use-scripts",
+          "last_at": "2026-12-04T15:17:57.719Z"
+        },
+        {
+          "at": "2026-12-04T15:57:20.023Z",
+          "slice_id": "agents-use-scripts",
+          "last_at": "2026-12-04T16:09:37.885Z"
+        },
+        {
+          "at": "2026-12-04T20:23:11.042Z",
+          "slice_id": "agents-use-scripts",
+          "last_at": "2026-12-04T20:37:05.341Z"
+        },
+        {
+          "at": "2026-12-05T00:16:51.979Z",
+          "slice_id": "agents-use-scripts",
+          "last_at": "2026-12-05T01:27:43.927Z"
+        },
+        {
+          "at": "2026-12-05T02:08:09.271Z",
+          "slice_id": "agents-use-scripts",
+          "last_at": "2026-12-05T03:31:40.126Z"
+        }
+      ],
+      "examples": [
+        "QG-DEC-09 slice \"agents-use-scripts\": qa completed (sess-agents-use-scripts-009) with no implementation gate recorded",
+        "QG-DEC-09 slice \"gate-handoffs\": implementation completed (sess-gate-handoffs-008) with no task_planning gate recorded"
+      ]
+    },
+    "warn:DRIFT-04": {
+      "source": "warn",
+      "episodes": [
+        {
+          "at": "2026-11-30T00:01:36.002Z",
+          "slice_id": null,
+          "last_at": "2026-11-30T01:21:54.554Z"
+        },
+        {
+          "at": "2026-12-03T23:16:31.732Z",
+          "slice_id": null,
+          "last_at": "2026-12-03T23:28:15.772Z"
+        },
+        {
+          "at": "2026-12-04T02:02:05.597Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T02:03:48.337Z"
+        },
+        {
+          "at": "2026-12-04T02:34:24.630Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T03:08:17.814Z"
+        },
+        {
+          "at": "2026-12-04T03:43:57.628Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T03:49:29.565Z"
+        },
+        {
+          "at": "2026-12-04T04:39:12.348Z",
+          "slice_id": null
+        },
+        {
+          "at": "2026-12-04T11:47:32.032Z",
+          "slice_id": null
+        },
+        {
+          "at": "2026-12-04T12:20:41.617Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T13:34:45.293Z"
+        },
+        {
+          "at": "2026-12-04T14:07:30.429Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T14:46:58.585Z"
+        },
+        {
+          "at": "2026-12-04T15:17:55.035Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T15:17:57.719Z"
+        },
+        {
+          "at": "2026-12-04T15:57:20.023Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T16:09:37.885Z"
+        },
+        {
+          "at": "2026-12-04T20:23:11.042Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T20:37:05.341Z"
+        },
+        {
+          "at": "2026-12-05T00:16:51.979Z",
+          "slice_id": null,
+          "last_at": "2026-12-05T01:27:43.927Z"
+        },
+        {
+          "at": "2026-12-05T02:08:09.271Z",
+          "slice_id": null,
+          "last_at": "2026-12-05T03:31:40.126Z"
+        }
+      ],
+      "examples": [
+        "DRIFT-04 no test file mentions REQ-026"
+      ]
+    },
+    "warn:CONVERGE-02": {
+      "source": "warn",
+      "episodes": [
+        {
+          "at": "2026-11-30T00:01:36.002Z",
+          "slice_id": null,
+          "last_at": "2026-11-30T01:21:54.554Z"
+        },
+        {
+          "at": "2026-12-03T23:16:31.732Z",
+          "slice_id": null,
+          "last_at": "2026-12-03T23:28:15.772Z"
+        },
+        {
+          "at": "2026-12-04T02:02:05.597Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T02:03:48.337Z"
+        },
+        {
+          "at": "2026-12-04T02:34:24.630Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T03:08:17.814Z"
+        },
+        {
+          "at": "2026-12-04T03:43:57.628Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T03:49:29.565Z"
+        },
+        {
+          "at": "2026-12-04T04:39:12.348Z",
+          "slice_id": null
+        },
+        {
+          "at": "2026-12-04T11:47:32.032Z",
+          "slice_id": null
+        },
+        {
+          "at": "2026-12-04T12:20:41.617Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T13:34:45.293Z"
+        },
+        {
+          "at": "2026-12-04T14:07:30.429Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T14:46:58.585Z"
+        },
+        {
+          "at": "2026-12-04T15:17:55.035Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T15:17:57.719Z"
+        },
+        {
+          "at": "2026-12-04T15:57:20.023Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T16:09:37.885Z"
+        },
+        {
+          "at": "2026-12-04T20:23:11.042Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T20:37:05.341Z"
+        },
+        {
+          "at": "2026-12-05T00:16:51.979Z",
+          "slice_id": null,
+          "last_at": "2026-12-05T01:27:43.927Z"
+        },
+        {
+          "at": "2026-12-05T02:08:09.271Z",
+          "slice_id": null,
+          "last_at": "2026-12-05T03:31:40.126Z"
+        }
+      ],
+      "examples": [
+        "CONVERGE-02 feature TASK-014 lists REQ-026 but no test file mentions it"
+      ]
+    },
+    "sensor:DRIFT-02": {
+      "source": "sensor",
+      "episodes": [
+        {
+          "at": "2026-12-04T02:02:05.597Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T02:03:48.337Z"
+        },
+        {
+          "at": "2026-12-04T02:34:24.630Z",
+          "slice_id": null
+        },
+        {
+          "at": "2026-12-04T14:46:58.585Z",
+          "slice_id": null
+        },
+        {
+          "at": "2026-12-04T20:37:05.341Z",
+          "slice_id": null
+        },
+        {
+          "at": "2026-12-05T00:16:51.979Z",
+          "slice_id": null
+        },
+        {
+          "at": "2026-12-05T01:17:26.435Z",
+          "slice_id": null
+        },
+        {
+          "at": "2026-12-05T02:49:21.460Z",
+          "slice_id": null,
+          "last_at": "2026-12-05T03:03:40.537Z"
+        }
+      ],
+      "examples": [
+        "DRIFT-02 passing feature TASK-004 changed after its verification (scope_paths no longer match evidence_hash); set it back to in_progress and rerun verification",
+        "DRIFT-02 passing feature TASK-001 changed after its verification (scope_paths no longer match evidence_hash); set it back to in_progress and rerun verification",
+        "DRIFT-02 passing feature TASK-002 changed after its verification (scope_paths no longer match evidence_hash); set it back to in_progress and rerun verification"
+      ]
+    },
+    "warn:CTX-REFS slice \"*\" N-phase_completed-spec.json: no context_refs (record an overr": {
+      "source": "warn",
+      "episodes": [
+        {
+          "at": "2026-12-04T12:28:24.460Z",
+          "slice_id": null,
+          "last_at": "2026-12-04T12:29:38.440Z"
+        },
+        {
+          "at": "2026-12-05T02:45:26.362Z",
+          "slice_id": "gate-handoffs",
+          "last_at": "2026-12-05T03:19:58.255Z"
+        }
+      ],
+      "examples": [
+        "CTX-REFS slice \"context-pack-adoption\" 022-phase_completed-spec.json: no context_refs (record an override session with context_refs, move drift.context_refs_cutover, or lower drift.context_refs)",
+        "CTX-REFS slice \"gate-handoffs\" 002-phase_completed-spec.json: no context_refs (record an override session with context_refs, move drift.context_refs_cutover, or lower drift.context_refs)"
+      ]
+    },
+    "sensor:<path>: feature TASK-N cannot own shared harness state path \"*\"": {
+      "source": "sensor",
+      "episodes": [
+        {
+          "at": "2026-12-04T14:46:58.585Z",
+          "slice_id": null
+        }
+      ],
+      "examples": [
+        ".harness/features/context-pack-boot-scope.features.json: feature TASK-011 cannot own shared harness state path \".harness/features/microkernel-polish.features.json\""
+      ]
+    },
+    "sensor:<path>: feature TASK-N is in_progress before dependency TASK-N is passing": {
+      "source": "sensor",
+      "episodes": [
+        {
+          "at": "2026-12-05T00:16:51.979Z",
+          "slice_id": null
+        }
+      ],
+      "examples": [
+        ".harness/features/context-pack-boot-scope.features.json: feature TASK-012 is in_progress before dependency TASK-010 is passing"
+      ]
+    },
+    "sensor:<path>: concurrent features TASK-N and TASK-N have overlapping scopes: <path> / ": {
+      "source": "sensor",
+      "episodes": [
+        {
+          "at": "2026-12-05T00:16:51.979Z",
+          "slice_id": null
+        }
+      ],
+      "examples": [
+        ".harness/features/context-pack-boot-scope.features.json: concurrent features TASK-010 and TASK-012 have overlapping scopes: cli/src/harness/measure-boot-context.mjs / cli/src/harness/measure-boot-context.mjs"
+      ]
+    },
+    "warn:CTX-REFS slice \"*\" N-phase_completed-domain.json: unresolved context_refs id \"*\"": {
+      "source": "warn",
+      "episodes": [
+        {
+          "at": "2026-12-05T00:55:49.347Z",
+          "slice_id": null
+        }
+      ],
+      "examples": [
+        "CTX-REFS slice \"context-pack-query-hygiene\" 010-phase_completed-domain.json: unresolved context_refs id \"file:cli/src/harness/knowledge-lib.mjs\" (record an override session with context_refs, move drift.context_refs_cutover, or lower drift.context_refs)"
+      ]
+    },
+    "sensor:DRIFT-05:tools": {
+      "source": "sensor",
+      "episodes": [
+        {
+          "at": "2026-12-05T01:17:26.435Z",
+          "slice_id": "qa-studio"
+        }
+      ],
+      "examples": [
+        "DRIFT-05 passing feature TASK-075 owns tools/qa-studio/ui/coverage, which does not exist"
+      ]
+    },
+    "sensor:QG-LEARN-04": {
+      "source": "sensor",
+      "episodes": [
+        {
+          "at": "2026-12-05T01:17:26.435Z",
+          "slice_id": "telemetry-emitters"
+        }
+      ],
+      "examples": [
+        "QG-LEARN-04 slice \"telemetry-emitters\" completed Knowledge while pattern LP-c8595ad4 (override:design) it contributed to is open — add a steering proposal (accepted or rejected counts) for it"
+      ]
+    }
+  }
+}

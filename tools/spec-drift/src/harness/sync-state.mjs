@@ -236,6 +236,8 @@ export function deriveGates(sessions) {
         evidence: s.evidence || null,
         concerns: s.concerns || [],
       };
+      // SP-014: a handoff owned by a later phase is listed on the gate, never counted as a concern.
+      if (Array.isArray(s.handoffs) && s.handoffs.length > 0) gates[s.phase].handoffs = [...s.handoffs];
     }
     if (s.event_type === 'phase_blocked') {
       gates[s.phase] = {

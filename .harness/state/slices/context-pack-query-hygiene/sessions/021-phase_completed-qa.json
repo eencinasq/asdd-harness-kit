@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-query-hygiene-021",
+  "timestamp": "2026-12-05T02:40:00.000Z",
+  "agent": "asdd-qa-agent",
+  "human": "eencinas",
+  "slice_id": "context-pack-query-hygiene",
+  "event_type": "phase_completed",
+  "phase": "qa",
+  "features_path": ".harness/features/context-pack-query-hygiene.features.json",
+  "evidence": "Verdict: CONVERGED (Author: asdd-qa-agent, Model/Tool: claude-opus-5-5). Gate PASSED: .harness/specs/context-pack-query-hygiene/spec-coverage-report.md. Boot: asdd context exit 0, no degraded line. Tests (serial, --test-timeout=60000): context-pack.test.mjs 129/129, measure-boot-context.test.mjs 109/109 (56.3 s), guidance 35/35; npm test exit 0 (764/764 + 135/135). MUST 5/5, MUST EARS 30/30 (25 + context-pack REQ-008 AC1/AC2/AC4/AC5/AC6), spec coverage 5/5, no UNCOV. Live after knowledge sync: QA-001 8/8 query packs dropped>0 with size 7,983-8,000 (>= 7,000), 0 Report-before-spec violations (kept, dropped, full cut order); QA-002 chunks measurement 13, spec-coverage-report 107, spec-validation-report 136, code-review-report 8 equal with pre-slice code (1db2845 worktree); QA-003 p95 656 ms, 11 byte-identical outputs; QA-004 --check and --slice context-pack-boot-scope --check match yes exit 0 before and after an extra sync (6.28%, 31.23%; drift +781/+1570; 6.3-12.1 s); QA-005 live boot-scope re-measurement to scratch: Gate PASS ratio 0.359823 (35.98%, non-official), exit 0; official 6.28% / 31.23%; no measurement.md change. Adapted DONE-slice tests still pin their requirements. Mutation unconfigured (INFO). Semgrep: 1 pre-existing comment false positive (INFO). Findings LOW F-1 (AC labels in test names), F-2 (stale DONE test names), F-3 (write mode exits 0 regardless of gate, pre-existing). Handoff -> asdd-knowledge-agent.",
+  "concerns": [
+    "LOW F-1: test-name AC labels off by one vs requirements 1.0.1 (T004, T008)",
+    "LOW F-2: adapted DONE-slice tests keep stale names",
+    "LOW F-3: kit measure-boot write mode returns 0 whatever the gate (pre-existing)"
+  ],
+  "context_refs": [
+    "spec:context-pack-query-hygiene:requirements",
+    "spec:context-pack-query-hygiene:tasks",
+    "req:context-pack-query-hygiene:REQ-001",
+    "req:context-pack-query-hygiene:REQ-002",
+    "req:context-pack-query-hygiene:REQ-003",
+    "req:context-pack-query-hygiene:REQ-004",
+    "req:context-pack-query-hygiene:REQ-005",
+    "req:context-pack:REQ-008",
+    "feature:context-pack-query-hygiene:TASK-001",
+    "feature:context-pack-query-hygiene:TASK-004",
+    "feature:context-pack-query-hygiene:TASK-008",
+    "feature:context-pack-query-hygiene:TASK-012",
+    "feature:context-pack-query-hygiene:TASK-013",
+    "file:cli/src/harness/context-pack.mjs",
+    "file:cli/src/harness/measure-boot-context.mjs",
+    "file:cli/src/harness/context-pack.test.mjs",
+    "file:cli/src/harness/measure-boot-context.test.mjs",
+    "file:cli/test/context-pack-boot-scope-guidance.test.mjs"
+  ]
+}

@@ -31,6 +31,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { scanKnowledge, KNOWLEDGE_DIR } from './knowledge-lib.mjs';
+import { checkKnowledgeIndex } from './knowledge-check.mjs';
 import { sqliteSupported, writeSqliteIndex } from './knowledge-store-sqlite.mjs';
 import { loadEnv } from './env-loader.mjs';
 
@@ -176,23 +177,16 @@ async function main(values) {
   }
 
   if (values.check) {
-    const dir = join(root, KNOWLEDGE_DIR);
-    const missing = ['nodes.jsonl', 'edges.jsonl', 'chunks.jsonl'].filter((f) => !existsSync(join(dir, f)));
-    if (missing.length) {
-      console.error(`FAIL  ${KNOWLEDGE_DIR}/ missing ${missing.join(', ')} — run asdd knowledge sync`);
+    const { state, files, counts } = checkKnowledgeIndex(root);
+    if (state === 'missing') {
+      console.error(`FAIL  ${KNOWLEDGE_DIR}/ missing ${files.join(', ')} — run asdd knowledge sync`);
       process.exit(1);
     }
-    const { nodes, edges, chunks } = scanKnowledge(root);
-    const strip = (rows) => rows.map(({ embedding, ...rest }) => rest);
-    const stale = [];
-    if (JSON.stringify(readJsonl(join(dir, 'nodes.jsonl'))) !== JSON.stringify(nodes)) stale.push('nodes.jsonl');
-    if (JSON.stringify(readJsonl(join(dir, 'edges.jsonl'))) !== JSON.stringify(edges)) stale.push('edges.jsonl');
-    if (JSON.stringify(strip(readJsonl(join(dir, 'chunks.jsonl')))) !== JSON.stringify(chunks)) stale.push('chunks.jsonl');
-    if (stale.length) {
-      console.error(`FAIL  ${KNOWLEDGE_DIR}/ stale: ${stale.join(', ')} — run asdd knowledge sync`);
+    if (state === 'stale') {
+      console.error(`FAIL  ${KNOWLEDGE_DIR}/ stale: ${files.join(', ')} — run asdd knowledge sync`);
       process.exit(1);
     }
-    console.log(`OK    ${KNOWLEDGE_DIR}/ — ${nodes.length} nodes, ${edges.length} edges, ${chunks.length} chunks`);
+    console.log(`OK    ${KNOWLEDGE_DIR}/ — ${counts.nodes} nodes, ${counts.edges} edges, ${counts.chunks} chunks`);
     return;
   }
 

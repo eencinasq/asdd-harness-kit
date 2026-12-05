@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-query-hygiene-018",
+  "timestamp": "2026-12-05T02:18:27.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "context-pack-query-hygiene",
+  "event_type": "phase_completed",
+  "phase": "implementation",
+  "features_path": ".harness/features/context-pack-query-hygiene.features.json",
+  "evidence": "Verdict: CONVERGED (Author: asdd-implementation-agent, Model/Tool: claude-opus-5-5). Boot: asdd context context-pack-query-hygiene exit 0, no degraded line. Entry QG-DEC-09: task_planning PASS (session 013). 14/14 features passing with evidence and evidence_hash (.harness/features/context-pack-query-hygiene.features.json; tasks.md [x] marks with confidence and uncertainty comments; TL Q-1/Q-2 recorded). RED->GREEN: T001 A-3 proof todo red (throwing contextRunner) -> GREEN at TASK-012 with exact sums adoption 4648148/4356055/6.28%, boot-scope 4821412/3315790/31.23%, match yes, exit 0, no asdd context run; T002 0/3->3/3; T003 RED 34/35->35/35 (bound 63f08c8..4bced8e); T004 Fit rule 1/5->5/5; T005 1/7->7/7; T006 1/4->4/4; T007 2/4->4/4; T008 1/4->4/4; T009 0/5->5/5; T010 1/6->6/6; T011 doc 1.1.0 (+ Q-2 sentence); T012 0/10->10/10; T013 1/6->6/6; T014 2/6->6/6. Files: context-pack.test.mjs 129/129, measure-boot-context.test.mjs 109/109 (~43 s), guidance 35/35. npm test exit 0 (763 pass, 1 skipped, 0 fail; 135/135). Live smoke (info for QA-004): kit measure-boot --check exit 0, match yes, pack drift +814 (8 packs, 8 degraded), 6.6 s; --slice context-pack-boot-scope --check exit 0, match yes, pack drift +1517 (16 packs, 16 degraded), 12.1 s. Both measurement.md byte-identical (shasum); .claude settings/hook files byte-identical. Coordinator re-stamps by own unchanged verification at each wave end: this slice lane features; context-pack TASK-002..014, 016 (TASK-013 npm test, TASK-014 after asdd knowledge sync, p95 643/656 ms). asdd drift PASS (warning only); asdd check exit 0. Design audit: Fit rule, mode comparator, commitFs/recordedPacks/packDrift and CLI wording match design 3.1/3.2/6 and ADR-001..004; deviations recorded per feature (T005 acceptance adapted to tracked boot-scope files at 2d7484b; legacy tests adapted: context-pack TASK-012 x2, stale-owner budget sweep, F-02 b, boot-scope TASK-007/TASK-014 adoption parity; notes name the absolute report path). Implementation confidence 0.88. Uncertainty factors: (1) REQ-001 AC2 >= 7,000 and REQ-002 AC2 are live QA checks (QA-001); (2) all live packs print degraded (stale index) so drift values are informational; (3) measure-boot test file runtime rose from ~15 s to ~43 s. Tools: asdd context, asdd knowledge slice/trace/sync, codegraph (sub-agents), node --test via a lock wrapper (serial, --test-timeout=60000), asdd sync/drift/check, git diff/ls-tree, shasum.",
+  "concerns": [
+    "measure-boot-context.test.mjs runtime ~43 s (was ~15 s)",
+    "ADR-005 in context-pack design keeps its binary-search title and alternatives (superseded by its status line)",
+    "Pack notes name the absolute report path"
+  ],
+  "context_refs": [
+    "spec:context-pack-query-hygiene:tasks",
+    "spec:context-pack-query-hygiene:design",
+    "spec:context-pack-query-hygiene:requirements",
+    "req:context-pack-query-hygiene:REQ-001",
+    "req:context-pack-query-hygiene:REQ-002",
+    "req:context-pack-query-hygiene:REQ-003",
+    "req:context-pack-query-hygiene:REQ-004",
+    "req:context-pack-query-hygiene:REQ-005",
+    "req:context-pack:REQ-008",
+    "spec:context-pack:design",
+    "feature:context-pack-query-hygiene:TASK-001",
+    "feature:context-pack-query-hygiene:TASK-004",
+    "feature:context-pack-query-hygiene:TASK-008",
+    "feature:context-pack-query-hygiene:TASK-012",
+    "feature:context-pack-query-hygiene:TASK-014",
+    "feature:context-pack:TASK-013",
+    "file:cli/src/harness/context-pack.mjs",
+    "file:cli/src/harness/measure-boot-context.mjs",
+    "file:cli/test/context-pack-boot-scope-guidance.test.mjs"
+  ]
+}

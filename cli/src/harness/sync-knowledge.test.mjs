@@ -16,6 +16,7 @@ import { scanKnowledge } from './knowledge-lib.mjs';
 import { sqliteSupported, writeSqliteIndex } from './knowledge-store-sqlite.mjs';
 import { openStore } from './knowledge-store.mjs';
 import { parseRequirements } from './drift-lib.mjs';
+import { checkKnowledgeIndex } from './knowledge-check.mjs';
 
 const SLICE = 'test-slice';
 
@@ -354,4 +355,72 @@ test('knowledge-query.mjs answers status, search, trace, slice and patterns from
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// ── context-pack TASK-001: `--check` extracted into knowledge-check.mjs (ADR-002) ──
+function buildCheckFixture(kind) {
+  const root = mkdtempSync(join(tmpdir(), 'asdd-context-'));
+  buildFixture(root);
+  writeFileSync(
+    join(root, '.harness/state/registry.json'),
+    JSON.stringify({ schema_version: '3.0', slices: [{ slice_id: SLICE, phase: 'implementation', status: 'in_progress' }] })
+  );
+  const sync = runSync(root);
+  assert.equal(sync.status, 0, sync.stderr);
+  if (kind === 'missing') rmSync(join(root, '.harness/knowledge/edges.jsonl'));
+  if (kind === 'stale') {
+    const req = join(root, `.harness/specs/${SLICE}/requirements.md`);
+    writeFileSync(req, `${readFileSync(req, 'utf8')}\n### REQ-003 — Withdrawal limits\n**Universal:** The system shall cap withdrawals.\n`);
+  }
+  return root;
+}
+
+const CHECK_EXPECTED = {
+  ok: { status: 0, stdout: 'OK    .harness/knowledge/ — 9 nodes, 12 edges, 5 chunks\n', stderr: '' },
+  missing: { status: 1, stdout: '', stderr: 'FAIL  .harness/knowledge/ missing edges.jsonl — run asdd knowledge sync\n' },
+  stale: { status: 1, stdout: '', stderr: 'FAIL  .harness/knowledge/ stale: nodes.jsonl, edges.jsonl, chunks.jsonl — run asdd knowledge sync\n' },
+};
+
+for (const kind of ['ok', 'missing', 'stale']) {
+  test(`context-pack TASK-001 REQ-009 AC1: sync-knowledge --check prints the pre-refactor ${kind} line`, () => {
+    const root = buildCheckFixture(kind);
+    try {
+      const res = runSync(root, ['--check']);
+      assert.equal(res.status, CHECK_EXPECTED[kind].status);
+      assert.equal(res.stdout, CHECK_EXPECTED[kind].stdout);
+      assert.equal(res.stderr, CHECK_EXPECTED[kind].stderr);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+}
+
+const CHECK_RESULT = {
+  ok: { state: 'ok', files: [], counts: { nodes: 9, edges: 12, chunks: 5 } },
+  missing: { state: 'missing', files: ['edges.jsonl'] },
+  stale: { state: 'stale', files: ['nodes.jsonl', 'edges.jsonl', 'chunks.jsonl'] },
+};
+
+for (const kind of ['ok', 'missing', 'stale']) {
+  test(`context-pack TASK-001 REQ-009 AC1: checkKnowledgeIndex is ${kind} exactly when --check agrees (${kind} fixture)`, () => {
+    const root = buildCheckFixture(kind);
+    try {
+      const result = checkKnowledgeIndex(root);
+      const res = runSync(root, ['--check']);
+      assert.equal(result.state, CHECK_RESULT[kind].state);
+      assert.deepEqual(result.files, CHECK_RESULT[kind].files);
+      if (CHECK_RESULT[kind].counts) assert.deepEqual(result.counts, CHECK_RESULT[kind].counts);
+      assert.equal(result.state === 'ok', res.status === 0);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+}
+
+test('context-pack TASK-001 REQ-012 AC5: knowledge-check.mjs imports no env-loader and only knowledge-lib + node:fs/path', () => {
+  const src = readFileSync(join(import.meta.dirname, 'knowledge-check.mjs'), 'utf8');
+  assert.doesNotMatch(src, /env-loader/);
+  assert.doesNotMatch(src, /loadEnv/);
+  const specifiers = [...src.matchAll(/^\s*import\s[^;]*?from\s+['"]([^'"]+)['"]/gm)].map((m) => m[1]).sort();
+  assert.deepEqual(specifiers, ['./knowledge-lib.mjs', 'node:fs', 'node:path']);
 });

@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-query-hygiene-022",
+  "timestamp": "2026-12-05T02:40:02.044Z",
+  "agent": "asdd-knowledge",
+  "human": "eencinas",
+  "slice_id": "context-pack-query-hygiene",
+  "event_type": "phase_completed",
+  "phase": "knowledge",
+  "features_path": ".harness/features/context-pack-query-hygiene.features.json",
+  "context_refs": [
+    "spec:context-pack-query-hygiene:design",
+    "spec:context-pack-query-hygiene:requirements",
+    "spec:context-pack-query-hygiene:spec-coverage-report",
+    "req:context-pack-query-hygiene:REQ-001",
+    "req:context-pack-query-hygiene:REQ-002",
+    "req:context-pack-query-hygiene:REQ-003",
+    "req:context-pack-query-hygiene:REQ-004",
+    "req:context-pack-query-hygiene:REQ-005",
+    "req:context-pack:REQ-008",
+    "spec:context-pack:requirements",
+    "spec:context-pack:design",
+    "feature:context-pack-query-hygiene:TASK-001",
+    "feature:context-pack-query-hygiene:TASK-004",
+    "feature:context-pack-query-hygiene:TASK-008",
+    "feature:context-pack-query-hygiene:TASK-012",
+    "feature:context-pack-query-hygiene:TASK-014",
+    "file:cli/src/harness/context-pack.mjs",
+    "file:cli/src/harness/measure-boot-context.mjs",
+    "file:cli/src/harness/drift-lib.mjs",
+    "file:package.json"
+  ],
+  "evidence": "Verdict: CONVERGED (Author: asdd-knowledge-agent, Model/Tool: claude-opus-5-5). Knowledge Gate: slice notes docs/knowledge-base/slices/context-pack-query-hygiene.md. Boot step: asdd context context-pack-query-hygiene exit 0 (7978 est. tokens) and asdd context \"design decision ADR context-pack-query-hygiene\" exit 0 (7999), no degraded line, no boot fallback. Entry: QA PASSED session 021 (spec-coverage-report.md). Outcome recorded: Fit rule (fitBudget context-pack.mjs:1020, ADR-001), Report items last within their verdict in query mode (REPORT_DOC_TYPES :72, cutComparator :803), reproducible kit measure-boot --check from Recorded-commit git objects + Pinned table + Pack lines (commitFs measure-boot-context.mjs:693, recordedPacks :763), pack drift line (packDrift :790, packDriftLine :1115), A-3 proved. Results: Knowledge query packs 7,983-8,000 for all 8 baseline slices (was 734-1,659 for 7 of 8), 0 Report-before-spec violations, p95 656 ms, both --check match yes exit 0; official figures 6.28% / 31.23% unchanged. Live boot-scope 35.98% (QA-005, re-run here to scratch: 35.99%) is non-official. Cause measured by per-file diff vs the 9f03a04 report: before +857,197 (domain-model.md +489,536, qa-studio design.md +161,840, this slice design.md +72,008, registry.json +53,760), after +319,202; Knowledge query packs only +788 (recorded 63,143 were never crowded). The coordinator brief's cause (query pack no longer crowded) is contradicted and corrected in the notes (L-4). Findings LOW: F-1 test names cite wrong AC numbers; F-2 two DONE-slice test names stale; F-3 write mode returns 0 whatever the gate (measure-boot-context.mjs:1150-1153, verified), REQ-004 AC2 unreachable there. Lessons: L-1 merge 958f99e took main in all 7 conflicted files, dropping 6 test files from npm test (git diff 958f99e 1d8a10d -- package.json) and the uncommitted domain-model section (rebuilt, session 014): commit phase artifacts before merges, diff the npm test list after; L-2 DRIFT-03 false positive from a wrapped line starting with cited REQ-008 (drift-lib.mjs:259-268), fixed by re-wrap; L-3 concurrent node --test hangs, lock wrapper used (2nd unsigned event); L-5 QA session 021 hand-stamped 02:40:00 vs real clock. Learning: asdd learn 71 patterns, 5 open (LP-b05001e2, LP-eb7bb53b, LP-7cfcb3eb, LP-c5d0eb9a, LP-e19c5fd7), all slices [] -> none contributed by this slice (QG-LEARN-04 OK). Contributed patterns LP-bade7092->SP-016, LP-d819de62->SP-017, LP-085e0f80->SP-020, LP-85b118ac->SP-024, all proposed (not decided); no new proposal. Dissent log empty; no cross-slice entity conflict. Confidence watchdog (INFO): 0.78 blocked -> 0.85-0.88 thereafter; root cause A-3 and the >= 7,000 simulation, both resolved. Closes context-pack amendment 2026-12-05T00-34-58-856Z (context-pack session 029). Handoffs: Tech Lead -> SP-014..SP-024 decisions; Refactor/next test touch -> F-1, F-2 renames; Spec/Design (later slice) -> F-3; coordinator or asdd-spec-agent -> tick the context-pack amendment Verification box citing session 021, plus inherited LOW AMB-008, TRC-003, alias Generated report item -> Report item. Tools: asdd context, asdd learn, asdd knowledge status/trace, asdd kit measure-boot (scratch out path), node scratch diff scripts, git log/show/diff, grep/sed, asdd sync, asdd check.",
+  "concerns": [
+    "LOW F-1: test-name AC labels do not match requirements 1.0.1 (T004, T008)",
+    "LOW F-2: adapted DONE-slice tests keep stale names",
+    "LOW F-3: kit measure-boot write mode returns 0 whatever the gate; REQ-004 AC2 unreachable in that mode",
+    "Coordinator brief cause for live 35.98% (uncrowded query pack) contradicted by per-file data; measured cause recorded"
+  ]
+}

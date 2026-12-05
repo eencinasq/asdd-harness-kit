@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-adoption-017",
+  "timestamp": "2026-12-03T23:40:00.000Z",
+  "agent": "asdd-task-planning",
+  "human": "eencinas",
+  "slice_id": "context-pack-adoption",
+  "event_type": "phase_completed",
+  "phase": "task_planning",
+  "features_path": ".harness/features/context-pack-adoption.features.json",
+  "evidence": "Verdict: CONVERGED. Task Planning Gate PASS (QG-TPL-01): confidence 0.86 >= 0.85, design.md 1.0.0 READY (Design Gate PASS session 016). tasks.md 1.0.0: 30 tasks in 9 waves (W1 TASK-001..003; W2 004-008; W3 009-012, 022-024; W4 013, 014, 016; W5 017, 018; W6 019, 025; W7 015, 020, 026-029; W8 030; W9 031). REQ-001..006 each covered (Requirements Coverage). Tracker .harness/features/context-pack-adoption.features.json: 30 features not_started, each with scope_paths, req_ids, depends_on, verification; generator rejected same-wave scope overlap and same/later-wave dependencies. TL decisions recorded (eencinas 2026-12-03 'ok'): Q-D1 TEL-6 rule 2 dropped for usage spans (ADR-003, TASK-011); Q-D2 override with valid context_refs clears a fail finding (ADR-004, TASK-017). Q-D3 open for Spec; tasks follow pinned AMB-011/CON-004 readings. Handoffs applied: H-1 REQ-001 tasks 026-031 gated by a verification command on context-pack-stale-owner DONE (cross-slice depends_on not expressible, features.mjs:113-114) - satisfied, slice DONE 2026-12-03; H-2 cost-lib + kit vendor same task (TASK-005, TASK-010), telemetry-lib unchanged; H-3 fixtures TASK-002, contract test TASK-018, AC8 TASK-019; H-4 installer SubagentStop TASK-015 after TASK-018; H-5 cutover in project.json TASK-025 after validator TASK-017; H-6 measurement.md in TASK-031 scope_paths, QA --check only; H-7 timing TASK-020 (1 warm-up + 10 runs). New tests in package.json scripts.test (TASK-001): run-attribution.test.mjs, validators/context-refs.test.mjs, measure-boot-context.test.mjs, cli/test/context-pack-adoption-guidance.test.mjs. Scope-collision scan: kit-playbook TASK-002 (slice DONE, stale in_progress) package.json vs TASK-001; cli-harness TASK-011 (slice ABANDONED, blocked) runtimes.mjs/install.sh/cli/README.md vs TASK-015/016 - non-blocking; no task writes context-pack.mjs or its test. Uncertainty factors: (1) asdd-discovery-agent.md 19397 B vs agents-lint 20000 B cap for REQ-003+REQ-001 text; (2) REQ-004 AC8 measured as validator in-process added time; (3) TASK-031 depends on REQ-001 by AC1; (4) install --runtime claude re-render in kit repo not yet run. Tools: grep/sed (codegraph MCP disconnected), asdd knowledge search/trace, kit self --check, sync, check.",
+  "concerns": [],
+  "context_refs": ["spec:context-pack-adoption:design", "spec:context-pack-adoption:requirements", "file:cli/src/harness/cost-lib.mjs"]
+}

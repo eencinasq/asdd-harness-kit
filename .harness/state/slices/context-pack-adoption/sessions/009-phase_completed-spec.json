@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-adoption-009",
+  "timestamp": "2026-11-30T00:54:37.000Z",
+  "agent": "asdd-spec",
+  "human": "eencinas",
+  "slice_id": "context-pack-adoption",
+  "event_type": "phase_completed",
+  "phase": "spec",
+  "evidence": "Spec Gate PASS criteria met (QG-SPC-04): requirements.md 1.2.0 READY (validation correction pass, PO/TL 'si' 2026-11-29), REQ-001..006 all MUST, every AC EARS (When/If/While), max 8 AC per REQ. Spec confidence 0.86; anti-pattern score 1.0 re-run on 1.2.0 (QG-SPC-02 PASS, 0 unresolved); QG-SPC-03 PASS (Pipeline agent, context_refs, usage span, boot step flagged pending). Fixed: AMB-001 HIGH (Before/After set definitions + Appendix A per-profile before set, Q-V2; domain-model gate input both sides, Q-V4), AMB-002 (fallback on non-zero exit or degraded: line, context-pack.mjs:832, Q-V1), AMB-003 (per-Stop cumulative usage; 95% counts runs by last usage span), AMB-004 (own appends only), CON-001 (Spec/Validation/Design read domain-model whole as gate input), ACT-001 (query-mode fallback in output; context_refs on 11 slice-mode profiles), ACT-002 (usage-exposing hosts, cost-lib.mjs:24; Cursor/Devin result), TRC-001 (no line of knowledge.md, incl. :27), TRC-002 (measurement.md by QA in-slice on fixtures and shipped profiles; live 95%, by_phase over >=5 slices, 0 findings moved to Post-ship success metrics, owner Tech Lead, docs/knowledge-base/slices/context-pack-adoption.md), DOM-001 (flagged), Q-V3 (fallback in evidence). LOW fixed: AMB-005..008, EARS-001, NFR-001, NFR-002. LOW deferred: DOM-002 (Domain), CON-002, RSK-002, RSK-003 (Design), RSK-004/005 (info). Uncertainty factors: (1) pending domain terms; (2) BEH-05 signal/sub-agent path unproven (verify-on-stop.mjs:98); (3) Q-V5 REQ-006 before set counts reads REQ-001 keeps: Spec estimate ~73% as written vs ~5% with kept reads on both sides. Handoffs (in evidence, not concerns): asdd-validation-agent revalidation run 2 of 1.2.0; then Domain agent (DOM-001, DOM-002); Design (BEH-05 signal, CON-002, RSK-002, RSK-003); Task Planning: REQ-001 waits for context-pack-stale-owner DONE.",
+  "concerns": [
+    "PO Q-V5 (REQ-006): before set (Q-V2) includes reads REQ-001 keeps (AGENTS.md, .harness/steering/*.md, logs) while the after set (Q-S1) does not; Spec estimate ~73% as written vs ~5% with kept reads counted on both sides. Options: (a) keep 1.2.0, (b) count kept reads on both sides and set a new target (recommended), (c) widen reference reads via Discovery. Decide before Design builds the measurement."
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-boot-scope-016",
+  "timestamp": "2026-12-04T16:08:47.000Z",
+  "agent": "asdd-qa",
+  "human": "eencinas",
+  "slice_id": "context-pack-boot-scope",
+  "event_type": "phase_blocked",
+  "phase": "qa",
+  "features_path": ".harness/features/context-pack-boot-scope.features.json",
+  "context_refs": [
+    "spec:context-pack-boot-scope:requirements",
+    "spec:context-pack-boot-scope:design",
+    "spec:context-pack-boot-scope:tasks",
+    "spec:context-pack-boot-scope:measurement",
+    "req:context-pack-boot-scope:REQ-001",
+    "req:context-pack-boot-scope:REQ-002",
+    "req:context-pack-boot-scope:REQ-003",
+    "req:context-pack-boot-scope:REQ-004",
+    "req:context-pack-boot-scope:REQ-005",
+    "feature:context-pack-boot-scope:TASK-001",
+    "feature:context-pack-boot-scope:TASK-013",
+    "feature:context-pack-boot-scope:TASK-014",
+    "feature:context-pack-boot-scope:TASK-015",
+    "file:cli/src/harness/measure-boot-context.mjs",
+    "file:cli/src/harness/measure-boot-context.test.mjs",
+    "file:cli/test/context-pack-boot-scope-guidance.test.mjs",
+    "file:cli/agents/asdd-knowledge-agent.md"
+  ],
+  "evidence": "Verdict: BLOCKED (Author: asdd-qa-agent, Model/Tool: claude-opus-5-5). Report: .harness/specs/context-pack-boot-scope/spec-coverage-report.md, Gate Decision BLOCKED (QG-SPEC-05 MUST REQ coverage 2/5, QG-SPEC-06 MUST EARS 19/22). Boot: asdd context exit 0, no degraded line. npm test exit 0 (836/836); spec files 155/155 (boot-scope guidance 34, measure-boot-context 63, guidance 10, agents-lint 13, registry 35). Probes after knowledge sync (3532 nodes; sync --check exit 0): QA-001 two-pack p95 1696 ms (series 1696,1664,1680,1673,1649,1647,1643,1665,1642,1649; warm-up 1678; tokens 7861/7665) PASS; QA-002 context-pack.mjs diff empty PASS; QA-003 --slice --check exit 1 gate PASS ratio 0.323231 match: no (TL-accepted KL-001); QA-004 adoption --check exit 1 before 4725948 after 4434218 match: no, identical with the 63f08c8 module on the same tree (known limitation KL-002, not a FAIL). Domain placement: no HIGH. Mutation unconfigured (INFO). agents-lint exit 0, cmp 15/15, AC2 grep empty.",
+  "concerns": [
+    "UNCOV-001 HIGH REQ-005 AC5: --check exits 0 with no report (match n/a) while the AC says exit 0 only when the report exists; measure-boot-context.mjs:934-935, test measure-boot-context.test.mjs:942-958 asserts the opposite; follows design.md:264. Next owner: asdd-implementation-agent (fix + test) or TL decides a Spec amendment of AC5.",
+    "UNCOV-002 LOW REQ-001 AC2: no test runs the grep over every cli/agents/*.md (only the 7 changed profiles); probe grep empty. Next owner: asdd-implementation-agent.",
+    "UNCOV-003 LOW REQ-003 AC2: process obligation, not testable; trigger never occurred. Next owner: TL (waiver).",
+    "OBS-001 LOW: drift --requirements 17 DRIFT-01 on cli/test/fixtures/run-attribution/transcripts/* from 774d836 (context-pack-adoption), not this slice. OBS-002 LOW: semgrep arch.no-global-manifest at measure-boot-context.mjs:19 comment, pre-existing at 63f08c8."
+  ]
+}

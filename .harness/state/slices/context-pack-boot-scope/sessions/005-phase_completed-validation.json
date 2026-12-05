@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-boot-scope-005",
+  "timestamp": "2026-12-04T13:12:53.000Z",
+  "agent": "asdd-validation",
+  "human": "eencinas",
+  "slice_id": "context-pack-boot-scope",
+  "event_type": "phase_completed",
+  "phase": "validation",
+  "evidence": "Verdict: NEEDS_REVISION. spec-validation-report.md 1.0.0 (.harness/specs/context-pack-boot-scope/spec-validation-report.md) PASSED_WITH_WARNINGS (QG-VAL-02) on requirements.md 1.0.0 READY, REQ-001..005 (all MUST). Entry gate QG-DEC-09: spec PASS (session 004). 0 BLOCKING / 2 HIGH / 6 MEDIUM / 8 LOW. No prior report (QG-VAL-05 n/a). Validation confidence 0.80. Uncertainty factors: (1) 28% gate margin from what-if only: Discovery 30.33%, this run's scratch estimate 28.98% at 63f08c8; (2) meaning of 'on demand' in REQ-002 AC2 is a PO question (Q-V1); (3) profile body text checked by grep only. Verified: 7 whole-dir rows (grep), knowledge-agent.md:61,102,104, measure-boot-context.mjs:433,449-458,553-557,589,749, guidance.test.mjs:109,114, always-loaded 36,624 bytes, 15/15 profile copies identical, agents-lint PASS, adoption measure-boot --check exit 0 (6.28%, match yes, 8.1 s), slice pack + query pack about 1.65 s, git diff main...HEAD context-pack.mjs = 1013 insertions. Boot step: asdd context exit 0, no degraded line. Tools: asdd context, asdd kit measure-boot --check, asdd kit agents-lint, asdd knowledge trace/search, codegraph status/explore.",
+  "concerns": [
+    "AMB-001 HIGH REQ-001 AC1/Definitions, REQ-005 AC2: tag-scoped set counts only Inputs-row steering; body text relies on tech.md (implementation:187, task-planning:65) and quality-gates.md (domain:120, design:64,124, knowledge:65) that the phase tags do not select; replace with one enumerated per-profile table shared by REQ-001 and REQ-005",
+    "AMB-004 HIGH REQ-003 AC1: git diff main...HEAD -- cli/src/harness/context-pack.mjs already shows 1013 insertions on feat/context-pack; pin the base to 63f08c8 (or scope_paths + git log check)",
+    "AMB-002 MEDIUM REQ-001 AC1: 'name' unclear (literal file list vs selection rule) for shipped profiles",
+    "AMB-003 MEDIUM REQ-002 AC2: 'slice or node id ... shall read on demand' makes on-demand reads cover every slice a pack item names; narrow to spec:<slice>:design ids and 'may read'; PO Q-V1",
+    "AMB-005 MEDIUM REQ-005 AC7: degraded pack exits 0 and shrinks the after set; add degraded: line to exit 2 in --slice mode",
+    "CON-001 MEDIUM REQ-001 AC1 vs Design Boot step: structure.md is design-tagged but a Reference read; except Reference reads",
+    "DOM-001 MEDIUM: Kept read confirmed as Boot step complement; out-of-scope steering has no Boot read class value (Domain agent)",
+    "DOM-002 MEDIUM: 'Gate rule only home of a numeric cutoff' and CPA-4 vs 28% kit gate; scope the rule to shipped guidance, add kit verification threshold term and boot-scope invariant (Domain agent; informs D-2)",
+    "DOM-003 MEDIUM: Boot step defines slice OR query mode and <= 8,000 tokens; Knowledge runs two packs; state per-pack limit (Domain agent)",
+    "LOW: AMB-006 (rounding, no-report exit, [out] vs --slice), AMB-007 (net bytes), AMB-008 (fallback reference reads), CON-002 (AGENTS.md INIT step 2), ACT-001, ACT-002, EARS-001, NFR-001, TRC-001 (rule 10 back pointer), TRC-002",
+    "RSK-001 MEDIUM: 28% margin 1.0-2.3 points; PO Q-V3 on a sub-28% tool run",
+    "Handoff: asdd-spec-agent for 1.0.1 (recommended) or TL override; then asdd-domain-agent for DOM-001..003"
+  ],
+  "context_refs": [
+    "spec:context-pack-boot-scope:requirements",
+    "spec:context-pack-boot-scope:capability",
+    "req:context-pack-boot-scope:REQ-001",
+    "req:context-pack-boot-scope:REQ-002",
+    "req:context-pack-boot-scope:REQ-003",
+    "req:context-pack-boot-scope:REQ-004",
+    "req:context-pack-boot-scope:REQ-005",
+    "spec:context-pack-adoption:requirements",
+    "req:context-pack-adoption:REQ-006",
+    "file:cli/src/harness/measure-boot-context.mjs",
+    "file:cli/agents/asdd-knowledge-agent.md",
+    "file:cli/test/guidance.test.mjs",
+    "file:cli/src/harness/context-pack.mjs"
+  ]
+}

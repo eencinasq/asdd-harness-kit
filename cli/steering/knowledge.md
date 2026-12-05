@@ -24,7 +24,7 @@ Queries:
 |------|-----|
 | `asdd knowledge search(query, k?, slice_id?)` | Semantic/lexical search over every REQ, spec section, feature, session, and log — **"does this already exist?"** |
 | `asdd knowledge trace(id, depth?)` | Graph BFS from any node: REQ→spec→feature→file, DEPENDS_ON chains, sessions |
-| `asdd knowledge slice(slice_id)` | JIT bundle: slice node + spec docs + REQs + features + session/log counts — **context pack without opening files** |
+| `asdd knowledge slice(slice_id)` | JIT bundle: slice node + spec docs + REQs + features + session/log counts — **slice bundle without opening files** |
 | `asdd knowledge status` | Index freshness, counts, active backend (sqlite/jsonl), search mode, and `warnings` when the index is degraded |
 | `asdd knowledge patterns(status?)` | Learning loop: repeated failures, overrides, and dismissals grouped as `LP-*` patterns with their `SP-*` proposals and measured effect. Computed live; needs no index ([Learning Gate](./quality-gates.learn.md)) |
 
@@ -38,7 +38,7 @@ Node ids: `slice:<id>`, `req:<slice>:<REQ-…>`, `ac:<slice>:<AC-…>`, `feature
   DEPENDS_ON conflicts; `asdd knowledge status`  to confirm the index is fresh.
 - **KNO-02.** **Spec / Validation:** `asdd knowledge search`  for duplicate REQs and prior AC wording;
   `asdd knowledge trace`  to verify REQ↔feature traceability claims.
-- **KNO-03.** **Task Planning / Implementation:** `asdd knowledge slice`  for the context pack;
+- **KNO-03.** **Task Planning / Implementation:** `asdd knowledge slice`  for the slice bundle;
   `asdd knowledge trace`  on task nodes for DEPENDS_ON order and OWNS file scopes.
 - **KNO-04.** **QA / Refactor:** `asdd knowledge trace`  for coverage (REQ→feature→file);
   `asdd knowledge search`  for similar past failures (`log:*` nodes).
@@ -47,8 +47,11 @@ Node ids: `slice:<id>`, `req:<slice>:<REQ-…>`, `ac:<slice>:<AC-…>`, `feature
   It also runs the `codebase-audit` skill, which uses `asdd knowledge trace`  on hotspot
   files; `audit_finding` on the `spec-drift-auditor` server returns the same trace
   for one finding ([spec-drift.md](./spec-drift.md)). Feature nodes carry `evidence_hash`.
-- **KNO-07.** If `asdd knowledge status`  reports no index or a stale `generated_at`, run
+- **KNO-07.** The index is stale when `asdd knowledge sync --check` fails (missing or stale index); run
   `asdd knowledge sync` once before relying on results.
+- **KNO-08.** First call `asdd context <slice-id>` (or `asdd context "<query>"`) before querying the Knowledge index or codegraph; use `asdd knowledge`/codegraph only for what the pack does not answer.
+
+**Optional `context_refs: string[]`:** written by slice-mode Pipeline agents on `phase_completed` (also read on `override`, ADR-004 waiver): ids only, prefixes `req:`/`ac:`/`spec:`/`feature:`/`file:`; never `chunk:`/`sym:`/`slice:`/`session:`/`log:` ids or text. `asdd check` CTX-REFS checks it (severity `drift.context_refs`, from `drift.context_refs_cutover`).
 
 ## Negative space
 

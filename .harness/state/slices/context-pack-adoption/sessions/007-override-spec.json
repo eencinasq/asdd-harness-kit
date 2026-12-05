@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-adoption-007",
+  "timestamp": "2026-11-30T00:20:39.542Z",
+  "agent": "human",
+  "human": "eencinas",
+  "slice_id": "context-pack-adoption",
+  "event_type": "override",
+  "phase": "spec",
+  "note": "TL override 2026-11-29 (eencinas): Spec WARN accepted. requirements.md 1.1.0 READY (confidence 0.88, anti-pattern 1.0); concerns are handoffs only (Domain: context_refs, usage span, boot step, slice bundle; Design: BEH-05 signal, sub-agent usage capture, cost-lib 1 MiB window; Task Planning: REQ-001 waits for context-pack-stale-owner DONE).",
+  "evidence": "gate-decide by eencinas",
+  "concerns": []
+}

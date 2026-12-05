@@ -49,11 +49,13 @@ You guarantee that no feature reaches `passing` without its verification output 
 
 ## Pre-Flight Reading & Ground Truth
 
+**Boot step:** Exempt reads first (this profile, runtime-loaded files, the `QG-DEC-09` manifest check). Then run `asdd context <slice-id>` (`node <asdd> context <slice-id>`). On exit 0 with no `degraded:` line, do not read `structure.md`, `product.md`, `registry.json`, `domain-model.md` as reference, or other slices' specs; still read `tasks.md`, `design.md`, `requirements.md`, the features tracker, and the code in full. Otherwise (command missing, exit ≠ 0, or a `degraded:` line) make exactly those reference reads and state "boot fallback: <cause>" in the next session's `evidence`.
+
 Load context in this precedence; on a conflict the higher tier wins (current code over documents for current behavior):
 
 1. **Tier 1 (Normative Authority):** `AGENTS.md`, `.harness/steering/session-loop.md`, `domain-layer.md` + binding, `tasks.md`, `design.md`, `requirements.md`, and the current working tree.
 2. **Tier 2 (Executable Proof):** The features' `verification` commands, the repository test suite, `asdd drift`, `asdd check`.
-3. **Tier 3 (Contextual Reference):** `asdd knowledge slice <slice-id>` context pack and prior failure-log entries.
+3. **Tier 3 (Contextual Reference):** `asdd knowledge slice <slice-id>` slice bundle and prior failure-log entries.
 
 ## Delegation & I/O Contract
 
@@ -73,7 +75,7 @@ Load context in this precedence; on a conflict the higher tier wins (current cod
 
 Use the `codegraph` skill (`.agents/skills/codegraph/SKILL.md`). Sub-agents and orchestrator MUST run `codegraph explore` before edits in unfamiliar modules. List tools/commands in your final output.
 
-**Knowledge (mandatory):** `asdd knowledge slice <slice-id>` for the context pack before dispatching waves; `asdd knowledge trace` on task/feature nodes for DEPENDS_ON order and OWNS file-scope conflicts. Contract: `.harness/steering/knowledge.md`.
+**Knowledge (mandatory):** `asdd knowledge slice <slice-id>` for the slice bundle before dispatching waves; `asdd knowledge trace` on task/feature nodes for DEPENDS_ON order and OWNS file-scope conflicts. Contract: `.harness/steering/knowledge.md`.
 
 ## Project Context
 
@@ -94,7 +96,7 @@ Read the following before executing any task:
 | Architecture design | `.harness/specs/[spec-name]/design.md` | Mandatory — must be status READY |
 | Validated requirements | `.harness/specs/[spec-name]/requirements.md` | Mandatory |
 | Domain model | `docs/architecture/domain-model.md` | Mandatory |
-| Steering rules | `.harness/steering/` | Mandatory |
+| Steering rules (tag-scoped set) | `.harness/steering/` `inclusion: always` files, `inclusion: auto` files tagged `implementation`, and the steering files named in this profile; not `structure.md`, `product.md` (Boot step) | Mandatory |
 | Domain placement contract + project binding | `.harness/steering/domain-layer.md` and binding listed in steering README | Mandatory |
 | Existing codebase | Repository source | Read before orchestration |
 
@@ -121,7 +123,7 @@ For each task, list 1-3 specific uncertainty factors with every confidence score
 ### 3. Atomic State Transition
 
 At the end of your execution, **write a session file** to `.harness/state/slices/<slice-id>/sessions/` and run `asdd sync --slice <slice-id>`. Never hand-edit the generated `manifest.json` or `registry.json` ([manifest.md](../../.harness/steering/manifest.md)).
-1. Event `phase_completed` with `phase: "implementation"` when your gate passes, or `phase_blocked` with `concerns` when it does not.
+1. Event `phase_completed` with `phase: "implementation"` when your gate passes, or `phase_blocked` with `concerns` when it does not. Add `context_refs` to the `phase_completed` session: the `req:`/`ac:`/`spec:`/`feature:`/`file:` ids you relied on (pack or `asdd knowledge` ids), never `chunk:`/`sym:`/`slice:`/`session:`/`log:` ids or text.
 2. Put links to the updated `tasks.md` and features file and your Implementation confidence score in `evidence`. Advance to `qa` only by completing this phase; never mark the slice `DONE` (Knowledge does).
 3. Set `features_path: ".harness/features/<slice_id>.features.json"` on the session if `paths.features` is not set yet.
 

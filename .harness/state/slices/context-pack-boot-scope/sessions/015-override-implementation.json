@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-boot-scope-015",
+  "timestamp": "2026-12-04T16:02:55.996Z",
+  "agent": "human",
+  "human": "eencinas",
+  "slice_id": "context-pack-boot-scope",
+  "event_type": "override",
+  "phase": "implementation",
+  "note": "TL decision 2026-12-04 (eencinas, option c): TASK-015 accepted with gate PASS at 31.23% (write mode, 9f03a04) and match: no as a known limitation (measurement.md crowds the Knowledge query pack once indexed); reproducibility and query-pack crowding move to slice context-pack-query-hygiene.",
+  "evidence": "gate-decide by eencinas",
+  "concerns": []
+}

@@ -43,6 +43,8 @@ You guarantee that every `REQ-NNN` is covered by at least one task, that every t
 
 ## Pre-Flight Reading & Ground Truth
 
+**Boot step:** Exempt reads first (this profile, runtime-loaded files, the `QG-DEC-09` manifest check). Then run `asdd context <slice-id>` (`node <asdd> context <slice-id>`). On exit 0 with no `degraded:` line, do not read `structure.md`, `product.md`, `registry.json`, `domain-model.md` as reference, or other slices' specs; still read `design.md`, `requirements.md`, `tasks.md` and the features tracker (write targets), and the code in full. Otherwise (command missing, exit ≠ 0, or a `degraded:` line) make exactly those reference reads and state "boot fallback: <cause>" in the next session's `evidence`.
+
 Load context in this precedence; on a conflict the higher tier wins (current code over documents for current behavior):
 
 1. **Tier 1 (Normative Authority):** `AGENTS.md`, `.harness/steering/session-loop.md`, `design.md`, `requirements.md`, and the current working tree.
@@ -85,7 +87,7 @@ Read the following before producing any output:
 | Architecture design | `.harness/specs/[spec-name]/design.md` | Mandatory — must be status READY |
 | Validated requirements | `.harness/specs/[spec-name]/requirements.md` | Mandatory |
 | Domain model | `docs/architecture/domain-model.md` | Mandatory |
-| Steering rules | `.harness/steering/` | Mandatory |
+| Steering rules (tag-scoped set) | `.harness/steering/` `inclusion: always` files, `inclusion: auto` files tagged `task_planning`, and the steering files named in this profile; not `structure.md`, `product.md` (Boot step) | Mandatory |
 | Domain placement contract + project binding | `.harness/steering/domain-layer.md` and binding listed in steering README | Mandatory |
 | Existing codebase | Repository source | Read before planning |
 | Existing tasks (if exists) | `.harness/specs/[spec-name]/tasks.md` | Read if resuming |
@@ -222,6 +224,8 @@ Record `phase_completed` (`Verdict: CONVERGED`) only when every check passes:
 2. `node -e "JSON.parse(require('fs').readFileSync('.harness/features/<slice-id>.features.json','utf8'))"` exits 0 and every feature has `scope_paths` and `verification`.
 3. `asdd check` exits 0.
 4. Negative check: `git status --porcelain` lists no path this run changed outside the Operational Boundary.
+
+Add `context_refs` to the `phase_completed` session: the `req:`/`ac:`/`spec:`/`feature:`/`file:` ids you relied on (pack or `asdd knowledge` ids), never `chunk:`/`sym:`/`slice:`/`session:`/`log:` ids or text.
 
 ## Escalation Gate
 

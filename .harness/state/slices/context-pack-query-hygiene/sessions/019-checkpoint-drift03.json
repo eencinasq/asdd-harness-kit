@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-query-hygiene-019",
+  "timestamp": "2026-12-05T02:19:06.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "context-pack-query-hygiene",
+  "event_type": "checkpoint",
+  "phase": "qa",
+  "note": "Post-transition finding (Author: asdd-implementation-agent, Model/Tool: claude-opus-5-5); phase and status unchanged.",
+  "evidence": "asdd check exited 0 before session 018. After the slice entered qa, DRIFT-03 (active from that phase) FAILs: MUST requirement REQ-008 has no feature listing it in req_ids. Cause: parseRequirements (cli/src/harness/drift-lib.mjs:259-268) treats the wrapped continuation line requirements.md:67 (starts with \"REQ-008 AC1, 1.5.0; normative text there).\") as a requirement of this slice; REQ-008 belongs to context-pack (cited, not owned). Not worked around: adding REQ-008 to a feature req_ids would be false traceability; the fix is a Spec errata re-wrap of requirements.md:66-67 (Spec write boundary) or a parser change (out of scope). asdd drift --slice also lists DRIFT-01 for origin/main merge files (tools/qa-studio/**, cli/test/fixtures/run-attribution/**) against base main; not changed by this run.",
+  "concerns": [
+    "DRIFT-03 false positive REQ-008 from requirements.md:67 line wrap: Spec errata needed before asdd check exits 0",
+    "implementation gate WARN from session 018 concerns: TL acknowledgment needed for the QA entry (QG-DEC-09)"
+  ],
+  "context_refs": [
+    "spec:context-pack-query-hygiene:requirements",
+    "req:context-pack:REQ-008",
+    "file:cli/src/harness/drift-lib.mjs"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-boot-scope-009",
+  "timestamp": "2026-12-04T13:27:24.000Z",
+  "agent": "asdd-design",
+  "human": "eencinas",
+  "slice_id": "context-pack-boot-scope",
+  "event_type": "phase_completed",
+  "phase": "design",
+  "evidence": "Verdict: CONVERGED. Design gate QG-DES-01..04 PASS. design.md 1.0.0 READY (.harness/specs/context-pack-boot-scope/design.md), Design confidence 0.87. Entry gate QG-DEC-09: domain PASS (session 008). Boot step: asdd context context-pack-boot-scope exit 0, no degraded line. REQ-001..005 all traced (section 10); 2 Mermaid sequence diagrams checked structurally (balanced alt/opt/loop/end, no angle brackets; no local Mermaid parser available). Inline ADRs: ADR-001 method table MEASURE_METHODS keyed by slice id in measure-boot-context.mjs, adoption = default entry (unchanged path, bytes, after<=before gate); ADR-002 BOOT_SCOPE_MIN_REDUCTION = 0.25 method constant (Kit verification threshold, cites PO Q-V3/CPA-5), gate unrounded with before_sum > 0, not quality-gates.project.md; ADR-003 AMB-006c: positional [out] overrides the method report path in both modes, new reports carry '- Method:' (absent = adoption), --check match no on method mismatch; ADR-004 D-1/D-4: derive tag-scoped sets from front matter and fail exit 2 on drift from the Appendix A transcription; VAL2-001 fixed: _steering-profile.md has no front matter, steeringFrontMatter returns inclusion null, no special case; ADR-005 Knowledge two-pack boot (query 'design decision ADR <slice-id>', on-demand reads only for spec:<id>:design[#...] ids, fallback reads registry.json and all design.md, accepted risk stated); ADR-006 NFR-001 as QA probe (1 warm-up + 10 samples of slice+query pack, p95 <= 3000 ms, finding to TL, no kit test unless TL promotes). Degraded pack or unknown --slice -> exit 2, no report (boot-scope only; adoption unchanged). Profile edits: 6 steering rows + Knowledge boot step/Inputs; no AGENTS.md or always-file edit (cap 36,624/36,627). Probes: adoption measure-boot --check exit 0 (before 4648148 after 4356055, 6.28%, match yes, 8.1 s); query pack exit 0, 17,469 bytes; cmp 15/15 copies identical; profile sizes <= 17,325 (A-019 cap 20,000). Uncertainty factors: (1) >= 0.25 still unproven by a tool run; (2) live pack stdout makes --check match index-dependent (inherited); (3) NFR-001 not a criterion (OQ-1). Handoffs: asdd-task-planning-agent receives design.md (handoffs 1-6: profiles, tool, tests, measurement run, REQ-003 diff, QA NFR-001 probe); open questions OQ-1 (TL: promote NFR-001), OQ-2 (TL: steering prose in Execution Flow), OQ-3 (TRC-001 back pointer via Knowledge agent). Tools: asdd context (slice + query), codegraph explore, node -e steeringFrontMatter, grep/sed/wc/cmp, asdd kit measure-boot --check, asdd sync/check.",
+  "concerns": [],
+  "context_refs": [
+    "spec:context-pack-boot-scope:requirements",
+    "spec:context-pack-boot-scope:capability",
+    "spec:context-pack-boot-scope:spec-validation-report",
+    "req:context-pack-boot-scope:REQ-001",
+    "req:context-pack-boot-scope:REQ-002",
+    "req:context-pack-boot-scope:REQ-003",
+    "req:context-pack-boot-scope:REQ-004",
+    "req:context-pack-boot-scope:REQ-005",
+    "spec:context-pack-adoption:design",
+    "file:cli/src/harness/measure-boot-context.mjs",
+    "file:cli/agents/asdd-knowledge-agent.md",
+    "file:cli/test/context-pack-adoption-guidance.test.mjs",
+    "file:cli/registry/contribution-points.json"
+  ]
+}

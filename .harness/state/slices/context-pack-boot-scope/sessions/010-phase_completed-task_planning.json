@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-boot-scope-010",
+  "timestamp": "2026-12-04T13:34:03.000Z",
+  "agent": "asdd-task-planning",
+  "human": "eencinas",
+  "slice_id": "context-pack-boot-scope",
+  "event_type": "phase_completed",
+  "phase": "task_planning",
+  "features_path": ".harness/features/context-pack-boot-scope.features.json",
+  "evidence": "Verdict: CONVERGED. Task planning gate QG-TPL-01..04 PASS, confidence 0.85. Entry gate QG-DEC-09: design PASS (session 009, design.md 1.0.0 READY). Boot step: asdd context context-pack-boot-scope exit 0, no degraded line. tasks.md 1.0.0 READY: 16 tasks in 8 waves (W1 TASK-001 red-first guidance test, TASK-002 tagScopedSet/Appendix A drift; W2 TASK-003..006 profiles with .agents/.claude/.cursor copies in parallel, TASK-007 MEASURE_METHODS; W3 TASK-008 after-set predicate, TASK-009 package.json registration + telemetry-phase2 TASK-005 re-stamp; W4 TASK-010 query pack, TASK-011 registry --slice + README + re-stamp microkernel-polish TASK-001..004 and telemetry-phase2 TASK-001; W5 TASK-012 report; W6 TASK-013 0.25 gate; W7 TASK-014 run() --slice/exit 2; W8 TASK-015 measurement (needs a user-requested commit), TASK-016 OQ-3 back pointer). Tool chain serial because ADR-001 keeps one module. REQ-001..005 covered; no task touches cli/src/harness/context-pack.mjs (REQ-003). Generator checks: no same-wave scope overlap, no same/later-wave dependency, all REQs covered. Collision scan of non-DONE slices: telemetry-phase2 TASK-001/005, microkernel-polish TASK-001..004 (re-stamp planned); cli-harness ABANDONED and context-pack-adoption DONE skipped by DRIFT-02 (drift-lib.mjs:441-442). Probes: kit self/vendor/versions --check OK; RENDERERS claude/cursor reproduce all 13 runtime copies; kit regen --check fails only on learn (patterns.json stale, pre-existing). Uncertainty factors: (1) >= 0.25 unproven until TASK-015; (2) TASK-015 needs a commit only the user can request; (3) microkernel-polish re-stamp needs kit regen --check green (learn regen planned in TASK-011); (4) OQ-1 QA probe only, OQ-2 prose unchanged, OQ-3 back pointer in docs/knowledge-base/slices/context-pack-adoption.md planned on design defaults, pending TL confirmation. Tools: asdd context, grep/sed/cmp, kit self|vendor|versions|agents-lint|regen --check, RENDERERS probe, scope scan script, asdd sync/check. Handoff: asdd-implementation-agent (tasks.md, features.json).",
+  "concerns": [],
+  "context_refs": [
+    "spec:context-pack-boot-scope:design",
+    "spec:context-pack-boot-scope:requirements",
+    "req:context-pack-boot-scope:REQ-001",
+    "req:context-pack-boot-scope:REQ-002",
+    "req:context-pack-boot-scope:REQ-003",
+    "req:context-pack-boot-scope:REQ-004",
+    "req:context-pack-boot-scope:REQ-005",
+    "feature:context-pack-adoption:TASK-016",
+    "feature:microkernel-polish:TASK-002",
+    "feature:telemetry-phase2:TASK-005",
+    "file:cli/src/harness/measure-boot-context.mjs",
+    "file:cli/src/install/agent-frontmatter.mjs",
+    "file:cli/src/harness/drift-lib.mjs",
+    "file:cli/registry/contribution-points.json",
+    "file:cli/agents/asdd-knowledge-agent.md"
+  ]
+}

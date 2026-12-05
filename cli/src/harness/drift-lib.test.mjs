@@ -85,6 +85,21 @@ test('drift01-harness-logs REQ-001 REQ-002 DRIFT-01: append-only harness logs ar
   }
 });
 
+test('DRIFT-01: Knowledge-phase slice notes and spike records are exempt; other knowledge-base docs are not', () => {
+  const root = fixture();
+  try {
+    write(root, 'docs/knowledge-base/slices/s1.md', '# s1 notes\n');
+    write(root, 'docs/knowledge-base/spikes/SPK-001.md', '# spike\n');
+    assert.deepEqual(checks(runDrift({ root }), 'DRIFT-01'), [], 'knowledge-agent records are harness records');
+    write(root, 'docs/knowledge-base/README.md', 'unmapped doc\n');
+    write(root, 'docs/knowledge-base/slices-index.md', 'prefix lookalike\n');
+    assert.deepEqual(checks(runDrift({ root }), 'DRIFT-01').map((f) => f.paths).flat().sort(),
+      ['docs/knowledge-base/README.md', 'docs/knowledge-base/slices-index.md']);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('REQ-004 (drift-consistency) DRIFT-01: a test file naming a REQ of the editing slice is mapped', () => {
   const root = fixture();
   try {

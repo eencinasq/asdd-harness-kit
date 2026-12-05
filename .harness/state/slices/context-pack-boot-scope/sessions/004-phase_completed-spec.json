@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-boot-scope-004",
+  "timestamp": "2026-12-04T13:05:09.000Z",
+  "agent": "asdd-spec",
+  "human": "eencinas",
+  "slice_id": "context-pack-boot-scope",
+  "event_type": "phase_completed",
+  "phase": "spec",
+  "evidence": "Verdict: CONVERGED. Spec Gate QG-SPC-04 PASS: requirements.md 1.0.0 READY, 5 REQs (REQ-001..REQ-005 = BEH-01..05, all MUST), spec confidence 0.87, anti-pattern score 1.0 (QG-SPC-02 PASS; AP-1 not a violation, AP-6 resolved). Uncertainty factors: 28% gate margin 2.33 points over a scratch estimate (query pack now counted at actual stdout, 6,435 for one probe vs 8,000 estimated); 'kept read' pending Domain confirmation as a Boot read class value; 28% numeric threshold in a kit-only command vs domain-model 'Gate rule is the only home of a numeric cutoff' (Design D-2, Validation to confirm). Decisions: (1) measure-boot gets a slice-scoped mode '--slice context-pack-boot-scope' (boot-scope method: tag-scoped steering for 7 whole-dir profiles, Knowledge drops registry.json and other slices' design.md and adds the query pack, report .harness/specs/context-pack-boot-scope/measurement.md, gate total reduction >= 28%, QA pairs labelled known increase); without --slice the adoption method, after<=before gate and context-pack-adoption/measurement.md stay unchanged so that report still --checks (REQ-005 AC6). (2) Knowledge profile query: asdd context \"design decision ADR <slice-id>\" (probe exit 0, design sections of 8 other slices). Reversal of context-pack-adoption 1.3.2 Appendix A rule 10 traced in REQ-002 (rule 10 keeps describing the adoption method). No requirement adds always-loaded text (REQ-004: no bytes to AGENTS.md or inclusion: always files; guidance.test.mjs cap 36,624/36,627 and no-cutoff test must pass). No asdd context change (REQ-003). Handoffs: asdd-validation-agent receives requirements.md; Domain agent to confirm 'Kept read'; Design D-1 (record tag-scoped set per profile in report), D-2 (home of 28%), D-3 (Knowledge boot time with two packs). Boot step: asdd context exit 0, no degraded line. Tools: asdd context (slice + 2 query probes), asdd knowledge search (no duplicate REQ), grep/cmp of 13 profiles and copies (13/13 identical), sed of measure-boot-context.mjs; codegraph MCP not used (pack covered code side).",
+  "concerns": [],
+  "context_refs": [
+    "spec:context-pack-boot-scope:capability",
+    "spec:context-pack-boot-scope:intent",
+    "spec:context-pack-adoption:requirements",
+    "req:context-pack-adoption:REQ-001",
+    "req:context-pack-adoption:REQ-006",
+    "file:cli/src/harness/measure-boot-context.mjs"
+  ]
+}

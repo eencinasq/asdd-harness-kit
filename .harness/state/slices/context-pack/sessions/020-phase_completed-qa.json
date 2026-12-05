@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-020",
+  "timestamp": "2026-11-29T23:59:00.000Z",
+  "agent": "asdd-qa",
+  "human": "squad",
+  "slice_id": "context-pack",
+  "event_type": "phase_completed",
+  "phase": "qa",
+  "features_path": ".harness/features/context-pack.features.json",
+  "evidence": "Verdict: CONVERGED. Author: asdd-qa-agent; Model/Tool: claude-opus-5-5. Gate PASSED_WITH_WARNINGS (.harness/specs/context-pack/spec-coverage-report.md) against requirements 1.3.0: MUST 12/12, EARS 46/46, spec-related pass rate 100% (context-pack.test.mjs 108/108, 0 skipped, codegraph 1.6.2; sync-knowledge TASK-001 7/7; npm test 644/644 exit 0), spec coverage happy+error 11/12 = 91.7% -> QG-SPEC-08 WARN (UNCOV-001 REQ-011 no error-path test). REQ-011 p95 814 ms (TASK-014 verification on a scratch copy with fresh Knowledge index; 975 ms on the working repo with Knowledge stale). Domain placement: no finding (Active findings none; semgrep architecture 0; kit vendor --check OK). asdd drift --requirements PASS; asdd check exit 0. Uncertainty factors: (1) 1.2.0/1.3.0 not re-validated by the Validation agent; (2) REQ-012 AC2/AC4 pinned statically; (3) REQ-011 verification precondition failed on the working repo because the gitignored Knowledge index is stale (tasks.md edited after sync).",
+  "concerns": [
+    "QG-GATE-04: TL sign-off needed for PASSED_WITH_WARNINGS (UNCOV-001 REQ-011 error path).",
+    "OBS-005 MEDIUM: requirements 1.2.0/1.3.0 not re-validated; design header cites 1.1.0; tasks.md REQ-012 AC numbers are 1.1.0.",
+    "OBS-001 MEDIUM: cross-slice stale via REQ-004 AC1 channel 1 marks fresh context-pack TASK-001/002/003/015 and REQ-003/007/009/012 stale on this repo; spec-conformant, route to PO/Spec follow-up and tracker hygiene.",
+    "OBS-006 LOW: run asdd knowledge sync before the Knowledge phase (index stale since tasks.md 19:18:39)."
+  ]
+}

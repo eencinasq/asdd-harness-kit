@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-stale-owner-004",
+  "timestamp": "2026-12-03T10:30:00.000Z",
+  "agent": "asdd-lite-agent",
+  "human": "eencinas",
+  "slice_id": "context-pack-stale-owner",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "mode": "lite",
+  "feature_id": "TASK-001",
+  "scope_paths": [
+    "cli/src/harness/context-pack.mjs",
+    "cli/src/harness/context-pack.test.mjs"
+  ],
+  "evidence": "RED 1 fail (stale_from undefined) then GREEN: TASK-001 pattern 2/2, context-pack.test.mjs 110/110.",
+  "concerns": []
+}

@@ -36,7 +36,7 @@ The QA Agent evaluates this gate against tests that verify the current spec.
 - **QG-SPEC-05.** When MUST requirement coverage is below 100%, the QA Agent shall return BLOCK.
 - **QG-SPEC-06.** When EARS criteria coverage for MUST requirements is below 100%, the QA Agent shall return BLOCK.
 - **QG-SPEC-07.** When SHOULD requirement coverage is below 95%, the QA Agent shall return WARN.
-- **QG-SPEC-08.** When spec coverage is below 95%, the QA Agent shall return WARN.
+- **QG-SPEC-08.** When spec coverage is below 95%, the QA Agent shall return WARN. A requirement counts as error-path covered when (a) a test pins one of its error-behavior (`If … then …`) criteria, or (b) none of its criteria is an error-behavior criterion and the spec coverage report states `error path: n/a (no error-behavior criterion)` citing the criteria.
 - **QG-SPEC-09.** The QA Agent shall log COULD requirement coverage as INFO and shall not return BLOCK or WARN because that coverage is below any percentage.
 - **QG-SPEC-11.** When `Mutation command` is bound, the QA Agent shall count a MUST requirement as covered only when `asdd mutate` for its features reports `pass`, shall report `survivors` or `error` as `UNCOV-xxx`, shall list each mutation-tool disable comment added in the slice's feature files with its reason (one without a reason leaves its requirement uncovered), and shall record `unconfigured` or `no-files` as INFO without changing coverage.
 - **QG-SPEC-10.** If a failure is in a test file unrelated to the current spec, then the QA Agent shall exclude that failure from this gate, shall record it as `OBS-xxx` in the spec coverage report, and shall append it to the agent failure log.

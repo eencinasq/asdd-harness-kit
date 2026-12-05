@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-boot-scope-011",
+  "timestamp": "2026-12-04T14:26:06.730Z",
+  "agent": "asdd-implementation",
+  "human": "eencinas",
+  "slice_id": "context-pack-boot-scope",
+  "event_type": "phase_blocked",
+  "phase": "implementation",
+  "features_path": ".harness/features/context-pack-boot-scope.features.json",
+  "feature_id": "TASK-007",
+  "failure_signature": "design:adoption-check-live-inputs-not-reproducible",
+  "context_refs": [
+    "spec:context-pack-boot-scope:requirements",
+    "spec:context-pack-boot-scope:design",
+    "req:context-pack-boot-scope:REQ-001",
+    "req:context-pack-boot-scope:REQ-002",
+    "req:context-pack-boot-scope:REQ-003",
+    "req:context-pack-boot-scope:REQ-004",
+    "req:context-pack-boot-scope:REQ-005",
+    "feature:context-pack-boot-scope:TASK-007",
+    "feature:telemetry-phase2:TASK-005",
+    "file:cli/src/harness/measure-boot-context.mjs",
+    "file:cli/src/install/agent-frontmatter.mjs",
+    "file:cli/agents/asdd-knowledge-agent.md"
+  ],
+  "evidence": "Verdict: BLOCKED (Author: asdd-implementation-agent, Model/Tool: claude-opus-5-5). Boot step: asdd context context-pack-boot-scope exit 0, no degraded line; entry gate task_planning PASS (session 010). TL confirmations OQ-1 (QA probe only), OQ-2 (prose unchanged), OQ-3 (back pointer in docs/knowledge-base/slices/context-pack-adoption.md) recorded in tasks.md. Passing 9 of 16 (.harness/features/context-pack-boot-scope.features.json, tasks.md marks): TASK-001 (red-first guidance test; TASK-001 group 3/3, groups 003-006 red), TASK-002 (BOOT_SCOPE_STEERING, tagScopedSet, checkAppendixA; RED import fail -> 5/5; derived rows equal Appendix A), TASK-003/004/005 (6 steering rows; RED 2/8 -> 8/8 each), TASK-006 (Knowledge two-pack boot; RED 1/7 -> 7/7), TASK-009 (package.json; npm test 807 pass 0 fail), TASK-016 (back pointer line 59). Copies: cmp .agents 7/7, RENDERERS .claude/.cursor equal, kit self --check 0, agents-lint 0, guidance + adoption-guidance 21/21. Re-stamped telemetry-phase2 TASK-005 by its own verification (npm test, asdd check, grep converged; all exit 0). Blocked: TASK-007 tests 5/5 and module 34/34, but verification kit measure-boot --check exits 1 (gate PASS, match no; 4719052/4427432 vs report 4648148/4356055); the 63f08c8 module prints the same totals on this tree. Cause: untracked context-pack-boot-scope/design.md read live via the Knowledge specs/*/design.md glob (8 x 8863 tokens) plus +473 tokens of live pack growth; REQ-005 AC6 is not reproducible. TASK-008, TASK-010..014 not started (all depend on TASK-007); TASK-015 not started (HARD STOP: needs a user-requested commit). Invariants: git diff 63f08c8 -- cli/src/harness/context-pack.mjs empty; AGENTS.md and .harness/steering untouched; .claude/settings.json byte-identical (cmp); asdd drift --slice context-pack-boot-scope --base HEAD clean. Implementation confidence 0.6. Uncertainty factors: (1) the adoption --check depends on live working-tree globs and pack output, so AC6 needs a TL/Design decision; (2) the >= 0.25 gate is still unproven until TASK-015; (3) TASK-015 needs a user commit. Tools: asdd context, asdd knowledge slice/trace, codegraph (sub-agents), node --test, kit self/agents-lint, measure-boot --check, git worktree A/B run of the 63f08c8 module, asdd sync/drift/check.",
+  "concerns": [
+    "TASK-007 verification 'asdd kit measure-boot --check' exits 1 (match: no) for live-input reasons outside the task code; REQ-005 AC6 is not reproducible on the recorded adoption report. TL decision needed: (a) rewrite the adoption report after a user commit (edits DONE-slice evidence, fragile); (b) Design amendment: resolve set globs against the recorded commit's tracked tree and pin per-slice pack tokens; (c) Task Planning amendment: deterministic adoption no-regression check for TASK-007/014 (new module result deep-equals the 63f08c8 module's; byte-identical adoption render), with the live AC6 match left to QA after (a) or (b). Recommendation: (b), with (c) to unblock TASK-008..014 now.",
+    "TASK-015 (boot-scope measurement) needs a commit of the profile and tool changes; only the user can request it.",
+    "asdd drift against base main reports DRIFT-01 for cli/test/fixtures/run-attribution/* committed earlier on this branch by context-pack-adoption (not changed by this run); against base HEAD drift is clean."
+  ]
+}

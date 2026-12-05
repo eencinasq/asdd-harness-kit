@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-boot-scope-012",
+  "timestamp": "2026-12-04T14:28:28.000Z",
+  "agent": "asdd-task-planning",
+  "human": "eencinas",
+  "slice_id": "context-pack-boot-scope",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "features_path": ".harness/features/context-pack-boot-scope.features.json",
+  "evidence": "Task planning amendment 1.1.0 (TL eencinas 2026-12-04, 'ok' to option (c) now, (b) later), answering session 011 phase_blocked (signature design:adoption-check-live-inputs-not-reproducible). Checkpoint, not phase_completed/phase_blocked, so the slice phase stays implementation. Changed only TASK-007 and TASK-014 (same files, Waves 2 and 7; no new scope, same-wave scopes still disjoint): live 'node cli/bin/asdd.mjs kit measure-boot --check' removed from their verification; REQ-005 AC6 now verified by an adoption parity test (new module adoption-method result deepStrictEqual the 63f08c8 module result loaded from git show 63f08c8 into an os.tmpdir() temp file with absolute imports, same root/stub contextRunner/fixture slices; renderReport byte-identical; TASK-014 adds run() output parity without --slice and re-runs the TASK-007 pattern). TASK-007 stays blocked for Implementation to re-verify. Live adoption --check moved to QA probe QA-004. Follow-up (b), not a task: Design amendment to resolve set globs against the recorded commit's tracked files and record per-slice pack tokens. Open: TASK-015 still runs the live adoption --check (not touched per instruction) and will hit the same match: no until (b) or a TL call.",
+  "concerns": ["TASK-015 verification still includes the live adoption kit measure-boot --check, which is expected to report match: no for the same live-input reasons; TL to decide whether to drop it from TASK-015 (QA-004 already covers it)."],
+  "context_refs": [
+    "spec:context-pack-boot-scope:design",
+    "req:context-pack-boot-scope:REQ-005",
+    "feature:context-pack-boot-scope:TASK-007",
+    "feature:context-pack-boot-scope:TASK-014",
+    "feature:context-pack-boot-scope:TASK-015",
+    "file:cli/src/harness/measure-boot-context.mjs",
+    "file:cli/src/harness/measure-boot-context.test.mjs"
+  ]
+}

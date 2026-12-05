@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-stale-owner-008",
+  "timestamp": "2026-12-03T11:10:00.000Z",
+  "agent": "asdd-lite-agent",
+  "human": "eencinas",
+  "slice_id": "context-pack-stale-owner",
+  "event_type": "phase_completed",
+  "phase": "qa",
+  "mode": "lite",
+  "evidence": "QA-light. Verdict: CONVERGED. REQ-001 (text/JSON placement) and REQ-003 (limit 20, +m more, stale_from_count) pinned by TASK-002 tests; REQ-002 (UTF-16 order, purity, idempotency) and REQ-004 (only stale items, verdicts/labels unchanged incl. CON-004 gap items) by TASK-001 tests; REQ-005 by the brute-force budget sweep with owners. context-pack.test.mjs 113/113 (108 prior unchanged), npm test 650/650, asdd check exit 0, asdd check --live exit 0, no escalation signals.",
+  "concerns": [
+    "Editing context-pack.mjs and its test makes all context-pack slice Features covering them stale (channel 1); not re-stamped (out of scope).",
+    "Spec lives only in this slice; context-pack design 6.2 not amended (PO question)."
+  ]
+}

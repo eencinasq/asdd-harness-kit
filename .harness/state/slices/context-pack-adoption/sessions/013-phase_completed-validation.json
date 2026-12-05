@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-adoption-013",
+  "timestamp": "2026-11-30T01:06:28.000Z",
+  "agent": "asdd-validation",
+  "human": "eencinas",
+  "slice_id": "context-pack-adoption",
+  "event_type": "phase_completed",
+  "phase": "validation",
+  "evidence": "spec-validation-report.md 3.0.0 (.harness/specs/context-pack-adoption/spec-validation-report.md) run 3: PASSED (QG-VAL-04) on requirements.md 1.3.1 READY, REQ-001..006 (all MUST); scoped to changed criteria REQ-001 AC5/AC6, REQ-005 AC1/AC2/AC8, REQ-006 AC1/AC2/AC4/AC5, SM-1. Entry gate QG-DEC-09: spec PASS (session 012). Run-2 findings resolved: ACT-003 HIGH (Implementation builds tool and writes measurement.md via task scope_paths, asdd-implementation-agent.md:57; QA re-runs, AC5), AMB-009 (per-span rule at/after first append, TL Q-V8), CON-003 (PO decision Q-V6 in requirements and capability.md:39), AMB-010, TRC-003. New: 0 BLOCKING / 0 HIGH / 1 MEDIUM / 2 LOW. LOW AMB-011: REQ-001 AC6 garbled 'make the reads of the reference reads'. LOW CON-004: REQ-005 AC3 null-when-undetermined vs AC1 after-append shall; state precedence or fixture expectation in AC8. Still deferred: DOM-002 (Domain), CON-002, RSK-002, RSK-003 (Design). Handoffs: asdd-domain-agent (DOM-002) with this report, then asdd-design-agent (ACT-004, CON-002, RSK-002, RSK-003, BEH-05 signal); Task Planning: REQ-001 waits for context-pack-stale-owner DONE, measurement.md in an Implementation task scope_paths. Validation confidence 0.85. Uncertainty factors: (1) run scoped to changed criteria per instruction; (2) ACT-004 assumes the tool has no print-only mode, which Design may add; (3) anti-pattern skill not re-run, Spec run on 1.3.1 relied on.",
+  "concerns": [
+    "ACT-004 MEDIUM REQ-006 AC1 vs AC5: QA re-running the tool that 'shall write measurement.md' rewrites a spec file outside asdd-qa-agent.md:53 (by_phase 'at that time' makes it differ); add a print-only mode (e.g. --check) for QA's re-run; TL sign-off (Q-V9)"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-adoption-020",
+  "timestamp": "2026-12-04T03:48:56.978Z",
+  "agent": "asdd-implementation",
+  "human": "eencinas",
+  "slice_id": "context-pack-adoption",
+  "event_type": "phase_completed",
+  "phase": "implementation",
+  "features_path": ".harness/features/context-pack-adoption.features.json",
+  "context_refs": [
+    "spec:context-pack-adoption:design",
+    "spec:context-pack-adoption:tasks",
+    "spec:context-pack-adoption:requirements",
+    "req:context-pack-adoption:REQ-001",
+    "req:context-pack-adoption:REQ-002",
+    "req:context-pack-adoption:REQ-003",
+    "req:context-pack-adoption:REQ-004",
+    "req:context-pack-adoption:REQ-005",
+    "req:context-pack-adoption:REQ-006",
+    "feature:context-pack-adoption:TASK-025",
+    "feature:context-pack-adoption:TASK-031",
+    "file:cli/src/harness/verify-on-stop.mjs",
+    "file:cli/src/harness/cost-lib.mjs",
+    "file:cli/src/harness/check-invariants.mjs"
+  ],
+  "evidence": "Verdict: CONVERGED (Author: asdd-implementation-agent, Model/Tool: claude-opus-5-5). Implementation confidence 0.85 (this phase only). 30 of 30 features passing with evidence (.harness/features/context-pack-adoption.features.json); tasks.md all [x] with uncertainty comments (.harness/specs/context-pack-adoption/tasks.md). TASK-015 done by the main session with the user explicit permission. REQ-006 measurement.md at commit 774d836: before 4,647,980, after 3,749,364 est. tokens, reduction 19.33%, gate PASS (after <= before), 22/88 pairs after > before (domain, qa, refactor on 7-8 baseline slices); asdd kit measure-boot --check: gate PASS, match yes (on a fresh Knowledge index). REQ-005 AC8 3/3 = 100% plus one null span per F1-F6 (TASK-019). REQ-001 AC8 p95 925 ms, 7,775 tokens. REQ-004 AC8 validator p95 8 ms. npm test exit 0 (756 pass, 0 fail, 1 skipped); asdd check exit 0; asdd drift --slice no fail. Design audit: layer flow kept (run-attribution pure policy, imported only lazily by verify-on-stop; validator sync file reads, no store; telemetry-lib unchanged; cost-lib re-vendored, kit vendor --check OK; config keys under drift). Deviations for QA: (1) knowledge profile boot step keeps registry.json and other slices design.md (its mandatory inputs); (2) context_refs documented in knowledge.md not manifest.md (TL option a; always-loaded headroom 3 bytes); (3) measure-boot --check reports match no when the Knowledge index is stale (writing measurement.md makes it stale): run asdd knowledge sync before --check; (4) readUsageSpans keeps {runtime} of non-usage lines via regex. Uncertainty factors: (1) measurement depends on index freshness; (2) 19.33% vs capability 70% success metric (gate is no regression only); (3) 3-byte always-loaded headroom.",
+  "concerns": []
+}

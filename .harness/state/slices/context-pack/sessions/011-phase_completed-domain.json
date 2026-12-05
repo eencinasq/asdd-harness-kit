@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-011",
+  "timestamp": "2026-11-28T07:00:00.000Z",
+  "agent": "asdd-domain",
+  "human": "squad",
+  "slice_id": "context-pack",
+  "event_type": "phase_completed",
+  "phase": "domain",
+  "evidence": "Verdict: CONVERGED. Supersedes session 005 (domain run before validation) as the domain phase result; runs after validation session 010 PASSED (QG-VAL-04) on requirements.md 1.1.0. DOM-001 (LOW) resolved in docs/architecture/domain-model.md section 'Context pack' only: Pack item symbol id form sym:<path>:<line>:<name> (REQ-003); Contrast verdict cited to REQ-004/REQ-005 with roll-up worst-verdict order gap > stale > unspecified > implemented for Requirements and Features, and no evidence / degraded source / not indexed / invalid scope path recorded as output labels, not verdicts; context_refs (session -> Pack item ids) marked pending, owned by slice context-pack-adoption. No entity added, renamed or deleted; no BREAKING_CHANGE. Domain gate QG-DMN-01..03: confidence 0.9. Uncertainty factors: (1) targeted reads only (DOM-001 entry, requirements Definitions and REQ-003/004/005, domain-model section), no code path checked; (2) the 'stale shown on the Feature and on each of its files' wording stays as BEH-04 states it, its interaction with the roll-up is validation CON-004 (LOW, open with Spec), not a domain change.",
+  "concerns": []
+}

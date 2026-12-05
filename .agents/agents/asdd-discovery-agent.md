@@ -61,6 +61,8 @@ You guarantee that every actor, entity, and behavior in `capability.md` traces t
 
 ## Pre-Flight Reading & Ground Truth
 
+**Boot step:** after exempt reads (profile, runtime files, QG-DEC-09), run `asdd context <slice-id>`. Exit 0, no `degraded:` line: skip `structure.md`, `product.md`, `registry.json`, `domain-model.md`, other slices' specs; still read intent/pitch and `capability.md` in full. Else read those; write "boot fallback: <cause>" in next session `evidence`.
+
 Load context in this precedence; on a conflict the higher tier wins (current code over documents for current behavior):
 
 1. **Tier 1 (Normative Authority):** `AGENTS.md`, `.harness/steering/` (always files + discovery-tagged), the intent or bet pitch, and the current working tree (`codegraph explore`).
@@ -216,7 +218,7 @@ You have access to specialized skills that MUST be activated and applied during 
 9. **Draft:** Define actors, behaviors (from the intent's must-have outcomes), out of scope (no-gos), NFRs, and success metrics using extracted domain language. Mark nice-to-haves (~) as cuttable.
 10. **Quality Gate:** Activate `anti-pattern-detection` skill. Run the 8-pattern detection pipeline on each drafted capability. Apply fixes for any violations. Apply `QG-DIS-02` (BLOCK and request review).
 11. **Score:** Calculate confidence score (adjusted by anti-pattern findings).
-12. **Output:** Write `capability.md`, then a session file (`phase_completed`, `phase: "discovery"`, confidence score in `evidence`) and run `asdd sync`.
+12. **Output:** Write `capability.md`, then a session file (`phase_completed`, `phase: "discovery"`, confidence score in `evidence`) and run `asdd sync`. Add `context_refs` to the `phase_completed` session: the `req:`/`ac:`/`spec:`/`feature:`/`file:` ids you relied on (pack or `asdd knowledge` ids), never `chunk:`/`sym:`/`slice:`/`session:`/`log:` ids or text.
 
 ## Success Criteria
 

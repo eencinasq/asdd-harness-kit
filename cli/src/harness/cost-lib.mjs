@@ -7,8 +7,8 @@
  * is open; no schema change). Every other runtime is `unknown`: never estimated.
  *
  * Attribution: per session, consecutive snapshots in time order; each per-model delta goes to the slice and phase of
- * the snapshot's span. A decrease starts a new baseline. Only the last MAX_SPAN_BYTES of spans.jsonl are read, so a
- * session's first visible snapshot counts in full.
+ * the snapshot's span. A decrease starts a new baseline. Only the last MAX_USAGE_SCAN_BYTES of spans.jsonl are read,
+ * so a session's first visible snapshot counts in full.
  *
  * USD: only from the project's `.harness/config/model-prices.json` (USD per million tokens per model id). The kit
  * ships no prices; a model without a price makes its row's `usd` null, and null propagates to every aggregate.
@@ -19,7 +19,10 @@ import { join } from 'node:path';
 export const PRICES_FILE = '.harness/config/model-prices.json';
 export const SPANS_FILE = '.harness/state/telemetry/spans.jsonl';
 export const MAX_TRANSCRIPT_BYTES = 64 * 1024 * 1024;
+/** Longest single span line read by readUsageSpans; a longer line is skipped. */
 export const MAX_SPAN_BYTES = 1024 * 1024;
+/** Tail of spans.jsonl scanned for usage: older usage is not counted (stated limit, design 3.4). */
+export const MAX_USAGE_SCAN_BYTES = 64 * 1024 * 1024;
 export const MAX_USAGE_MODELS = 8;
 /** Runtimes whose hooks expose token usage; any other configured or observed runtime is unknown. */
 export const USAGE_RUNTIMES = Object.freeze(['claude']);
@@ -74,13 +77,17 @@ export function readTranscriptUsage(path, { maxBytes = MAX_TRANSCRIPT_BYTES } = 
   }
 }
 
-/** The span attribute for a usage snapshot: at most MAX_USAGE_MODELS models, largest first; null when empty. */
-export function usageAttribute(usage, sessionId) {
+/**
+ * The span attribute for a usage snapshot: at most MAX_USAGE_MODELS models, largest first; null when empty.
+ * `agentId` (an opaque sub-agent id, never a path) is recorded only when it is a non-empty string.
+ */
+export function usageAttribute(usage, sessionId, agentId) {
   const entries = Object.entries(usage?.models ?? {}).filter(([, row]) => tokensOf(row) > 0 || row.messages > 0);
   if (!entries.length) return null;
   entries.sort((a, b) => tokensOf(b[1]) - tokensOf(a[1]) || a[0].localeCompare(b[0]));
   return {
     session_id: usage.session_id ?? sessionId ?? null,
+    ...(typeof agentId === 'string' && agentId ? { agent_id: agentId } : {}),
     models: Object.fromEntries(entries.slice(0, MAX_USAGE_MODELS)),
   };
 }
@@ -95,29 +102,72 @@ export function loadPrices(root = process.cwd()) {
   }
 }
 
-/** Parsable spans from the last MAX_SPAN_BYTES of spans.jsonl (the first, possibly partial, line is dropped). */
-export function readUsageSpans(root = process.cwd(), { maxBytes = MAX_SPAN_BYTES } = {}) {
+const SCAN_CHUNK_BYTES = 1024 * 1024;
+const USAGE_MARK = '"usage":{';
+const RUNTIME_RE = /"runtime":"([^"\\]{1,64})"/;
+const NEWLINE = 0x0a;
+
+/** One span line: a usage line is parsed; any other line yields only its runtime (`{ runtime }`), never parsed. */
+function spanOfLine(raw) {
+  if (!raw.includes(USAGE_MARK)) {
+    const runtime = RUNTIME_RE.exec(raw)?.[1];
+    return runtime ? { runtime } : null;
+  }
+  try {
+    const span = JSON.parse(raw);
+    return span && typeof span === 'object' ? span : null;
+  } catch {
+    return null; // skip a bad line
+  }
+}
+
+/**
+ * Spans from the last `maxBytes` (MAX_USAGE_SCAN_BYTES) of spans.jsonl, read forward in 1 MiB chunks. Usage spans are
+ * parsed in full; every other line contributes only `{ runtime }` (for unknown-runtime reporting) without JSON.parse.
+ * The first line of a window that starts mid-file is dropped, and so is any line longer than MAX_SPAN_BYTES.
+ */
+export function readUsageSpans(root = process.cwd(), { maxBytes = MAX_USAGE_SCAN_BYTES } = {}) {
   const file = join(root, SPANS_FILE);
   if (!existsSync(file)) return [];
   let fd;
   try {
     fd = openSync(file, 'r');
     const { size } = fstatSync(fd);
-    const length = Math.min(size, maxBytes);
-    const buf = Buffer.alloc(length);
-    readSync(fd, buf, 0, length, size - length);
-    let lines = buf.toString('utf8').split('\n');
-    if (size > length) lines = lines.slice(1);
+    // Start one byte early: if that byte is a newline, the window starts on a line boundary and loses nothing.
+    let pos = size > maxBytes ? size - maxBytes - 1 : 0;
+    let skipping = pos > 0; // dropping the partial first line, or an over-long line
+    let carry = [];
+    let carryBytes = 0;
     const spans = [];
-    for (const raw of lines) {
-      if (!raw.trim()) continue;
-      try {
-        const span = JSON.parse(raw);
-        if (span && typeof span === 'object') spans.push(span);
-      } catch {
-        // skip a bad line
+    const take = (buf) => {
+      if (skipping) return;
+      const raw = (carry.length ? Buffer.concat([...carry, buf]) : buf).toString('utf8');
+      carry = [];
+      carryBytes = 0;
+      const span = raw.trim() ? spanOfLine(raw) : null;
+      if (span) spans.push(span);
+    };
+    const chunk = Buffer.alloc(SCAN_CHUNK_BYTES);
+    while (pos < size) {
+      const n = readSync(fd, chunk, 0, Math.min(SCAN_CHUNK_BYTES, size - pos), pos);
+      if (n <= 0) break;
+      pos += n;
+      let from = 0;
+      for (let nl = chunk.indexOf(NEWLINE, 0); nl !== -1 && nl < n; nl = chunk.indexOf(NEWLINE, from)) {
+        take(chunk.subarray(from, nl));
+        skipping = false;
+        from = nl + 1;
+      }
+      if (from < n && !skipping) {
+        carryBytes += n - from;
+        if (carryBytes > MAX_SPAN_BYTES) {
+          carry = [];
+          carryBytes = 0;
+          skipping = true;
+        } else carry.push(Buffer.from(chunk.subarray(from, n)));
       }
     }
+    take(Buffer.alloc(0));
     return spans;
   } catch {
     return [];
@@ -180,7 +230,10 @@ export function costFromSpans(spans, { prices = null, runtimes = [] } = {}) {
   const byRuntime = bucket();
   const sessions = new Map();
   for (const s of snapshots) {
-    const id = s.attributes.usage.session_id ?? `trace:${s.trace_id ?? 'unknown'}`;
+    // One Run per session and agent: a sub-agent snapshot shares its parent's session_id, and mixing the two
+    // cumulative series would read every switch as a reset and count usage twice.
+    const { session_id: sessionId, agent_id: agentId } = s.attributes.usage;
+    const id = `${sessionId ?? `trace:${s.trace_id ?? 'unknown'}`}#${agentId ?? ''}`;
     if (!sessions.has(id)) sessions.set(id, []);
     sessions.get(id).push(s);
   }

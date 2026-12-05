@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-gate-handoffs-012",
+  "timestamp": "2026-12-05T03:07:45.000Z",
+  "agent": "asdd-validation-agent",
+  "human": "eencinas",
+  "slice_id": "gate-handoffs",
+  "event_type": "checkpoint",
+  "phase": "validation",
+  "evidence": "Validation gate PASSED (QG-VAL-04) on requirements.md REQ-001..006: 0 BLOCKING, 0 HIGH, 2 MEDIUM (EARS-001 no priority; DOM-001 Session row lacks handoffs), 4 LOW. Validation confidence 0.85; uncertainty: no priorities (treated as MUST), no spec gate (lite discovery PASS covers spec), requirements backfilled after code. Report: .harness/specs/gate-handoffs/spec-validation-report.md. Recorded as checkpoint, not phase_completed: derivePhase (cli/src/harness/sync-state.mjs:95-103) would move the slice from qa back to domain. Boot: asdd context gate-handoffs exit 0, no degraded line. Code verified: sync-state.mjs:229-241, sync-state.test.mjs:53,61,70, quality-gates.exec.md:39 and quality-gates.md:68 identical in cli/steering and .harness/steering.",
+  "concerns": [],
+  "handoffs": [
+    "asdd-knowledge-agent: DOM-001 add optional handoffs attribute to the Session row of docs/architecture/domain-model.md:11.",
+    "asdd-spec-agent or main session: EARS-001 mark REQ-001..006 MUST; optional LOW fixes AMB-001/002, EARS-002, TRC-001, CON-001 per spec-validation-report.md.",
+    "asdd-qa-agent: slice continues at qa on REQ-001..006."
+  ],
+  "context_refs": [
+    "spec:gate-handoffs:requirements",
+    "spec:gate-handoffs:intent",
+    "req:gate-handoffs:REQ-001",
+    "req:gate-handoffs:REQ-002",
+    "req:gate-handoffs:REQ-003",
+    "req:gate-handoffs:REQ-004",
+    "req:gate-handoffs:REQ-005",
+    "req:gate-handoffs:REQ-006",
+    "file:cli/src/harness/sync-state.mjs",
+    "file:cli/src/harness/sync-state.test.mjs"
+  ]
+}

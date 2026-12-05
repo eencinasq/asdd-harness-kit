@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-query-hygiene-012",
+  "timestamp": "2026-12-05T01:02:35.000Z",
+  "agent": "human",
+  "human": "eencinas",
+  "slice_id": "context-pack-query-hygiene",
+  "event_type": "override",
+  "phase": "domain",
+  "note": "TL override 2026-12-05 (eencinas, written by the main session on the TL's instruction): supplies resolvable context_refs for Domain session 010, whose ref file:cli/src/harness/knowledge-lib.mjs is not in the Knowledge index. Clears the CTX-REFS warning per context-pack-adoption ADR-004. No gate decision changes.",
+  "evidence": "override by eencinas; each id checked with asdd knowledge trace",
+  "context_refs": ["spec:context-pack-query-hygiene:requirements", "spec:context-pack-query-hygiene:spec-validation-report", "req:context-pack-query-hygiene:REQ-002", "req:context-pack-query-hygiene:REQ-003", "file:docs/architecture/domain-model.md", "file:cli/src/harness/context-pack.mjs"],
+  "concerns": []
+}

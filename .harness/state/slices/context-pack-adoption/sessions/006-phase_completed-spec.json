@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-adoption-006",
+  "timestamp": "2026-11-30T00:08:07.000Z",
+  "agent": "asdd-spec",
+  "human": "eencinas",
+  "slice_id": "context-pack-adoption",
+  "event_type": "phase_completed",
+  "phase": "spec",
+  "evidence": "Spec Gate PASS (QG-SPC-04): requirements.md 1.1.0 READY, REQ-001..006 (all MUST), EARS, coverage BEH-01..06 + NFR Performance/Security + Success Metrics. Entry gate QG-DEC-09 satisfied: discovery WARN acknowledged_by eencinas (session 005). Spec confidence 0.88; anti-pattern score 1.0 (QG-SPC-02 PASS, 0 unresolved, re-run on 1.1.0); QG-SPC-03 PASS (pending terms flagged). PO answers applied (eencinas 2026-11-29): Q-S1 (a) per-profile pairing, before = pre-adoption profile boot reads, after = pack + phase input + write target, summed over 8 baseline slices x 11 slice-mode profiles, >=70% kept, new REQ-006 AC3 lists profiles where after > before (QA/Refactor); Q-S2 slice-bound run = appended a session file to exactly one slice; Q-S3 no cutover date = no per-session finding; 8 baseline slice ids recorded (main-session benchmark 2026-11-29). REQ-001 depends on context-pack-stale-owner DONE. Uncertainty factors: (1) context_refs, usage span, boot step not in domain-model.md; (2) BEH-05 signal and sub-agent usage path unproven (verify-on-stop.mjs:98, telemetry-lib.mjs:295); (3) >=70% not yet measured under per-profile pairing.",
+  "concerns": [
+    "Validation next; then Domain agent: context_refs, usage span, boot step; slice bundle rename (REQ-002)",
+    "Design: BEH-05 signal and sub-agent usage capture; cost-lib 1 MiB span window vs REQ-006 report over >=5 slices",
+    "Task Planning: REQ-001 tasks wait for context-pack-stale-owner DONE"
+  ]
+}

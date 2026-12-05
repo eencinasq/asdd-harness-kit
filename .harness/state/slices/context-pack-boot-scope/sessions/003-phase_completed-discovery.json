@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-boot-scope-003",
+  "timestamp": "2026-12-04T13:01:33.000Z",
+  "agent": "asdd-discovery",
+  "human": "eencinas",
+  "slice_id": "context-pack-boot-scope",
+  "event_type": "phase_completed",
+  "phase": "discovery",
+  "evidence": "Discovery Gate PASS (QG-DIS-04): confidence 0.88, anti-pattern score 1.0 (re-scored after PO answers; no finding). PO accepted Q1-Q5 and the assumptions ('si', eencinas, 2026-12-04, relayed by coordinator): Q1 (a) gated total actual reduction >= 28% with S1+S2 (estimate 30.33%; >= 70% unreachable, ceiling about 64.6%); Q2 AGENTS.md INIT step 4 wins: validation, domain, design, task-planning, implementation, refactor, knowledge profiles load always-loaded + phase-tagged + Inputs-row steering; Q3 Knowledge replaces registry.json and other slices' design.md with slice pack + query-mode pack + reads named by pack or trace items, reversing context-pack-adoption Appendix A rule 10 (accepted risk: missed cross-slice conflict, mitigated by on-demand reads); Q4 S3 and S5 out of scope, follow-up intent only if needed; Q5 baseline pinned pre-adoption before set 6783123, gate on total, QA 8 pairs reported as known increase. Confirmed: measurement at .harness/specs/context-pack-boot-scope/measurement.md; mapped files add cli/src/harness/measure-boot-context.mjs and its test; same 8 baseline slices and 11 profiles. capability.md CAP-003 BEH-01..05 CONVERGED; no asdd context amendment needed (BEH-03). Uncertainty factors: estimates from a scratch measure() run at 63f08c8 (2.33-point margin); tag-scoped sets depend on current steering tags; Knowledge on-demand reads are outside the measured set; always-loaded cap 36,624/36,627 bytes. Handoffs: asdd-spec-agent receives capability.md (requirements, measure-boot slice-scoped mode or second replaced-class table keeping the adoption report --check valid, Knowledge query-pack wording); Domain agent to confirm 'Kept read' as a Boot read class value. Boot step: asdd context exit 0, no degraded line.",
+  "concerns": [],
+  "context_refs": [
+    "spec:context-pack-boot-scope:intent",
+    "req:context-pack-adoption:REQ-001",
+    "req:context-pack-adoption:REQ-006",
+    "spec:context-pack-adoption:capability",
+    "file:cli/src/harness/measure-boot-context.mjs"
+  ]
+}

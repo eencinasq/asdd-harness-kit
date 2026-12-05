@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-adoption-016",
+  "timestamp": "2026-11-30T01:30:00.000Z",
+  "agent": "asdd-design",
+  "human": "eencinas",
+  "slice_id": "context-pack-adoption",
+  "event_type": "phase_completed",
+  "phase": "design",
+  "evidence": "Verdict: CONVERGED. Design Gate PASS (QG-DES-01): design confidence 0.86 >= 0.85, requirements 1.3.1 READY, validation PASSED (run 3, TL override session 014). Entry gate QG-DEC-09: domain PASS (session 015). Design: .harness/specs/context-pack-adoption/design.md 1.0.0; REQ-001..006 traced (section 10). ADRs inline (structure.md:56): ADR-001 SubagentStop hook into verify-on-stop, usage only; ADR-002 Run attribution by own-append evidence in the run transcript confirmed on disk (timestamp literal in tool input), phase from latest confirmed session file; ADR-003 CON-002: TEL-6 rule 1 kept, rule 2 dropped for usage spans; ADR-004 drift.context_refs + drift.context_refs_cutover, override-with-context_refs as fail remedy (RSK-002); ADR-005 measure-boot-context with --check print-only mode (ACT-004/Q-V9); ADR-006 cost-lib 64 MiB chunked usage scan + per-run key session_id#agent_id (RSK-003). Pinned readings: AMB-011 (query-mode fallback), CON-004 (null after append only for failure outcomes F1-F6; AC8 fixture 100% for determinable runs). Probes: SubagentStop payload agent_id/agent_transcript_path in Claude Code 2.1.283 binary; sub-agent transcripts isSidechain true, sessionId = parent; main transcript 0 sidechain lines; 23/28 session appends via Bash heredoc; 64 MiB scan 112 ms; by_phase null row already dropped 665M->401M cache_read (window loss); asdd kit vendor --check OK (cost-lib vendored to tools/knowledge). Uncertainty factors: (1) SubagentStop payload fields verified in binary strings only; (2) own-append rule misses appends whose content is not in the tool input (null, allowed); (3) Mermaid syntax review only. Tools: codegraph explore, node probes, asdd kit vendor --check, asdd status --metrics --json. Handoffs: asdd-task-planning-agent H-1..H-7 (REQ-001 waits for context-pack-stale-owner DONE; re-vendor cost-lib; cutover set with REQ-003 task; measurement.md in Implementation scope_paths); TL Q-D1, Q-D2 (defaults applied); Spec Q-D3 (AMB-011/CON-004 into 1.3.2).",
+  "concerns": [],
+  "context_refs": ["spec:context-pack-adoption:requirements", "spec:context-pack-adoption:capability", "spec:context-pack-adoption:spec-validation-report", "spec:context-pack:design"]
+}

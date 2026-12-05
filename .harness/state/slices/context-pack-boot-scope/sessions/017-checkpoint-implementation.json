@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-boot-scope-017",
+  "timestamp": "2026-12-05T00:18:43.000Z",
+  "agent": "main-session",
+  "human": "eencinas",
+  "slice_id": "context-pack-boot-scope",
+  "event_type": "checkpoint",
+  "phase": "qa",
+  "evidence": "QA UNCOV-001/UNCOV-002 fix (TL option a, eencinas 2026-12-04) finished and verified by the main session after the implementation coordinator stalled: --slice --check exits 1 without a report (RED 63/65 -> GREEN 65/65); UNCOV-002 test over every cli/agents/*.md (guidance 35/35); UNCOV-003 waived by the TL (process rule). TASK-001/010/012/013/014 re-verified by their own verification and re-stamped. measurement.md not re-run.",
+  "context_refs": ["req:context-pack-boot-scope:REQ-005", "req:context-pack-boot-scope:REQ-001", "spec:context-pack-boot-scope:spec-coverage-report", "file:cli/src/harness/measure-boot-context.mjs"],
+  "concerns": []
+}

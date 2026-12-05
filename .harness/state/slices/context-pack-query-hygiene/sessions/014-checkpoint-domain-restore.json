@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-query-hygiene-014",
+  "timestamp": "2026-12-05T01:27:11.000Z",
+  "agent": "asdd-domain-agent",
+  "human": "eencinas",
+  "slice_id": "context-pack-query-hygiene",
+  "event_type": "checkpoint",
+  "phase": "domain",
+  "note": "Restore of the domain-model content written in session 010 and lost by the origin/main merge (958f99e, corrected in 1d8a10d). Checkpoint without status so the derived phase (implementation) does not move back. No gate decision changes.",
+  "evidence": "Verdict: CONVERGED (restore). Boot step: asdd context context-pack-query-hygiene exit 0, no degraded line. docs/architecture/domain-model.md: section 'Context pack query hygiene' re-created at the end from session 010 evidence, requirements 1.0.1 Definitions/REQ-001..REQ-005, context-pack requirements 1.5.1 (Definitions 'Generated report item', 'Cut order'; REQ-008 AC1, AC6), glossary and design.md section 4.1 (CPQ-1/2/3/4 usages): terms Report item (canonical, DOM-002; alias 'Generated report item' under Terms to avoid), Knowledge query pack, Measurement report with Recorded commit, Pinned table, Pack line, Pack output, Set glob; value objects Report doc type, Cut order (mode-dependent), Fit rule, Print order, Measurement method, Pack drift; invariants CPQ-1..CPQ-4; state ownership table; terms to avoid. Header note now also names context-pack-query-hygiene (qa-studio and other sections untouched); Context pack row dropped summary points to Fit rule and Print order. No rename, no delete, no BREAKING_CHANGE. Current behavior re-verified in the working tree (code unchanged since session 010): compareItems context-pack.mjs:758-760, fitBudget :962, renderUnsized :849-851, sortedParents :784, knowledge-lib.mjs:168, measure-boot-context.mjs:614/:817/:881 (parseReport reads Commit and Pinned, not Pack lines)/:929. QG-DMN confidence 0.85. Uncertainty factors: (1) wording is a reconstruction from session 010 evidence and the specs, not the lost bytes; (2) alias 'Generated report item' remains in two spec texts until the next Spec edit; (3) domain-model.md keeps its table format (file convention), not the profile YAML schema. Tools: asdd context (boot), asdd knowledge trace (refs), grep/sed reads.",
+  "concerns": [],
+  "context_refs": [
+    "spec:context-pack-query-hygiene:requirements",
+    "spec:context-pack-query-hygiene:spec-validation-report",
+    "spec:context-pack-query-hygiene:glossary",
+    "spec:context-pack-query-hygiene:design",
+    "req:context-pack-query-hygiene:REQ-002",
+    "req:context-pack-query-hygiene:REQ-003",
+    "req:context-pack-query-hygiene:REQ-005",
+    "spec:context-pack:requirements",
+    "req:context-pack:REQ-008",
+    "file:docs/architecture/domain-model.md",
+    "file:cli/src/harness/context-pack.mjs",
+    "file:cli/src/harness/measure-boot-context.mjs"
+  ]
+}

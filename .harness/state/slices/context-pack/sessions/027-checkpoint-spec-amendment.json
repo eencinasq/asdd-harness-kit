@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-027",
+  "timestamp": "2026-12-05T00:39:57.000Z",
+  "agent": "asdd-spec-agent",
+  "human": "eencinas",
+  "slice_id": "context-pack",
+  "event_type": "checkpoint",
+  "phase": "knowledge",
+  "note": "Spec amendment 1.5.0 recorded; phase and status unchanged (checkpoint without status).",
+  "evidence": "Requirements amendment 1.4.0 -> 1.5.0 written by asdd-spec-agent for amendment 2026-12-05T00-34-58-856Z (PO Q1 of context-pack-query-hygiene): REQ-008 AC1 keeps each later item that still fits after one does not (d3, replaces longest prefix); AC2/Definitions Dropped summary (dropped ids may lie between kept ones, first 20 in cut order); AC4 over budget when no item can be kept; AC5 kept set from cut order, candidate outputs, budget only (REQ-010). Definitions Generated report item (measurement, spec-coverage-report, spec-validation-report, code-review-report) and Cut order (query mode: reports after every other item of the same Contrast verdict; verdict stays first key; slice mode unchanged). Amendment Delta filled. Verification pending in context-pack-query-hygiene QA.",
+  "amendment_path": ".harness/specs/context-pack/amendments/2026-12-05T00-34-58-856Z.md",
+  "concerns": [
+    "Not yet validated: Validation runs with slice context-pack-query-hygiene"
+  ]
+}

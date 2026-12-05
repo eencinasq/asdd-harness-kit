@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-adoption-011",
+  "timestamp": "2026-11-30T01:01:21.000Z",
+  "agent": "asdd-validation",
+  "human": "eencinas",
+  "slice_id": "context-pack-adoption",
+  "event_type": "phase_completed",
+  "phase": "validation",
+  "evidence": "spec-validation-report.md 2.0.0 (.harness/specs/context-pack-adoption/spec-validation-report.md) run 2: PASSED_WITH_WARNINGS (QG-VAL-02) on requirements.md 1.3.0 READY, REQ-001..006 (all MUST). Entry gate QG-DEC-09: spec PASS (session 010). QG-VAL-05: run 1 had 0 BLOCKING; its HIGH AMB-001 resolved (Appendix A). Run-1 findings: 17 resolved (AMB-001..008, CON-001, ACT-001/002, TRC-001/002, DOM-001 spec side, EARS-001, NFR-001/002, RSK-001 via Q-V3); deferred DOM-002 (Domain), CON-002, RSK-002, RSK-003 (Design); RSK-004/005 informational. New in run 2: 0 BLOCKING / 1 HIGH / 2 MEDIUM / 2 LOW. HIGH ACT-003: REQ-006 AC1/AC2 make the QA agent write measurement.md, outside asdd-qa-agent.md:53 Operational Boundary (writes only spec-coverage-report.md; read-only on specs). Verified: context-pack.mjs:830-832 degraded: lines; cost-lib.mjs:8-10 per-snapshot delta attribution; capability.md:38-40,102-106,132-134 aligned to Q-V5; context-pack-boot-scope intent exists. Validation confidence 0.82. Uncertainty factors: (1) ACT-003 HIGH vs MEDIUM depends on whether TL treats REQ-001 AC7 profile edits as widening QA's boundary; (2) Appendix A rules checked for determinism, 8x11 lists not resolved by this agent; (3) anti-pattern skill not re-run, Spec run 1.0 on 1.3.0 relied on.",
+  "concerns": [
+    "ACT-003 HIGH REQ-006 AC1/AC2/AC4: QA agent cannot write measurement.md (asdd-qa-agent.md:53); (a) Implementation writes it and QA re-runs/compares in spec-coverage-report.md, or (b) widen QA boundary via an AC; TL Q-V7",
+    "AMB-009 MEDIUM REQ-005 AC1/AC2 vs AC8: whether usage spans of a slice-bound run before its first session-file append must carry the slice (AC8 checks only the last span; cost-lib per-snapshot deltas put early tokens in by_phase null); Q-V8",
+    "CON-003 MEDIUM REQ-006 AC2: no-regression threshold is a 'main-session interpretation' in requirements but attributed to the PO in capability.md:38-40; PO confirms or names a percentage (Q-V6)",
+    "AMB-010 LOW REQ-001 AC5/AC6: fallback 'reads of its pre-adoption profile' (commit 6783123) not visible in installed projects; use 'the reference reads its profile lists as replaced'",
+    "TRC-003 LOW requirements header Uncertainty Factor (3) says capability still states >=70%; capability is aligned",
+    "Deferred DOM-002 LOW: Domain agent adds Pipeline agent, boot step, usage span, context_refs to domain-model.md (handoff asdd-domain-agent with spec-validation-report.md)",
+    "Deferred to Design: CON-002 (REQ-017 rules 1-2 vs never guessed), RSK-002 (remedy at severity fail), RSK-003 (cost-lib 1 MiB window)"
+  ]
+}

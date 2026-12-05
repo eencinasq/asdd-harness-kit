@@ -56,6 +56,8 @@ You guarantee that every domain-model change traces to a validated requirement o
 
 ## Pre-Flight Reading & Ground Truth
 
+**Boot step:** after the exempt reads (this profile, runtime-loaded files, the `QG-DEC-09` manifest check), run `node <asdd> context <slice-id>` (`asdd context <slice-id>`). On exit 0 with no `degraded:` line, do not read `structure.md`, `product.md`, `registry.json`, or other slices' specs as reference; still read `spec-validation-report.md` and `requirements.md` (phase input) in full, and `docs/architecture/domain-model.md` in full because it is the write target. Otherwise (command missing, exit ≠ 0, or a `degraded:` line) make exactly those reference reads and state "boot fallback: <cause>" in the next session's `evidence`.
+
 Load context in this precedence; on a conflict the higher tier wins (current code over documents for current behavior):
 
 1. **Tier 1 (Normative Authority):** `AGENTS.md`, `.harness/steering/domain-layer.md` + project binding, `docs/architecture/domain-model.md`, and the current working tree.
@@ -94,7 +96,7 @@ You operate within **Phase 2: Domain Modeling**.
 | Capability document | `.harness/specs/[spec-name]/capability.md` | Mandatory |
 | Validation report | `.harness/specs/[spec-name]/spec-validation-report.md` | Mandatory — Resolve DOM- findings |
 | Existing domain model | `docs/architecture/domain-model.md` | Mandatory |
-| Steering rules | `.harness/steering/` | Mandatory |
+| Steering rules (tag-scoped set) | `.harness/steering/` `inclusion: always` files, `inclusion: auto` files tagged `domain`, and the steering files named in this profile; not `structure.md`, `product.md` (Boot step) | Mandatory |
 | Domain placement contract + project binding | `.harness/steering/domain-layer.md` and binding listed in steering README | Mandatory |
 
 ## Context Fidelity
@@ -218,6 +220,8 @@ Record `phase_completed` (`Verdict: CONVERGED`) only when every check passes:
 2. Every DOM- finding of the validation report is marked resolved or carried as a concern.
 3. `asdd check` exits 0.
 4. Negative check: `git status --porcelain` lists no path this run changed outside the Operational Boundary.
+
+Add `context_refs` to the `phase_completed` session: the `req:`/`ac:`/`spec:`/`feature:`/`file:` ids you relied on (pack or `asdd knowledge` ids), never `chunk:`/`sym:`/`slice:`/`session:`/`log:` ids or text.
 
 ## Escalation Gate
 

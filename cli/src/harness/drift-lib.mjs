@@ -28,6 +28,9 @@ export const EXEMPT_PREFIXES = [
   'docs/dissent-log.md',
   // Scaffolded by `asdd learn --propose` from a learning pattern; decided through the proposal workflow, not a slice.
   'docs/knowledge-base/steering-proposals',
+  // Knowledge-phase records (asdd-knowledge-agent slice_notes / spike_record), written after QA when no slice edits.
+  'docs/knowledge-base/slices',
+  'docs/knowledge-base/spikes',
 ];
 
 const SPEC_DOCS = ['intent.md', 'design.md', 'tasks.md', 'spec.md'];

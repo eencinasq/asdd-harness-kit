@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-gate-handoffs-008",
+  "timestamp": "2026-12-05T02:50:05.000Z",
+  "agent": "asdd-lite-agent",
+  "human": "eencinas",
+  "slice_id": "gate-handoffs",
+  "event_type": "phase_completed",
+  "phase": "implementation",
+  "evidence": "TASK-001, TASK-002 passing. deriveGates (cli/src/harness/sync-state.mjs) copies a non-empty handoffs array of phase_completed to gates[phase].handoffs; status still from concerns only; no key when absent/empty; vendored copies refreshed (kit vendor --check OK). QG-SPEC-08 amended per SP-015 in cli/steering and .harness/steering (kit self --check OK). sync-state.test.mjs 25/25, guidance.test.mjs 10/10 (always-loaded 36624 B unchanged), npm test exit 0 (767/767, 135/135). Escalated lite->escalated on E1 (mechanical vendored/installed copies), capability.md + requirements.md backfilled. asdd check --live --slice gate-handoffs exit 0; full asdd check exit 1 on DRIFT-02 (see concerns).",
+  "scope_paths": [
+    "cli/src/harness/sync-state.mjs",
+    "cli/src/harness/sync-state.test.mjs",
+    "tools/jev-gate/src/harness/sync-state.mjs",
+    "tools/knowledge/src/harness/sync-state.mjs",
+    "tools/spec-drift/src/harness/sync-state.mjs",
+    "cli/steering/quality-gates.exec.md",
+    ".harness/steering/quality-gates.exec.md"
+  ],
+  "concerns": [
+    "DRIFT-02 FAIL in asdd check: telemetry-phase2 TASK-002 (in_progress slice, scope includes cli/src/harness/sync-state.mjs) reopened by this change; its tracker is outside this slice's boundary. Read-only re-run of its verification passed (telemetry-lib.test.mjs 80/80, command-gate.test.mjs 19/19); its owner or the TL must set it in_progress, rerun, and re-stamp."
+  ],
+  "handoffs": [
+    "tech-lead: SP-014 session-loop.md line ('a handoff owned by a later phase goes in handoffs, never concerns') not added: session-loop.md is inclusion always, always-loaded 36624 B vs cli/test/guidance.test.mjs:114 cap < 36627 (2 B room). Decide: trim equal bytes in session-loop.md, raise the cap with a recorded decision, or place the line in an auto file (agent profiles' gate output / quality-gates.md QG-GATE-02).",
+    "main session: mark SP-014, SP-017, SP-020, SP-021, SP-022, SP-024 (control cli/src/harness/sync-state.mjs) and SP-015 (control .harness/steering/quality-gates.exec.md) status applied with applied_commit after the commit.",
+    "asdd-validation-agent: escalated slice (E1) continues at Validation on the backfilled requirements.md, then qa and knowledge.",
+    "asdd-knowledge-agent: add the optional handoffs attribute to the Session row of docs/architecture/domain-model.md."
+  ],
+  "context_refs": [
+    "spec:gate-handoffs:intent",
+    "spec:gate-handoffs:spec",
+    "req:gate-handoffs:REQ-001",
+    "req:gate-handoffs:REQ-002",
+    "req:gate-handoffs:REQ-003",
+    "req:gate-handoffs:REQ-004",
+    "req:gate-handoffs:REQ-005",
+    "feature:gate-handoffs:TASK-001",
+    "feature:gate-handoffs:TASK-002",
+    "file:cli/src/harness/sync-state.mjs",
+    "file:cli/steering/quality-gates.exec.md"
+  ]
+}

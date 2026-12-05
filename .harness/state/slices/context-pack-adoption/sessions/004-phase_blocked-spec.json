@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-adoption-004",
+  "timestamp": "2026-11-30T00:00:46.000Z",
+  "agent": "asdd-spec",
+  "human": "eencinas",
+  "slice_id": "context-pack-adoption",
+  "event_type": "phase_blocked",
+  "phase": "spec",
+  "evidence": "Spec content meets QG-SPC-04 (confidence 0.86 >= 0.85; anti-pattern score 1.0, 0 unresolved, QG-SPC-02 PASS; all AC EARS, pending terms flagged, QG-SPC-03 PASS) but the phase is held: QG-DEC-09 entry gate, discovery gate WARN without a Tech Lead override (acknowledged_by absent). requirements.md 1.0.0 DRAFT: REQ-001 boot step (MUST, depends on context-pack-stale-owner DONE), REQ-002 knowledge rule/KNO-07/slice bundle (MUST), REQ-003 context_refs node ids (MUST), REQ-004 sensor severity+cutover, closed exempt, one INFO with no index, <=1 s (MUST), REQ-005 usage span attribution incl. sub-agents, null when unknown, >=95%, fail-open, no paths (MUST), REQ-006 >=70% fewer estimated boot-context tokens on 8 baseline slices, by_phase reported not gated over >=5 slices vs pre-adoption snapshot (MUST). Coverage BEH-01..06 + NFR + Success Metrics. Uncertainty factors: (1) context_refs, usage span, boot step not in domain-model.md (Domain agent); (2) BEH-05 signal and sub-agent usage path unproven (verify-on-stop.mjs:98 main transcript only, telemetry-lib.mjs:295 attribute rule 2); (3) REQ-006 after-side count is assumption A-1 (Q-S1), baseline slice ids relayed by coordinator. Assumptions for PO: Q-S1, Q-S2 (slice-bound run ground truth), Q-S3 (no cutover date = no per-session finding).",
+  "concerns": [
+    "QG-DEC-09: Tech Lead override of the discovery WARN needed (asdd gate-decide context-pack-adoption --phase discovery --note ...); then a phase_completed spec session and Status READY",
+    "PO: Q-S1 REQ-006 after-side count (per-profile pairing recommended; risk QA/Refactor raise after above before), Q-S2 slice-bound run ground truth, Q-S3 absent cutover date",
+    "Domain agent: context_refs, usage span, boot step; slice bundle rename (REQ-002)",
+    "Design: BEH-05 signal and sub-agent usage capture; cost-lib 1 MiB span window vs REQ-006 report over >=5 slices"
+  ]
+}

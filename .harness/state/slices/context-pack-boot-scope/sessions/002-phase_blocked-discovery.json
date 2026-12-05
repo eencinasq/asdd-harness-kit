@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-boot-scope-002",
+  "timestamp": "2026-12-04T12:59:27.000Z",
+  "agent": "asdd-discovery",
+  "human": "eencinas",
+  "slice_id": "context-pack-boot-scope",
+  "event_type": "phase_blocked",
+  "phase": "discovery",
+  "evidence": "Discovery Gate BLOCK (QG-DIS-01): confidence 0.74 < 0.85; anti-pattern score 1.0 (no finding). Boot step: asdd context context-pack-boot-scope exit 0, no degraded line, 567 est. tokens, 0 spec items, 13 stale code symbols (context-pack.mjs, scope-lib.mjs). capability.md CAP-003 BEH-01..05 written as DRAFT with glossary.md and anti-patterns.md. Estimates: measure() re-run at HEAD 63f08c8 (before 4,653,700; after 4,361,319; 6.28%) with what-if replacements: S1 Knowledge F-01 17.95%; S2 tag-scoped steering for 7 whole-dir profiles 18.67%; S1+S2 30.33% (8 QA pairs regress); +S3 quality-gate section lookup 34.23% (assumed 30% section share); +S5 kernel digest 41.75%; ceiling 64.6% (own specs + pack + domain-model gate input + AGENTS.md = 1,645,594). Uncertainty factors: Q1 target unset; Q2 AGENTS.md INIT step 4 vs 7 profiles listing .harness/steering/ whole (Tier 1 conflict); Q3 reverses Appendix A rule 10 (F-01 a); S3 share assumed; estimates are a scratch run; measure-boot-context.mjs not in mapped files; always-loaded cap 36,624/36,627 bytes.",
+  "concerns": [
+    "Q1 gated reduction target (recommend >= 28% with S1+S2; >= 70% unreachable, ceiling about 64.6%)",
+    "Q2 tag-scoped steering for validation, domain, design, task-planning, implementation, refactor, knowledge profiles (AGENTS.md INIT step 4 wins)",
+    "Q3 Knowledge agent replaces registry.json and other slices' design.md with slice + query-mode pack (reverse rule 10)",
+    "Q4 S3 quality-gate section lookup and S5 kernel digest out of scope (both need an asdd context amendment via Spec)",
+    "Q5 gate baseline = pinned pre-adoption before set, gate on total, report 8 QA regressing pairs as known"
+  ],
+  "context_refs": [
+    "spec:context-pack-boot-scope:intent",
+    "req:context-pack-adoption:REQ-001",
+    "req:context-pack-adoption:REQ-006",
+    "spec:context-pack-adoption:capability",
+    "file:cli/src/harness/measure-boot-context.mjs"
+  ]
+}

@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { deriveGates, derivePaths, derivePhase } from './sync-state.mjs';
 import { phaseChainFindings, predecessorOf } from './validators/phase-chain.mjs';
 import { STEERING_TAGS, parseSteeringFrontmatter } from './validators/steering-tags.mjs';
@@ -47,6 +48,83 @@ test('deriveGates: concerns give WARN, a TL override acknowledges it', () => {
   assert.equal(gates.spec.status, 'WARN');
   assert.equal(gates.spec.acknowledged_by, 'tl');
   assert.equal(gates.validation.status, 'PASS');
+});
+
+test('gate-handoffs REQ-001 REQ-003: a phase_completed with only handoffs is PASS and lists them, never as concerns', () => {
+  const handoffs = ['qa: pin REQ-004 error path', 'asdd-knowledge-agent: index SP-014'];
+  const gates = deriveGates([{ event_type: 'phase_completed', phase: 'spec', handoffs, agent: 'a' }]);
+  assert.equal(gates.spec.status, 'PASS');
+  assert.deepEqual(gates.spec.handoffs, handoffs);
+  assert.deepEqual(gates.spec.concerns, []);
+});
+
+test('gate-handoffs REQ-002 REQ-003: concerns stay WARN with handoffs; handoffs are not merged into concerns', () => {
+  const gates = deriveGates([
+    { event_type: 'phase_completed', phase: 'spec', concerns: ['REQ-003 vague'], handoffs: ['design: pin AMB-005'], agent: 'a' },
+  ]);
+  assert.equal(gates.spec.status, 'WARN');
+  assert.deepEqual(gates.spec.concerns, ['REQ-003 vague']);
+  assert.deepEqual(gates.spec.handoffs, ['design: pin AMB-005']);
+});
+
+test('gate-handoffs REQ-004: absent, empty, or non-array handoffs add no handoffs key', () => {
+  const gates = deriveGates([
+    { event_type: 'phase_completed', phase: 'discovery', agent: 'a' },
+    { event_type: 'phase_completed', phase: 'spec', handoffs: [], agent: 'a' },
+    { event_type: 'phase_completed', phase: 'design', handoffs: 'qa: x', agent: 'a' },
+  ]);
+  for (const p of ['discovery', 'spec', 'design']) {
+    assert.equal(gates[p].status, 'PASS');
+    assert.equal('handoffs' in gates[p], false, p);
+  }
+});
+
+test('gate-handoffs REQ-006: quality-gates.md (source and installed copy) puts later-phase items in handoffs right after QG-GATE-02', () => {
+  const kitRoot = new URL('../../../', import.meta.url);
+  for (const rel of ['cli/steering/quality-gates.md', '.harness/steering/quality-gates.md']) {
+    const lines = readFileSync(new URL(rel, kitRoot), 'utf8').split('\n');
+    const at = lines.findIndex((l) => l.startsWith('- **QG-GATE-02.**'));
+    assert.ok(at >= 0, rel);
+    assert.match(lines[at + 1], /`handoffs`.*never `concerns`/, rel);
+  }
+});
+
+test('gate-handoffs REQ-003: phase_blocked and dissent keep their behavior with handoffs present; handoffs are never concerns', () => {
+  const blocked = deriveGates([
+    { event_type: 'phase_blocked', phase: 'qa', concerns: ['UNCOV-001'], handoffs: ['implementation: add tests'], agent: 'a' },
+  ]);
+  assert.deepEqual(blocked.qa, { status: 'BLOCK', by: 'a', at: undefined, evidence: null, concerns: ['UNCOV-001'] });
+
+  const dissent = deriveGates([
+    { event_type: 'phase_completed', phase: 'design', handoffs: ['qa: pin AMB-005'], agent: 'a' },
+    { event_type: 'dissent', phase: 'design', note: 'ADR-002 contested', handoffs: ['tl: decide'], agent: 'b' },
+  ]);
+  assert.equal(dissent.design.status, 'WARN');
+  assert.deepEqual(dissent.design.concerns, ['ADR-002 contested']);
+  assert.deepEqual(dissent.design.handoffs, ['qa: pin AMB-005']);
+
+  const dissentOnly = deriveGates([{ event_type: 'dissent', phase: 'spec', note: 'REQ-002 scope', handoffs: ['tl: decide'] }]);
+  assert.deepEqual(dissentOnly.spec, { status: 'WARN', concerns: ['REQ-002 scope'] });
+});
+
+test('gate-handoffs REQ-005: QG-SPEC-08 (source and installed copy) keeps 95% and states clauses (a) and (b)', () => {
+  const kitRoot = new URL('../../../', import.meta.url);
+  for (const rel of ['cli/steering/quality-gates.exec.md', '.harness/steering/quality-gates.exec.md']) {
+    const line = readFileSync(new URL(rel, kitRoot), 'utf8').split('\n').find((l) => l.startsWith('- **QG-SPEC-08.**'));
+    assert.ok(line, rel);
+    assert.match(line, /^- \*\*QG-SPEC-08\.\*\* When spec coverage is below 95%, the QA Agent shall return WARN\./, rel);
+    assert.match(line, /A requirement counts as error-path covered when \(a\) a test pins one of its error-behavior \(`If … then …`\) criteria/, rel);
+    assert.match(line, /or \(b\) none of its criteria is an error-behavior criterion and the spec coverage report states `error path: n\/a \(no error-behavior criterion\)` citing the criteria\./, rel);
+  }
+});
+
+test('gate-handoffs REQ-006 (b): quality-gates.md is not always-loaded and session-loop.md carries no handoffs line', () => {
+  const kitRoot = new URL('../../../', import.meta.url);
+  for (const dir of ['cli/steering/', '.harness/steering/']) {
+    const gates = readFileSync(new URL(`${dir}quality-gates.md`, kitRoot), 'utf8');
+    assert.equal(parseSteeringFrontmatter(gates)?.inclusion, 'auto', dir);
+    assert.doesNotMatch(readFileSync(new URL(`${dir}session-loop.md`, kitRoot), 'utf8'), /`handoffs`/, dir);
+  }
 });
 
 test('predecessorOf: domain is optional, refactor follows qa', () => {

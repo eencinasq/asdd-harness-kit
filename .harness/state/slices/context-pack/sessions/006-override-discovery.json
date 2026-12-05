@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-006",
+  "timestamp": "2026-11-28T02:47:45.341Z",
+  "agent": "human",
+  "human": "eencinas",
+  "slice_id": "context-pack",
+  "event_type": "override",
+  "phase": "discovery",
+  "note": "TL override 2026-11-27: WARN came only from handoff concerns (Domain Q2 terms, Spec to pin BEH-05 order and p95). Domain session 005 and requirements REQ-008/REQ-011 resolved them.",
+  "evidence": "gate-decide by eencinas",
+  "concerns": []
+}

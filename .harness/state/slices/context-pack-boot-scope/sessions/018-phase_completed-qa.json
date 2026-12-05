@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-boot-scope-018",
+  "timestamp": "2026-12-05T00:22:04.000Z",
+  "agent": "asdd-qa",
+  "human": "eencinas",
+  "slice_id": "context-pack-boot-scope",
+  "event_type": "phase_completed",
+  "phase": "qa",
+  "features_path": ".harness/features/context-pack-boot-scope.features.json",
+  "context_refs": [
+    "spec:context-pack-boot-scope:requirements",
+    "spec:context-pack-boot-scope:design",
+    "spec:context-pack-boot-scope:tasks",
+    "spec:context-pack-boot-scope:measurement",
+    "req:context-pack-boot-scope:REQ-001",
+    "req:context-pack-boot-scope:REQ-003",
+    "req:context-pack-boot-scope:REQ-005",
+    "feature:context-pack-boot-scope:TASK-001",
+    "feature:context-pack-boot-scope:TASK-014",
+    "file:cli/src/harness/measure-boot-context.mjs",
+    "file:cli/src/harness/measure-boot-context.test.mjs",
+    "file:cli/test/context-pack-boot-scope-guidance.test.mjs"
+  ],
+  "evidence": "Verdict: CONVERGED (Author: asdd-qa-agent, Model/Tool: claude-opus-5-5). QA run 2 scoped to UNCOV-001..003 after checkpoint 017 (TL option a). Report: .harness/specs/context-pack-boot-scope/spec-coverage-report.md version 2, Gate Decision PASSED (QG-SPEC-03..08 no BLOCK/WARN; MUST REQ 5/5, MUST EARS 22/22 with REQ-003 AC2 waived by TL; QG-DOM-06 no HIGH). UNCOV-001 RESOLVED: measure-boot-context.mjs:929-937,971 requireReport; tests :942-970 + TASK-014 CLI test; probe kit measure-boot --slice context-pack-boot-scope --check <nonexistent> gate PASS ratio 0.324110, match n/a, exit 1. UNCOV-002 RESOLVED: guidance test :99-113 over every cli/agents/*.md with non-vacuity control. UNCOV-003 WAIVED by TL (tasks.md QA follow-up, session 017). Tests run sequentially with --test-timeout=60000: boot-scope guidance 35/35, measure-boot-context 65/65; npm test exit 0, 839/839. Probes from run 1 kept (QA-001 p95 1696 ms; QA-002 empty diff; QA-003/QA-004 match: no = KL-001 TL-accepted / KL-002 known limitation). Open LOW: OBS-001 DRIFT-01 fixtures from 774d836, OBS-002 semgrep pre-existing comment.",
+  "concerns": [
+    "KL-001 (TL-accepted): slice --check exits 1 on match: no against measurement.md (31.23% recorded vs ~32.3% live); owned by context-pack-query-hygiene.",
+    "design.md:264 still states match n/a -> exit 0; --slice mode now deviates by REQ-005 AC5 (requirements precedence); Knowledge agent may record the delta."
+  ]
+}

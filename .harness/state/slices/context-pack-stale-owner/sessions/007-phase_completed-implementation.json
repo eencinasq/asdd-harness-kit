@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-stale-owner-007",
+  "timestamp": "2026-12-03T11:01:00.000Z",
+  "agent": "asdd-lite-agent",
+  "human": "eencinas",
+  "slice_id": "context-pack-stale-owner",
+  "event_type": "phase_completed",
+  "phase": "implementation",
+  "mode": "lite",
+  "evidence": "TASK-001, TASK-002 passing. evaluateVerdicts sets stale_from on stale items (sorted, union over roll-up); itemText ' stale from ...[ (+m more)]' before parents; itemJson stale_from/stale_from_count after parents; STALE_OWNER_LIMIT 20. Verdicts unchanged. context-pack.test.mjs 113/113; npm test 650/650.",
+  "scope_paths": [
+    "cli/src/harness/context-pack.mjs",
+    "cli/src/harness/context-pack.test.mjs"
+  ],
+  "concerns": []
+}

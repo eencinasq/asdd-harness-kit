@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-010",
+  "timestamp": "2026-11-28T06:00:00.000Z",
+  "agent": "asdd-validation",
+  "human": "squad",
+  "slice_id": "context-pack",
+  "event_type": "phase_completed",
+  "phase": "validation",
+  "evidence": "spec-validation-report.md 1.1.0 (.harness/specs/context-pack/spec-validation-report.md) PASSED (QG-VAL-04) on requirements.md 1.1.0 REQ-001..012. Prior findings resolved: CON-001 (HIGH), AMB-001..004, CON-002, CON-003, DUP-001, ACT-001, EARS-001; DOM-001 open (Domain agent, out of this run). New: AMB-005 MEDIUM (REQ-005 AC1 'parent gives a verdict' direction vs AC3/AC4 roll-up, circular reading), AMB-006 LOW (REQ-007 AC3 'otherwise invalid'), CON-004 LOW (roll-up gap hides BEH-04 'stale shown on the Feature'). 0 BLOCKING / 0 HIGH / 1 MEDIUM / 3 LOW. Derivations REQ-005 AC3 and REQ-009 AC5 judged consistent with BEH-04/BEH-06 and the domain model, not new scope. Validation confidence 0.85. Uncertainty factors: CON-004 depends on reading BEH-04 'shown on' as a display requirement; PO has not explicitly confirmed REQ-005 AC3 / REQ-009 AC5; targeted text reads only, no code path re-checked.",
+  "concerns": [
+    "AMB-005 MEDIUM: REQ-005 AC1 lets a parent give its verdict down; with AC3/AC4 roll-up a healthy file can inherit its Feature's gap. Fix before Test derives REQ-005 tests, or Design pins rule direction with TL sign-off.",
+    "AMB-006 LOW: REQ-007 AC3 'arguments are otherwise invalid' untestable without a list or a cited Design contract",
+    "CON-004 LOW: stale Feature with a gap file shows gap, not stale (BEH-04 'shown on the Feature'); add a 'stale evidence' label or record PO reading",
+    "DOM-001 LOW: open with the Domain agent"
+  ]
+}

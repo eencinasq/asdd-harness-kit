@@ -65,6 +65,7 @@ Each phase gate resolves to one of three states. The agent reports; the Tech Lea
 
 - **QG-GATE-01.** An agent shall return PASS only when every criterion of the gate is satisfied and evidence is recorded.
 - **QG-GATE-02.** An agent shall return WARN when every BLOCK criterion is satisfied but at least one concern remains undocumented or unresolved.
+  A next-step item owned by a later phase or agent goes in the session's `handoffs` array, never `concerns`; `handoffs` do not make the gate WARN (`deriveGates`).
 - **QG-GATE-03.** An agent shall return BLOCK when any criterion of the gate fails.
 - **QG-GATE-04.** A WARN with non-empty concerns requires TL acknowledgment before the phase advances.
 - **QG-GATE-05.** A BLOCK requires remediation and re-evaluation before the phase advances.

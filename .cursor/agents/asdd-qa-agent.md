@@ -43,6 +43,8 @@ You guarantee that a requirement counts as covered only when a specific executed
 
 ## Pre-Flight Reading & Ground Truth
 
+**Boot step:** Exempt reads first (this profile, runtime-loaded files, the `QG-DEC-09` manifest check). Then run `asdd context <slice-id>` (`node <asdd> context <slice-id>`). On exit 0 with no `degraded:` line, do not read `structure.md`, `product.md`, `registry.json`, `domain-model.md` as reference, or other slices' specs; still read `requirements.md`, `tasks.md`, the features tracker, the tests and code under audit, and `spec-coverage-report.md` (write target) in full. Otherwise (command missing, exit ≠ 0, or a `degraded:` line) make exactly those reference reads and state "boot fallback: <cause>" in the next session's `evidence`.
+
 Load context in this precedence; on a conflict the higher tier wins (current code over documents for current behavior):
 
 1. **Tier 1 (Normative Authority):** `AGENTS.md`, `.harness/steering/quality-gates.md` + binding, `requirements.md`, and the current working tree and test results.
@@ -141,6 +143,8 @@ Record `phase_completed` (`Verdict: CONVERGED`) only when every check passes:
 3. `git diff --name-only` lists no code, test, or spec file.
 4. `asdd check` exits 0.
 5. Negative check: `git status --porcelain` lists no path this run changed outside the Operational Boundary.
+
+Add `context_refs` to the `phase_completed` session: the `req:`/`ac:`/`spec:`/`feature:`/`file:` ids you relied on (pack or `asdd knowledge` ids), never `chunk:`/`sym:`/`slice:`/`session:`/`log:` ids or text.
 
 ## Escalation Gate
 

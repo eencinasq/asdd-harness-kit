@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-adoption-005",
+  "timestamp": "2026-11-30T00:06:47.274Z",
+  "agent": "human",
+  "human": "eencinas",
+  "slice_id": "context-pack-adoption",
+  "event_type": "override",
+  "phase": "discovery",
+  "note": "TL override 2026-11-29 (eencinas): Discovery WARN accepted. Its only concerns are the session-003 handoffs (Spec next; prerequisite slice context-pack-stale-owner created 2026-11-29 for BEH-01; Design picks the BEH-05 signal and verifies sub-agent usage capture; Domain adds context_refs, usage span, boot step, slice bundle rename).",
+  "evidence": "gate-decide by eencinas",
+  "concerns": []
+}

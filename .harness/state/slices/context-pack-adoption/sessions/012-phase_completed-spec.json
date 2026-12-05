@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-adoption-012",
+  "timestamp": "2026-11-30T01:05:18.000Z",
+  "agent": "asdd-spec",
+  "human": "eencinas",
+  "slice_id": "context-pack-adoption",
+  "event_type": "phase_completed",
+  "phase": "spec",
+  "evidence": "Spec Gate PASS (QG-SPC-04): requirements.md 1.3.1 READY (validation run 2 correction pass, PO/TL eencinas 'si' 2026-11-29), REQ-001..006 all MUST, every AC EARS, max 8 AC per REQ. Spec confidence 0.87; anti-pattern score 1.0 re-run on 1.3.1 (QG-SPC-02 PASS, 0 unresolved); QG-SPC-03 PASS (pending terms flagged). Fixed: CON-003/Q-V6 (REQ-006 AC2 no-regression gate recorded as PO decision; main-session interpretation wording removed), ACT-003/Q-V7 a (REQ-006 AC1, AC2, AC4 actor = Implementation-built tool writing measurement.md; new AC5 QA re-runs the tool on the same commit and records the match in spec-coverage-report.md; no QA boundary change), AMB-009/Q-V8 (REQ-005 AC1-AC2 per-span rule: spans at or after the run's first session-file append carry the slice/phase, earlier spans may be null; AC8 tests that rule; SM-1 counts the same spans), AMB-010 (REQ-001 AC5-AC6 fallback = reference reads the profile lists as replaced, REQ-001 AC7), TRC-003 (header factor 3 updated). AC wording changed only in REQ-001 AC5-AC6, REQ-005 AC1, AC2, AC8, REQ-006 AC1, AC2, AC4, AC5 (new), plus SM-1 (post-ship metric, follows AC8). Uncertainty factors: (1) pending domain terms Pipeline agent, context_refs, usage span, boot step; (2) BEH-05 signal and sub-agent usage path unproven (verify-on-stop.mjs:98); (3) real reduction unmeasured (estimate ~5%). Handoffs (evidence only): asdd-validation-agent may confirm the 1.3.1 corrections (run 3 if required by QG-VAL-05 for changed AC); Domain agent (DOM-001, DOM-002); Design (BEH-05 signal incl. first-append rule, CON-002, RSK-002, RSK-003, measurement tool design); Task Planning (measurement tool task for Implementation; REQ-001 waits for context-pack-stale-owner DONE).",
+  "concerns": []
+}

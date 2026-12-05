@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { costFromSpans, loadPrices, readTranscriptUsage, readUsageSpans, transcriptUsage, usageAttribute } from './cost-lib.mjs';
+import { MAX_USAGE_SCAN_BYTES, costFromSpans, loadPrices, readTranscriptUsage, readUsageSpans, transcriptUsage, usageAttribute } from './cost-lib.mjs';
 
 const line = (o) => `${JSON.stringify(o)}\n`;
 const assistant = (id, model, usage, sessionId = 's-1') => line({ type: 'assistant', sessionId, message: { id, model, role: 'assistant', usage } });
@@ -135,11 +135,105 @@ test('cost-metrics REQ-001 loadPrices and readUsageSpans read the project files,
     assert.deepEqual(readUsageSpans(root), []);
     mkdirSync(join(root, '.harness/state/telemetry'), { recursive: true });
     const usage = snap('2026-11-17T10:00:00Z', 'a', 'spec', 's1', { opus: m(1, 1) });
-    writeFileSync(join(root, '.harness/state/telemetry/spans.jsonl'), [JSON.stringify(usage), '{bad', JSON.stringify({ kind: 'command', attributes: {} })].join('\n') + '\n');
+    writeFileSync(join(root, '.harness/state/telemetry/spans.jsonl'), [JSON.stringify(usage), '{bad', JSON.stringify({ kind: 'command', runtime: 'cursor', attributes: {} })].join('\n') + '\n');
     const spans = readUsageSpans(root);
     assert.equal(spans.length, 2, 'every parsable span (runtimes without usage still count)');
     assert.ok(spans.some((s) => s.attributes?.usage));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('context-pack-adoption TASK-005 usageAttribute carries agent_id only when one is given', () => {
+  const usage = { session_id: 's-1', models: { opus: m(10, 1) } };
+  assert.equal(usageAttribute(usage, 's-1', 'a1b2c3').agent_id, 'a1b2c3');
+  assert.deepEqual(usageAttribute(usage, 's-1'), { session_id: 's-1', models: { opus: m(10, 1) } }, 'two-arg callers unchanged');
+  for (const absent of [undefined, null, '', 42]) {
+    assert.equal('agent_id' in usageAttribute(usage, 's-1', absent), false, `no agent_id for ${String(absent)}`);
+  }
+});
+
+test('context-pack-adoption TASK-005 parent and sub-agent snapshots sharing a session_id are separate runs, no double count', () => {
+  const sub = (end, models, agentId) => {
+    const s = snap(end, 'a', 'implementation', 's1', models);
+    s.attributes.usage.agent_id = agentId;
+    return s;
+  };
+  const spans = [
+    snap('2026-11-17T10:00:00Z', 'a', 'implementation', 's1', { opus: m(1000, 100) }),
+    sub('2026-11-17T10:05:00Z', { opus: m(200, 20) }, 'agent-1'),
+    snap('2026-11-17T10:10:00Z', 'a', 'implementation', 's1', { opus: m(1500, 150) }),
+    sub('2026-11-17T10:15:00Z', { opus: m(300, 30) }, 'agent-2'),
+    snap('2026-11-17T10:20:00Z', 'a', 'implementation', 's1', { opus: m(1800, 180) }),
+  ];
+  const c = costFromSpans(spans, { runtimes: ['claude'] });
+  assert.equal(c.totals.input_tokens, 1800 + 200 + 300, 'parent cumulative + each sub-agent');
+  assert.equal(c.totals.output_tokens, 180 + 20 + 30);
+});
+
+const MiB = 1024 * 1024;
+/** Non-usage filler of exactly `bytes` bytes, ending on a newline (1 KiB command-span lines: no "usage":{, no runtime). */
+const filler = (bytes) => {
+  const pad = '{"kind":"command","attributes":{"verdict":"allow"},"pad":"';
+  const lineBuf = Buffer.from(`${pad}${'x'.repeat(1024 - pad.length - 3)}"}\n`);
+  const buf = Buffer.alloc(bytes, lineBuf);
+  buf[bytes - 1] = 0x0a; // always end on a line boundary
+  return buf;
+};
+const withSpansFile = (parts, fn) => {
+  const root = mkdtempSync(join(tmpdir(), 'cost-scan-'));
+  try {
+    mkdirSync(join(root, '.harness/state/telemetry'), { recursive: true });
+    writeFileSync(join(root, '.harness/state/telemetry/spans.jsonl'), Buffer.concat(parts.map((p) => (Buffer.isBuffer(p) ? p : Buffer.from(p)))));
+    return fn(root);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+};
+
+test('context-pack-adoption TASK-010 the usage scan window is 64 MiB', () => {
+  assert.equal(MAX_USAGE_SCAN_BYTES, 64 * MiB);
+});
+
+test('context-pack-adoption TASK-010 usage spans 5 MiB before the end are counted in full, across chunk boundaries', () => {
+  const s1a = snap('2026-11-17T10:00:00Z', 'a', 'design', 's1', { opus: m(100, 10) });
+  const s1b = snap('2026-11-17T11:00:00Z', 'a', 'implementation', 's1', { opus: m(300, 40) });
+  const s2 = snap('2026-11-17T12:00:00Z', 'b', 'spec', 's2', { opus: m(50, 5) });
+  // s1b starts 40 bytes before the first 1 MiB boundary, so it straddles two chunks.
+  const lead = line(s1a);
+  withSpansFile([lead, filler(MiB - Buffer.byteLength(lead) - 40), line(s1b), line(s2), filler(5 * MiB)], (root) => {
+    const spans = readUsageSpans(root);
+    const usage = spans.filter((s) => s.attributes?.usage);
+    assert.equal(usage.length, 3, 'every usage span within the window, including the one split across chunks');
+    const c = costFromSpans(spans, { runtimes: ['claude'] });
+    assert.equal(c.totals.input_tokens, 300 + 50);
+    assert.equal(c.totals.output_tokens, 40 + 5);
+  });
+});
+
+test('context-pack-adoption TASK-010 a usage span beyond 64 MiB from the end is not counted; a partial first line is dropped', () => {
+  const old = snap('2026-11-10T10:00:00Z', 'old', 'spec', 's-old', { opus: m(9999, 999) });
+  const fresh = snap('2026-11-17T10:00:00Z', 'a', 'spec', 's1', { opus: m(10, 1) });
+  // `cut` straddles the window start: its tail lies inside the last 64 MiB but its head does not.
+  const cut = snap('2026-11-11T10:00:00Z', 'cut', 'spec', 's-cut', { opus: m(7777, 777) });
+  const cutLine = line(cut);
+  const tail = filler(MAX_USAGE_SCAN_BYTES - Buffer.byteLength(line(fresh)) - 20);
+  withSpansFile([line(old), filler(MiB), cutLine, tail, line(fresh)], (root) => {
+    const spans = readUsageSpans(root);
+    const usage = spans.filter((s) => s.attributes?.usage);
+    assert.deepEqual(usage.map((s) => s.slice_id), ['a']);
+    const c = costFromSpans(spans, { runtimes: ['claude'] });
+    assert.equal(c.totals.input_tokens, 10);
+  });
+});
+
+test('context-pack-adoption TASK-010 lines without "usage":{ are not parsed but still report their runtime; bad usage lines are skipped', () => {
+  const usage = snap('2026-11-17T10:00:00Z', 'a', 'spec', 's1', { opus: m(1, 1) });
+  const other = { kind: 'command', runtime: 'cursor', attributes: { verdict: 'allow' } };
+  withSpansFile([line(usage), '{"attributes":{"usage":{bad\n', line(other), '{not json at all\n'], (root) => {
+    const spans = readUsageSpans(root);
+    assert.equal(spans.filter((s) => s.attributes?.usage).length, 1);
+    assert.deepEqual(spans.filter((s) => !s.attributes?.usage), [{ runtime: 'cursor' }], 'non-usage lines contribute only their runtime');
+    assert.deepEqual(costFromSpans(spans, { runtimes: ['claude'] }).unknown_runtimes, ['cursor']);
+  });
 });
