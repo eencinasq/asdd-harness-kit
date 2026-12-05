@@ -2088,7 +2088,7 @@
       "area": "qa-studio",
       "title": "View: coverage",
       "user_visible_behavior": "render.spec.ts pins REQ-005 c4 (rows and gaps rendered) and c2 (none shown for missing results).",
-      "status": "passing",
+      "status": "pending",
       "verification": [
         "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test ui/coverage/render.spec.ts",
         "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
@@ -2107,8 +2107,7 @@
       ],
       "owner": "qs-w11-10",
       "notes": "Wave 11 | Criteria: REQ-005 c2, c4",
-      "evidence": "Coordinator barrier for TL decisions 2026-11-26T15:36:39Z (Node 24.22.2, fresh build): Q exec node --import tsx --test ui/coverage/render.spec.ts -> exit 0 (tests 13, pass 13, fail 0); Q typecheck -> exit 0; Q build -> exit 0. Q lint exit 0 (148 files), Q test exit 0 (986/986); e2e review-cases 23/23, coverage-project 5/5, serve 5/5, perf check 1/1. TL 207 (2): renders page slice; counts never filled from a slice.",
-      "evidence_hash": "8cf68c63c14049303782d5d9376152c1be5babc97927696ae46778267dd2cccf"
+      "evidence": "Coordinator barrier for TL decisions 2026-11-26T15:36:39Z (Node 24.22.2, fresh build): Q exec node --import tsx --test ui/coverage/render.spec.ts -> exit 0 (tests 13, pass 13, fail 0); Q typecheck -> exit 0; Q build -> exit 0. Q lint exit 0 (148 files), Q test exit 0 (986/986); e2e review-cases 23/23, coverage-project 5/5, serve 5/5, perf check 1/1. TL 207 (2): renders page slice; counts never filled from a slice. | 2026-12-05 reopened by the main session (DRIFT-05) after merging origin/main into feat/context-pack: scope path tools/qa-studio/ui/coverage (and its render.spec.ts named in the verification) was never committed in git history (git log --all is empty); only ui/coverage.html exists. The view is not verifiable as passing; owner to restore the source or narrow the scope. Set pending (not in_progress): qa-studio TASK-114 (in_progress, scope tools/qa-studio) already owns the overlapping scope."
     },
     {
       "id": "TASK-076",
@@ -3129,8 +3128,8 @@
       ],
       "owner": "qs-w23-1",
       "notes": "Wave 23 | Criteria: REQ-007 c4, c5",
-      "evidence": "DRIFT-02 re-verification after ci-merge-gate added --ci and ci-gate assertions to cli/test/install.sh: bash cli/test/install.sh exit 0 (OK asdd install smoke test).",
-      "evidence_hash": "3144fb2262aba07cdeaed5101d47e73e5daa9cd30d556b52f93c2ec669e52338"
+      "evidence": "DRIFT-02 re-verification after ci-merge-gate added --ci and ci-gate assertions to cli/test/install.sh: bash cli/test/install.sh exit 0 (OK asdd install smoke test). | 2026-12-05 re-verified by the main session after the corrected merge of origin/main (1d8a10d): own verification unchanged, all commands exit 0 (npm test exit 0 on 1d8a10d).",
+      "evidence_hash": "e223e29cb956e6ca6912874945ea2f683f8b6e259787520fbf0d11279cdf4c75"
     },
     {
       "id": "TASK-112",

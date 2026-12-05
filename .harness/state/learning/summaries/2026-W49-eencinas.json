@@ -67,7 +67,7 @@
         {
           "at": "2026-12-05T00:16:51.979Z",
           "slice_id": "agents-use-scripts",
-          "last_at": "2026-12-05T01:14:33.271Z"
+          "last_at": "2026-12-05T01:17:26.435Z"
         }
       ],
       "examples": [
@@ -138,7 +138,7 @@
         {
           "at": "2026-12-05T00:16:51.979Z",
           "slice_id": null,
-          "last_at": "2026-12-05T01:14:33.271Z"
+          "last_at": "2026-12-05T01:17:26.435Z"
         }
       ],
       "examples": [
@@ -209,7 +209,7 @@
         {
           "at": "2026-12-05T00:16:51.979Z",
           "slice_id": null,
-          "last_at": "2026-12-05T01:14:33.271Z"
+          "last_at": "2026-12-05T01:17:26.435Z"
         }
       ],
       "examples": [
@@ -238,6 +238,10 @@
         },
         {
           "at": "2026-12-05T00:16:51.979Z",
+          "slice_id": null
+        },
+        {
+          "at": "2026-12-05T01:17:26.435Z",
           "slice_id": null
         }
       ],
@@ -306,6 +310,30 @@
       ],
       "examples": [
         "CTX-REFS slice \"context-pack-query-hygiene\" 010-phase_completed-domain.json: unresolved context_refs id \"file:cli/src/harness/knowledge-lib.mjs\" (record an override session with context_refs, move drift.context_refs_cutover, or lower drift.context_refs)"
+      ]
+    },
+    "sensor:DRIFT-05:tools": {
+      "source": "sensor",
+      "episodes": [
+        {
+          "at": "2026-12-05T01:17:26.435Z",
+          "slice_id": "qa-studio"
+        }
+      ],
+      "examples": [
+        "DRIFT-05 passing feature TASK-075 owns tools/qa-studio/ui/coverage, which does not exist"
+      ]
+    },
+    "sensor:QG-LEARN-04": {
+      "source": "sensor",
+      "episodes": [
+        {
+          "at": "2026-12-05T01:17:26.435Z",
+          "slice_id": "telemetry-emitters"
+        }
+      ],
+      "examples": [
+        "QG-LEARN-04 slice \"telemetry-emitters\" completed Knowledge while pattern LP-c8595ad4 (override:design) it contributed to is open — add a steering proposal (accepted or rejected counts) for it"
       ]
     }
   }
