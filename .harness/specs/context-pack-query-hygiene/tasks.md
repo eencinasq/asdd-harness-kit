@@ -25,6 +25,10 @@ Task planning confidence score: 0.86
   The fixes change `requirements.md` of this slice and `context-pack` requirements 1.5.1 (normative text, Spec-agent
   write boundary, validation hashes); an Implementation task may not edit them. No code or test depends on the wording
   (code names: `isReportItem`, `REPORT_DOC_TYPES`, canonical domain term Report item).
+- **Q-1 (eencinas, 2026-12-05, "si"; recorded by asdd-implementation-agent):** TASK-003 narrows the boot-scope
+  "context-pack.mjs unchanged" check to the closed range `63f08c8..4bced8e`; the historical proof is kept, not deleted.
+- **Q-2 (eencinas, 2026-12-05, "si"; recorded by asdd-implementation-agent):** TASK-011 also adds one pointer sentence
+  on the query-mode Report ranking to `context-pack` design §3.5 citing this slice's ADR-002.
 
 ## Planning lessons applied
 
@@ -60,7 +64,7 @@ sync`, then its own `sync --check` + p95 command) — record both in evidence.
 
 ### Wave 1: Foundation (A-3 proof test first; render mask; guidance invariant)
 
-- [ ] TASK-001: A-3 proof test — `--check` reproduces both unchanged reports with no `asdd context` run
+- [x] TASK-001: A-3 proof test — `--check` reproduces both unchanged reports with no `asdd context` run
   - **Type:** test
   - **File(s):** `cli/src/harness/measure-boot-context.test.mjs`
   - **Writable scope:** `cli/src/harness/measure-boot-context.test.mjs`
@@ -77,11 +81,12 @@ sync`, then its own `sync --check` + p95 command) — record both in evidence.
   - **Acceptance:** the name-filtered run exits 0 and reports `# tests 2`; both tests are reported `# TODO` and fail on
     today's code because `contextRunner` is called.
   - **Requirement(s):** REQ-003 (AC2, AC3, AC5, AC7)
+  - <!-- impl: [x] 2026-12-05 confidence 0.92; uncertainty: (1) red reason is the throwing contextRunner, the totals themselves are unproven until TASK-012; (2) driftRunner is inert until TASK-013 -->
   - **Sub-Agent Context:** do not touch the reports; if a later task cannot make these pass, escalate to the TL and never
     rewrite `measurement.md` (REQ-003 process note). `driftRunner` is the option name TASK-013 implements. Inputs:
     tracked reports + git objects of the two Recorded commits only.
 
-- [ ] TASK-002: Render with a kept mask (dropped ids may lie between kept items)
+- [x] TASK-002: Render with a kept mask (dropped ids may lie between kept items)
   - **Type:** service
   - **File(s):** `cli/src/harness/context-pack.mjs`, `cli/src/harness/context-pack.test.mjs`
   - **Writable scope:** `cli/src/harness/context-pack.mjs`, `cli/src/harness/context-pack.test.mjs`
@@ -95,10 +100,11 @@ sync`, then its own `sync --check` + p95 command) — record both in evidence.
     cut positions 0 and 2 prints those two items, `2 kept, 4 dropped` and dropped ids 1,3,4,5 in cut order; for every
     k = 0…6 the mask of the first k items renders byte-identical to `renderPack(pack, k, format)`.
   - **Requirement(s):** REQ-001 (AC1)
+  - <!-- impl: [x] 2026-12-05 confidence 0.93; uncertainty: (1) a mask passed with caller counts trusts the caller (TASK-004 must pass matching counts) -->
   - **Sub-Agent Context:** pure function change; keep every existing `TASK-011`/`TASK-012` test green (numeric `k`
     callers unchanged). No comparator change here (TASK-008).
 
-- [ ] TASK-003: Bound the boot-scope "context-pack.mjs unchanged" invariant to that slice's span
+- [x] TASK-003: Bound the boot-scope "context-pack.mjs unchanged" invariant to that slice's span
   - **Type:** test
   - **File(s):** `cli/test/context-pack-boot-scope-guidance.test.mjs`
   - **Writable scope:** `cli/test/context-pack-boot-scope-guidance.test.mjs`
@@ -111,13 +117,14 @@ sync`, then its own `sync --check` + p95 command) — record both in evidence.
   - **Acceptance:** `node --test --test-timeout=60000 cli/test/context-pack-boot-scope-guidance.test.mjs` exits 0 with
     the file's current test count.
   - **Requirement(s):** REQ-001 (enabler: keeps `npm test` green under the Fit rule change)
+  - <!-- impl: [x] 2026-12-05 confidence 0.95; uncertainty: (1) test name still says 'since the baseline' though it checks the closed span -->
   - **Sub-Agent Context:** edits a DONE slice's test (TL-visible, see Questions Q-1); the historical invariant stays
     proven from git objects. RED proof for evidence: with the span end set to a commit after a `context-pack.mjs` change
     the assertion fails (check once, then restore). Do not touch other tests in the file.
 
 ### Wave 2: Core logic (Fit rule; commit file view)
 
-- [ ] TASK-004: `fitBudget` keeps every item in cut order that still fits (Fit rule, ADR-001)
+- [x] TASK-004: `fitBudget` keeps every item in cut order that still fits (Fit rule, ADR-001)
   - **Type:** service
   - **File(s):** `cli/src/harness/context-pack.mjs`, `cli/src/harness/context-pack.test.mjs`
   - **Writable scope:** `cli/src/harness/context-pack.mjs`, `cli/src/harness/context-pack.test.mjs`
@@ -133,10 +140,11 @@ sync`, then its own `sync --check` + p95 command) — record both in evidence.
     item followed by small ones keeps the later ones; all-dropped over budget; `(+m more)` boundary with > 20 dropped;
     two runs byte-identical).
   - **Requirement(s):** REQ-001 (AC1, AC3, AC4, AC5)
+  - <!-- impl: [x] 2026-12-05 confidence 0.90; uncertainty: (1) REQ-001 AC2 >= 7,000 is a live QA check; (2) DONE slice stale-owner test moved to the Fit-rule oracle, its name says 'largest fitting k' -->
   - **Sub-Agent Context:** O(n·20) loop, no render inside it (REQ-011 p95 is QA). No locale compare, no time. The
     slice-mode kept set may differ from 1.4.0 (ADR-001 accepted). `kit vendor --check` must stay OK.
 
-- [ ] TASK-005: Commit file view `commitFs` and working-tree view `workTreeFs`
+- [x] TASK-005: Commit file view `commitFs` and working-tree view `workTreeFs`
   - **Type:** infra
   - **File(s):** `cli/src/harness/measure-boot-context.mjs`, `cli/src/harness/measure-boot-context.test.mjs`
   - **Writable scope:** `cli/src/harness/measure-boot-context.mjs`, `cli/src/harness/measure-boot-context.test.mjs`
@@ -154,12 +162,13 @@ sync`, then its own `sync --check` + p95 command) — record both in evidence.
     exit 2; `list('.harness/specs')` lacks `context-pack-boot-scope`; commit `--output=x` throws exit 2 with a
     `treeReader` spy never called; the module source has no `execSync(` and no `shell: true` (REQ-003 AC9).
   - **Requirement(s):** REQ-003 (AC1, AC7, AC9)
+  - <!-- impl: [x] 2026-12-05 confidence 0.90; uncertainty: (1) acceptance item 'list(.harness/specs) lacks context-pack-boot-scope' was false at 2d7484b (intent/tasks tracked), test adapted; (2) one cat-file call per read -->
   - **Sub-Agent Context:** argument arrays only (`execFileSync('git', [...])`), no temp tree, no write. Not yet wired
     into the resolvers (TASK-007) or `measure` (TASK-010).
 
 ### Wave 3: Core logic (Report item classification; resolvers through the file view)
 
-- [ ] TASK-006: Report item classification on `spec:` items (never printed)
+- [x] TASK-006: Report item classification on `spec:` items (never printed)
   - **Type:** model
   - **File(s):** `cli/src/harness/context-pack.mjs`, `cli/src/harness/context-pack.test.mjs`
   - **Writable scope:** `cli/src/harness/context-pack.mjs`, `cli/src/harness/context-pack.test.mjs`
@@ -172,9 +181,10 @@ sync`, then its own `sync --check` + p95 command) — record both in evidence.
     types and false for `design`, `requirements`, `tasks`, and for `req:`/`ac:` items; `renderPack` text and JSON of a
     pack are byte-identical with and without `doc_type` on its items.
   - **Requirement(s):** REQ-002 (AC1, AC3)
+  - <!-- impl: [x] 2026-12-05 confidence 0.92; uncertainty: (1) req:/ac: chunks inside report files are not Report items (spec: items only, as specified) -->
   - **Sub-Agent Context:** no indexing change (`knowledge-lib.mjs` untouched, REQ-002 AC3). No ordering change here.
 
-- [ ] TASK-007: Set resolvers read through a file view
+- [x] TASK-007: Set resolvers read through a file view
   - **Type:** service
   - **File(s):** `cli/src/harness/measure-boot-context.mjs`, `cli/src/harness/measure-boot-context.test.mjs`
   - **Writable scope:** `cli/src/harness/measure-boot-context.mjs`, `cli/src/harness/measure-boot-context.test.mjs`
@@ -189,12 +199,13 @@ sync`, then its own `sync --check` + p95 command) — record both in evidence.
     commit or pinned, none under `.harness/specs/context-pack-boot-scope/` or `context-pack-query-hygiene/`; and
     `checkAppendixA(ROOT, commitFs(ROOT, <boot-scope commit>, <its Pinned table>))` returns 7 rows.
   - **Requirement(s):** REQ-003 (AC1)
+  - <!-- impl: [x] 2026-12-05 confidence 0.90; uncertainty: (1) other baseline slices resolved at the commit only from TASK-010/012 on -->
   - **Sub-Agent Context:** default arguments keep every existing caller and test byte-identical (working tree, write
     mode). Pinned tables come from `parseReport` of the tracked reports.
 
 ### Wave 4: Core logic (mode-dependent comparator; Pack lines)
 
-- [ ] TASK-008: Mode-dependent cut comparator for every sort of a run (ADR-002)
+- [x] TASK-008: Mode-dependent cut comparator for every sort of a run (ADR-002)
   - **Type:** service
   - **File(s):** `cli/src/harness/context-pack.mjs`, `cli/src/harness/context-pack.test.mjs`
   - **Writable scope:** `cli/src/harness/context-pack.mjs`, `cli/src/harness/context-pack.test.mjs`
@@ -207,9 +218,10 @@ sync`, then its own `sync --check` + p95 command) — record both in evidence.
     specification item of the same verdict and precedes a specification item of a later verdict, in kept items, dropped
     ids, and parent ids; a slice-mode pack renders and fits byte-identical to `compareItems` order on the same items.
   - **Requirement(s):** REQ-002 (AC1, AC2, AC4)
+  - <!-- impl: [x] 2026-12-05 confidence 0.90; uncertainty: (1) REQ-002 AC2 over 8 packs is a live QA check (the context-pack query pack held no Report item); (2) T006 byte-identity fixture scores swapped -->
   - **Sub-Agent Context:** the existing `TASK-011 §3.5: compareItems …` test stays unchanged and green.
 
-- [ ] TASK-009: `parseReport` returns the Pack lines
+- [x] TASK-009: `parseReport` returns the Pack lines
   - **Type:** service
   - **File(s):** `cli/src/harness/measure-boot-context.mjs`, `cli/src/harness/measure-boot-context.test.mjs`
   - **Writable scope:** `cli/src/harness/measure-boot-context.mjs`, `cli/src/harness/measure-boot-context.test.mjs`
@@ -223,11 +235,12 @@ sync`, then its own `sync --check` + p95 command) — record both in evidence.
     synthetic report with two lines of one arg and different tokens lists it in `packConflicts`; a Pack-like line outside
     the section is ignored; `renderReport` → `parseReport` round-trips the result's pack tokens.
   - **Requirement(s):** REQ-003 (AC2, AC4)
+  - <!-- impl: [x] 2026-12-05 confidence 0.93; uncertainty: (1) regex fixes --budget 8000 literally -->
   - **Sub-Agent Context:** report text is data (SEC-09): args are Map keys only, never run or opened.
 
 ### Wave 5: Application (pack sources in `measure`; `context-pack` design 1.1.0)
 
-- [ ] TASK-010: `measure` takes a file view and a pack-size source (live or recorded)
+- [x] TASK-010: `measure` takes a file view and a pack-size source (live or recorded)
   - **Type:** service
   - **File(s):** `cli/src/harness/measure-boot-context.mjs`, `cli/src/harness/measure-boot-context.test.mjs`
   - **Writable scope:** `cli/src/harness/measure-boot-context.mjs`, `cli/src/harness/measure-boot-context.test.mjs`
@@ -244,10 +257,11 @@ sync`, then its own `sync --check` + p95 command) — record both in evidence.
     `run([<tmp out>, '--slice', 'context-pack-boot-scope'], { root: ROOT, slices: ['context-pack'], stubs })` calls
     the stub `contextRunner` once per distinct pack (2) and writes only `<tmp out>` (REQ-004 AC1 path).
   - **Requirement(s):** REQ-003 (AC2), REQ-004 (AC1, AC3)
+  - <!-- impl: [x] 2026-12-05 confidence 0.90; uncertainty: (1) untracked unpinned files still sized from the working tree in write mode only -->
   - **Sub-Agent Context:** all existing tests stay green unchanged (default arguments). `checkMeasurement` is not
     changed here (TASK-012).
 
-- [ ] TASK-011: `context-pack` design 1.1.0 points to the Fit rule (TRC-001, TL OQ-1)
+- [x] TASK-011: `context-pack` design 1.1.0 points to the Fit rule (TRC-001, TL OQ-1)
   - **Type:** config
   - **File(s):** `.harness/specs/context-pack/design.md`
   - **Writable scope:** `.harness/specs/context-pack/design.md`
@@ -261,12 +275,15 @@ sync`, then its own `sync --check` + p95 command) — record both in evidence.
   - **Acceptance:** `grep -q '^Design version: 1.1.0$'` and `grep -q 'Amended by context-pack-query-hygiene ADR-001'`
     succeed and `grep -q 'The cut keeps a prefix of this order'` fails on the file.
   - **Requirement(s):** REQ-001 (AC1, traceability TRC-001)
-  - **Sub-Agent Context:** no other section changes; the query-mode Report ranking stays documented in this slice's
-    ADR-002 (Questions Q-2). Do not edit `requirements.md` or the amendment file.
+  - <!-- impl: [x] 2026-12-05 confidence 0.88; uncertainty: (1) ADR-005 title and Alternatives still describe the prefix model (superseded by its status line; a later Design checkpoint may retitle) -->
+  - **Sub-Agent Context:** per TL Q-2 (2026-12-05) also add one pointer sentence to §3.5 after the sort-key text: in
+    query mode a Report item sorts after every specification item of the same verdict (`context-pack-query-hygiene`
+    design ADR-002); the full ranking stays documented in that ADR. No other section changes. Do not edit
+    `requirements.md` or the amendment file.
 
 ### Wave 6: Application (`--check` reproduces from the Recorded commit)
 
-- [ ] TASK-012: `checkMeasurement` measures at the Recorded commit with recorded packs
+- [x] TASK-012: `checkMeasurement` measures at the Recorded commit with recorded packs
   - **Type:** service
   - **File(s):** `cli/src/harness/measure-boot-context.mjs`, `cli/src/harness/measure-boot-context.test.mjs`
   - **Writable scope:** `cli/src/harness/measure-boot-context.mjs`, `cli/src/harness/measure-boot-context.test.mjs`
@@ -283,12 +300,13 @@ sync`, then its own `sync --check` + p95 command) — record both in evidence.
     clone fixture is not counted; a Pinned-only text read → exit 2; an invalid commit → exit 2 with no git call; two
     runs print identical totals.
   - **Requirement(s):** REQ-003 (AC1–AC8)
+  - <!-- impl: [x] 2026-12-05 confidence 0.92; uncertainty: (1) A-3 proved by T001 (exact sums both reports); (2) RED recorded by restoring the old checkMeasurement after a first implementation; (3) two legacy tests adapted (F-02 b, DONE-slice adoption parity) -->
   - **Sub-Agent Context:** the clone fixture (`cloneFixture`) records its own HEAD, so commit-mode reproduction works
     there. If T001 cannot pass, STOP and escalate to the TL; never edit `measurement.md`.
 
 ### Wave 7: Cross-cutting (Pack drift)
 
-- [ ] TASK-013: `packDrift` after the exit code is decided (ADR-004)
+- [x] TASK-013: `packDrift` after the exit code is decided (ADR-004)
   - **Type:** service
   - **File(s):** `cli/src/harness/measure-boot-context.mjs`, `cli/src/harness/measure-boot-context.test.mjs`
   - **Writable scope:** `cli/src/harness/measure-boot-context.mjs`, `cli/src/harness/measure-boot-context.test.mjs`
@@ -304,11 +322,12 @@ sync`, then its own `sync --check` + p95 command) — record both in evidence.
     with a zero-drift runner; a runner failing on the 2nd pack yields `unavailable` naming it, with exactly 2 runner
     calls; a `degraded:` output is counted; no Pack lines → no `pack_drift`.
   - **Requirement(s):** REQ-005 (AC1, AC2, AC3)
+  - <!-- impl: [x] 2026-12-05 confidence 0.90; uncertainty: (1) measure-boot test file now ~43 s (was ~15 s); (2) live drift timing <= 60 s per method is QA-004 -->
   - **Sub-Agent Context:** drift never throws out of `checkMeasurement` (catch-all). Timing (≤ 60 s per method) is QA.
 
 ### Wave 8: Interface (CLI output)
 
-- [ ] TASK-014: `kit measure-boot --check` prints Pack notes and the Pack drift line
+- [x] TASK-014: `kit measure-boot --check` prints Pack notes and the Pack drift line
   - **Type:** controller
   - **File(s):** `cli/src/harness/measure-boot-context.mjs`, `cli/src/harness/measure-boot-context.test.mjs`
   - **Writable scope:** `cli/src/harness/measure-boot-context.mjs`, `cli/src/harness/measure-boot-context.test.mjs`
@@ -322,6 +341,7 @@ sync`, then its own `sync --check` + p95 command) — record both in evidence.
     after `match:` with the exact §6 wording for +N, -N, degraded, and unavailable; the two notes go to stderr; exit
     codes equal the runs without drift.
   - **Requirement(s):** REQ-005 (AC1, AC3), REQ-003 (AC4)
+  - <!-- impl: [x] 2026-12-05 confidence 0.90; uncertainty: (1) notes name the absolute report path (check.report); (2) notes print in text mode only -->
   - **Sub-Agent Context:** no new flag; registry, README, and completion stay unchanged. The unpinned note loop stays
     for the no-commit path.
 
@@ -406,10 +426,10 @@ flowchart LR
 ## Questions
 
 - **Q-1 (TL):** TASK-003 edits a DONE slice's test (`context-pack-boot-scope` TASK-001 invariant) to bound it to
-  `63f08c8..4bced8e`. Alternative: delete that assertion. Recommendation: bound it (keeps the historical proof).
+  `63f08c8..4bced8e`. Alternative: delete that assertion. Recommendation: bound it (keeps the historical proof). **Resolved 2026-12-05 (eencinas "si"): bound it.**
 - **Q-2 (TL, optional):** `context-pack` design §3.5 sort-key text (:176-177) does not mention the query-mode Report
   ranking (this slice's ADR-002). TL scoped OQ-1 to the Fit rule; extend TASK-011 by one pointer sentence only if the TL
-  wants it.
+  wants it. **Resolved 2026-12-05 (eencinas "si"): extend TASK-011 by the pointer sentence.**
 
 ## Confidence
 

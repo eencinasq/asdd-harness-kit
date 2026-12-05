@@ -3,9 +3,9 @@
 **Author:** asdd-design-agent
 **Model/Tool:** claude-opus-5-5 (Claude Code sub-agent; `codegraph explore` 1.6.2, codegraph JSON CLI probes, `node cli/src/harness/sync-knowledge.mjs --check` timing)
 
-Design version: 1.0.0
+Design version: 1.1.0
 Status: READY
-Requirements version: 1.3.0
+Requirements version: 1.5.1
 Domain model version: section "Context pack" (`docs/architecture/domain-model.md:123-161`, Domain phase session 011, DOM-001 closed)
 Design confidence score: 0.88
 Uncertainty Factors: (1) The full symbol table comes from `codegraph query --json -l <nodeCount> ""`. An empty search
@@ -15,7 +15,7 @@ label for a Feature that covers a `.env*` file (§7) are Design derivations. The
 PO/TL confirmed both on 2026-11-27 ("Confirmar y seguir"). (3) No
 Mermaid parser is installed (`mmdc` is absent). The diagrams were checked by syntax review only. Whether codegraph starts
 a daemon (and so writes `.codegraph/daemon.*`) when none is running is not verified (handoff H-4).
-Last updated: 2026-11-27
+Last updated: 2026-12-05
 Owner: Tech Lead (squad)
 
 **Inputs read:** `requirements.md` 1.1.0 (READY), `spec-validation-report.md` run 2 (PASSED, TL override session 013),
@@ -175,17 +175,23 @@ with Features is `gap`, and ACs and sections inherit `gap`. No symbols are liste
 
 Sort key: verdict rank (`gap` 0, `stale` 1, `unspecified` 2, `implemented` 3), then score descending, then id ascending
 by UTF-16 code units (`a < b ? -1 : a > b ? 1 : 0`, never `localeCompare`). Parents are sorted with the same comparator.
+In query mode a Report item (a `spec:` item of doc type `measurement`, `spec-coverage-report`, `spec-validation-report`
+or `code-review-report`) sorts after every specification item of the same verdict, with the verdict still the first key;
+slice mode keeps this order (`context-pack-query-hygiene` design ADR-002).
 
-The cut keeps a prefix of this order. Each item's rendered byte length is precomputed once, in the selected format, and
-so are the per-type counts of every suffix. For k kept items the output size is
-`header + Σ kept lines + dropped summary(k)`, where the dropped summary holds at most 20 ids (requirements 1.3.0). The
-summary's `(+m more)` tail vanishes at n − k ≤ 20, so the size is not strictly monotone in k; a linear scan over every k
-(O(n) with the 20-id bound) finds the largest k whose complete output ≤ budget (REQ-008 AC1).
+Fit rule (REQ-008 AC1, `context-pack-query-hygiene` design §3.1 and ADR-001): the cut visits every Pack item once, in
+cut order, and keeps it when the complete output of the items kept so far plus that item, every other item dropped
+(size digits and dropped summary included), fits the budget; otherwise the item is dropped. Each item's rendered byte
+length is precomputed once, in the selected format, and so are the per-type counts of every suffix. The pass is
+incremental: it carries the kept count and bytes and a bounded dropped-summary state (dropped count, per-type counts,
+first 20 dropped ids), so each visit costs at most 20 id lengths (O(n·20)) and nothing is rendered inside the loop. The
+dropped summary lists dropped ids in cut order, possibly between kept ones. The output is rendered once at the end,
+followed by the post-render assertion below.
 
 Estimated tokens: `s = ceil((B + digits(s)) / 4)`, where B is the byte length without the size digits. Iterate from
 `digits = 1` until the digit count is stable, and take the larger value (Definitions "Estimated tokens").
 
-If no k fits, the pack keeps 0 items, prints the header, the degraded statements, and the dropped summary, adds
+If no item can be kept, the pack keeps 0 items, prints the header, the degraded statements, and the dropped summary, adds
 `over budget`, and still exits 0 (REQ-008 AC4, REQ-007 AC4). The final bytes are rendered once and asserted to be
 ≤ budget unless `over budget`.
 
@@ -608,17 +614,19 @@ required test.
 
 ### ADR-005: Budget fit by binary search over precomputed lengths, deterministic rendering
 
-**Status:** Accepted · **Date:** 2026-11-27
+**Status:** Accepted · Amended by context-pack-query-hygiene ADR-001 (2026-12-05) · **Date:** 2026-11-27
 
-**Context:** REQ-008 AC1 asks for the longest prefix whose *complete* output (size and dropped list included) fits. The
-size label is self-referential (Definitions "Estimated tokens"). REQ-010 asks for byte identity.
+**Context:** REQ-008 AC1 (requirements 1.5.1) asks to keep each item, visited in cut order, whose candidate output (the
+items kept so far plus that item, every other item dropped, size and dropped summary included) fits. The size label
+is self-referential (Definitions "Estimated tokens"). REQ-010 asks for byte identity.
 Decision drivers:
 - D1 Exact fit per the Definitions.
 - D2 REQ-011 time.
 - D3 REQ-010 determinism.
 
-**Decision:** sort with the §3.5 comparator, precompute each item's line length and dropped-entry length, binary-search
-the largest k, solve the size digits by fixed point, render once, and assert. Compact JSON. Text with `\n` only.
+**Decision:** sort with the §3.5 comparator, precompute each item's line length and dropped-entry length, apply the
+Fit rule of §3.5 as one incremental pass with a bounded dropped-summary state (`context-pack-query-hygiene` design
+ADR-001), solve the size digits by fixed point, render once, and assert. Compact JSON. Text with `\n` only.
 
 **Alternatives Considered:**
 
@@ -696,3 +704,17 @@ generated.
   disables it, or escalate under REQ-012 AC1.
 - **H-5** Registry: add `commands.harness.context` and check the generated help, completion, and any registry-derived
   docs or tests (`npm test`).
+
+## Changelog
+
+### 1.1.0 (2026-12-05)
+
+**Author:** asdd-implementation-agent (sub-agent impl-w5-task-011)
+**Model/Tool:** claude-opus-5-5
+
+Documentation only, under the open `context-pack` amendment `amendments/2026-12-05T00-34-58-856Z.md` (requirements
+1.5.1). TRC-001 (TL OQ-1): §3.5 replaces the longest-prefix cut (a linear scan for the largest prefix length that fits)
+with the Fit rule of `context-pack-query-hygiene` design ADR-001; ADR-005 Context and Decision point to it
+and its status reads "Amended by context-pack-query-hygiene ADR-001 (2026-12-05)". TL Q-2 (eencinas, 2026-12-05): one
+§3.5 sentence on the query-mode Report item ranking (`context-pack-query-hygiene` design ADR-002). Header: Requirements
+version 1.5.1, Last updated 2026-12-05.

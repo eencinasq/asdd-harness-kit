@@ -1985,6 +1985,7 @@ const droppedIdsOf = (out, format) => {
 };
 
 test('TASK-012 REQ-008 AC1 AC2 AC3 AC4 REQ-007 AC4: a budget sweep from 1 to the full size matches a brute-force reference over every k, text and JSON', async () => {
+  // Reference since context-pack-query-hygiene TASK-004: the Fit-rule oracle (per-visit render), not the longest prefix.
   const { fitBudget, renderPack, compareItems } = await import('./context-pack.mjs');
   const pack = renderFixture();
   const n = pack.items.length;
@@ -1996,14 +1997,13 @@ test('TASK-012 REQ-008 AC1 AC2 AC3 AC4 REQ-007 AC4: a budget sweep from 1 to the
     let sawOver = false;
     let sawPartial = false;
     for (let budget = 1; budget <= full; budget += 1) {
-      let ref = -1;
-      for (let k = 0; k <= n; k += 1) if (sizes[k] <= budget) ref = k;
-      const overBudget = ref < 0;
-      const k = overBudget ? 0 : ref;
+      const ref = fitRuleOracle(pack, budget, format, renderPack);
+      const { overBudget, k } = ref;
       const fit = fitBudget(pack, budget, format);
       assert.equal(fit.k, k, `${format} budget ${budget}: k`);
+      assert.deepEqual(fit.kept, ref.kept, `${format} budget ${budget}: kept mask`);
       assert.equal(fit.overBudget, overBudget, `${format} budget ${budget}: overBudget`);
-      assert.equal(fit.output, renderPack(pack, k, format, { overBudget }), `${format} budget ${budget}: output`);
+      assert.equal(fit.output, ref.output, `${format} budget ${budget}: output`);
       const size = printedSize(fit.output, format);
       assert.equal(size, Math.ceil(Buffer.byteLength(fit.output, 'utf8') / 4));
       if (overBudget) {
@@ -2015,7 +2015,7 @@ test('TASK-012 REQ-008 AC1 AC2 AC3 AC4 REQ-007 AC4: a budget sweep from 1 to the
         assert.ok(size <= budget, `${format} budget ${budget}: size ${size} within budget`);
         if (k > 0 && k < n) sawPartial = true;
       }
-      assert.deepEqual(droppedIdsOf(fit.output, format), cutOrder.slice(k), 'dropped ids in cut order');
+      assert.deepEqual(droppedIdsOf(fit.output, format), cutOrder.filter((_, i) => !fit.kept[i]), 'dropped ids in cut order');
     }
     assert.ok(sawOver && sawPartial, `${format}: the sweep covers over budget and partial cuts`);
     const all = fitBudget(pack, full, format);
@@ -2042,16 +2042,14 @@ test('TASK-012 ADR-005: for every item type the item line is longer than its dro
     for (let i = 0; i < items.length; i += 1) {
       assert.ok(lengths.itemBytes[i] > lengths.droppedBytes[i], `${format} ${lengths.ids[i]}: item line longer than dropped entry`);
     }
-    // The dropped summary's per-type counts make the size non-monotone in k (ADR-005 amendment): fitBudget scans
-    // every k, so it matches the brute-force largest fitting k.
-    const sizes = [];
-    for (let k = 0; k <= items.length; k += 1) sizes.push(Math.ceil(Buffer.byteLength(renderPack(pack, k, format), 'utf8') / 4));
+    // Since context-pack-query-hygiene TASK-004 fitBudget follows the Fit rule (one pass, keep each item whose
+    // candidate output fits), so it matches the per-visit render oracle rather than the largest fitting prefix k.
     for (let budget = 1; budget <= 400; budget += 1) {
       const fit = fitBudget(pack, budget, format);
-      let ref = -1;
-      for (let k = 0; k <= items.length; k += 1) if (sizes[k] <= budget) ref = k;
-      assert.equal(fit.k, Math.max(ref, 0), `${format} budget ${budget}`);
-      assert.deepEqual(droppedIdsOf(fit.output, format), lengths.ids.slice(fit.k));
+      const ref = fitRuleOracle(pack, budget, format, renderPack);
+      assert.equal(fit.k, ref.k, `${format} budget ${budget}`);
+      assert.deepEqual(fit.kept, ref.kept, `${format} budget ${budget}`);
+      assert.deepEqual(droppedIdsOf(fit.output, format), lengths.ids.filter((_, i) => !fit.kept[i]));
     }
   }
 });
@@ -2359,14 +2357,377 @@ test('context-pack-stale-owner TASK-002 REQ-005: with stale owners, a budget swe
     const sizes = [];
     for (let k = 0; k <= n; k += 1) sizes.push(Math.ceil(Buffer.byteLength(renderPack(pack, k, format), 'utf8') / 4));
     for (let budget = 1; budget <= sizes[n]; budget += 1) {
-      let ref = -1;
-      for (let k = 0; k <= n; k += 1) if (sizes[k] <= budget) ref = k;
+      // Reference since context-pack-query-hygiene TASK-004: the Fit-rule oracle, not the largest fitting prefix k.
+      const ref = fitRuleOracle(pack, budget, format, renderPack);
       const fit = fitBudget(pack, budget, format);
-      assert.equal(fit.k, Math.max(ref, 0), `${format} budget ${budget}`);
-      assert.equal(fit.overBudget, ref < 0);
+      assert.equal(fit.k, ref.k, `${format} budget ${budget}`);
+      assert.equal(fit.output, ref.output, `${format} budget ${budget}`);
+      assert.equal(fit.overBudget, ref.overBudget);
       const size = Math.ceil(Buffer.byteLength(fit.output, 'utf8') / 4);
       if (!fit.overBudget) assert.ok(size <= budget, `${format} budget ${budget}: ${size}`);
     }
     assert.ok(fitBudget(pack, sizes[n], format).output.includes(format === 'json' ? '"stale_from_count":' : ' stale from '));
+  }
+});
+
+// ── query-hygiene T002: renderPack with a kept mask over the cut order (design §2, §3.1; REQ-008 AC2) ───────────
+
+const CUT_IDS = ['feature:s:FEAT-001', 'file:src/a.mjs', 'ac:s:REQ-001-AC1', 'sym:src/b.mjs:3:run', 'req:s:REQ-001', 'feature:s:FEAT-000'];
+
+test('query-hygiene T002 REQ-001 AC1: a text mask keeping cut positions 0 and 2 prints those items and the others as dropped in cut order', async () => {
+  const { renderPack } = await import('./context-pack.mjs');
+  const out = renderPack(renderFixture(), [true, false, true, false, false, false], 'text');
+  const size = Math.ceil(Buffer.byteLength(out, 'utf8') / 4);
+  const expected = `${[
+    ...RENDER_HEAD(size, 2, 4),
+    RENDER_LINES[0],
+    RENDER_LINES[2],
+    RENDER_LINES[3],
+    `dropped: 4 items (req 1, feature 1, file 1, symbol 1): ${[1, 3, 4, 5].map((i) => CUT_IDS[i]).join(' ')}`,
+  ].join('\n')}\n`;
+  assert.equal(out, expected);
+  assertSized(out, size);
+});
+
+test('query-hygiene T002 REQ-001 AC1: a JSON mask keeping cut positions 0 and 2 lists those items, counts, and dropped ids in cut order', async () => {
+  const { renderPack } = await import('./context-pack.mjs');
+  const out = renderPack(renderFixture(), [true, false, true, false, false, false], 'json');
+  const parsed = JSON.parse(out);
+  assert.deepEqual(parsed.items.map((i) => i.id), [CUT_IDS[0], CUT_IDS[2]]);
+  assert.equal(parsed.kept, 2);
+  assert.equal(parsed.dropped_count, 4);
+  assert.deepEqual(parsed.dropped_by_type, { req: 1, feature: 1, file: 1, symbol: 1 });
+  assert.deepEqual(parsed.dropped, [1, 3, 4, 5].map((i) => CUT_IDS[i]));
+  assert.equal(parsed.size.estimated_tokens, Math.ceil(Buffer.byteLength(out, 'utf8') / 4));
+});
+
+test('query-hygiene T002 REQ-001 AC1: the prefix mask of every k renders byte-identical to numeric k (text and JSON)', async () => {
+  const { renderPack } = await import('./context-pack.mjs');
+  const pack = renderFixture();
+  const n = pack.items.length;
+  for (const format of ['text', 'json']) {
+    for (let k = 0; k <= n; k += 1) {
+      const mask = Array.from({ length: n }, (_, i) => i < k);
+      assert.equal(renderPack(pack, mask, format), renderPack(pack, k, format), `${format} k=${k}`);
+      assert.equal(renderPack(pack, mask, format, { overBudget: true }), renderPack(pack, k, format, { overBudget: true }), `${format} k=${k} over`);
+    }
+  }
+});
+
+// ── query-hygiene T004: fitBudget Fit rule (design §3.1 "Fit rule", §9.4 item 2, ADR-001; REQ-001 AC1 AC3 AC4 AC5) ──
+
+const sizeOfOut = (out) => Math.ceil(Buffer.byteLength(out, 'utf8') / 4);
+
+/**
+ * Test-only Fit-rule oracle (design §9.4 item 2): visit the cut order once; for visit i render the kept mask plus i
+ * (every other item dropped) and keep i when its estimated size is within the budget; then render the final mask.
+ * None kept: the all-dropped output, flagged over budget only when it exceeds the budget.
+ */
+function fitRuleOracle(pack, budget, format, renderPack) {
+  const n = pack.items.length;
+  const mask = new Array(n).fill(false);
+  for (let i = 0; i < n; i += 1) {
+    mask[i] = true;
+    if (sizeOfOut(renderPack(pack, [...mask], format)) > budget) mask[i] = false;
+  }
+  const k = mask.filter(Boolean).length;
+  const plain = renderPack(pack, [...mask], format);
+  const overBudget = k === 0 && sizeOfOut(plain) > budget;
+  return { k, kept: mask, overBudget, output: overBudget ? renderPack(pack, [...mask], format, { overBudget: true }) : plain };
+}
+
+/** A deterministic synthetic pack of n items with mixed types, verdicts, scores, id and excerpt lengths. */
+function t004Pack(seed, n, { bigEvery = 5 } = {}) {
+  let s = seed >>> 0;
+  const rnd = (m) => {
+    s = (Math.imul(s, 1103515245) + 12345) >>> 0;
+    return (s >>> 16) % m;
+  };
+  const types = ['req', 'ac', 'spec', 'feature', 'file', 'symbol'];
+  const verdicts = ['gap', 'stale', 'unspecified', 'implemented'];
+  const items = [];
+  for (let i = 0; i < n; i += 1) {
+    const type = types[rnd(types.length)];
+    const id = `${type === 'symbol' ? 'sym' : type}:t${String(i).padStart(3, '0')}${'x'.repeat(rnd(12))}`;
+    const big = bigEvery > 0 && rnd(bigEvery) === 0;
+    const excerpt = 'w'.repeat(big ? 200 + rnd(400) : rnd(40));
+    const symbol = type === 'symbol' ? { kind: 'function', name: 'f', location: 'src/x.mjs:1' } : {};
+    items.push({ id, type, verdict: verdicts[rnd(4)], labels: [], score: rnd(4) / 4, parents: [], excerpt, ...symbol });
+  }
+  return renderFixture({ items });
+}
+
+/** Budgets 1 … full + 5 (every one when small, else ~200 evenly spaced) plus the all-dropped size ± 1. */
+function t004Budgets(pack, format, renderPack) {
+  const n = pack.items.length;
+  const full = sizeOfOut(renderPack(pack, n, format));
+  const zero = sizeOfOut(renderPack(pack, 0, format));
+  const step = Math.max(1, Math.floor(full / 200));
+  const budgets = new Set([zero - 1, zero, zero + 1]);
+  for (let b = 1; b <= full + 5; b += step) budgets.add(b);
+  return [...budgets].filter((b) => b >= 1).sort((a, b) => a - b);
+}
+
+/** A gap item with a large excerpt (first in the cut order) followed by `small` implemented small items. */
+function t004OversizedPack(small = 5) {
+  const items = [{ id: 'req:s:REQ-900', type: 'req', verdict: 'gap', labels: [], score: 1, parents: [], excerpt: 'big '.repeat(600) }];
+  for (let i = 0; i < small; i += 1) {
+    items.push({ id: `file:src/s${i}.mjs`, type: 'file', verdict: 'implemented', labels: [], score: 0, parents: [], path: `src/s${i}.mjs`, missing: false });
+  }
+  return renderFixture({ items });
+}
+
+test('query-hygiene T004 REQ-001 AC1 AC3: on synthetic packs and budget sweeps, fitBudget equals the per-visit render oracle (text and JSON)', async () => {
+  const { fitBudget, renderPack } = await import('./context-pack.mjs');
+  const packs = [renderFixture(), t004OversizedPack(), t004Pack(7, 12), t004Pack(42, 30), t004Pack(1234, 26, { bigEvery: 3 })];
+  let sawGap = 0;
+  for (const [p, pack] of packs.entries()) {
+    for (const format of ['text', 'json']) {
+      for (const budget of t004Budgets(pack, format, renderPack)) {
+        const want = fitRuleOracle(pack, budget, format, renderPack);
+        const fit = fitBudget(pack, budget, format);
+        const at = `pack ${p} ${format} budget ${budget}`;
+        assert.equal(fit.output, want.output, `${at}: output`);
+        assert.equal(fit.k, want.k, `${at}: k`);
+        assert.deepEqual(fit.kept, want.kept, `${at}: kept mask`);
+        assert.equal(fit.overBudget, want.overBudget, `${at}: overBudget`);
+        if (!fit.overBudget) assert.ok(sizeOfOut(fit.output) <= budget, `${at}: within budget`);
+        const last = want.kept.lastIndexOf(true);
+        if (last >= 0 && want.kept.indexOf(false) < last) sawGap += 1;
+      }
+    }
+  }
+  assert.ok(sawGap > 0, 'some sweep keeps an item after a dropped one');
+});
+
+test('query-hygiene T004 REQ-001 AC1: an oversized item followed by small ones keeps the later ones (text and JSON)', async () => {
+  const { fitBudget, renderPack } = await import('./context-pack.mjs');
+  const pack = t004OversizedPack(5);
+  const n = pack.items.length;
+  const mask = [false, true, true, true, true, true];
+  for (const format of ['text', 'json']) {
+    const budget = sizeOfOut(renderPack(pack, mask, format));
+    assert.ok(sizeOfOut(renderPack(pack, 1, format)) > budget, `${format}: the oversized item alone does not fit`);
+    const fit = fitBudget(pack, budget, format);
+    assert.deepEqual(fit.kept, mask, `${format}: kept mask`);
+    assert.equal(fit.k, n - 1);
+    assert.equal(fit.overBudget, false);
+    assert.equal(fit.output, renderPack(pack, mask, format));
+    if (format === 'json') {
+      const j = JSON.parse(fit.output);
+      assert.deepEqual(j.items.map((i) => i.id), pack.items.slice(1).map((i) => i.id));
+      assert.deepEqual(j.dropped, ['req:s:REQ-900']);
+    } else {
+      assert.ok(fit.output.includes(`items: ${n - 1} kept, 1 dropped\n`));
+      assert.ok(fit.output.endsWith('dropped: 1 items (req 1): req:s:REQ-900\n'));
+    }
+  }
+});
+
+test('query-hygiene T004 REQ-001 AC4: none kept gives the all-dropped output, over budget only when it exceeds the budget', async () => {
+  const { fitBudget, renderPack } = await import('./context-pack.mjs');
+  const pack = t004OversizedPack(0);
+  for (const format of ['text', 'json']) {
+    const zero = sizeOfOut(renderPack(pack, 0, format));
+    const over = fitBudget(pack, zero - 1, format);
+    assert.equal(over.k, 0);
+    assert.deepEqual(over.kept, [false]);
+    assert.equal(over.overBudget, true);
+    assert.equal(over.output, renderPack(pack, 0, format, { overBudget: true }));
+    const fits = fitBudget(pack, zero, format);
+    assert.equal(fits.k, 0);
+    assert.deepEqual(fits.kept, [false]);
+    assert.equal(fits.overBudget, false);
+    assert.equal(fits.output, renderPack(pack, 0, format));
+    const one = fitBudget(renderFixture(), 1, format);
+    assert.equal(one.overBudget, true);
+    assert.deepEqual(one.kept, new Array(6).fill(false));
+  }
+});
+
+test('query-hygiene T004 REQ-001 AC1 AC3: with more than 20 dropped, the `(+m more)` boundary and the JSON comma match the oracle', async () => {
+  const { fitBudget, renderPack } = await import('./context-pack.mjs');
+  // 40 items: an oversized first item, then small ones; budgets cross the 20-dropped boundary of the summary.
+  const pack = t004OversizedPack(39);
+  const n = pack.items.length;
+  for (const format of ['text', 'json']) {
+    const dropCounts = new Set();
+    for (const budget of t004Budgets(pack, format, renderPack)) {
+      const want = fitRuleOracle(pack, budget, format, renderPack);
+      const fit = fitBudget(pack, budget, format);
+      assert.equal(fit.output, want.output, `${format} budget ${budget}`);
+      assert.deepEqual(fit.kept, want.kept, `${format} budget ${budget}`);
+      dropCounts.add(n - fit.k);
+      if (format === 'json') {
+        const j = JSON.parse(fit.output);
+        assert.equal(j.size.estimated_tokens, sizeOfOut(fit.output));
+        assert.equal(j.dropped.length, Math.min(20, n - fit.k));
+      } else if (n - fit.k > 20) {
+        assert.ok(fit.output.endsWith(` (+${n - fit.k - 20} more)\n`), `${format} budget ${budget}`);
+      }
+    }
+    assert.ok([...dropCounts].some((d) => d > 20) && [...dropCounts].some((d) => d > 0 && d <= 20), `${format}: both sides of 20`);
+    // JSON comma: the first kept item is not the first in the cut order.
+    if (format === 'json') {
+      const mask = Array.from({ length: n }, (_, i) => i > 0 && i < 10);
+      const fit = fitBudget(pack, sizeOfOut(renderPack(pack, mask, format)), format);
+      assert.equal(fit.kept[0], false);
+      assert.ok(fit.k >= 9);
+      assert.doesNotThrow(() => JSON.parse(fit.output));
+    }
+  }
+});
+
+test('query-hygiene T004 REQ-001 AC5: two runs of fitBudget are byte-identical', async () => {
+  const { fitBudget, renderPack } = await import('./context-pack.mjs');
+  for (const pack of [t004Pack(42, 30), t004OversizedPack(25)]) {
+    for (const format of ['text', 'json']) {
+      for (const budget of t004Budgets(pack, format, renderPack).filter((_, i) => i % 7 === 0)) {
+        const a = fitBudget(pack, budget, format);
+        const b = fitBudget(pack, budget, format);
+        assert.equal(a.output, b.output);
+        assert.deepEqual(a, b);
+      }
+    }
+  }
+});
+
+// ── query-hygiene T006: Report item classification on spec: items, never printed (design §3.2; REQ-002 AC1 AC3) ──
+
+const T006_REPORTS = ['measurement', 'spec-coverage-report', 'spec-validation-report', 'code-review-report'];
+
+test('query-hygiene T006 REQ-002 AC1: REPORT_DOC_TYPES lists the four report doc types and is frozen', async () => {
+  const { REPORT_DOC_TYPES } = await import('./context-pack.mjs');
+  assert.deepEqual([...REPORT_DOC_TYPES], T006_REPORTS);
+  assert.ok(Object.isFrozen(REPORT_DOC_TYPES));
+});
+
+test('query-hygiene T006 REQ-002 AC1: isReportItem is true only for spec: items of a report doc type', async () => {
+  const { isReportItem } = await import('./context-pack.mjs');
+  for (const docType of T006_REPORTS) {
+    assert.equal(isReportItem({ id: `spec:s:${docType}#abc`, type: 'spec', doc_type: docType }), true, docType);
+  }
+  for (const docType of ['design', 'requirements', 'tasks', null, undefined]) {
+    assert.equal(isReportItem({ id: `spec:s:${docType}#abc`, type: 'spec', doc_type: docType }), false, String(docType));
+  }
+  for (const type of ['req', 'ac']) {
+    for (const docType of T006_REPORTS) {
+      assert.equal(isReportItem({ id: `${type}:s:REQ-001`, type, doc_type: docType }), false, `${type} ${docType}`);
+    }
+  }
+});
+
+test('query-hygiene T006 REQ-002 AC1 AC3: specItem takes doc_type from a spec: chunk node, null for other node shapes', async () => {
+  const { specItem } = await import('./context-pack.mjs');
+  const spec = specItem({ id: 'chunk:spec:x:measurement#0123abcd', node: 'spec:x:measurement', text: 'body' }, 0.5);
+  assert.equal(spec.type, 'spec');
+  assert.equal(spec.doc_type, 'measurement');
+  assert.equal(spec.score, 0.5);
+  assert.equal(spec.excerpt, 'body');
+  const design = specItem({ id: 'chunk:spec:x:design#0123abcd', node: 'spec:x:design', text: 'd' }, 0);
+  assert.equal(design.doc_type, 'design');
+  const req = specItem({ id: 'chunk:req:x:REQ-001', node: 'req:x:REQ-001', text: 'r' }, 0);
+  assert.equal(req.type, 'req');
+  assert.equal(req.doc_type, null);
+  const ac = specItem({ id: 'chunk:ac:x:REQ-001-AC1', node: 'ac:x:REQ-001-AC1', text: 'a' }, 0);
+  assert.equal(ac.doc_type, null);
+});
+
+test('query-hygiene T006 REQ-002 AC1: renderPack text and JSON are byte-identical with and without doc_type on items', async () => {
+  const { renderPack } = await import('./context-pack.mjs');
+  const base = renderFixture();
+  const specs = [
+    // Since T008 (query mode ranks a Report item after a specification item of its verdict) the design item scores
+    // higher, so the cut order is the same with and without doc_type and only the printed bytes are compared.
+    { id: 'spec:s:measurement#aaaa0000', type: 'spec', verdict: null, labels: [], score: 0.3, parents: [], excerpt: 'm' },
+    { id: 'spec:s:design#bbbb1111', type: 'spec', verdict: null, labels: [], score: 0.4, parents: [], excerpt: 'd' },
+  ];
+  const without = { ...base, items: [...base.items, ...specs] };
+  const docTypeOf = (i) => (i.type === 'spec' ? i.id.split(':')[2].split('#')[0] : null);
+  const withDocType = { ...base, items: without.items.map((i) => ({ ...i, doc_type: docTypeOf(i) })) };
+  for (const format of ['text', 'json']) {
+    for (const keep of [0, 3, without.items.length]) {
+      const a = renderPack(without, keep, format);
+      const b = renderPack(withDocType, keep, format);
+      assert.equal(b, a, `${format} keep ${keep}`);
+      assert.ok(!b.includes('doc_type'), `${format} keep ${keep}`);
+    }
+  }
+});
+
+// ── query-hygiene T008: mode-dependent cut comparator (design §3.1 "Cut order", §9.4 item 3, ADR-002; REQ-002 AC1 AC2 AC4) ──
+
+/**
+ * Report item `measurement` (gap, high score) between a specification item of the same verdict (gap, low score) and a
+ * specification item of a later verdict (stale); a feature names all three as parents in a scrambled order.
+ */
+function t008Pack(mode) {
+  const spec = (id, docType, verdict, score) => ({ id, type: 'spec', doc_type: docType, verdict, labels: [], score, parents: [], excerpt: docType });
+  const items = [
+    spec('spec:s:requirements#cccc2222', 'requirements', 'stale', 0.5),
+    { id: 'feature:s:FEAT-001', type: 'feature', verdict: 'implemented', labels: [], score: 0, slice_id: 's', files: [],
+      parents: ['spec:s:requirements#cccc2222', 'spec:s:measurement#bbbb1111', 'spec:s:design#aaaa0000'] },
+    spec('spec:s:measurement#bbbb1111', 'measurement', 'gap', 0.9),
+    spec('spec:s:design#aaaa0000', 'design', 'gap', 0.1),
+  ];
+  const base = renderFixture({ items });
+  return { ...base, opts: { ...base.opts, mode } };
+}
+
+const T008_QUERY = ['spec:s:design#aaaa0000', 'spec:s:measurement#bbbb1111', 'spec:s:requirements#cccc2222', 'feature:s:FEAT-001'];
+const T008_SLICE = ['spec:s:measurement#bbbb1111', 'spec:s:design#aaaa0000', 'spec:s:requirements#cccc2222', 'feature:s:FEAT-001'];
+
+test('query-hygiene T008 REQ-002 AC2: cutComparator returns compareQueryItems for query mode and compareItems otherwise', async () => {
+  const { cutComparator, compareQueryItems, compareItems } = await import('./context-pack.mjs');
+  assert.equal(typeof compareQueryItems, 'function');
+  assert.equal(cutComparator('query'), compareQueryItems);
+  assert.equal(cutComparator('slice'), compareItems);
+});
+
+test('query-hygiene T008 REQ-002 AC1 AC2: compareQueryItems ranks a Report item after a specification item of its verdict, before a later verdict', async () => {
+  const { compareQueryItems, compareItems } = await import('./context-pack.mjs');
+  const items = t008Pack('query').items;
+  assert.deepEqual([...items].sort(compareQueryItems).map((i) => i.id), T008_QUERY);
+  assert.deepEqual([...items].sort(compareItems).map((i) => i.id), T008_SLICE);
+  // Without a Report item the two comparators agree (verdict, score desc, id by UTF-16 code units).
+  const plain = items.map((i) => ({ ...i, doc_type: i.type === 'spec' ? 'design' : undefined }));
+  assert.deepEqual([...plain].sort(compareQueryItems).map((i) => i.id), [...plain].sort(compareItems).map((i) => i.id));
+  assert.equal(compareQueryItems(items[0], { ...items[0] }), 0);
+});
+
+test('query-hygiene T008 REQ-002 AC2: in query mode kept items, dropped ids, and parent ids follow the Report rule (text and JSON)', async () => {
+  const { renderPack, fitBudget, packLengths } = await import('./context-pack.mjs');
+  const pack = t008Pack('query');
+  assert.deepEqual(packLengths(pack, 'json').ids, T008_QUERY);
+  const all = JSON.parse(renderPack(pack, 4, 'json'));
+  assert.deepEqual(all.items.map((i) => i.id), T008_QUERY);
+  assert.deepEqual(all.items[3].parents, T008_QUERY.slice(0, 3));
+  assert.deepEqual(JSON.parse(renderPack(pack, 0, 'json')).dropped, T008_QUERY);
+  const text = renderPack(pack, 4, 'text');
+  assert.deepEqual(T008_QUERY.map((id) => text.indexOf(`] ${id}`)).every((p, i, a) => p > 0 && (i === 0 || p > a[i - 1])), true);
+  assert.ok(text.includes(`parents ${T008_QUERY.slice(0, 3).join(', ')}`), text);
+  assert.ok(renderPack(pack, 0, 'text').includes(`: ${T008_QUERY.join(' ')}\n`));
+  for (const format of ['text', 'json']) {
+    const fit = fitBudget(pack, 100000, format);
+    assert.equal(fit.output, renderPack(pack, 4, format), format);
+  }
+  const none = fitBudget(pack, 1, 'json');
+  assert.deepEqual(JSON.parse(none.output).dropped, T008_QUERY);
+});
+
+test('query-hygiene T008 REQ-002 AC4: a slice-mode pack renders and fits in compareItems order, byte-identical with or without doc_type', async () => {
+  const { renderPack, fitBudget, packLengths } = await import('./context-pack.mjs');
+  const pack = t008Pack('slice');
+  const stripped = { ...pack, items: pack.items.map(({ doc_type: _d, ...rest }) => rest) };
+  assert.deepEqual(packLengths(pack, 'text').ids, T008_SLICE);
+  const all = JSON.parse(renderPack(pack, 4, 'json'));
+  assert.deepEqual(all.items.map((i) => i.id), T008_SLICE);
+  assert.deepEqual(all.items[3].parents, T008_SLICE.slice(0, 3));
+  assert.deepEqual(JSON.parse(renderPack(pack, 0, 'json')).dropped, T008_SLICE);
+  for (const format of ['text', 'json']) {
+    for (const keep of [0, 2, 4]) assert.equal(renderPack(pack, keep, format), renderPack(stripped, keep, format), `${format} ${keep}`);
+    for (const budget of [1, 60, 100, 150, 100000]) {
+      assert.deepEqual(fitBudget(pack, budget, format), fitBudget(stripped, budget, format), `${format} ${budget}`);
+    }
   }
 });

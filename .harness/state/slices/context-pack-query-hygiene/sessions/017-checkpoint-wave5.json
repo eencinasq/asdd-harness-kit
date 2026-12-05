@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-context-pack-query-hygiene-017",
+  "timestamp": "2026-12-05T01:47:18.000Z",
+  "agent": "asdd-implementation-agent",
+  "human": "eencinas",
+  "slice_id": "context-pack-query-hygiene",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "features_path": ".harness/features/context-pack-query-hygiene.features.json",
+  "note": "Waves 2-5 complete (Author: asdd-implementation-agent, Model/Tool: claude-opus-5-5): TASK-004..011 passing; 11/14.",
+  "evidence": "RED->GREEN per feature evidence: TASK-004 Fit rule 1/5->5/5 (context-pack TASK-012 tests and the DONE stale-owner budget-sweep test moved to the Fit-rule oracle); TASK-005 commitFs/workTreeFs 1/7->7/7 (acceptance item adapted: context-pack-boot-scope intent/tasks tracked at 2d7484b); TASK-006 Report item 1/4->4/4; TASK-007 resolvers via fs 2/4->4/4; TASK-008 cutComparator 1/4->4/4 (T006 fixture scores swapped); TASK-009 Pack lines 0/5->5/5; TASK-010 pack sources 1/6->6/6; TASK-011 context-pack design 1.1.0 incl. TL Q-2 sentence. context-pack.test.mjs 129/129, measure-boot-context.test.mjs 87 pass + 2 todo. Coordinator re-stamps by own verification: this slice TASK-001/002/004/005/006/007/009; context-pack TASK-002..014, 016 (npm test exit 0: 741 pass, 1 skipped, 2 todo; TASK-014 after asdd knowledge sync, p95 656 ms). asdd drift PASS (warning).",
+  "context_refs": [
+    "feature:context-pack-query-hygiene:TASK-004",
+    "feature:context-pack-query-hygiene:TASK-008",
+    "feature:context-pack-query-hygiene:TASK-010",
+    "feature:context-pack-query-hygiene:TASK-011",
+    "feature:context-pack:TASK-013",
+    "spec:context-pack:design",
+    "file:cli/src/harness/context-pack.mjs",
+    "file:cli/src/harness/measure-boot-context.mjs"
+  ]
+}

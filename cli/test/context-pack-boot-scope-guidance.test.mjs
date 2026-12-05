@@ -62,9 +62,11 @@ function assertNoWholeDirRow(text, file) {
 
 describe('context-pack-boot-scope TASK-001 baseline invariants', () => {
   test('context-pack-boot-scope TASK-001 REQ-003 AC1 context-pack.mjs is unchanged since the baseline', () => {
+    // Bounded to the closed span of the DONE context-pack-boot-scope slice (BASE..SPAN_END). The later
+    // change to this file by context-pack-query-hygiene is intended and outside this invariant (TL Q-1).
     const file = 'cli/src/harness/context-pack.mjs';
-    assert.equal(git(['diff', BASE, '--', file]), '', 'working tree differs from baseline');
-    assert.equal(git(['diff', `${BASE}..HEAD`, '--', file]), '', 'HEAD differs from baseline');
+    const SPAN_END = '4bced8e';
+    assert.equal(git(['diff', `${BASE}..${SPAN_END}`, '--', file]), '', `${file} changed in ${BASE}..${SPAN_END}`);
   });
 
   test('context-pack-boot-scope TASK-001 REQ-004 AC4 always-loaded files are not larger than at the baseline', () => {

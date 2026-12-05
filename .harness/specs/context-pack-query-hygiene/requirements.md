@@ -63,8 +63,8 @@ items that fit, so it fills at least 7,000 of 8,000 estimated tokens when its ma
 
 **Acceptance Criteria (EARS):**
 - When a Pipeline agent runs `asdd context` and a Pack item in cut order does not fit the budget, the system shall drop
-  that item and keep each later item in cut order that still fits (verification on this repository of `context-pack`
-  REQ-008 AC1, 1.5.0; normative text there).
+  that item and keep each later item in cut order that still fits (verification on this repository of
+  `context-pack` REQ-008 AC1, 1.5.0; normative text there).
 - When the Knowledge agent runs the Knowledge query pack for each Baseline slice after `asdd knowledge sync` at the
   shipping commit, and the
   printed dropped count of that pack is greater than 0, the system shall print a size of at least 7,000 estimated

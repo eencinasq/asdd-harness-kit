@@ -66,10 +66,37 @@ const SPEC_SIDE = /^(req|ac|spec):/;
 /** Id order by UTF-16 code units, locale-independent (REQ-010). */
 const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
-/** A spec-side Pack item from its Knowledge chunk: id is the chunk id without `chunk:`, excerpt is the chunk text. */
-function specItem(chunk, score) {
+/**
+ * The spec doc types whose `spec:` items are Report items (domain model "Context pack query hygiene"; REQ-002 AC1).
+ */
+export const REPORT_DOC_TYPES = Object.freeze(['measurement', 'spec-coverage-report', 'spec-validation-report', 'code-review-report']);
+
+/** A Report item: a `spec:` item whose doc type is one of REPORT_DOC_TYPES. */
+export const isReportItem = (item) => item?.type === 'spec' && REPORT_DOC_TYPES.includes(item.doc_type);
+
+/** The doc type of a spec doc chunk node `spec:<slice>:<docType>`; null for any other node shape. */
+const docTypeOf = (node) => {
+  const parts = typeof node === 'string' ? node.split(':') : [];
+  return parts.length === 3 && parts[0] === 'spec' && parts[2] ? parts[2] : null;
+};
+
+/**
+ * A spec-side Pack item from its Knowledge chunk: id is the chunk id without `chunk:`, excerpt is the chunk text,
+ * doc_type comes from the chunk node (`spec:<slice>:<docType>`, else null). doc_type is internal: itemText/itemJson
+ * never print it.
+ */
+export function specItem(chunk, score) {
   const id = chunk.id.replace(/^chunk:/, '');
-  return { id, type: id.slice(0, id.indexOf(':')), verdict: null, labels: [], score, parents: [], excerpt: chunk.text };
+  return {
+    id,
+    type: id.slice(0, id.indexOf(':')),
+    verdict: null,
+    labels: [],
+    score,
+    parents: [],
+    excerpt: chunk.text,
+    doc_type: docTypeOf(chunk.node),
+  };
 }
 
 /**
@@ -759,6 +786,22 @@ export function compareItems(a, b) {
   return rankOf(a) - rankOf(b) || (b.score ?? 0) - (a.score ?? 0) || byId(a, b);
 }
 
+const reportRank = (item) => (isReportItem(item) ? 1 : 0);
+
+/**
+ * The query-mode cut order (context-pack-query-hygiene design §3.1 "Cut order", ADR-002; REQ-002 AC1 AC2): verdict
+ * rank, then a specification item before a Report item, then score descending, then id by UTF-16 code units.
+ */
+export function compareQueryItems(a, b) {
+  return rankOf(a) - rankOf(b) || reportRank(a) - reportRank(b) || (b.score ?? 0) - (a.score ?? 0) || byId(a, b);
+}
+
+/**
+ * The cut comparator of a run's mode (ADR-002): `'query'` → compareQueryItems; otherwise (slice mode) compareItems, the
+ * 1.4.0 order (REQ-002 AC4). Every sort of one run uses it (context-pack REQ-008 AC6).
+ */
+export const cutComparator = (mode) => (mode === 'query' ? compareQueryItems : compareItems);
+
 const digitsOf = (n) => String(n).length;
 /** The largest number of size digits tried; a size of 10^20 tokens is never printed. */
 const MAX_SIZE_DIGITS = 20;
@@ -781,11 +824,11 @@ const isSpecSideItem = (item) => item.type === 'req' || item.type === 'ac' || it
 const degradedOf = (pack, source) => (pack.degraded ?? []).find((d) => d.source === source) ?? null;
 
 /** Parent ids sorted with the cut comparator over their Pack items; an id that is not an item follows, by id. */
-function sortedParents(item, byIdMap) {
+function sortedParents(item, byIdMap, compare) {
   return [...item.parents].sort((a, b) => {
     const pa = byIdMap.get(a);
     const pb = byIdMap.get(b);
-    if (pa && pb) return compareItems(pa, pb);
+    if (pa && pb) return compare(pa, pb);
     if (pa || pb) return pa ? -1 : 1;
     return a < b ? -1 : a > b ? 1 : 0;
   });
@@ -831,25 +874,28 @@ function itemJson(item, parents) {
 }
 
 /**
- * Renders an evaluated pack (design §6.2, ADR-005) with the first `k` items of the cut order kept and the rest listed
- * as dropped. `format` is 'text' or 'json'; `overBudget` adds ` | over budget` (text) / `over_budget: true` (JSON).
+ * Renders an evaluated pack (design §6.2, ADR-005) with the items of the cut order that `keep` keeps printed and the
+ * rest listed as dropped. `keep` is a count k (the first k items of the cut order) or a boolean mask over the cut order
+ * (`keep[i]` keeps the i-th item; dropped items may lie between kept ones). Kept items print in cut order, and the
+ * dropped summary is built from the non-kept items in cut order (REQ-008 AC2). `format` is 'text' or 'json'; `overBudget` adds ` | over budget` (text) / `over_budget: true` (JSON).
  * The size is estimateTokens over the exact bytes printed, its own digits included (REQ-006 AC1). Only the fields of
  * §6.2 are printed: no Map, path field, time, or process id (REQ-010 AC2); paths are the repo-relative ones the pack
  * holds (REQ-012 AC5). An empty count names its degraded source next to it, and "no prior art" is never printed
  * (REQ-009 AC4). Pure and deterministic.
  * @returns {string} the complete output, ending with `\n`
  */
-export function renderPack(pack, k, format, { overBudget = false } = {}) {
-  const { prefix, suffix } = renderUnsized(pack, k, format, overBudget);
+export function renderPack(pack, keep, format, { overBudget = false } = {}) {
+  const { prefix, suffix } = renderUnsized(pack, keep, format, overBudget);
   const size = estimateTokens(Buffer.byteLength(prefix, 'utf8') + Buffer.byteLength(suffix, 'utf8'));
   return `${prefix}${size}${suffix}`;
 }
 
 /** The output of renderPack split around the size digits: `${prefix}${size}${suffix}`. */
-function renderUnsized(pack, k, format, overBudget) {
-  const sorted = [...pack.items].sort(compareItems);
-  const kept = sorted.slice(0, k);
-  const dropped = droppedSummary(sorted, k);
+function renderUnsized(pack, keep, format, overBudget) {
+  const compare = cutComparator(pack.opts.mode);
+  const sorted = [...pack.items].sort(compare);
+  const kept = typeof keep === 'number' ? sorted.slice(0, keep) : sorted.filter((_, i) => keep[i]);
+  const dropped = droppedSummary(sorted, keep);
   const byIdMap = new Map(pack.items.map((i) => [i.id, i]));
   const { mode, argument, budget } = pack.opts;
   const knowledge = degradedOf(pack, KNOWLEDGE_SOURCE);
@@ -872,7 +918,7 @@ function renderUnsized(pack, k, format, overBudget) {
       kept: kept.length,
       dropped_count: dropped.count,
       dropped_by_type: dropped.byType,
-      items: kept.map((i) => itemJson(i, sortedParents(i, byIdMap))),
+      items: kept.map((i) => itemJson(i, sortedParents(i, byIdMap, compare))),
       dropped: dropped.ids,
     };
     suffix = `,"over_budget":${overBudget}},${JSON.stringify(rest).slice(1)}\n`;
@@ -887,7 +933,7 @@ function renderUnsized(pack, k, format, overBudget) {
     lines.push(`spec side: ${specCount} items${knowledge ? ` (${KNOWLEDGE_SOURCE} degraded: ${knowledge.state})` : ''}`);
     lines.push(`code side: ${codeCount} symbols${code ? ` (${CODEGRAPH_SOURCE} degraded: ${code.state})` : ''}`);
     lines.push(`items: ${kept.length} kept, ${dropped.count} dropped`);
-    for (const item of kept) lines.push(itemText(item, sortedParents(item, byIdMap)));
+    for (const item of kept) lines.push(itemText(item, sortedParents(item, byIdMap, compare)));
     lines.push(droppedText(dropped));
     suffix = ` ${lines.join('\n')}\n`;
   }
@@ -902,17 +948,25 @@ export const DROPPED_ID_LIMIT = 20;
 const ITEM_TYPES = ['req', 'ac', 'spec', 'feature', 'file', 'symbol'];
 
 /**
- * The dropped summary when the first `k` items of `sorted` (cut order) are kept (REQ-008 AC2): the dropped count, the
- * count per item type (only types present, in ITEM_TYPES order), and the first DROPPED_ID_LIMIT dropped ids.
+ * The dropped summary of `sorted` (cut order) under `keep` (REQ-008 AC2): the dropped count, the count per item type
+ * (only types present, in ITEM_TYPES order), and the first DROPPED_ID_LIMIT dropped ids in cut order.
  * @param {object[]} sorted the items in cut order
- * @param {number} k the kept count
- * @param {Map<string, number>} [counts] the per-type counts of sorted[k..], when the caller already has them
+ * @param {number|boolean[]} keep the kept count k (prefix of the cut order) or a kept mask over the cut order
+ * @param {Map<string, number>} [counts] the per-type counts of the dropped items, when the caller already has them
  */
-function droppedSummary(sorted, k, counts) {
-  const byTypeCounts = counts ?? sorted.slice(k).reduce((m, i) => m.set(i.type, (m.get(i.type) ?? 0) + 1), new Map());
+function droppedSummary(sorted, keep, counts) {
+  const numeric = typeof keep === 'number';
+  const dropped = numeric ? null : sorted.filter((_, i) => !keep[i]);
+  const byTypeCounts = counts ?? (dropped ?? sorted.slice(keep)).reduce((m, i) => m.set(i.type, (m.get(i.type) ?? 0) + 1), new Map());
+  const ids = (numeric ? sorted.slice(keep, keep + DROPPED_ID_LIMIT) : dropped.slice(0, DROPPED_ID_LIMIT)).map((i) => i.id);
+  return summaryOf(numeric ? sorted.length - keep : dropped.length, byTypeCounts, ids);
+}
+
+/** A dropped summary from its count, per-type counts (Map; only types present, in ITEM_TYPES order), and ids. */
+function summaryOf(count, byTypeCounts, ids) {
   const byType = {};
   for (const t of ITEM_TYPES) if (byTypeCounts.get(t)) byType[t] = byTypeCounts.get(t);
-  return { count: sorted.length - k, byType, ids: sorted.slice(k, k + DROPPED_ID_LIMIT).map((i) => i.id) };
+  return { count, byType, ids };
 }
 
 /** The text `dropped:` line: `dropped: <n> items (<type> <count>, …): <id> …[ (+<m> more)]`, or `dropped: 0 items`. */
@@ -936,13 +990,14 @@ function droppedBytesOf(summary, format) {
  * @returns {{ ids: string[], itemBytes: number[], droppedBytes: number[] }}
  */
 export function packLengths(pack, format) {
-  const sorted = [...pack.items].sort(compareItems);
+  const compare = cutComparator(pack.opts.mode);
+  const sorted = [...pack.items].sort(compare);
   const byIdMap = new Map(pack.items.map((i) => [i.id, i]));
   const json = format === 'json';
   return {
     ids: sorted.map((i) => i.id),
     itemBytes: sorted.map((i) => {
-      const parents = sortedParents(i, byIdMap);
+      const parents = sortedParents(i, byIdMap, compare);
       return json ? byteLength(JSON.stringify(itemJson(i, parents))) + 1 : byteLength(itemText(i, parents)) + 1;
     }),
     droppedBytes: sorted.map((i) => (json ? byteLength(JSON.stringify(i.id)) + 1 : byteLength(i.id) + 1)),
@@ -950,46 +1005,66 @@ export function packLengths(pack, format) {
 }
 
 /**
- * Cuts the evaluated pack to `budget` estimated tokens (REQ-007 AC1/AC2, REQ-008; design §3.5, ADR-005 as amended).
- * Keeps the longest prefix k of the cut order whose complete output in `format` ('text' or 'json'), the size digits,
- * the `items:` / `kept` counts, and the dropped summary included, is at most `budget`. The byte length for each k is
- * computed from the precomputed lengths of packLengths, per-type suffix counts, and one render of k = 0; every k is
- * tried, because the summary's `(+m more)` tail makes the size non-monotone in k. If no k fits, the pack keeps 0
- * items, prints the dropped summary of every item, and is marked over budget (REQ-008 AC4). The output is rendered
- * once and asserted to be within the budget unless over budget. Pure and deterministic.
- * @returns {{ k: number, overBudget: boolean, output: string }} kept count, over-budget flag, and the complete output
+ * Cuts the evaluated pack to `budget` estimated tokens by the Fit rule (REQ-007 AC1/AC2, REQ-008; design §3.1 "Fit
+ * rule", ADR-001 of context-pack-query-hygiene). One pass over the cut order: item i is kept when the output that keeps
+ * the items kept so far plus i and drops every other item (the ones dropped before i and all of [i+1, n)), the size
+ * digits, the `items:` / `kept` counts, and the dropped summary included, is at most `budget`; otherwise i is dropped
+ * and the pass goes on, so a later, smaller item can still be kept. Each candidate's byte length comes from the
+ * precomputed lengths of packLengths, per-type suffix counts, one render of k = 0, and a dropped summary of at most
+ * DROPPED_ID_LIMIT ids (O(n · 20), no render in the loop). If nothing is kept, the output is the all-dropped one,
+ * marked over budget when it exceeds the budget (REQ-008 AC4). The output is rendered once, with the kept mask, and
+ * asserted to be within the budget unless over budget. Pure and deterministic.
+ * @returns {{ k: number, kept: boolean[], overBudget: boolean, output: string }} kept count, kept mask over the cut
+ *   order, over-budget flag, and the complete output
  */
 export function fitBudget(pack, budget, format) {
   const json = format === 'json';
-  const sorted = [...pack.items].sort(compareItems);
+  const sorted = [...pack.items].sort(cutComparator(pack.opts.mode));
   const { itemBytes } = packLengths(pack, format);
   const n = itemBytes.length;
-  const keptPrefix = [0];
-  for (let i = 0; i < n; i += 1) keptPrefix.push(keptPrefix[i] + itemBytes[i]);
-  // Per-type counts of each suffix sorted[k..n), built from the end.
+  // Per-type counts of each suffix sorted[i..n), built from the end.
   const suffixCounts = new Array(n + 1);
   suffixCounts[n] = new Map();
   for (let i = n - 1; i >= 0; i -= 1) {
     const m = new Map(suffixCounts[i + 1]);
     suffixCounts[i] = m.set(sorted[i].type, (m.get(sorted[i].type) ?? 0) + 1);
   }
-  // Bytes of the k-dependent parts: the two counts, the kept items, the dropped summary.
-  const varying = (k) => {
-    const items = keptPrefix[k] - (json && k > 0 ? 1 : 0);
-    const dropped = droppedBytesOf(droppedSummary(sorted, k, suffixCounts[k]), format);
-    return digitsOf(k) + digitsOf(n - k) + items + dropped;
-  };
   const zero = renderUnsized(pack, 0, format, false);
-  const fixed = byteLength(zero.prefix) + byteLength(zero.suffix) - varying(0);
-  const fits = (k) => estimateTokens(fixed + varying(k)) <= budget;
+  const zeroBytes = byteLength(zero.prefix) + byteLength(zero.suffix);
+  const fixed = zeroBytes - (digitsOf(0) + digitsOf(n) + droppedBytesOf(droppedSummary(sorted, 0, suffixCounts[0]), format));
 
-  let best = -1;
-  for (let k = 0; k <= n; k += 1) if (fits(k)) best = k;
-  if (best < 0) return { k: 0, overBudget: true, output: renderPack(pack, 0, format, { overBudget: true }) };
-  const output = renderPack(pack, best, format);
+  const kept = new Array(n).fill(false);
+  let kc = 0; // kept count
+  let kb = 0; // kept item bytes
+  let dc = 0; // dropped-before count
+  const dt = new Map(); // dropped-before per-type counts
+  const db = []; // dropped-before ids, first DROPPED_ID_LIMIT only
+  for (let i = 0; i < n; i += 1) {
+    const rest = n - i - 1;
+    const counts = new Map(suffixCounts[i + 1]);
+    for (const [t, c] of dt) counts.set(t, (counts.get(t) ?? 0) + c);
+    const ids = db.slice();
+    for (let j = i + 1; j < n && ids.length < DROPPED_ID_LIMIT; j += 1) ids.push(sorted[j].id);
+    const summary = summaryOf(dc + rest, counts, ids);
+    const bytes = fixed + digitsOf(kc + 1) + digitsOf(dc + rest) + kb + itemBytes[i] - (json ? 1 : 0) + droppedBytesOf(summary, format);
+    if (estimateTokens(bytes) <= budget) {
+      kept[i] = true;
+      kc += 1;
+      kb += itemBytes[i];
+    } else {
+      dc += 1;
+      dt.set(sorted[i].type, (dt.get(sorted[i].type) ?? 0) + 1);
+      if (db.length < DROPPED_ID_LIMIT) db.push(sorted[i].id);
+    }
+  }
+  if (kc === 0) {
+    const overBudget = estimateTokens(zeroBytes) > budget;
+    return { k: 0, kept, overBudget, output: renderPack(pack, kept, format, { overBudget }) };
+  }
+  const output = renderPack(pack, kept, format);
   const size = Math.ceil(byteLength(output) / 4);
   if (size > budget) throw new Error(`context pack of ${size} estimated tokens exceeds the budget ${budget}`);
-  return { k: best, overBudget: false, output };
+  return { k: kc, kept, overBudget: false, output };
 }
 
 /**

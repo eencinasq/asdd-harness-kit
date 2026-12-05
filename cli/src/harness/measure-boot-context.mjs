@@ -272,16 +272,6 @@ export function readPinnedProfile(root, profile) {
   }
 }
 
-const isFile = (root, rel) => {
-  try {
-    return statSync(join(root, rel)).isFile();
-  } catch {
-    return false;
-  }
-};
-
-const readText = (root, rel) => readFileSync(join(root, rel), 'utf8');
-
 /** Minimal front matter reader: `inclusion` and `tags` (inline `[a, b]` or `- a` list). */
 export function steeringFrontMatter(text) {
   const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
@@ -306,17 +296,22 @@ export function steeringFrontMatter(text) {
   return { inclusion, tags };
 }
 
+/*
+ * context-pack-query-hygiene TASK-007 (REQ-003 AC1, design 3.2, ADR-003): the set resolvers below read only through a
+ * file view `fs` ({ isFile, readText, list }): `workTreeFs(root)` in write mode, `commitFs(...)` for `--check`. A
+ * commit view throws exit 2 when asked for the text of a Pinned-only or untracked path, so `isFile` comes first.
+ */
+
 /** Rule 3: `.md` files directly in a directory. */
-function directMarkdown(root, dirRel) {
-  const abs = join(root, dirRel);
-  if (!existsSync(abs)) return [];
-  return readdirSync(abs)
-    .filter((n) => n.endsWith('.md') && isFile(root, `${dirRel}/${n}`))
+function directMarkdown(fs, dirRel) {
+  return fs
+    .list(dirRel)
+    .filter((n) => n.endsWith('.md') && fs.isFile(`${dirRel}/${n}`))
     .map((n) => `${dirRel}/${n}`);
 }
 
 /** Rule 4: segment-wise glob (`*` matches within one path segment). */
-function expandGlob(root, pattern) {
+function expandGlob(fs, pattern) {
   let current = [''];
   for (const seg of pattern.split('/')) {
     const next = [];
@@ -326,54 +321,52 @@ function expandGlob(root, pattern) {
         continue;
       }
       const re = new RegExp(`^${seg.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*')}$`);
-      const dir = join(root, base);
-      if (!existsSync(dir)) continue;
-      for (const name of readdirSync(dir)) if (re.test(name)) next.push(base ? `${base}/${name}` : name);
+      for (const name of fs.list(base)) if (re.test(name)) next.push(base ? `${base}/${name}` : name);
     }
     current = next;
   }
-  return current.filter((rel) => isFile(root, rel));
+  return current.filter((rel) => fs.isFile(rel));
 }
 
 /** Rule 6: binding path through `.harness/config/project.json` `bindings`. */
-function bindingPath(root, key) {
+function bindingPath(fs, key) {
   const rel = '.harness/config/project.json';
-  if (!isFile(root, rel)) return null;
-  const bindings = JSON.parse(readText(root, rel)).bindings || {};
+  if (!fs.isFile(rel)) return null;
+  const bindings = JSON.parse(fs.readText(rel)).bindings || {};
   return typeof bindings[key] === 'string' ? bindings[key] : null;
 }
 
 /** Reading A5. */
-function linkedPitch(root, sliceId) {
+function linkedPitch(fs, sliceId) {
   const intent = `.harness/specs/${sliceId}/intent.md`;
-  if (!isFile(root, intent)) return [];
-  const text = readText(root, intent);
+  if (!fs.isFile(intent)) return [];
+  const text = fs.readText(intent);
   const source = /^## Source\s*$([\s\S]*?)(?=^## |$(?![\s\S]))/m.exec(text);
   if (!source) return [];
   const pitchId = /Pitch ID:\*{0,2}\s*(.*)$/m.exec(source[1]);
   if (!pitchId || /ad-hoc/i.test(pitchId[1])) return [];
   const refs = [...source[1].matchAll(/`([^`\s]+)`|\]\(([^)\s#]+)\)/g)].map((x) => x[1] || x[2]);
-  return refs.filter((rel) => isFile(root, rel));
+  return refs.filter((rel) => fs.isFile(rel));
 }
 
 /** Reading A6. */
-function acceptedProposals(root, sliceId) {
+function acceptedProposals(fs, sliceId) {
   const intent = `.harness/specs/${sliceId}/intent.md`;
-  if (!isFile(root, intent)) return [];
-  const ids = new Set(readText(root, intent).match(/\bSP-\d{3,}\b/g) || []);
+  if (!fs.isFile(intent)) return [];
+  const ids = new Set(fs.readText(intent).match(/\bSP-\d{3,}\b/g) || []);
   return [...ids]
     .map((id) => `docs/knowledge-base/steering-proposals/${id}.md`)
-    .filter((rel) => isFile(root, rel) && /^status:\s*accepted\s*$/m.test(readText(root, rel)));
+    .filter((rel) => fs.isFile(rel) && /^status:\s*accepted\s*$/m.test(fs.readText(rel)));
 }
 
 /** Resolve one row to candidate repo-relative files (rules 2-6). */
-function resolveRef(root, sliceId, profile, ref) {
+function resolveRef(fs, sliceId, profile, ref) {
   if (ref.startsWith('spec:')) return [`.harness/specs/${sliceId}/${ref.slice(5)}`];
   if (ref.startsWith('binding:')) {
-    const p = bindingPath(root, ref.slice(8));
+    const p = bindingPath(fs, ref.slice(8));
     return p ? [p] : [];
   }
-  if (ref.startsWith('glob:')) return expandGlob(root, ref.slice(5));
+  if (ref.startsWith('glob:')) return expandGlob(fs, ref.slice(5));
   switch (ref) {
     case 'slice-manifest':
       return [`.harness/state/slices/${sliceId}/manifest.json`];
@@ -382,18 +375,18 @@ function resolveRef(root, sliceId, profile, ref) {
     case 'kb-slice':
       return [`docs/knowledge-base/slices/${sliceId}.md`];
     case 'steering-dir':
-      return directMarkdown(root, STEERING);
+      return directMarkdown(fs, STEERING);
     case 'steering-tagged': {
       const phase = PHASE_TAG[profile];
-      return directMarkdown(root, STEERING).filter((rel) => {
-        const fm = steeringFrontMatter(readText(root, rel));
+      return directMarkdown(fs, STEERING).filter((rel) => {
+        const fm = steeringFrontMatter(fs.readText(rel));
         return fm.inclusion === 'always' || fm.tags.includes(phase);
       });
     }
     case 'pitch':
-      return linkedPitch(root, sliceId);
+      return linkedPitch(fs, sliceId);
     case 'accepted-proposal':
-      return acceptedProposals(root, sliceId);
+      return acceptedProposals(fs, sliceId);
     default:
       return [ref];
   }
@@ -403,7 +396,7 @@ function resolveRef(root, sliceId, profile, ref) {
  * Before set with diagnostics.
  * @returns {{ files: string[], missing: string[] }} `missing`: mandatory files absent for the slice.
  */
-export function resolveBeforeSetDetailed(root, sliceId, profile) {
+export function resolveBeforeSetDetailed(root, sliceId, profile, fs = workTreeFs(root)) {
   const rows = APPENDIX_A[profile];
   if (!rows) throw codeError(`measure-boot-context: unknown slice-mode profile "${profile}"`);
   if (!/^[a-z0-9-]+$/.test(sliceId)) throw codeError(`measure-boot-context: invalid slice id "${sliceId}"`);
@@ -414,8 +407,8 @@ export function resolveBeforeSetDetailed(root, sliceId, profile) {
     if (!pinned.includes(row.anchor)) {
       throw codeError(`measure-boot-context: ${profile}@${PINNED_COMMIT} does not name "${row.anchor}" (Appendix A row ${row.ref})`);
     }
-    for (const rel of resolveRef(root, sliceId, profile, row.ref)) {
-      if (isFile(root, rel)) files.add(rel); // rule 9: Set dedupes
+    for (const rel of resolveRef(fs, sliceId, profile, row.ref)) {
+      if (fs.isFile(rel)) files.add(rel); // rule 9: Set dedupes
       else if (!row.present) missing.add(rel);
     }
   }
@@ -423,8 +416,8 @@ export function resolveBeforeSetDetailed(root, sliceId, profile) {
 }
 
 /** Sorted unique repo-relative before-set files (Appendix A rules 1-9). */
-export function resolveBeforeSet(root, sliceId, profile) {
-  return resolveBeforeSetDetailed(root, sliceId, profile).files;
+export function resolveBeforeSet(root, sliceId, profile, fs = workTreeFs(root)) {
+  return resolveBeforeSetDetailed(root, sliceId, profile, fs).files;
 }
 
 // ---------------------------------------------------------------- context-pack-boot-scope TASK-002 (REQ-005, ADR-004)
@@ -467,26 +460,26 @@ export function bootScopeRow(profile) {
 const BOOT_SCOPE_EXCLUDED = new Set(['structure.md', 'product.md']);
 
 /** Steering files in scope for a phase: always ∪ auto tagged `phase` ∪ named, minus structure.md and product.md. */
-export function tagScopedSet(root, phase, named = []) {
+export function tagScopedSet(root, phase, named = [], fs = workTreeFs(root)) {
   const out = new Set(named);
-  for (const rel of directMarkdown(root, STEERING)) {
-    const { inclusion, tags } = steeringFrontMatter(readText(root, rel));
+  for (const rel of directMarkdown(fs, STEERING)) {
+    const { inclusion, tags } = steeringFrontMatter(fs.readText(rel));
     if (inclusion === 'always' || (inclusion === 'auto' && tags.includes(phase))) out.add(rel.slice(STEERING.length + 1));
   }
   for (const n of BOOT_SCOPE_EXCLUDED) out.delete(n);
   return [...out].sort();
 }
 
-/** Re-derive every Appendix A row from the working tree; throw (exit 2) on any drift. */
-export function checkAppendixA(root) {
+/** Re-derive every Appendix A row from the file view (working tree by default); throw (exit 2) on any drift. */
+export function checkAppendixA(root, fs = workTreeFs(root)) {
   const rows = [];
   for (const [profile, row] of Object.entries(BOOT_SCOPE_STEERING)) {
     const expected = bootScopeRow(profile);
-    const derived = tagScopedSet(root, row.phase, row.named);
+    const derived = tagScopedSet(root, row.phase, row.named, fs);
     const extra = derived.filter((n) => !expected.includes(n));
     const missing = expected.filter((n) => !derived.includes(n));
     const profileRel = `cli/agents/${profile}.md`;
-    const text = isFile(root, profileRel) ? readText(root, profileRel) : '';
+    const text = fs.isFile(profileRel) ? fs.readText(profileRel) : '';
     missing.push(...row.named.filter((n) => !text.includes(n)).map((n) => `${n} (anchor in ${profileRel})`));
     if (extra.length || missing.length) {
       throw codeError(`Appendix A drift: ${profile} extra [${extra.join(', ')}] missing [${missing.join(', ')}]; amend the spec`, 2);
@@ -662,6 +655,69 @@ export function defaultTreeReader(root, commit) {
   return { tracked, read };
 }
 
+/** Direct child names of `dirRel` among `paths` (files and directories), sorted by UTF-16 code units. */
+function childNames(paths, dirRel) {
+  const prefix = dirRel === '' || dirRel === '.' ? '' : `${dirRel.replace(/\/+$/, '')}/`;
+  const names = new Set();
+  for (const p of paths) if (p.startsWith(prefix) && p.length > prefix.length) names.add(p.slice(prefix.length).split('/')[0]);
+  return [...names].sort();
+}
+
+/** Design 3.2 (write mode): the working-tree file view `{ isFile, readText, list }`. */
+export function workTreeFs(root) {
+  return {
+    isFile: (rel) => {
+      try {
+        return statSync(join(root, rel)).isFile();
+      } catch {
+        return false;
+      }
+    },
+    readText: (rel) => readFileSync(join(root, rel), 'utf8'),
+    list: (dirRel) => {
+      try {
+        return readdirSync(join(root, dirRel)).sort();
+      } catch {
+        return [];
+      }
+    },
+  };
+}
+
+/**
+ * Design 3.2 steps 1-2, section 7 (REQ-003 AC1/AC7/AC9): the file view of `commit`'s tracked files plus the report's
+ * Pinned paths, read from git objects in memory (argument arrays, no shell, no write). Pinned paths (array, Set, or
+ * the Map `parseReport` returns) are files for `isFile`/`list` only; their text cannot be reproduced (exit 2).
+ * Paths neither tracked nor pinned do not exist. `.tree` is the `treeReader` result, exposed for reuse.
+ */
+export function commitFs(root, commit, pinned, treeReader = defaultTreeReader) {
+  if (typeof commit !== 'string' || !/^[0-9a-f]{7,40}$/.test(commit)) {
+    throw codeError(`measure-boot-context: invalid recorded commit ${JSON.stringify(String(commit))}`, 2);
+  }
+  const tree = treeReader(root, commit);
+  for (const rel of tree.tracked) {
+    if (rel.includes('\n')) throw codeError(`measure-boot-context: tracked path ${JSON.stringify(rel)} at ${commit} contains a newline`, 2);
+  }
+  const pinnedSet = new Set(pinned instanceof Map ? pinned.keys() : pinned || []);
+  let all = null; // tracked + pinned, built on the first list()
+  const texts = new Map();
+  return {
+    tree,
+    isFile: (rel) => tree.tracked.has(rel) || pinnedSet.has(rel),
+    readText: (rel) => {
+      if (texts.has(rel)) return texts.get(rel);
+      if (!tree.tracked.has(rel)) {
+        if (pinnedSet.has(rel)) throw codeError(`cannot reproduce: ${rel} is pinned by bytes only`, 2);
+        throw codeError(`measure-boot-context: ${rel} is not tracked at ${commit}`, 2);
+      }
+      const text = tree.read([rel]).get(rel);
+      texts.set(rel, text);
+      return text;
+    },
+    list: (dirRel) => childNames((all ??= [...tree.tracked, ...pinnedSet]), dirRel),
+  };
+}
+
 const sumTokens = (files) => files.reduce((a, f) => a + f.tokens, 0);
 
 /**
@@ -679,6 +735,86 @@ function assertNotDegraded(arg, stdout) {
   }
 }
 
+/**
+ * query-hygiene TASK-010 (design 2, ADR-003): the live pack-size source (write mode). Runs `asdd context <arg>` with
+ * `runner`, applies the method's degraded check, and returns the estimated tokens of stdout. A multi-word query arg
+ * is quoted in the error message, as the Pack line label does.
+ * @returns {(arg: string) => number}
+ */
+export function livePacks(root, runner, method = DEFAULT_METHOD) {
+  return (arg) => {
+    const r = runner(root, arg, CONTEXT_BUDGET);
+    if (!r || r.error || r.status !== 0) {
+      const cause = String(r?.stderr || r?.error?.message || '').trim() || `exit ${r?.status}`;
+      throw codeError(`measure-boot-context: asdd context ${packLabelArg(arg)} --budget ${CONTEXT_BUDGET} failed: ${cause}`);
+    }
+    if (method.failOnDegraded) assertNotDegraded(arg, r.stdout);
+    return estimateTokens(String(r.stdout));
+  };
+}
+
+/**
+ * query-hygiene TASK-010 (REQ-003 AC2/AC4, design 2, 3.2 step 3): the recorded pack-size source. Answers from the
+ * report's Pack lines (`parseReport(...).packs`) and never runs anything (SEC-09: an arg is a Map key only). An arg
+ * with no Pack line counts 0 and is collected in `missing`; an arg in `packConflicts` keeps its first value and is
+ * collected in `conflicting`.
+ * @returns {{ tokens: (arg: string) => number, missing: Set<string>, conflicting: Set<string> }}
+ */
+export function recordedPacks(parsed) {
+  const packs = parsed?.packs instanceof Map ? parsed.packs : new Map();
+  const conflicts = new Set(parsed?.packConflicts || []);
+  const missing = new Set();
+  const conflicting = new Set();
+  const tokens = (arg) => {
+    if (!packs.has(arg)) {
+      missing.add(arg);
+      return 0;
+    }
+    if (conflicts.has(arg)) conflicting.add(arg);
+    return packs.get(arg);
+  };
+  return { tokens, missing, conflicting };
+}
+
+/** The `asdd context` argument as a Pack line label shows it: a multi-word query in double quotes. */
+const packLabelArg = (arg) => (/\s/.test(arg) ? `"${arg}"` : arg);
+
+/**
+ * query-hygiene TASK-013 (REQ-005 AC1-AC3, design 3.2 step 5, 6, ADR-004): the Pack drift. For each distinct pack arg
+ * the METHOD derives, in measure's order (each of `slices`, then that slice's `extraPacks`), runs `runner(root, arg,
+ * 8000)` once and sums live estimated tokens minus the recorded `packs.get(arg)` (0 when absent); outputs with a
+ * `degraded:` line are counted, never fatal. Args never come from report text (SEC-09): `packs` is only looked up.
+ * The first non-zero status, spawn error, or throw stops the run and is reported as `unavailable`.
+ * @returns {{ tokens: number, packs: number, degraded: number } | { unavailable: string, status: number|null }}
+ */
+export function packDrift(root, method, packs, runner, slices) {
+  const args = [];
+  for (const sliceId of slices) {
+    for (const arg of [sliceId, ...method.extraPacks(sliceId).map((e) => e.arg)]) if (!args.includes(arg)) args.push(arg);
+  }
+  let tokens = 0;
+  let degraded = 0;
+  for (const arg of args) {
+    const unavailable = `asdd context ${packLabelArg(arg)} --budget ${CONTEXT_BUDGET}`;
+    let r;
+    try {
+      r = runner(root, arg, CONTEXT_BUDGET);
+    } catch {
+      return { unavailable, status: null };
+    }
+    if (!r || r.error || r.status !== 0) return { unavailable, status: Number.isInteger(r?.status) ? r.status : null };
+    const stdout = String(r.stdout ?? '');
+    if (/^degraded:/m.test(stdout)) degraded += 1;
+    tokens += estimateTokens(stdout) - (packs.get(arg) ?? 0);
+  }
+  return { tokens, packs: args.length, degraded };
+}
+
+/**
+ * query-hygiene TASK-010: `fs` is the file view for the spec-dir check, set resolution and checkAppendixA (default
+ * the working tree); its `.tree` (commitFs) replaces the treeReader call. `packTokens(arg)` sizes every pack
+ * (default live: `livePacks(root, contextRunner, method)`).
+ */
 export function measure({
   root,
   contextRunner = defaultContextRunner,
@@ -689,39 +825,30 @@ export function measure({
   slices = BASELINE_SLICES,
   profiles = SLICE_MODE_PROFILES,
   method = DEFAULT_METHOD,
+  fs = workTreeFs(root),
+  packTokens = livePacks(root, contextRunner, method),
 }) {
-  const steeringRows = method.checkAppendixA ? checkAppendixA(root) : null; // C5: drift -> exit 2 before any pack run
+  const steeringRows = method.checkAppendixA ? checkAppendixA(root, fs) : null; // C5: drift -> exit 2 before any pack run
+  const specDirs = new Set(fs.list('.harness/specs'));
   for (const sliceId of slices) {
-    if (!existsSync(join(root, '.harness/specs', sliceId))) {
+    if (!specDirs.has(sliceId)) {
       throw codeError(`measure-boot-context: baseline slice spec directory .harness/specs/${sliceId}/ is missing`);
     }
   }
   const commit = measuredCommit || headRunner(root);
-  const tree = treeReader(root, commit); // reading B4/F-02
+  const tree = fs.tree ?? treeReader(root, commit); // reading B4/F-02; commitFs already read the tree
   const raw = [];
   const pinnedOut = new Map(); // untracked set file -> bytes used (recorded value on --check, else working tree)
   const unpinned = new Set(); // untracked set files absent from a provided pinned table (read live)
   const toRead = new Set();
   for (const sliceId of slices) {
-    const r = contextRunner(root, sliceId, CONTEXT_BUDGET);
-    if (!r || r.error || r.status !== 0) {
-      const cause = String(r?.stderr || r?.error?.message || '').trim() || `exit ${r?.status}`;
-      throw codeError(`measure-boot-context: asdd context ${sliceId} --budget ${CONTEXT_BUDGET} failed: ${cause}`);
-    }
-    if (method.failOnDegraded) assertNotDegraded(sliceId, r.stdout);
-    const pack = { path: `asdd context ${sliceId} --budget ${CONTEXT_BUDGET} (stdout)`, tokens: estimateTokens(String(r.stdout)) };
+    const pack = { path: `asdd context ${sliceId} --budget ${CONTEXT_BUDGET} (stdout)`, tokens: packTokens(sliceId) };
     const extras = []; // TASK-010: { profiles, file } per extra pack of the method
     for (const { arg, profiles: packProfiles } of method.extraPacks(sliceId)) {
-      const x = contextRunner(root, arg, CONTEXT_BUDGET);
-      if (!x || x.error || x.status !== 0) {
-        const cause = String(x?.stderr || x?.error?.message || '').trim() || `exit ${x?.status}`;
-        throw codeError(`measure-boot-context: asdd context "${arg}" --budget ${CONTEXT_BUDGET} failed: ${cause}`);
-      }
-      if (method.failOnDegraded) assertNotDegraded(arg, x.stdout);
-      extras.push({ profiles: packProfiles, file: { path: `asdd context "${arg}" --budget ${CONTEXT_BUDGET} (stdout)`, tokens: estimateTokens(String(x.stdout)) } });
+      extras.push({ profiles: packProfiles, file: { path: `asdd context "${arg}" --budget ${CONTEXT_BUDGET} (stdout)`, tokens: packTokens(arg) } });
     }
     for (const profile of profiles) {
-      const { files, missing } = resolveBeforeSetDetailed(root, sliceId, profile);
+      const { files, missing } = resolveBeforeSetDetailed(root, sliceId, profile, fs);
       for (const rel of files) {
         if (tree.tracked.has(rel)) toRead.add(rel);
         else if (!pinnedOut.has(rel)) {
@@ -876,7 +1003,10 @@ export function writeMeasurement({ root, method = DEFAULT_METHOD, outPath = join
  * Gated values of a written measurement.md (reading C1): parsed from the report's own `Before sum` / `After sum`
  * lines and its `## Per-pair tokens` table, so an edit to any of them is seen. Commit, Generated, the regressions
  * list, `cost.by_phase` and the file lists are not read (they change with time or repeat the gated values).
- * @returns {{ before_sum: number|null, after_sum: number|null, pairs: { slice, profile, before, after }[] }}
+ * TASK-009: also `packs` (unquoted `asdd context` arg -> tokens, first value kept) and `packConflicts` (sorted args
+ * seen with two different token values), read only from the `## Per-pair file lists` section.
+ * @returns {{ before_sum: number|null, after_sum: number|null, pairs: { slice, profile, before, after }[],
+ *   packs: Map<string, number>, packConflicts: string[] }}
  */
 export function parseReport(text) {
   const num = (re) => {
@@ -897,6 +1027,19 @@ export function parseReport(text) {
     const row = /^\|\s*`?([^|`]+?)`?\s*\|\s*(\d+)\s*\|\s*$/.exec(line);
     if (row) pinned.set(row[1], Number(row[2]));
   }
+  // query-hygiene TASK-009: Pack lines (`asdd context <arg> --budget 8000 (stdout)` N) of the file lists only.
+  // Report text is data (SEC-09): an arg is a Map key, never run or opened.
+  const listsSec = /^## Per-pair file lists\s*$([\s\S]*?)(?=^## |$(?![\s\S]))/m.exec(text);
+  const packs = new Map();
+  const conflicts = new Set();
+  for (const line of (listsSec ? listsSec[1] : '').split(/\r?\n/)) {
+    const row = /^- `asdd context (?:"([^"]+)"|(\S+)) --budget 8000 \(stdout\)` (\d+)\s*$/.exec(line);
+    if (!row) continue;
+    const arg = row[1] ?? row[2];
+    const tokens = Number(row[3]);
+    if (packs.has(arg) && packs.get(arg) !== tokens) conflicts.add(arg);
+    else if (!packs.has(arg)) packs.set(arg, tokens);
+  }
   return {
     commit: commit ? commit[1] : null,
     method: method ? method[1] : DEFAULT_METHOD.id,
@@ -904,6 +1047,8 @@ export function parseReport(text) {
     before_sum: num(/^- Before sum: (-?\d+)\s*$/m),
     after_sum: num(/^- After sum: (-?\d+)\s*$/m),
     pairs,
+    packs,
+    packConflicts: [...conflicts].sort(),
   };
 }
 
@@ -925,17 +1070,56 @@ export function reportMatches(result, parsed) {
  * code follows the gate alone (exit 0 on PASS). In `--slice` mode (`requireReport` true) the report must exist:
  * a missing report keeps match `n/a` but exits 1 (REQ-005 AC5; deviates from design.md:264 "exit 0 ... match n/a",
  * requirements take precedence). A present report must also match for exit 0.
+ * query-hygiene TASK-012 (REQ-003, design 3.2 steps 1-4, ADR-003): a report naming a Recorded commit is reproduced
+ * from git objects at that commit plus its Pinned table (`commitFs`, validated before any git run) and its Pack lines
+ * (`recordedPacks`, no `asdd context` run); a missing or conflicting Pack line fails closed (match `no`). Without a
+ * report or a recorded commit, today's path (HEAD, working tree, live packs) is unchanged.
  */
-export function checkMeasurement({ root, method = DEFAULT_METHOD, outPath = join(root, method.reportPath), requireReport = false, ...opts }) {
+export function checkMeasurement({ root, method = DEFAULT_METHOD, outPath = join(root, method.reportPath), requireReport = false, driftRunner = defaultContextRunner, ...opts }) {
   const reportPath = resolve(root, outPath);
   const parsed = existsSync(reportPath) && statSync(reportPath).isFile() ? parseReport(readFileSync(reportPath, 'utf8')) : null;
-  // reading B4/F-02: measure at the commit the report records (HEAD when there is no report or no recorded commit)
-  // option b: with a report, untracked set files use its Pinned byte counts (missing rows are read live, noted)
-  const result = measure({ root, ...opts, method, ...(parsed?.commit ? { commit: parsed.commit } : {}), pinned: parsed ? parsed.pinned : null });
+  let result;
+  let packs = null;
+  if (parsed?.commit) {
+    const fs = commitFs(root, parsed.commit, parsed.pinned, opts.treeReader ?? defaultTreeReader); // step 1-2: exit 2 first
+    packs = recordedPacks(parsed); // step 3
+    result = measure({ root, ...opts, method, fs, packTokens: packs.tokens, commit: parsed.commit, pinned: parsed.pinned });
+  } else {
+    // no report or no recorded commit: HEAD, working tree, live packs (reading C2)
+    result = measure({ root, ...opts, method, pinned: parsed ? parsed.pinned : null });
+  }
+  const label = (arg) => `asdd context ${packLabelArg(arg)} --budget ${CONTEXT_BUDGET}`;
+  const packs_missing = packs ? [...packs.missing].map(label).sort() : [];
+  const packs_conflicting = packs ? [...packs.conflicting].map(label).sort() : [];
   const gate = method.gate(result) ? 'PASS' : 'FAIL';
-  const match = parsed ? (reportMatches(result, parsed) ? 'yes' : 'no') : 'n/a';
+  const packsOk = packs_missing.length === 0 && packs_conflicting.length === 0;
+  const match = parsed ? (packsOk && reportMatches(result, parsed) ? 'yes' : 'no') : 'n/a';
   const exitCode = gate === 'PASS' && match !== 'no' && !(requireReport && !parsed) ? 0 : 1;
-  return { ...result, check: { gate, match, report: reportPath, exitCode } };
+  const check = { gate, match, report: reportPath, exitCode, packs_missing, packs_conflicting };
+  // query-hygiene TASK-013 (ADR-004, D1): drift runs only after the exit code is decided, only for a Recorded commit
+  // with Pack lines, and a catch-all keeps it from throwing or touching gate, match, or exitCode
+  if (packs && parsed.packs.size > 0) {
+    try {
+      check.pack_drift = packDrift(root, method, parsed.packs, driftRunner, opts.slices ?? BASELINE_SLICES);
+    } catch (e) {
+      check.pack_drift = { unavailable: `pack drift failed: ${e?.message ?? e}`, status: null };
+    }
+  }
+  return { ...result, check };
+}
+
+/**
+ * query-hygiene TASK-014 (design 6, ADR-004): the one `pack drift:` line of `--check` text output. An unavailable
+ * drift names the failed pack label and its exit status, or the catch-all message (`pack drift failed: …`) as is.
+ */
+export function packDriftLine(d) {
+  if (d.unavailable !== undefined) {
+    const why = d.unavailable.startsWith('asdd context ') ? `${d.unavailable} exited ${d.status}` : d.unavailable;
+    return `pack drift: unavailable (${why}; not gated)`;
+  }
+  const signed = d.tokens >= 0 ? `+${d.tokens}` : `${d.tokens}`;
+  const degraded = d.degraded > 0 ? `, ${d.degraded} degraded` : '';
+  return `pack drift: ${signed} estimated tokens (live minus recorded, ${d.packs} packs${degraded}; not gated)`;
 }
 
 // asdd CLI: `asdd kit measure-boot [out] [--slice <id>] [--check] [--json]` (kit-only; registry commands.kit.measure-boot).
@@ -974,7 +1158,10 @@ export function run(argv = [], deps = {}) {
     else {
       log(totals(r));
       log(`gate: ${r.check.gate} (${method.gateLabel(r)})`); // TASK-013: method-driven
+      for (const l of r.check.packs_missing) error(`note: ${r.check.report} has no Pack line for ${l}; match: no`);
+      for (const l of r.check.packs_conflicting) error(`note: ${r.check.report} has Pack lines with different tokens for ${l}; match: no`);
       log(r.check.match === 'n/a' ? 'match: n/a (no measurement.md)' : `match: ${r.check.match}`);
+      if (r.check.pack_drift) log(packDriftLine(r.check.pack_drift)); // query-hygiene TASK-014: printed only
     }
     return r.check.exitCode;
   } catch (e) {
