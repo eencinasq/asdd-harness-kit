@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { after, before, describe, test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import type { INestApplication } from '@nestjs/common';
@@ -26,7 +26,6 @@ const FIXTURE_RESULTS = realpathSync(fileURLToPath(new URL('../test/fixtures/res
 /** An unexpanded host placeholder, built from parts so the literal needs no lint suppression. */
 const DOLLAR = '$';
 const WORKSPACE_FOLDER = `${DOLLAR}{workspaceFolder}`;
-const KIT_CHECKOUT = realpathSync(fileURLToPath(new URL('../../..', import.meta.url)));
 
 const P2_TOOLS = [
 	'qa_review_testability',
@@ -73,11 +72,11 @@ const textOf = (result: { content?: unknown }): string => {
 
 async function boot(
 	env: Record<string, string | undefined>,
-	extra: { distUiDir?: string } = {},
+	extra: { distUiDir?: string; cwd?: string } = {},
 ): Promise<{ moduleRef: TestingModule; client: Client; logs: string[] }> {
 	const logs: string[] = [];
 	const moduleRef = await Test.createTestingModule({
-		imports: [AppModule.forRoot({ env, kitCheckout: KIT_CHECKOUT, logSink: (line) => logs.push(line), ...extra })],
+		imports: [AppModule.forRoot({ env, logSink: (line) => logs.push(line), ...extra })],
 	}).compile();
 	const client = await connectMcpClient(moduleRef);
 	return { moduleRef, client, logs };
@@ -178,13 +177,19 @@ describe('AppModule (P2 MCP server)', () => {
 	});
 });
 
+/** An absolute path that does not exist: the one kind of variable value that still fails closed (REQ-007 c10). */
+const MISSING_ROOT = join(tmpdir(), 'qa-studio-no-such-project-root');
+
 describe('AppModule with an invalid project root', () => {
 	let moduleRef: TestingModule;
 	let client: Client;
 
 	before(async () => {
 		// Booting must not throw: the host shows the fault per call instead of a dead server.
-		({ moduleRef, client } = await boot({ QA_STUDIO_PROJECT_ROOT: WORKSPACE_FOLDER }));
+		// Until ADR-010 this suite used the unexpanded `${workspaceFolder}` placeholder as the invalid value. A
+		// placeholder now counts as unset (REQ-007 c9, next suites), so the fail-closed rule is pinned with a missing
+		// absolute path instead.
+		({ moduleRef, client } = await boot({ QA_STUDIO_PROJECT_ROOT: MISSING_ROOT }, { cwd: FIXTURE }));
 	});
 
 	after(async () => {
@@ -201,13 +206,185 @@ describe('AppModule with an invalid project root', () => {
 		['qa_automate', { case_id: 'TC-001' }],
 		['qa_triage', {}],
 	] as const) {
-		test(`REQ-007 c3: ${name} returns the PROJECT_ROOT_INVALID fault naming the unexpanded value`, async () => {
+		test(`REQ-007 c10: ${name} returns the PROJECT_ROOT_INVALID fault naming the missing path, with no fallback to the working directory`, async () => {
 			const result = await client.callTool({ name, arguments: args });
 			assert.equal(result.isError, true);
 			assert.equal((result.structuredContent as { code?: string }).code, 'PROJECT_ROOT_INVALID');
-			assert.match(textOf(result), /\$\{workspaceFolder\}/);
+			assert.ok(textOf(result).includes(MISSING_ROOT), textOf(result));
+			assert.equal(textOf(result).split('\n')[0], 'Project root: not resolved.');
 		});
 	}
+});
+
+describe('AppModule with an unexpanded placeholder and no client roots (ADR-010)', () => {
+	let moduleRef: TestingModule;
+	let client: Client;
+
+	before(async () => {
+		// The in-memory test client goes through the HTTP handler, which has no server→client roots/list.
+		({ moduleRef, client } = await boot({ QA_STUDIO_PROJECT_ROOT: WORKSPACE_FOLDER }, { cwd: FIXTURE }));
+	});
+
+	after(async () => {
+		await client?.close();
+		await moduleRef?.close();
+	});
+
+	for (const name of ['qa_project', 'qa_coverage', 'qa_review_testability'] as const) {
+		test(`REQ-007 c9: ${name} treats the placeholder as unset and works on the working directory`, async () => {
+			const args =
+				name === 'qa_review_testability' ? { text: '- Given a cart, when the user pays, then it is paid.' } : {};
+			const result = await client.callTool({ name, arguments: args });
+			assert.notEqual(result.isError, true, textOf(result));
+			assert.equal(textOf(result).split('\n')[0], `Project root: ${FIXTURE} (from cwd).`);
+			assert.deepEqual((result.structuredContent as { project?: unknown }).project, { root: FIXTURE, source: 'cwd' });
+		});
+	}
+});
+
+/** A minimal MCP client over the real stdio transport of `bootstrap`, in the 2025 (`initialize`) era a host uses. */
+async function stdioHost(options: {
+	readonly env: Record<string, string | undefined>;
+	readonly cwd: string;
+	/** The roots to answer `roots/list` with; `undefined` declares no roots capability and answers "Method not found". */
+	readonly roots: (() => readonly string[]) | undefined;
+}) {
+	const stdin = new PassThrough();
+	const out = new PassThrough();
+	const logs: string[] = [];
+	const running = bootstrap({
+		env: options.env,
+		cwd: options.cwd,
+		stdin,
+		stdout: out,
+		logSink: (line) => logs.push(line),
+	});
+	const pending = new Map<number, (message: Record<string, unknown>) => void>();
+	const send = (message: Record<string, unknown>) => stdin.write(`${JSON.stringify({ jsonrpc: '2.0', ...message })}\n`);
+	let rootsRequests = 0;
+	let buffer = '';
+	out.on('data', (chunk: Buffer) => {
+		buffer += chunk.toString();
+		for (let end = buffer.indexOf('\n'); end >= 0; end = buffer.indexOf('\n')) {
+			const line = buffer.slice(0, end).trim();
+			buffer = buffer.slice(end + 1);
+			if (line === '') continue;
+			const message = JSON.parse(line) as Record<string, unknown>;
+			if (message.method === 'roots/list') {
+				rootsRequests += 1;
+				if (options.roots === undefined) {
+					send({ id: message.id, error: { code: -32601, message: 'Method not found' } });
+				} else {
+					const roots = options.roots().map((root) => ({ uri: pathToFileURL(root).href, name: 'project' }));
+					send({ id: message.id, result: { roots } });
+				}
+			} else if (typeof message.id === 'number' && message.method === undefined) {
+				pending.get(message.id)?.(message);
+				pending.delete(message.id);
+			}
+		}
+	});
+	let nextId = 0;
+	const request = (method: string, params: Record<string, unknown>) =>
+		new Promise<Record<string, unknown>>((resolve) => {
+			nextId += 1;
+			pending.set(nextId, resolve);
+			send({ id: nextId, method, params });
+		});
+	await request('initialize', {
+		protocolVersion: '2025-06-18',
+		capabilities: options.roots === undefined ? {} : { roots: { listChanged: true } },
+		clientInfo: { name: 'app-module-stdio', version: '0' },
+	});
+	send({ method: 'notifications/initialized' });
+	return {
+		logs,
+		rootsRequests: () => rootsRequests,
+		callTool: async (name: string, args: Record<string, unknown> = {}) => {
+			const response = await request('tools/call', { name, arguments: args });
+			return response.result as { content?: unknown; structuredContent?: Record<string, unknown>; isError?: boolean };
+		},
+		close: async () => {
+			stdin.end();
+			await running;
+		},
+	};
+}
+
+describe('AppModule over stdio: the project root follows the MCP client roots (ADR-010)', () => {
+	let other: string;
+
+	before(() => {
+		other = realpathSync(mkdtempSync(join(tmpdir(), 'qa-studio-other-project-')));
+		cpSync(FIXTURE, other, { recursive: true });
+	});
+
+	after(() => {
+		rmSync(other, { recursive: true, force: true });
+	});
+
+	test('REQ-007 c8, c9: with QA_STUDIO_PROJECT_ROOT left as the placeholder, qa_project reports the root the client has open, and follows it when it changes', async () => {
+		// The existing user-level entry: the host did not expand the placeholder. Until ADR-010 this was
+		// PROJECT_ROOT_INVALID on every tool; now the client's first file:// root decides.
+		let open = FIXTURE;
+		const host = await stdioHost({
+			env: { QA_STUDIO_PROJECT_ROOT: WORKSPACE_FOLDER },
+			cwd: tmpdir(),
+			roots: () => [open],
+		});
+		try {
+			const first = await host.callTool('qa_project');
+			assert.notEqual(first.isError, true, textOf(first));
+			assert.equal(textOf(first).split('\n')[0], `Project root: ${FIXTURE} (from client-roots).`);
+			assert.deepEqual(first.structuredContent?.project, { root: FIXTURE, source: 'client-roots' });
+
+			open = other;
+			const second = await host.callTool('qa_coverage');
+			assert.equal(textOf(second).split('\n')[0], `Project root: ${other} (from client-roots).`);
+			assert.equal(host.rootsRequests(), 2, 'roots/list is asked before each call');
+		} finally {
+			await host.close();
+		}
+	});
+
+	test('REQ-007 c8: qa_review_testability, which opens no project context, names the same client root', async () => {
+		const host = await stdioHost({ env: {}, cwd: tmpdir(), roots: () => [FIXTURE] });
+		try {
+			const result = await host.callTool('qa_review_testability', {
+				text: '- Given a cart, when the user pays, then the order is confirmed.',
+			});
+			assert.equal(textOf(result).split('\n')[0], `Project root: ${FIXTURE} (from client-roots).`);
+		} finally {
+			await host.close();
+		}
+	});
+
+	test('REQ-007 c6: an explicit QA_STUDIO_PROJECT_ROOT wins over the client roots', async () => {
+		const host = await stdioHost({ env: { QA_STUDIO_PROJECT_ROOT: other }, cwd: tmpdir(), roots: () => [FIXTURE] });
+		try {
+			const result = await host.callTool('qa_project');
+			assert.equal(textOf(result).split('\n')[0], `Project root: ${other} (from env).`);
+		} finally {
+			await host.close();
+		}
+	});
+
+	test('REQ-007 c8: a client without roots gets the working directory, is asked at most once, and one warning names the root and the variable', async () => {
+		const host = await stdioHost({ env: {}, cwd: FIXTURE, roots: undefined });
+		try {
+			for (let i = 0; i < 3; i++) {
+				const result = await host.callTool('qa_project');
+				assert.equal(textOf(result).split('\n')[0], `Project root: ${FIXTURE} (from cwd).`);
+			}
+			assert.ok(host.rootsRequests() <= 1, `asked ${host.rootsRequests()} times`);
+			const warnings = host.logs.filter((line) => /roots\/list/.test(line));
+			assert.equal(warnings.length, 1, host.logs.join('\n'));
+			assert.match(warnings[0] ?? '', /QA_STUDIO_PROJECT_ROOT/);
+			assert.ok((warnings[0] ?? '').includes(FIXTURE), warnings[0]);
+		} finally {
+			await host.close();
+		}
+	});
 });
 
 describe('bootstrap (stdio)', () => {
@@ -219,7 +396,6 @@ describe('bootstrap (stdio)', () => {
 		const errLines: string[] = [];
 		const running = bootstrap({
 			env: { QA_STUDIO_PROJECT_ROOT: FIXTURE },
-			kitCheckout: KIT_CHECKOUT,
 			stdin,
 			stdout: out,
 			logSink: (line) => errLines.push(line),
@@ -240,7 +416,6 @@ describe('AppModule with an HTTP path (serve: one loopback process, ADR-008)', (
 			imports: [
 				AppModule.forRoot({
 					env: { QA_STUDIO_PROJECT_ROOT: FIXTURE },
-					kitCheckout: KIT_CHECKOUT,
 					logSink: () => {},
 					mcpHttpPath: '/mcp',
 					onToolOutput: (tool, output) => recorded.push({ tool, output }),

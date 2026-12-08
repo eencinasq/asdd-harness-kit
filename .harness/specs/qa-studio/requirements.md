@@ -3,7 +3,7 @@
 **Author:** asdd-spec-agent
 **Model/Tool:** claude-opus-5-5 (Claude Code sub-agent)
 
-Spec version: 1.2.5
+Spec version: 1.2.6
 Status: READY
 Scope: ad-hoc (Tech Lead request 2026-11-25) / no scope ID (must_have: MH-01…MH-07; nice_to_have: N-01, N-02;
 N-03 deferred to a follow-up slice)
@@ -29,9 +29,10 @@ Uncertainty Factors:
    - 7 entities.
    Any added behavior goes to a follow-up slice.
 
-Last updated: 2026-11-26
+Last updated: 2026-12-08
 Owner: Tech Lead (squad). Decision records: `sess-qa-studio-006` (Q-1…Q-10, OI-1, N-03), `sess-qa-studio-008`
-(validation decisions) and `sess-qa-studio-010` (OI-7), all human checkpoints by eencinas.
+(validation decisions), `sess-qa-studio-010` (OI-7) and `sess-qa-studio-464` (project root from client roots), all
+human checkpoints by eencinas.
 
 **Sources:** [`capability.md`](capability.md) rev 2 (B-01…B-08, N-01, N-02; N-03 deferred; NFRs; Q-1…Q-10),
 [`intent.md`](intent.md) (MH-01…MH-07, no-gos, Mapped files widened by Q-7 and CON-003),
@@ -40,6 +41,24 @@ Owner: Tech Lead (squad). Decision records: `sess-qa-studio-006` (Q-1…Q-10, OI
 **Glossary:** [`glossary.md`](glossary.md) (rev 4). **Anti-pattern gate:** [`anti-patterns.md`](anti-patterns.md).
 
 ## Changelog
+
+### 1.2.6 (2026-12-08): the server follows the project the MCP client has open
+
+Decision record: human checkpoint `sess-qa-studio-464` (Tech Lead, 2026-12-08). Design: ADR-010, which supersedes
+ADR-007 decisions 2 and 5. A user-level entry with `QA_STUDIO_PROJECT_ROOT` set to `${workspaceFolder}` made every tool
+fail in a host that does not expand the variable, and an entry without the variable worked on the kit checkout only.
+QA Studio now resolves the root as spec-drift does. This revision is recorded as a checkpoint, so the slice stays in
+`implementation`. No REQ is renumbered.
+- **REQ-007 c6:** split into the explicit variable (c6) and two new criteria: c9 (a blank or unexpanded value counts
+  as unset) and c10 (a set value that is not an existing absolute directory still fails closed).
+- **REQ-007 c8:** an entry with no usable variable now operates on the first `file://` root the MCP client reports,
+  else on the working directory. The kit checkout is no longer a fallback.
+- **REQ-007 c11 (new):** every result names the root and its source.
+- **REQ-007 Description and Open note:** one user-level entry serves every project; the kit checkout's own entry
+  follows the same rule.
+- **REQ-010 c1:** the project-root variable is printed per client: `${workspaceFolder}` for `cursor`, `"$PWD"` for
+  `claude-code`, none for `claude-desktop`, and the absolute path when `--project` is given.
+- **CON-003** (1.2.0) is amended: the kit-checkout entry operates on the project the host has open.
 
 ### 1.2.5 (2026-11-26): default generator and healer path is `playwright-mcp`
 
@@ -516,8 +535,9 @@ NFR-001, RSK-001, RSK-002; `sess-qa-studio-008`
 **Source:** MH-07
 **Description:** QA Studio runs against a target project with no harness installed. Its runtime does not import the
 kit's `cli/` and does not read `.harness/` outside the optional adapter. It is installed only from the kit checkout.
-In a target project, it is registered at host level and never in that project's `.agents/mcp/mcp.json`. The kit
-checkout's own MCP configs list it, as they list `jev-gate`.
+In a target project, it is registered at host level and never in that project's `.agents/mcp/mcp.json`. One host-level
+entry serves every project: the server operates on the project the MCP client has open, unless the entry pins one. The
+kit checkout's own MCP configs list it, as they list `jev-gate`.
 **Actor:** QA automation engineer (registers and runs QA Studio); Tech Lead (decided the distribution model)
 
 **Acceptance Criteria (EARS):**
@@ -533,16 +553,29 @@ checkout's own MCP configs list it, as they list `jev-gate`.
 - c5. When the kit npm package is packed, the package shall contain no path under `tools/qa-studio/` (Q-7, intent
   no-go).
 - c6. Where the engineer registers QA Studio in an MCP host's user-level configuration with the absolute path to the
-  kit checkout's QA Studio entry point and the project-root environment variable, QA Studio shall operate on the
-  target project that variable names (Q-7).
+  kit checkout's QA Studio entry point and the project-root environment variable set to the absolute path of an
+  existing directory, the QA Studio server shall operate on the target project that variable names (Q-7).
 - c7. When `cli/mcp/mcp.json` and the kit checkout's `.agents/mcp/mcp.json`, with the runtime files
   `cli/mcp/sync-runtime-mcp.cjs` generates from it, are regenerated, they shall include a `qa-studio` server entry
   (Tech Lead constraint; intent Mapped files widened by CON-003).
-- c8. Where a `qa-studio` server entry sets no project-root environment variable, QA Studio shall operate on the kit
-  checkout (CON-003).
+- c8. Where a `qa-studio` server entry sets no project-root environment variable, the QA Studio server shall operate
+  on the first `file://` root that the MCP client reports for `roots/list`, asked before each call. If the client
+  reports no such root or does not answer, then the QA Studio server shall operate on its working directory (ADR-010;
+  replaces the kit-checkout fallback of CON-003).
+- c9. Where the project-root environment variable is blank or still holds an unexpanded `${…}` placeholder, the QA
+  Studio server shall treat the variable as not set and shall resolve the project root under c8 (ADR-010).
+- c10. If the project-root environment variable is set to a value that c9 does not cover and that is not the absolute
+  path of an existing directory, or if the root taken from the MCP client under c8 is not an existing directory, then
+  every QA Studio tool shall answer the fault `PROJECT_ROOT_INVALID` naming the value, and QA Studio shall not operate
+  on any other root (ADR-007 decision 2, kept by ADR-010).
+- c11. When a QA Studio tool returns a result, the first line of its text summary and `structuredContent.project`
+  shall name the project root and its source, one of `env`, `client-roots`, `cwd` or `flag` (ADR-007 decision 4,
+  AMB-010).
 
 **Open:** one point is decided; one stays an ASSUMPTION.
-- The project-root environment variable is `QA_STUDIO_PROJECT_ROOT` (design ADR-007).
+- The project-root environment variable is `QA_STUDIO_PROJECT_ROOT` (design ADR-007). The server resolves the root
+  as the variable, else the MCP client's roots, else the working directory (design ADR-010, same rule as
+  `tools/spec-drift`). The CLI resolves it as `--project`, else the variable, else the working directory.
 - The Node and pnpm versions are an ASSUMPTION for Design (NFR-003). `tools/spec-drift` uses Node 24.22.2 and the kit
   root uses Node 22.23.3, so the c4, c5 and c7 checks run under the kit's Node 22 while QA Studio runs under its own
   runtime.
@@ -640,8 +673,11 @@ three clients, the same three that `spec-drift config` supports.
 
 **Acceptance Criteria (EARS):**
 - c1. When the engineer runs `qa-studio config --client <cursor|claude-code|claude-desktop>`, QA Studio shall
-  print that client's MCP server configuration for QA Studio. Every path shall be resolved to an absolute path, and
-  the project-root environment variable shall be set (REQ-007 c6).
+  print that client's MCP server configuration for QA Studio. Every path shall be resolved to an absolute path. Where
+  `--project <dir>` is given, the project-root environment variable shall be set to that directory's absolute path
+  (REQ-007 c6). Where it is not given, the variable shall be `${workspaceFolder}` for `cursor`, `"$PWD"` for
+  `claude-code`, and absent for `claude-desktop`, so that one entry follows the open project (REQ-007 c8, c9;
+  ADR-010).
 - c2. If the `--client` value is not one of `cursor`, `claude-code` or `claude-desktop`, then QA Studio shall
   print the accepted values and exit with a non-zero status.
 
@@ -683,7 +719,7 @@ VS Code rows of the P0 spike are recorded as not run (S1, S2, S4, S5, S6, S7).
 | REQ-004 | B-04 | MH-04; Q-5; OI-1 (c12–c14); OI-7 (c16); OI-2 (c17, c18) | Perf `runId` (c5, c6); Sec untrusted reports (c7), no secrets (c11), no tests run (c8); AMB-001 (c15); CON-001 (c12); CON-002 (c14); ACT-002 (c13, c14); NFR-001 (c3) | MUST |
 | REQ-005 | B-05 | MH-05; Q-9, Q-10; AMB-003 decision | Perf (c7), `check` 15 s (c8); Sec untrusted case files (c9); AMB-003 (c1, c10); CON-002 (c9) | MUST |
 | REQ-006 | B-06 | MH-06; Q-1, Q-6; RSK-001 and NFR-001 decisions | Perf 8 KB (c2); Sec loopback (c4), no secrets (c6), no raw bodies (c8); Compatibility hosts (c5); AMB-004 (c1); RSK-001 (c7); RSK-002 (c5) | MUST |
-| REQ-007 | B-07 | MH-07; Q-7; CON-003 decision | Distribution: kit-checkout only, host-level registration; CON-003 (Description, c7, c8); NFR-003 (Open) | MUST |
+| REQ-007 | B-07 | MH-07; Q-7; CON-003 decision | Distribution: kit-checkout only, host-level registration; CON-003 (Description, c7, c8); NFR-003 (Open); ADR-010 (c6, c8–c11; `sess-qa-studio-464`) | MUST |
 | REQ-008 | B-08 | Appetite P1; Q-4 | Safety: no test file changed (c3), existing `qa/` protected (c6); ACT-001 (c6, c7); AMB-002 (c1, c5); TRC-001 (c8) | MUST |
 | REQ-009 | N-01 | Q-3 | AMB-005 (c1); TRC-002 (heading) | SHOULD |
 | REQ-010 | N-02 | — | TRC-002 (heading); TRC-004 (Open) | COULD |

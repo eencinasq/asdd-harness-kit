@@ -33,8 +33,8 @@ The `knowledge` MCP server ([`tools/knowledge/`](../../tools/knowledge/README.md
 The `qa-studio` MCP server ([`tools/qa-studio/`](../../tools/qa-studio/README.md), launched with `node tools/qa-studio/bin/qa-studio.mjs` after `pnpm install && pnpm build` there) is for QA work in chat: testability review, test cases, automation briefs, coverage, and triage. It follows the `jev-gate` model:
 
 - **Kit checkout only.** `asdd install` copies nothing of it, and target projects get no `qa-studio` entry in their `.agents/mcp/mcp.json`.
-- **Host-level registration.** Each host (Cursor, Claude Code, Claude Desktop) registers it in its own host config with the absolute Node binary, the absolute `bin/qa-studio.mjs`, and `QA_STUDIO_PROJECT_ROOT` set to the project root. `node tools/qa-studio/bin/qa-studio.mjs config --client <cursor|claude-code|claude-desktop> [--project <dir>]` prints that entry with the paths resolved.
-- **The kit's own entry.** The `qa-studio` entry in this checkout's `.agents/mcp/mcp.json` has no root variable: run from the kit, the project root is the working directory.
+- **Host-level registration.** Each host (Cursor, Claude Code, Claude Desktop) registers it in its own host config with the absolute Node binary and the absolute `bin/qa-studio.mjs`. One entry serves every project: the server works on `QA_STUDIO_PROJECT_ROOT` when it names a directory, else on the project the MCP client has open (its first `roots/list` root), else on the working directory, the same rule as `spec-drift`. `node tools/qa-studio/bin/qa-studio.mjs config --client <cursor|claude-code|claude-desktop> [--project <dir>]` prints that entry with the paths resolved; `--project` pins it to one project. `qa_project` reports the active root.
+- **The kit's own entry.** The `qa-studio` entry in this checkout's `.agents/mcp/mcp.json` has no root variable: opened from the kit, the project root is the kit checkout, reported by the client or taken from the working directory.
 
 Setup, tools, and per-host behaviour: [its README](../../tools/qa-studio/README.md).
 

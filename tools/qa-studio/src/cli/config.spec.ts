@@ -1,5 +1,5 @@
 /**
- * C07 `config --client` (REQ-010 c1, c2; REQ-007 c6; ADR-007 decision 5).
+ * C07 `config --client` (REQ-010 c1, c2; REQ-007 c6, c8, c9; ADR-010 decision 5, which replaces ADR-007 decision 5).
  */
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
@@ -25,6 +25,16 @@ function tempProject(config?: string): string {
 
 const NODE = '/opt/node/v24.22.2/bin/node';
 const BIN = '/kit/tools/qa-studio/bin/qa-studio.mjs';
+/** Cursor's own variable, built from parts so the literal placeholder text needs no lint suppression. */
+const DOLLAR = '$';
+const WORKSPACE_FOLDER = `${DOLLAR}{workspaceFolder}`;
+
+type Entry = { command: string; args: string[]; env?: Record<string, string> };
+const entryOf = (out: string): Entry => {
+	const entry = (JSON.parse(out) as { mcpServers: Record<string, Entry> }).mcpServers['qa-studio'];
+	assert.ok(entry, out);
+	return entry;
+};
 
 interface Run {
 	readonly code: number;
@@ -70,7 +80,7 @@ describe('C07 config --client: the three client shapes (REQ-010 c1)', () => {
 	});
 
 	for (const client of ['cursor', 'claude-desktop'] as const) {
-		test(`REQ-010 c1, REQ-007 c6: ${client} prints mcpServers with absolute node, bin and project root`, async () => {
+		test(`REQ-010 c1, REQ-007 c6: with --project, ${client} prints mcpServers with absolute node, bin and project root`, async () => {
 			const project = tempProject();
 			const r = await run(['--client', client, '--project', project]);
 			assert.equal(r.code, 0, r.err);
@@ -86,7 +96,7 @@ describe('C07 config --client: the three client shapes (REQ-010 c1)', () => {
 		});
 	}
 
-	test('REQ-010 c1, REQ-007 c6: claude-code prints a user-scope `claude mcp add` with absolute paths', async () => {
+	test('REQ-010 c1, REQ-007 c6: with --project, claude-code prints a user-scope `claude mcp add` with absolute paths', async () => {
 		const project = tempProject();
 		const r = await run(['--client', 'claude-code', '--project', project]);
 		assert.equal(r.code, 0, r.err);
@@ -119,13 +129,61 @@ describe('C07 config --client: the three client shapes (REQ-010 c1)', () => {
 		assert.match(r.out, new RegExp(`"QA_STUDIO_PROJECT_ROOT": "${join(cwd, 'app')}"`));
 	});
 
-	test('REQ-010 c1: without --project the root is QA_STUDIO_PROJECT_ROOT, else the working directory', async () => {
+	test('REQ-010 c1, REQ-007 c9: without --project, cursor prints the workspaceFolder variable so the entry follows the open folder', async () => {
+		const r = await run(['--client', 'cursor']);
+		assert.equal(r.code, 0, r.err);
+		const entry = entryOf(r.out);
+		assert.equal(entry.command, NODE);
+		assert.deepEqual(entry.args, [BIN]);
+		assert.deepEqual(entry.env, { QA_STUDIO_PROJECT_ROOT: WORKSPACE_FOLDER });
+	});
+
+	test('REQ-010 c1, REQ-007 c8: without --project, claude-desktop prints no project root at all', async () => {
+		const r = await run(['--client', 'claude-desktop']);
+		assert.equal(r.code, 0, r.err);
+		const entry = entryOf(r.out);
+		assert.equal(entry.command, NODE);
+		assert.deepEqual(entry.args, [BIN]);
+		assert.equal('env' in entry, false, r.out);
+		assert.doesNotMatch(r.out, /QA_STUDIO_PROJECT_ROOT/);
+	});
+
+	test('REQ-010 c1, REQ-007 c8: without --project, claude-code prints "$PWD" for the shell to expand, and no --scope user', async () => {
+		const r = await run(['--client', 'claude-code']);
+		assert.equal(r.code, 0, r.err);
+		const line = r.out.replaceAll(' \\\n  ', ' ').trim();
+		assert.equal(line, `claude mcp add qa-studio -e QA_STUDIO_PROJECT_ROOT="$PWD" -- ${NODE} ${BIN}`);
+		// A user-scope entry would pin every project to the directory the command ran in (ADR-010 decision 5).
+		assert.doesNotMatch(r.out, /--scope/);
+	});
+
+	test('REQ-010 c1: without --project nothing pins the entry, not even QA_STUDIO_PROJECT_ROOT or the working directory of the CLI', async () => {
 		const cwd = tempProject();
-		const fromCwd = await run(['--client', 'cursor'], { cwd });
-		assert.match(fromCwd.out, new RegExp(`"QA_STUDIO_PROJECT_ROOT": "${cwd}"`));
 		const envRoot = tempProject();
-		const fromEnv = await run(['--client', 'cursor'], { cwd, env: { QA_STUDIO_PROJECT_ROOT: envRoot } });
-		assert.match(fromEnv.out, new RegExp(`"QA_STUDIO_PROJECT_ROOT": "${envRoot}"`));
+		for (const client of CLIENTS) {
+			const r = await run(['--client', client], { cwd, env: { QA_STUDIO_PROJECT_ROOT: envRoot } });
+			assert.equal(r.code, 0, r.err);
+			assert.ok(!r.out.includes(cwd) && !r.out.includes(envRoot), r.out);
+		}
+	});
+
+	test('REQ-010 c1: stderr says whether the entry follows the open project or pins one, and names qa_project', async () => {
+		const follows = await run(['--client', 'claude-desktop']);
+		assert.match(follows.err, /follows the project the client has open/);
+		assert.match(follows.err, /qa_project/);
+		assert.match(follows.err, /--project/);
+		const project = tempProject();
+		const pinned = await run(['--client', 'claude-desktop', '--project', project]);
+		assert.ok(pinned.err.includes(`Project root: ${project} (from flag)`), pinned.err);
+		assert.match(pinned.err, /pins/);
+		assert.doesNotMatch(pinned.err, /follows the project the client has open/);
+	});
+
+	test('REQ-010 c1: no client is told to add one entry per project any more (ADR-010)', async () => {
+		for (const client of CLIENTS) {
+			const r = await run(['--client', client]);
+			assert.doesNotMatch(r.err, /qa-studio-<project>/);
+		}
 	});
 
 	test('REQ-010 c1: the default bin is the absolute tools/qa-studio/bin/qa-studio.mjs (it need not exist yet)', () => {
@@ -140,7 +198,7 @@ describe('C07 config --client: the three client shapes (REQ-010 c1)', () => {
 	});
 });
 
-describe('C07 config --client: Playwright MCP origins guidance (REQ-007 c6, ADR-007 decision 5)', () => {
+describe('C07 config --client: Playwright MCP origins guidance (REQ-007 c6, ADR-007 decision 6)', () => {
 	test('REQ-007 c6: stderr gives --allowed-origins from the allowlist and marks unreviewed entries', async () => {
 		const project = tempProject(ALLOWLIST_CONFIG);
 		const r = await run(['--client', 'cursor', '--project', project]);
@@ -149,6 +207,15 @@ describe('C07 config --client: Playwright MCP origins guidance (REQ-007 c6, ADR-
 		assert.match(r.err, /https:\/\/staging\.shop\.example.*reviewed: false/);
 		assert.doesNotMatch(r.err, /http:\/\/localhost:3000.*reviewed: false/);
 		assert.doesNotMatch(r.out, /allowed-origins/);
+	});
+
+	test('REQ-007 c6: without --project the origins are read from the project the CLI resolves (variable, else working directory)', async () => {
+		const project = tempProject(ALLOWLIST_CONFIG);
+		const fromCwd = await run(['--client', 'cursor'], { cwd: project });
+		assert.match(fromCwd.err, /--allowed-origins "http:\/\/localhost:3000;https:\/\/staging\.shop\.example"/);
+		assert.ok(fromCwd.err.includes(project), fromCwd.err);
+		const fromEnv = await run(['--client', 'cursor'], { env: { QA_STUDIO_PROJECT_ROOT: project } });
+		assert.match(fromEnv.err, /--allowed-origins "http:\/\/localhost:3000;https:\/\/staging\.shop\.example"/);
 	});
 
 	test('REQ-007 c6: with no allowlist, stderr says so instead of printing an empty --allowed-origins', async () => {

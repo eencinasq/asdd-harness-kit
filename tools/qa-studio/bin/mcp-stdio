@@ -1,0 +1,36 @@
+#!/bin/sh
+# stdio launcher for MCP clients (Cursor, Claude Desktop, Claude Code, Inspector).
+#
+# GUI clients do not load nvm and start servers from an arbitrary working directory, so this script
+# resolves everything itself and keeps stdout reserved for the MCP protocol (diagnostics → stderr).
+#
+# Node resolution: $MCP_NODE → the .nvmrc version under $NVM_DIR → `node` on PATH.
+set -eu
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+WANTED="$(tr -d ' \n\r' < "$ROOT/.nvmrc" 2>/dev/null || true)"
+WANTED="${WANTED#v}"
+
+if [ -n "${MCP_NODE:-}" ]; then
+	NODE="$MCP_NODE"
+elif [ -n "$WANTED" ] && [ -x "$NVM_DIR/versions/node/v$WANTED/bin/node" ]; then
+	NODE="$NVM_DIR/versions/node/v$WANTED/bin/node"
+elif command -v node >/dev/null 2>&1; then
+	NODE="$(command -v node)"
+	echo "mcp-stdio: Node v$WANTED not found under $NVM_DIR; using $NODE ($("$NODE" -v))" >&2
+else
+	echo "mcp-stdio: no Node found. Run 'nvm install' in $ROOT or set MCP_NODE=/path/to/node" >&2
+	exit 1
+fi
+
+if [ ! -f "$ROOT/dist/ui/coverage.html" ]; then
+	echo "mcp-stdio: views not built (tools still work). Run 'pnpm build' in $ROOT" >&2
+fi
+
+# The bin serves MCP on stdio when it gets no command. It checks the Node version and the dist/main.js
+# bundle itself. The project root is QA_STUDIO_PROJECT_ROOT, else the project the client has open (its
+# first roots/list root), else the working directory the client started this script in (ADR-010).
+#
+# GITHUB_TOKEN / GH_TOKEN pass through untouched: qa_triage reads them to fetch GitHub Actions runs.
+exec "$NODE" "$ROOT/bin/qa-studio.mjs"

@@ -29,14 +29,22 @@ Print the entry for your client:
 node bin/qa-studio.mjs config --client <cursor|claude-code|claude-desktop> [--project <dir>]
 ```
 
-- **stdout** has the configuration to paste. It always uses absolute paths: the running Node binary
-  (`process.execPath`), the absolute `bin/qa-studio.mjs`, and `QA_STUDIO_PROJECT_ROOT` set to the absolute project
-  root. GUI hosts therefore do not depend on `PATH` or on `${workspaceFolder}` expanding.
-- **stderr** has guidance: the project root and where it came from, where to paste the entry, a note if
-  `qa/qa-studio.yaml` is invalid, and the Playwright MCP `--allowed-origins` value (see
-  [Playwright MCP origins](#playwright-mcp---allowed-origins)).
-- The project root is `--project`, else `QA_STUDIO_PROJECT_ROOT`, else the working directory.
+- **stdout** has the configuration to paste. The command always uses absolute paths: the running Node binary
+  (`process.execPath`) and the absolute `bin/qa-studio.mjs`, so GUI hosts do not depend on `PATH`.
+- **One entry serves every project.** Without `--project`, the entry does not name a project, and the server follows
+  the one the client has open (see [Which project QA Studio works on](#which-project-qa-studio-works-on)). `config`
+  prints `${workspaceFolder}` for Cursor, `"$PWD"` for Claude Code, and no variable for Claude Desktop.
+- **`--project <dir>` pins the entry** to that directory's absolute path. Use it when you want the server to work on
+  one project whatever the client has open.
+- **stderr** has guidance: whether the entry pins a project or follows the open one, where to paste the entry, a
+  note if `qa/qa-studio.yaml` is invalid, and the Playwright MCP `--allowed-origins` value (see
+  [Playwright MCP origins](#playwright-mcp---allowed-origins)). The origins come from the project the CLI resolves:
+  `--project`, else `QA_STUDIO_PROJECT_ROOT`, else the working directory.
 - An unknown or missing `--client` exits 2 and lists the accepted values.
+
+GUI hosts start servers with a minimal `PATH` and without nvm. If the printed Node binary may change, use
+`bin/mcp-stdio` as the entry's `command` with no `args`: it picks the Node version of `.nvmrc` under `~/.nvm` (or
+`MCP_NODE`), then starts the same server.
 
 ### Cursor (`--client cursor`)
 
@@ -48,27 +56,61 @@ Paste into `~/.cursor/mcp.json` at user level, so the views render. Then open Cu
 		"qa-studio": {
 			"command": "/abs/path/to/node",
 			"args": ["/abs/path/to/tools/qa-studio/bin/qa-studio.mjs"],
-			"env": { "QA_STUDIO_PROJECT_ROOT": "/abs/path/to/project" }
+			"env": { "QA_STUDIO_PROJECT_ROOT": "${workspaceFolder}" }
 		}
 	}
 }
 ```
 
+Cursor expands `${workspaceFolder}` to the open folder. With `--project`, the value is the absolute path instead.
+
 ### Claude Code (`--client claude-code`)
 
-Run the printed command in a terminal, then check it with `claude mcp list`:
+Run the printed command in a terminal, in the project's directory, then check it with `claude mcp list`:
 
 ```sh
-claude mcp add --scope user qa-studio \
-  -e QA_STUDIO_PROJECT_ROOT=/abs/path/to/project \
+claude mcp add qa-studio \
+  -e QA_STUDIO_PROJECT_ROOT="$PWD" \
   -- /abs/path/to/node /abs/path/to/tools/qa-studio/bin/qa-studio.mjs
 ```
 
+Your shell expands `$PWD` when the command runs, so Claude Code registers the entry for that project. With
+`--project`, the command is `claude mcp add --scope user qa-studio -e QA_STUDIO_PROJECT_ROOT=/abs/path/to/project …`:
+one user-level entry pinned to that project.
+
 ### Claude Desktop (`--client claude-desktop`)
 
-The JSON shape is the same as for Cursor. Paste it into
+The JSON shape is the same as for Cursor, without the `env` block. Paste it into
 `~/Library/Application Support/Claude/claude_desktop_config.json` (Settings → Developer → Edit Config), then quit and
-reopen Claude. To add a second project, add another entry named `qa-studio-<project>`.
+reopen Claude. Claude does not expand `${workspaceFolder}`; an entry that still has it works, because an unexpanded
+placeholder counts as not set.
+
+## Which project QA Studio works on
+
+The MCP server resolves the project root before every call, in this order:
+
+1. `QA_STUDIO_PROJECT_ROOT`, when it is set to the absolute path of an existing directory (source `env`).
+2. The first `file://` root the MCP client reports, that is, the project the client has open (source `client roots`,
+   shown as `client-roots`). The server asks the client before each call, so it follows you when you open another
+   project.
+3. The working directory the client started the server in (source `cwd`).
+
+Rules that go with the order:
+
+- A blank value, or one that still holds an unexpanded `${…}` placeholder such as `${workspaceFolder}`, counts as not
+  set, and the server goes on to step 2.
+- Any other value that is not the absolute path of an existing directory makes every tool fail closed with
+  `PROJECT_ROOT_INVALID`. There is no fallback. This covers a bare `$VAR`, a relative path and a missing directory.
+- If the client does not answer the roots request, the server uses step 3, logs one warning on stderr that names the
+  root in use, and does not ask again until it restarts. Set `QA_STUDIO_PROJECT_ROOT` to pin a project in that case.
+
+**To see the active root, call `qa_project`.** The first line of every tool result also names it, for example
+`Project root: /work/shop (from client-roots).`, and `structuredContent.project` carries the same root and source.
+Check it before you accept a change in a host you have not used before: a host with no roots that starts servers in
+`/` gives `Project root: / (from cwd).`
+
+This is the same rule as the kit's spec-drift server. The CLI commands use a different order: `--project`, else
+`QA_STUDIO_PROJECT_ROOT`, else the working directory.
 
 ## Per-host behaviour
 
@@ -85,7 +127,7 @@ recorded. VS Code Copilot was not run and is deferred out of v1.
 | Mode A, held writes through Playwright MCP (S4), healer    | pass                                                                  | pass                                                                  | pass                                |
 | Mode A through Test Agents (S4)                            | not run                                                               | not run                                                               | not run                             |
 | Mode B healer                                              | not required                                                          | not required                                                          | not required                        |
-| `${workspaceFolder}` expands, URL entry connects (S7)      | yes, yes                                                              | not probed (use the absolute-path entry)                              | yes, yes                            |
+| `${workspaceFolder}` expands, URL entry connects (S7)      | yes, yes                                                              | not probed (an unexpanded value counts as not set)                    | yes, yes                            |
 
 Spike result: `GENERATOR_PATH: brief-only`, `HEALER_PATH: brief-only`, `HEALER_MODE_B: not-required`.
 
@@ -190,10 +232,10 @@ Run `qa-studio help` (or `--help`, `-h`) for the usage text. A missing or unknow
 
 ## Environment variables
 
-| Variable                        | Used for                                                                                                                                                                                                                                                                       |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `QA_STUDIO_PROJECT_ROOT`        | The absolute project root. `config` sets it in every client entry. If it is set but unexpanded (`${…}`, `$VAR`) or is not a directory, every tool fails closed with `PROJECT_ROOT_INVALID`, with no fallback. If the MCP server runs without it, the root is the kit checkout. |
-| `GITHUB_TOKEN`, else `GH_TOKEN` | Reading a GitHub Actions run in `qa_triage`. Without either, triage of a run fails with `GITHUB_AUTH_MISSING`. The token is never echoed.                                                                                                                                      |
+| Variable                        | Used for                                                                                                                                                                                                                                                                                                                                                 |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `QA_STUDIO_PROJECT_ROOT`        | Pins the project root to an absolute path. Optional: without it, or when it is blank or still holds a `${…}` placeholder, the MCP server uses the project the client has open, else the working directory (see [Which project QA Studio works on](#which-project-qa-studio-works-on)). Any other invalid value fails closed with `PROJECT_ROOT_INVALID`. |
+| `GITHUB_TOKEN`, else `GH_TOKEN` | Reading a GitHub Actions run in `qa_triage`. Without either, triage of a run fails with `GITHUB_AUTH_MISSING`. The token is never echoed.                                                                                                                                                                                                                |
 
 ## What QA Studio never does
 

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-465",
+  "timestamp": "2026-12-08T13:45:00.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "mode": "full",
+  "features_path": ".harness/features/qa-studio.features.json",
+  "note": "Records of the decision sess-qa-studio-464, written before any code. Recorded as a checkpoint so the derived phase (implementation) does not move back. ADR-010 (new, Accepted) supersedes ADR-007 decisions 2 and 5 and the consequence 'one entry per project'; ADR-007 marked partly superseded. requirements.md 1.2.6: REQ-007 c6 narrowed to the explicit absolute variable, c8 = client roots else working directory, new c9 (blank or ${...} counts as unset), c10 (other invalid values and an invalid client root fail closed), c11 (root and source named in every result); REQ-010 c1 per-client root; no renumbering. design.md 1.0.8: component C11 src/workspace, A01/C02/K01 rows, section 3.5 project-root rows, new section 3.6 (project root per call), section 6 qa_project sources and config --client, section 10 REQ-007 row, section 11 ADR table, section 13 Mapped files (bin/mcp-stdio). tasks.md 1.1.7: waves 25-26, TASK-115..TASK-118, coverage rows for REQ-007 c6, c8-c11 and REQ-010 c1. Features: TASK-115..118 added not_started; TASK-114 parked to pending (scope tools/qa-studio overlaps), to run again after wave 26.",
+  "evidence": "Files: .harness/specs/qa-studio/adr/ADR-010-project-root-from-client-roots.md, adr/ADR-007-project-root-and-host-config.md (Status), requirements.md, design.md, tasks.md, .harness/features/qa-studio.features.json.",
+  "concerns": [
+    "The new criteria were written by the implementing session, not by the spec and validation agents; no independent validation pass was run on spec 1.2.6.",
+    "Wave 26 edits files owned by passing features (TASK-026, 053, 069, 077, 079, 080, 082, 084, 110); they need DRIFT-02 re-verification after it."
+  ]
+}

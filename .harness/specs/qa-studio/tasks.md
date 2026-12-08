@@ -3,12 +3,12 @@
 **Author:** asdd-task-planning-agent
 **Model/Tool:** claude-opus-5-5 (Claude Code sub-agent)
 
-Tasks version: 1.1.6 (teardown Option A and default generator/healer path `playwright-mcp`, per `sess-qa-studio-390`: TASK-012 scope narrowed to spike-report.md, TASK-001..003 abandoned, TASK-087/095 default updated; 1.1.5: P3 no longer waits for the spike, except conditional TASK-096; kit tasks stay gated on TASK-011; per `sess-qa-studio-236`; 1.1.4: P2 no longer waits for the spike and TASK-076 is unconditional, per `sess-qa-studio-134`; P3 and kit stay gated; 1.1.3: P1 no longer waits for the spike: TASK-013 has no dependency, and P2/P3 roots TASK-061, 062, 063, 064, 065, 071, 086, 090 depend on TASK-011, per `sess-qa-studio-032`; 1.1.2: mandatory v1 hosts reduced to Cursor, Claude Desktop and Claude Code Desktop and REQ-010 to three clients, per sess-qa-studio-029 / spec 1.2.4; 1.1.1: verification fixes; 1.1.0: D-7 folded into TASK-096, SP-002 PASS)
-Design version: 1.0.1 (`sess-qa-studio-133`; design WARN acknowledged by override `sess-qa-studio-016`, D-1…D-6)
-Requirements version: 1.2.4 (`sess-qa-studio-030`; VS Code Copilot deferred by `sess-qa-studio-029`)
+Tasks version: 1.1.7 (waves 25–26 added: the server follows the project the MCP client has open, TASK-115…TASK-118, per `sess-qa-studio-464`, ADR-010, spec 1.2.6, design 1.0.8; 1.1.6: teardown Option A and default generator/healer path `playwright-mcp`, per `sess-qa-studio-390`: TASK-012 scope narrowed to spike-report.md, TASK-001..003 abandoned, TASK-087/095 default updated; 1.1.5: P3 no longer waits for the spike, except conditional TASK-096; kit tasks stay gated on TASK-011; per `sess-qa-studio-236`; 1.1.4: P2 no longer waits for the spike and TASK-076 is unconditional, per `sess-qa-studio-134`; P3 and kit stay gated; 1.1.3: P1 no longer waits for the spike: TASK-013 has no dependency, and P2/P3 roots TASK-061, 062, 063, 064, 065, 071, 086, 090 depend on TASK-011, per `sess-qa-studio-032`; 1.1.2: mandatory v1 hosts reduced to Cursor, Claude Desktop and Claude Code Desktop and REQ-010 to three clients, per sess-qa-studio-029 / spec 1.2.4; 1.1.1: verification fixes; 1.1.0: D-7 folded into TASK-096, SP-002 PASS)
+Design version: 1.0.1 (`sess-qa-studio-133`; design WARN acknowledged by override `sess-qa-studio-016`, D-1…D-6); waves 25–26 follow design 1.0.8 (`sess-qa-studio-464`)
+Requirements version: 1.2.4 (`sess-qa-studio-030`; VS Code Copilot deferred by `sess-qa-studio-029`); waves 25–26 follow 1.2.6 (`sess-qa-studio-464`)
 Scope: ad-hoc (Tech Lead request 2026-11-25) / no scope ID
 Status: READY
-Last updated: 2026-11-26
+Last updated: 2026-12-08
 Task planning confidence: 0.87 (QG-TPL-01 PASS; uncertainty factors under "Gate record")
 
 ---
@@ -29,6 +29,7 @@ Task planning confidence: 0.87 (QG-TPL-01 PASS; uncertainty factors under "Gate 
 - **Waves 10–15, P2:** MCP shell (presenter, the 8 P2 tools, prompts provider, resources), views Testability, Cases, Coverage, `serve` with the bridge (conditional on S3) or `/text`.
 - **Waves 16–21, P3:** GitHub source, automation (`qa_automate`, `qa_submit_change`, `qa_resolve_change`), triage and its actions, Triage view, conditional Mode B (D-2), e2e and budgets.
 - **Waves 22–24, kit side:** K01 MCP registration, K04 CI, K03 docs, K02 install test, host acceptance, regression.
+- **Waves 25–26, project root from client roots (ADR-010, `sess-qa-studio-464`):** added after the plan was frozen, as an amendment to passing work. Wave 25 builds the pure server rule and the `roots/list` interceptor; wave 26 wires them and changes `config --client` and the docs. They change files that earlier passing tasks own (TASK-026, TASK-053, TASK-077, TASK-079, TASK-080, TASK-082, TASK-084, TASK-110), so those features are re-verified after wave 26 (DRIFT-02), and TASK-114 is run again last.
 
 ### Wave 0.1: P0 spike — foundation (agent)
 
@@ -1255,6 +1256,52 @@ Task planning confidence: 0.87 (QG-TPL-01 PASS; uncertainty factors under "Gate 
   - **Verification:** `Q lint`; `Q build`; `Q test`; `Q test:e2e`; `source ~/.nvm/nvm.sh && nvm use >/dev/null && npm test`; `source ~/.nvm/nvm.sh && nvm use >/dev/null && npx asdd check`
   - **Sub-Agent Context:** Read-only verification task.
 
+### Wave 25: Project root from client roots — rule and interceptor (ADR-010)
+
+- [ ] TASK-115: A01 server root order: variable, client root, working directory
+  - **Type:** service
+  - **File(s):** `tools/qa-studio/src/application/project-root.ts`, `tools/qa-studio/src/application/project-root.spec.ts`, `tools/qa-studio/src/application/project-context.spec.ts`
+  - **Writable scope:** `tools/qa-studio/src/application/project-root.ts`, `tools/qa-studio/src/application/project-root.spec.ts`, `tools/qa-studio/src/application/project-context.spec.ts` (planned owner `qs-w25-1`)
+  - **Description:** Server mode of `resolveProjectRoot` (design §3.6): `QA_STUDIO_PROJECT_ROOT` when set, not blank and without a `${…}` placeholder (`env`); else the injected `clientRoot` (`client-roots`); else the injected working directory (`cwd`). `ServerProjectRootInput` takes `clientRoot?: string` and loses `kitCheckout`; `ProjectRootSource` becomes `'flag' | 'env' | 'client-roots' | 'cwd'` and `SOURCE_LABEL` follows. A set value without a `${…}` placeholder keeps the fail-closed validation (bare `$NAME`, relative path, missing directory), and so does a client root that is not a directory. CLI mode is unchanged, including fail closed on a placeholder. The module stays pure: no fs, no `process`, no URL parsing.
+  - **Depends on:** TASK-026
+  - **Acceptance:** Tests pin: the variable wins over a client root; a blank or `${workspaceFolder}` variable falls to the client root; with no client root it falls to the working directory; a missing absolute path in the variable and a missing client root fail closed with `PROJECT_ROOT_INVALID`; the CLI cases are unchanged.
+  - **Requirement(s):** REQ-007 c6, c8, c9, c10
+  - **Verification:** `Q exec node --import tsx --test src/application/project-root.spec.ts src/application/project-context.spec.ts`; `Q exec node --import tsx --test test/boundary.spec.ts`; `Q exec biome check src/application/project-root.ts src/application/project-root.spec.ts src/application/project-context.spec.ts`
+  - **Sub-Agent Context:** Toolchain: Node 24.22.2 via `nvm exec 24.22.2` (pnpm 12.12.1 is installed only there; 24.22.3 has no pnpm), ADR-001. No import from the kit `cli/` or from `tools/spec-drift` (re-implement, cite the origin), no child_process/vm/worker_threads, `.harness` only in src/adapters/harness-requirements.ts (test/boundary.spec.ts enforces). Errors are QaRefusal/QaFault from src/domain/errors.ts with the codes of design §3.3. Test names carry REQ-NNN. Run Biome --write only on the named files. Read ADR-010 and `tools/spec-drift/src/config/env.schema.ts` (`optionalRoot`) first. `typecheck` fails until TASK-117 removes the `kitCheckout` callers; that is expected inside this wave.
+- [ ] TASK-116: C11 `WorkspaceRoot` and the `roots/list` interceptor
+  - **Type:** infrastructure
+  - **File(s):** `tools/qa-studio/src/workspace/workspace-root.ts`, `tools/qa-studio/src/workspace/workspace-root.spec.ts`, `tools/qa-studio/src/workspace/client-roots.interceptor.ts`, `tools/qa-studio/src/workspace/client-roots.interceptor.spec.ts`
+  - **Writable scope:** `tools/qa-studio/src/workspace` (planned owner `qs-w25-2`)
+  - **Description:** Re-implement the spec-drift pattern (`tools/spec-drift/src/workspace/workspace-root.ts`, `client-roots.interceptor.ts`; ADR-001: nothing imported, origin cited in each file header). `WorkspaceRoot`: one per process, `adoptClientRoots(roots)` keeps the first `file://` root as an absolute path, `clientRoot()` returns it. `ClientRootsSync.refresh(ctx)`: asks `roots/list` only when `ctx.transport === 'stdio'` and `ctx.era === 'legacy'`, timeout 2 s; on an error or timeout it marks the client unsupported, never asks again, and warns once with a message that names the root in use and `QA_STUDIO_PROJECT_ROOT`. `ClientRootsInterceptor`: a Nest interceptor that calls `refresh` and then a hook (the per-call root resolution of TASK-117) before the handler, for MCP calls only.
+  - **Depends on:** TASK-077
+  - **Acceptance:** Tests pin: roots asked only over stdio in the legacy era; the first `file://` root is adopted and a later call replaces it; a non-file root is skipped; after a failure the client is asked once, the fallback root is kept and exactly one warning names the root and the variable.
+  - **Requirement(s):** REQ-007 c8
+  - **Verification:** `Q exec node --import tsx --test src/workspace/workspace-root.spec.ts src/workspace/client-roots.interceptor.spec.ts`; `Q exec node --import tsx --test test/boundary.spec.ts`; `Q exec biome check src/workspace`
+  - **Sub-Agent Context:** Toolchain: Node 24.22.2 via `nvm exec 24.22.2` (pnpm 12.12.1 is installed only there; 24.22.3 has no pnpm), ADR-001. No import from the kit `cli/` or from `tools/spec-drift` (re-implement, cite the origin), no child_process/vm/worker_threads, `.harness` only in src/adapters/harness-requirements.ts (test/boundary.spec.ts enforces). Errors are QaRefusal/QaFault from src/domain/errors.ts with the codes of design §3.3. Test names carry REQ-NNN. Run Biome --write only on the named files. Guide for the cases: `tools/spec-drift/src/workspace/workspace-root.spec.ts` and `client-roots.interceptor.spec.ts`.
+
+### Wave 26: Project root from client roots — wiring, config and docs (ADR-010)
+
+- [ ] TASK-117: Wire the per-call root into the server; remove the kit-checkout fallback
+  - **Type:** controller
+  - **File(s):** `tools/qa-studio/src/app.module.ts`, `tools/qa-studio/src/app.module.spec.ts`, `tools/qa-studio/src/main.ts`, `tools/qa-studio/src/serve/serve.ts`, `tools/qa-studio/src/serve/serve.spec.ts`, `tools/qa-studio/src/cli/serve.ts`, `tools/qa-studio/src/cli/serve.spec.ts`, `tools/qa-studio/src/cli/cli.ts`, `tools/qa-studio/src/cli/cli.spec.ts`, `tools/qa-studio/src/mcp/project.tools.ts`, `tools/qa-studio/src/mcp/project.tools.spec.ts`, `tools/qa-studio/bin/qa-studio.mjs`, `tools/qa-studio/bin/mcp-stdio`, `tools/qa-studio/test/e2e/coverage-project.e2e-spec.ts`
+  - **Writable scope:** `tools/qa-studio/src/app.module.ts`, `tools/qa-studio/src/app.module.spec.ts`, `tools/qa-studio/src/main.ts`, `tools/qa-studio/src/serve/serve.ts`, `tools/qa-studio/src/serve/serve.spec.ts`, `tools/qa-studio/src/cli/serve.ts`, `tools/qa-studio/src/cli/serve.spec.ts`, `tools/qa-studio/src/cli/cli.ts`, `tools/qa-studio/src/cli/cli.spec.ts`, `tools/qa-studio/src/mcp/project.tools.ts`, `tools/qa-studio/src/mcp/project.tools.spec.ts`, `tools/qa-studio/bin`, `tools/qa-studio/test/e2e/coverage-project.e2e-spec.ts` (planned owner `qs-w26-1`)
+  - **Description:** One `WorkspaceRoot` per runtime and `ClientRootsInterceptor` registered as `APP_INTERCEPTOR` (design §3.6). After each refresh the runtime resolves the root once; the presenter header, `structuredContent.project`, the testability guard and `openContext()` all read that per-call result (`openContext()` builds its server input from the adopted client root instead of from the environment only). Remove `AppModuleOptions.kitCheckout`, `kitCheckoutOf`, `DEFAULT_SERVER_BIN_PATH` and the `binPath` plumbing of `bootstrap` and `serve` that only fed them; `config` keeps its own `binPath`. `qa_project` documents the sources `env`, `client-roots`, `cwd`. `bin/mcp-stdio` is the stdio launcher for GUI hosts (resolves Node from `.nvmrc`); its comment states the new root order.
+  - **Depends on:** TASK-115, TASK-116, TASK-103, TASK-084
+  - **Acceptance:** Over real stdio with `QA_STUDIO_PROJECT_ROOT=${workspaceFolder}`, a client that answers `roots/list` gets `Project root: <its root> (from client-roots).` from `qa_project`, and a second call after the client changes its root reports the new one; a client without roots gets the working directory with source `cwd`; an absolute missing path still gives `PROJECT_ROOT_INVALID` on every tool; nothing but protocol messages reaches stdout.
+  - **Requirement(s):** REQ-007 c6, c8, c9, c10, c11
+  - **Verification:** `Q typecheck`; `Q exec node --import tsx --test src/app.module.spec.ts src/mcp/project.tools.spec.ts src/serve/serve.spec.ts src/cli/serve.spec.ts src/cli/cli.spec.ts`; `Q build`; `Q exec node --import tsx --test --test-concurrency=1 test/e2e/coverage-project.e2e-spec.ts`; `Q exec node --import tsx --test test/boundary.spec.ts`
+  - **Sub-Agent Context:** Toolchain: Node 24.22.2 via `nvm exec 24.22.2` (pnpm 12.12.1 is installed only there; 24.22.3 has no pnpm), ADR-001. No import from the kit `cli/` or from `tools/spec-drift` (re-implement, cite the origin), no child_process/vm/worker_threads, `.harness` only in src/adapters/harness-requirements.ts (test/boundary.spec.ts enforces). Errors are QaRefusal/QaFault from src/domain/errors.ts with the codes of design §3.3. Test names carry REQ-NNN. Run Biome --write only on the named files. The `app.module.spec.ts` case "AppModule with an invalid project root" used `${workspaceFolder}` to prove the fault; it now proves resolution through client roots, and the fault case moves to an absolute missing path. Say why in the spec.
+- [ ] TASK-118: `config --client` follows the open project; README and kit MCP README
+  - **Type:** controller
+  - **File(s):** `tools/qa-studio/src/cli/config.ts`, `tools/qa-studio/src/cli/config.spec.ts`, `tools/qa-studio/README.md`, `cli/mcp/README.md`, `.agents/mcp/README.md`
+  - **Writable scope:** `tools/qa-studio/src/cli/config.ts`, `tools/qa-studio/src/cli/config.spec.ts`, `tools/qa-studio/README.md`, `cli/mcp/README.md`, `.agents/mcp/README.md` (planned owner `qs-w26-2`)
+  - **Description:** ADR-010 decision 5, as `tools/spec-drift/src/cli/client-config.ts`. Without `--project`: `cursor` prints `QA_STUDIO_PROJECT_ROOT` as `${workspaceFolder}`, `claude-code` prints `claude mcp add qa-studio -e QA_STUDIO_PROJECT_ROOT="$PWD" -- <node> <bin>` (no `--scope user`), `claude-desktop` prints no `env`. With `--project`: the absolute path, as before. Stderr says whether the entry pins a root or follows the open project, and still gives the Playwright MCP origins from the CLI-resolved project. README: remove "one entry per project", document the resolution order and `qa_project` as the way to see the active root; the kit MCP README states the same in its qa-studio paragraph.
+  - **Depends on:** TASK-115, TASK-053, TASK-110
+  - **Acceptance:** Tests pin the table of ADR-010 decision 5 for the three clients, with and without `--project`; the README names the order `QA_STUDIO_PROJECT_ROOT`, client roots, working directory, and `qa_project`, and no longer contains `qa-studio-<project>`.
+  - **Requirement(s):** REQ-010 c1; REQ-007 c6, c8, c9
+  - **Verification:** `Q exec node --import tsx --test src/cli/config.spec.ts`; `Q exec biome check src/cli/config.ts src/cli/config.spec.ts`; `for w in 'client roots' qa_project 'working directory' workspaceFolder; do grep -q "$w" tools/qa-studio/README.md || { echo "missing $w"; exit 1; }; done; ! grep -q 'qa-studio-<project>' tools/qa-studio/README.md`
+  - **Sub-Agent Context:** Toolchain: Node 24.22.2 via `nvm exec 24.22.2` (pnpm 12.12.1 is installed only there; 24.22.3 has no pnpm), ADR-001. No import from the kit `cli/` or from `tools/spec-drift` (re-implement, cite the origin), no child_process/vm/worker_threads, `.harness` only in src/adapters/harness-requirements.ts (test/boundary.spec.ts enforces). Errors are QaRefusal/QaFault from src/domain/errors.ts with the codes of design §3.3. Test names carry REQ-NNN. Run Biome --write only on the named files.
+
 ---
 
 ## Human-run spike and acceptance tasks
@@ -1452,6 +1499,19 @@ flowchart TD
   W14n --> W24n
   W23n --> W24n
   W21n --> W24n
+  subgraph W25["Wave 25: Project root from client roots — rule and interceptor (ADR-010)"]
+    W25n["115 116"]
+  end
+  subgraph W26["Wave 26: Project root from client roots — wiring, config and docs (ADR-010)"]
+    W26n["117 118"]
+  end
+  W2n --> W25n
+  W12n --> W25n
+  W25n --> W26n
+  W20n --> W26n
+  W14n --> W26n
+  W5n --> W26n
+  W22n --> W26n
 ```
 
 Task-level edges are the **Depends on** lines; the graph is acyclic by construction (every dependency points to an earlier wave, checked by the planning generator).
@@ -1531,9 +1591,12 @@ Task-level edges are the **Depends on** lines; the graph is acyclic by construct
 | REQ-007 | c3 | TASK-029, TASK-077, TASK-082 |
 | REQ-007 | c4 | TASK-111 |
 | REQ-007 | c5 | TASK-111 |
-| REQ-007 | c6 | TASK-001, TASK-007, TASK-026, TASK-053, TASK-060, TASK-069, TASK-079, TASK-082, TASK-110, TASK-112 |
+| REQ-007 | c6 | TASK-001, TASK-007, TASK-026, TASK-053, TASK-060, TASK-069, TASK-079, TASK-082, TASK-110, TASK-112, TASK-115, TASK-117, TASK-118 |
 | REQ-007 | c7 | TASK-108, TASK-112 |
-| REQ-007 | c8 | TASK-026, TASK-069, TASK-079, TASK-082, TASK-108 |
+| REQ-007 | c8 | TASK-026, TASK-069, TASK-079, TASK-082, TASK-108, TASK-115, TASK-116, TASK-117, TASK-118 |
+| REQ-007 | c9 | TASK-115, TASK-117, TASK-118 |
+| REQ-007 | c10 | TASK-115, TASK-117 |
+| REQ-007 | c11 | TASK-061, TASK-069, TASK-117 |
 | REQ-008 | c1 | TASK-022, TASK-043, TASK-044, TASK-052, TASK-057, TASK-059 |
 | REQ-008 | c2 | TASK-054, TASK-057 |
 | REQ-008 | c3 | TASK-054 |
@@ -1545,10 +1608,10 @@ Task-level edges are the **Depends on** lines; the graph is acyclic by construct
 | REQ-009 | c1 | TASK-014, TASK-038, TASK-048, TASK-069 |
 | REQ-009 | c2 | TASK-038 |
 | REQ-009 | c3 | TASK-038, TASK-048, TASK-069 |
-| REQ-010 | c1 | TASK-007, TASK-053, TASK-110 |
+| REQ-010 | c1 | TASK-007, TASK-053, TASK-110, TASK-118 |
 | REQ-010 | c2 | TASK-053, TASK-059 |
 
-Every criterion of REQ-001…REQ-010 (requirements 1.2.3) maps to at least one task; TASK-114 re-runs all of them.
+Every criterion of REQ-001…REQ-010 (requirements 1.2.6) maps to at least one task; TASK-114 re-runs all of them.
 
 ## Gate record
 

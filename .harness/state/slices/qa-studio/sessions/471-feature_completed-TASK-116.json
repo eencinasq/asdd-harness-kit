@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-471",
+  "timestamp": "2026-12-08T14:51:00.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-116",
+  "owner": "qs-w25-2",
+  "scope_paths": [
+    "tools/qa-studio/src/workspace"
+  ],
+  "evidence": "RED observed first (sess-qa-studio-467). WorkspaceRoot adopts the first file:// root; ClientRootsSync asks roots/list only on stdio + legacy era with a 2 s timeout, stops after one failure and warns once naming the root in use and QA_STUDIO_PROJECT_ROOT. Re-implemented from tools/spec-drift/src/workspace, nothing imported. Verification (Node 24.22.2): Q exec node --import tsx --test src/workspace/workspace-root.spec.ts src/workspace/client-roots.interceptor.spec.ts -> exit 0 (tests 15, pass 15, fail 0); Q exec node --import tsx --test test/boundary.spec.ts -> exit 0 (tests 12, pass 12, fail 0); Q exec biome check src/workspace -> exit 0. Package (Node 24.22.2, 2026-12-08): Q lint -> exit 0 (187 files); Q build -> exit 0; Q test -> exit 0 (1409/1409); Q test:e2e -> exit 0 (76/76).",
+  "concerns": []
+}

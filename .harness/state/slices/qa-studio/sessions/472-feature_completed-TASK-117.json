@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-472",
+  "timestamp": "2026-12-08T14:52:00.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-117",
+  "owner": "qs-w26-1",
+  "scope_paths": [
+    "tools/qa-studio/src/app.module.ts",
+    "tools/qa-studio/src/app.module.spec.ts",
+    "tools/qa-studio/src/main.ts",
+    "tools/qa-studio/src/serve/serve.ts",
+    "tools/qa-studio/src/serve/serve.spec.ts",
+    "tools/qa-studio/src/cli/serve.ts",
+    "tools/qa-studio/src/cli/serve.spec.ts",
+    "tools/qa-studio/src/cli/cli.ts",
+    "tools/qa-studio/src/cli/cli.spec.ts",
+    "tools/qa-studio/src/mcp/project.tools.ts",
+    "tools/qa-studio/src/mcp/project.tools.spec.ts",
+    "tools/qa-studio/bin",
+    "tools/qa-studio/test/e2e/coverage-project.e2e-spec.ts"
+  ],
+  "evidence": "RED observed first (sess-qa-studio-468): the new app.module.spec.ts cases failed 6/35 against the ADR-007 implementation. GREEN: over real stdio with QA_STUDIO_PROJECT_ROOT=${workspaceFolder} a host that answers roots/list gets 'Project root: <root> (from client-roots).' and the next call follows a changed root; a host without roots gets the working directory (cwd) and one warning; an absolute missing path gives PROJECT_ROOT_INVALID on every tool. Manual run of the built server through bin/mcp-stdio with the placeholder entry: started from /, roots = /Users/eencinas/workspace/cencommerce/mi-local-core-features -> 'Project root: /Users/eencinas/workspace/cencommerce/mi-local-core-features (from client-roots).'; roots = mi-local-co -> that root; no roots, started in mi-local-core-features -> '(from cwd).' kitCheckout, kitCheckoutOf, DEFAULT_SERVER_BIN_PATH and the serve/bootstrap binPath plumbing removed. Verification (Node 24.22.2): Q typecheck -> exit 0; Q exec node --import tsx --test src/app.module.spec.ts src/mcp/project.tools.spec.ts src/serve/serve.spec.ts src/cli/serve.spec.ts src/cli/cli.spec.ts -> exit 0 (tests 98, pass 98, fail 0); Q build -> exit 0; Q exec node --import tsx --test --test-concurrency=1 test/e2e/coverage-project.e2e-spec.ts -> exit 0 (tests 8, pass 8, fail 0); Q exec node --import tsx --test test/boundary.spec.ts -> exit 0 (tests 12, pass 12, fail 0). Package (Node 24.22.2, 2026-12-08): Q lint -> exit 0 (187 files); Q build -> exit 0; Q test -> exit 0 (1409/1409); Q test:e2e -> exit 0 (76/76).",
+  "concerns": [
+    "Not verified in the real desktop hosts: whether Claude Desktop answers roots/list is unknown here. If it does not and it starts servers in /, qa_project reports 'Project root: / (from cwd).' (ADR-010, strongest argument against); the detection walk can then fault with INTERNAL on an unreadable folder, as seen once in an e2e run started in the system temp folder.",
+    "TASK-113 host acceptance (human-run, not_started) should re-check the root line on each host."
+  ]
+}

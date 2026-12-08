@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-469",
+  "timestamp": "2026-12-08T14:35:00.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-118",
+  "owner": "qs-w26-2",
+  "scope_paths": [
+    "tools/qa-studio/src/cli/config.ts",
+    "tools/qa-studio/src/cli/config.spec.ts",
+    "tools/qa-studio/README.md",
+    "cli/mcp/README.md",
+    ".agents/mcp/README.md"
+  ],
+  "evidence": "Wave 26, ADR-010 decision 5. RED: config.spec.ts written first; Q exec node --import tsx --test src/cli/config.spec.ts -> exit 1 (tests 22, pass 16, fail 6: the three per-client shapes without --project, no pinning from the CLI env or cwd, the follow/pin guidance, no 'qa-studio-<project>').",
+  "concerns": []
+}

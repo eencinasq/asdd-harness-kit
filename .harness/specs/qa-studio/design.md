@@ -3,7 +3,7 @@
 **Author:** asdd-design-agent
 **Model/Tool:** claude-opus-5-5 (Claude Code sub-agent)
 
-Design version: 1.0.7
+Design version: 1.0.8
 Status: READY
 Requirements version: 1.2.2
 Domain model version: 1.0.0 (`docs/architecture/domain-model.md`, section "QA Studio (kit tool)", Domain phase 2026-11-26)
@@ -17,7 +17,7 @@ Uncertainty Factors:
    committed fixture contains (ADR-005, §12).
 3. Two spec fold-ins (OI-2 into REQ-004, OI-4a into REQ-008 c5, exact text in §14) and the natural-key ADR-003
    (Proposed) wait for the spec agent and the Tech Lead before Task Planning freezes `tasks.md`.
-Last updated: 2026-11-26 (1.0.1: CLI exit codes for `check` and `init` documented; `vscode` client removed from §6, VS Code deferred from v1 per spec 1.2.4. 1.0.2: `serve` exit 1 when it cannot start; `structuredContent` paged like the text summary, `sess-qa-studio-207`. 1.0.3: Tech Lead decisions `sess-qa-studio-329`, as implemented (`sess-qa-studio-357`): codes `TOO_MANY_LINKED_CASES` and `UPSTREAM_UNAVAILABLE`, GitHub failure behavior, change purposes, Bruno fix-test without file content, path-aware digit masking, cached `/text/triage`. 1.0.4: mark-flaky `case_ids` subset, Tech Lead `sess-qa-studio-358`, implemented `sess-qa-studio-367`. 1.0.5: mark-flaky `not_selected`, Tech Lead `sess-qa-studio-369`, implemented `sess-qa-studio-377`. 1.0.6: default generator and healer `playwright-mcp` (Tech Lead `sess-qa-studio-390`, spec 1.2.5 `sess-qa-studio-391`), spike outcomes in §0. 1.0.7: Allure read concurrency 128 and `UV_THREADPOOL_SIZE` 64 (Tech Lead `sess-qa-studio-438`); §6 `serve --host`, invalid `--project`, `qa_resolve_change` `confirm`)
+Last updated: 2026-11-26 (1.0.1: CLI exit codes for `check` and `init` documented; `vscode` client removed from §6, VS Code deferred from v1 per spec 1.2.4. 1.0.2: `serve` exit 1 when it cannot start; `structuredContent` paged like the text summary, `sess-qa-studio-207`. 1.0.3: Tech Lead decisions `sess-qa-studio-329`, as implemented (`sess-qa-studio-357`): codes `TOO_MANY_LINKED_CASES` and `UPSTREAM_UNAVAILABLE`, GitHub failure behavior, change purposes, Bruno fix-test without file content, path-aware digit masking, cached `/text/triage`. 1.0.4: mark-flaky `case_ids` subset, Tech Lead `sess-qa-studio-358`, implemented `sess-qa-studio-367`. 1.0.5: mark-flaky `not_selected`, Tech Lead `sess-qa-studio-369`, implemented `sess-qa-studio-377`. 1.0.6: default generator and healer `playwright-mcp` (Tech Lead `sess-qa-studio-390`, spec 1.2.5 `sess-qa-studio-391`), spike outcomes in §0. 1.0.7: Allure read concurrency 128 and `UV_THREADPOOL_SIZE` 64 (Tech Lead `sess-qa-studio-438`); §6 `serve --host`, invalid `--project`, `qa_resolve_change` `confirm`. 1.0.8, 2026-12-08: the server follows the project the MCP client has open, ADR-010 supersedes ADR-007 decisions 2 and 5 (Tech Lead `sess-qa-studio-464`, spec 1.2.6): C11 `src/workspace/`, §3.5 project-root rows, §3.6, §6 root sources and `config`, §10 REQ-007 and REQ-010 rows)
 Owner: Tech Lead (squad)
 
 **Inputs read:** `requirements.md` 1.2.2 (READY), `spec-validation-report.md` 1.1 (PASSED, `sess-qa-studio-012`),
@@ -130,7 +130,7 @@ internal layer.
 |---|---|---|
 | **Delivery — MCP and CLI shells** | | |
 | C01 `bin/qa-studio.mjs` | Entry point | Checks Node ≥ 24.22.1 and the build, routes `init|coverage|check|serve|config` to the CLI, and serves stdio MCP otherwise (pattern of `tools/spec-drift/bin/spec-drift.mjs:24-35`). |
-| C02 `src/main.ts`, `src/app.module.ts` | Nest bootstrap | Builds the stdio MCP server, or the loopback HTTP app for `serve`. Logs go to stderr only. |
+| C02 `src/main.ts`, `src/app.module.ts` | Nest bootstrap | Builds the stdio MCP server, or the loopback HTTP app for `serve`. Logs go to stderr only. Owns the per-call project root: after C11 refreshes the client roots, it resolves the root (A01 rule) for the presenter header and for `openContext()` (§3.6). |
 | C03 `src/mcp/*.tools.ts` | MCP tool handlers | Thin handlers for the 13 tools of §6. They validate input with zod, call one application service, and hand the outcome to C06. |
 | C04 `src/mcp/qa.prompts.ts` | MCP prompts | `qa-review`, `qa-cases`, `qa-automate`, `qa-triage`: the instructions the host model follows, including the judgement formats of §4.3. |
 | C05 `src/mcp/views.resources.ts`, `src/mcp/mcp-app.util.ts` | MCP App resources | Serves the four `ui://qa-studio/<view>.html` resources. `appToolMeta` and `readAppHtml` are re-implemented from the spec-drift pattern (`tools/spec-drift/src/common/mcp/mcp-app.util.ts:22-36`), not imported. |
@@ -138,8 +138,9 @@ internal layer.
 | C07 `src/cli/*.ts` | CLI commands | `init`, `coverage`, `check`, `config --client`. They wire the application services directly, without Nest DI, for start-up time, and print the same text summaries. |
 | C08 `src/serve/*.ts`, `ui/serve-host/` | Loopback web shell | `qa-studio serve`: the Nest HTTP app on 127.0.0.1 with the Host-header and Origin guards (pattern `tools/spec-drift/src/common/http/loopback-host.guard.ts:19-34`). It serves `/mcp` (Streamable HTTP), the bridge host page, and the `/text/<view>` HTML fallback. |
 | C09 `ui/testability/`, `ui/cases/`, `ui/coverage/`, `ui/triage/`, `ui/shared/` | MCP App views | The four Vite single-file views. Each renders `structuredContent`, pages with `qa_next_page`, and calls app-only tools such as editing a proposed case or accepting a change. The Triage view has per-group case checkboxes for mark-flaky. All are checked when the group links 5 or fewer cases, none when it links more, and the button is enabled only with 1–5 cases checked. |
+| C11 `src/workspace/workspace-root.ts`, `src/workspace/client-roots.interceptor.ts` | Per-process state, Nest interceptor | `WorkspaceRoot` holds the first `file://` root the MCP client reported. `ClientRootsInterceptor` asks the client for `roots/list` before every MCP call, only over stdio in the `legacy` era, with a 2 s timeout; when the client does not answer it stops asking and warns once, naming the root in use and `QA_STUDIO_PROJECT_ROOT` (ADR-010; REQ-007 c8). Re-implemented from `tools/spec-drift/src/workspace/` (`workspace-root.ts`, `client-roots.interceptor.ts`), not imported (ADR-001). |
 | **Application — services, plain classes** | | |
-| A01 `project-context.ts` | Service | Resolves the project root (ADR-007). Loads and validates `qa/qa-studio.yaml`. Exposes the effective test locations (config value, else detection), the environment allowlist, the write allowlist and the results locations. |
+| A01 `project-context.ts`, `project-root.ts` | Service | Resolves the project root (ADR-007, ADR-010). `project-root.ts` is pure: the environment, the working directory and, in server mode, the client root adopted by C11 are inputs. Loads and validates `qa/qa-studio.yaml`. Exposes the effective test locations (config value, else detection), the environment allowlist, the write allowlist and the results locations. |
 | A02 `testability-review.service.ts` | Service | Extracts criteria (D02) and validates a submitted review (D03; REQ-001 c1, c2, c5, c6). Keeps the result in C10. |
 | A03 `case-design.service.ts` | Service | Resolves the requirement reference (REQ-002 c8: argument, front matter, harness adapter, or ask). Validates proposals (c10), holds them as `proposed` (c3), applies edits (c2), and approves a case: allocates the ID (c5), checks credentials (c6), writes the YAML (c4). |
 | A04 `automation.service.ts` | Service | Gates a request: the case must be approved (REQ-003 c9) and the allowlist non-empty (c14). Builds the generation brief (default, `generator` `playwright-mcp`), the Test Agents directive (only when `generator: test-agents` is passed explicitly; not spike-verified) or the Bruno directive (c1, c2, c12, c13). |
@@ -173,7 +174,7 @@ internal layer.
 | P06 / AD06 `TestScanner` / `playwright-scanner.ts`, `bruno-scanner.ts` | Port / adapter | Static scan of test files (case links, titles) and of config files (D12 inputs). It never evaluates `playwright.config.*`. |
 | AD07 `yaml-codec.ts` | Adapter | `yaml` Document API, which keeps comments and key order on merge (REQ-008 c6). |
 | **Kit integration (outside `tools/qa-studio`)** | | |
-| K01 `cli/mcp/mcp.json` → `.agents/mcp/mcp.json` and projections | Config | Adds the `qa-studio` entry (`node tools/qa-studio/bin/qa-studio.mjs`, no root variable, so it works on the kit checkout; REQ-007 c7, c8). `asdd kit self` and `sync-runtime-mcp.cjs` regenerate `.agents/mcp/mcp.json`, `mcp.opencode.json`, `opencode.json`, `mcp.codex.toml` and `.codex/config.toml` when present. |
+| K01 `cli/mcp/mcp.json` → `.agents/mcp/mcp.json` and projections | Config | Adds the `qa-studio` entry (`node tools/qa-studio/bin/qa-studio.mjs`, no root variable, so it works on the project the host has open, which is the kit checkout when the host opens it; REQ-007 c7, c8, ADR-010). `asdd kit self` and `sync-runtime-mcp.cjs` regenerate `.agents/mcp/mcp.json`, `mcp.opencode.json`, `opencode.json`, `mcp.codex.toml` and `.codex/config.toml` when present. |
 | K02 `cli/test/install.sh` | Kit test | Adds `qa-studio` to the "project mcp.json still has" list (`cli/test/install.sh:199`) and asserts `test ! -e tools/qa-studio` in the installed app (REQ-007 c4). |
 | K03 `tools/qa-studio/README.md`, `cli/mcp/README.md` (server section), `README.md` (tools row) | Docs | Build, host registration per client, Playwright MCP origins, prompts, the `serve` fallback. |
 | K04 `tools/qa-studio/test/` | Tool tests | Boundary tests, MCP end-to-end tests through `@modelcontextprotocol/client`, the 8 KB property test, and performance fixtures (§12). |
@@ -225,7 +226,7 @@ A prompt only carries instructions. The tools alone can deliver every behavior (
   `TOO_MANY_LINKED_CASES` (mark-flaky on a group linked to more than 5 cases without `case_ids`, or with more than 5
   `case_ids`; names the cases and points to `case_ids`).
 - **Fault (`QaFault`)**: something unexpected. The result has `isError: true` and a redacted message. Codes:
-  `PROJECT_ROOT_INVALID` (ADR-007), `CONFIG_INVALID` (names the key), `GITHUB_AUTH_MISSING`, `GITHUB_RUN_NOT_FOUND`,
+  `PROJECT_ROOT_INVALID` (ADR-007, ADR-010), `CONFIG_INVALID` (names the key), `GITHUB_AUTH_MISSING`, `GITHUB_RUN_NOT_FOUND`,
   `JOB_LIMIT`, `RESULT_EXPIRED` (a page, proposal or change past its TTL), `UPSTREAM_UNAVAILABLE` (GitHub rate
   limit, meaning 429 or 403 with no remaining quota, or any 5xx; names the run, and gives retry seconds only when GitHub
   sends them), `INTERNAL`.
@@ -253,12 +254,31 @@ surface).
 
 | Boundary | Failure | Behavior |
 |---|---|---|
-| Project root | Variable set but unexpanded (`${…}`, `$VAR`), or not a directory | Every tool fails closed with `PROJECT_ROOT_INVALID`, naming the value. There is no fallback to the kit checkout (ADR-007). |
+| Project root, variable blank or with an unexpanded `${…}` (server) | The host did not expand a placeholder such as `${workspaceFolder}` | Counts as not set: the root is the MCP client's first `file://` root, else the working directory (ADR-010; REQ-007 c9). Not a fault. |
+| Project root, variable set otherwise | A bare `$VAR`, a relative path, or not an existing directory; or the root reported by the client is not a directory | Every tool fails closed with `PROJECT_ROOT_INVALID`, naming the value. There is no fallback to another root (ADR-007 decision 2 as kept by ADR-010; REQ-007 c10). The CLI also fails closed on a `${…}` placeholder. |
+| MCP client roots | The client does not answer `roots/list` within 2 s, or has no roots capability | The call runs on the working directory. One warning is logged naming the root in use and `QA_STUDIO_PROJECT_ROOT`; the client is not asked again in this process (ADR-010). |
 | `qa/qa-studio.yaml` | Unparseable, or an invalid key | Read tools go on with detection and name the key. Generation and healing refuse when the allowlist cannot be read (same as REQ-003 c14). |
 | Results locations | Missing path, unreadable file, bad JSON or XML | The path or file is named and the rest is processed (REQ-004 c7). With no location configured, every last result is none, and the result says why (REQ-005 c10). |
 | GitHub | No token, 404, rate limit, 5xx, network error, artifact over the cap | No token: `GITHUB_AUTH_MISSING`. 404: `GITHUB_RUN_NOT_FOUND`. Rate limit or 5xx: `UPSTREAM_UNAVAILABLE`, naming the run, with retry seconds only when GitHub sends them. This also applies to a single artifact download: it aborts the whole run, and artifacts already fetched are lost. Network error: `INTERNAL`. Artifact over the size cap: not a fault; it is skipped and listed with its reason. The token is never echoed (REQ-004 c11). |
 | Synchronous budget | The read is still running at 8 s (budget 10 s) | Returns a `runId`, and the job goes on (REQ-004 c5). |
 | Accept | The target changed since the diff, or a path fails a re-check | `CHANGE_STALE` or `PATH_NOT_ALLOWED`. Nothing is written: a multi-file change writes all files or none, and on a failure in the middle it rolls back the files already renamed. |
+
+### 3.6 Project root per call (ADR-010)
+
+Server mode, for every MCP call:
+
+1. C11 `ClientRootsInterceptor` runs first. Over stdio in the `legacy` era it sends `roots/list` to the client (2 s
+   timeout) and gives the answer to the per-process `WorkspaceRoot`, which keeps the first `file://` root as an
+   absolute path. Over HTTP (`serve`), in the `modern` era, or after a client failed to answer once, it sends nothing.
+2. C02 then resolves the root with the pure A01 rule, from three inputs: the environment, the adopted client root and
+   the working directory. Order: `QA_STUDIO_PROJECT_ROOT` when set, not blank and without a `${…}` placeholder
+   (`env`); else the adopted client root (`client-roots`); else the working directory (`cwd`).
+3. The result, or its `PROJECT_ROOT_INVALID` fault, is what C06 prints in the first line and in
+   `structuredContent.project`, what A02 checks before a testability call, and what `openContext()` opens the project
+   file system over. One call therefore never mixes two roots.
+
+`serve` has no server-to-client request, so its root is the variable (set by `--project`), else the working
+directory. The boot-time resolution stays, for the `/text` views and for the log line of an invalid root.
 
 ---
 
@@ -660,7 +680,7 @@ Every tool needs auth "no": the server is local stdio, or loopback HTTP under RE
 | `qa_triage` | Reads results, groups failures, polls a job, sets labels (REQ-004 c1, c2, c3, c5, c6, c7, c15) | model + app, Triage | one of: `source?` {`paths?` relative[] or `github_run` URL or `owner/repo#id`}; `run_id`; `triage_id` + `labels`[{group_id, label}] | `status` running or done, `run_id?`, `triage_id`, `groups`[{group_id, label, signature, results[{test, case_link?, evidence}]}], `unparsed`[] | `GITHUB_AUTH_MISSING`, `GITHUB_RUN_NOT_FOUND`, `JOB_LIMIT` |
 | `qa_triage_action` | fix-test, report-bug or mark-flaky on a group (REQ-004 c9, c10, c12, c13, c14, c16) | model + app, Triage | `triage_id`, `group_id`, `action` ∈ `fix_test`, `report_bug`, `mark_flaky`; `healer?` ∈ `playwright-mcp` (default: healing brief), `test-agents` (explicit only, not spike-verified); `case_ids?` (mark-flaky only; 1–5 unique `TC-NNN`, each linked by a result in the group; refused for the other actions) | fix-test: per test, a `healer_directive`, a `healing_brief` or a `bru_regeneration` (the `.bru` path and masked evidence, never the file content; the host reads the file from disk). report-bug: `text`. mark-flaky: `change_id` with diffs and `skipped` (unlinked); with `case_ids`, also `not_selected`, the linked cases not marked, as [{`case_id`, `test`, `test_path`}], in the text summary and `structuredContent` and paged like the other lists (empty when `case_ids` is absent) | `ENV_ALLOWLIST_EMPTY` (fix-test), `NO_LINKED_RESULT` (per skipped result, and per `case_ids` entry the group does not link, naming that case), `TOO_MANY_LINKED_CASES` (mark-flaky: more than 5 linked cases and no `case_ids`, or more than 5 `case_ids`; the message points to `case_ids`) |
 | `qa_coverage` | Coverage rows and gaps (REQ-005 c1, c2, c3, c7, c9, c10) | model + app, Coverage | `requirement_ref?` filter | `rows`, `gaps`, `orphans`, `counts`, `invalid_cases`, `results_note` | `CONFIG_INVALID` |
-| `qa_project` | Project root, config state, frameworks, allowlist review state (ADR-007; REQ-007 c6, c8) | model | none | `project` {root, source}, `config` state, effective locations, allowlist, results locations, `harness_adapter` available | `PROJECT_ROOT_INVALID` |
+| `qa_project` | Project root, config state, frameworks, allowlist review state (ADR-007, ADR-010; REQ-007 c6, c8, c11). The tool to ask which project is active | model | none | `project` {root, source: `env` \| `client-roots` \| `cwd`}, `config` state, effective locations, allowlist, results locations, `harness_adapter` available | `PROJECT_ROOT_INVALID` |
 | `qa_requirements` | Harness requirements as references (REQ-009) | model | `slice?` | `references`[{ref `<slice>.REQ-NNN`, title, criteria}], or `available: false` | — |
 | `qa_next_page` | The next page of any paged result (REQ-006 c2) | model + app | `result_id`, `page` ≥ 2 | that page, same shape as the original | `RESULT_EXPIRED` |
 
@@ -673,7 +693,9 @@ sequence of §3.2, the format the model must submit (§4.3 scale, case fields), 
 - for credentials, use environment variable names only.
 
 **CLI** (`bin/qa-studio.mjs`). Root for CLI commands: `--project <dir>`, else `QA_STUDIO_PROJECT_ROOT`, else the
-working directory.
+working directory. `config --client` pins the root in the printed entry only when `--project` is given; otherwise it
+prints `${workspaceFolder}` (`cursor`), `"$PWD"` (`claude-code`, without `--scope user`) or no variable
+(`claude-desktop`), so one entry follows the open project (ADR-010 decision 5; REQ-010 c1).
 
 | Command | Exit 0 | Exit 1 | Exit 2 |
 |---|---|---|---|
@@ -843,7 +865,7 @@ telemetry and nothing under `.harness/state` (REQ-007 c2).
 | REQ-004 | C03 `qa_triage`, `qa_triage_action`, C04 `qa-triage`, A06, D08, D10, AD02, AD03, AD04, C10 jobs, C09 Triage | c1 and c15 (plus the proposed c17 and c18, §14): D08. c2 and c11: AD04 and the environment token. c3: evidence after D10. c5 and c6: 8 s turnover to `runId`. c7: `unparsed[]`. c8: no process. c9: through A05. c10: report-bug only returns text, no network call except GitHub reads. c12 and c16: healer directive, healing brief or `.bru` regeneration. c13: text from the case file and evidence. c14: flaky change, unlinked results skipped and named. |
 | REQ-005 | C03 `qa_coverage`, C07 `coverage` and `check`, A07, D09, AD02, AD03, AD06 | c1 and c2: newest by `stop` or mtime, none otherwise, no cache. c3 gaps; c6 counts and orphans. c5: `check` exits 0 for any finding; exit 2 only for an invalid project root (§6). c8: §9, 15 s. c9: `invalid_cases[]`, with `flaky` never excluding. c10: `results_note`. The open point (how locations are filled) is decided: `init` detection plus engineer edit (ADR-009). |
 | REQ-006 | C06, D10, D11, C08 `serve`, C09, C05, §0 S1, S2, S3 | c1: summary items per view. c2: byte-exact paging with `qa_next_page`. c3: bridge (S3). c4: loopback guards. c5: host matrix (§9). c6 and c8: D10, and the parsers drop bodies. c7: `/text/<view>`. The masking method is decided (ADR-006). |
-| REQ-007 | C01, A01, AD05, K01, K02, K04 boundary tests, ADR-001, ADR-007 | c1: no import from `cli/` (boundary test). c2: only AD05 touches `.harness`. c3: e2e tests on a fixture project without `.harness/`. c4 and c5: K02. c6 and c8: `QA_STUDIO_PROJECT_ROOT`, else the kit checkout. c7: K01. Node and pnpm versions decided (ADR-001). |
+| REQ-007 | C01, C02, C11, A01, AD05, K01, K02, K04 boundary tests, ADR-001, ADR-007, ADR-010 | c1: no import from `cli/` (boundary test). c2: only AD05 touches `.harness`. c3: e2e tests on a fixture project without `.harness/`. c4 and c5: K02. c6, c8, c9: `QA_STUDIO_PROJECT_ROOT`, else the MCP client's first `file://` root (C11), else the working directory; a blank or `${…}` value counts as unset. c10: fail closed on any other invalid value. c11: C06 header and `structuredContent.project`. c7: K01. Node and pnpm versions decided (ADR-001). |
 | REQ-008 | C07 `init`, A08, D12, AD06, AD07, P02 | c1, c5 and c8: static detection, the convention set (ADR-009; fold-in text §14). c2: creates `qa/`. c3: `init` writes only under `qa/`. c4: effective location. c6: merges absent keys only. c7: report, and still create `qa/` (decided, ADR-009). |
 | REQ-009 | C03 `qa_requirements`, A09, P05, AD05, D01 | c1: `<slice-id>.REQ-NNN`. c2 and c3: reads only after the `.harness/specs` stat, and only `*/requirements.md`. SHOULD priority. |
 | REQ-010 | C07 `config --client`, ADR-007 | c1: three client shapes (cursor, claude-code, claude-desktop) with absolute paths and the root variable; VS Code deferred from v1 (spec 1.2.4). c2: accepted values and exit 2. COULD priority. |
@@ -863,9 +885,10 @@ them, strongest argument against, consequences, steering consulted.
 | [ADR-004](adr/ADR-004-file-formats-and-scales.md) | File formats and value scales: case YAML, statuses, priority, flaky flag, verdict scale, requirement-reference format, `qa/qa-studio.yaml`, environment allowlist shape | Accepted | OI-3, OI-4 (shape, config format), AMB-007 |
 | [ADR-005](adr/ADR-005-failure-grouping.md) | Failure grouping by normalized signature, with a connection-failure host merge | Accepted (fold-in pending) | OI-2 |
 | [ADR-006](adr/ADR-006-redaction-and-paging.md) | Structural exclusion plus deterministic masking at one choke point; byte-exact 8 KB paging | Accepted | PII masking method (OI-4), REQ-006 c2 |
-| [ADR-007](adr/ADR-007-project-root-and-host-config.md) | `QA_STUDIO_PROJECT_ROOT`, root named in every result, fail closed on an invalid value; host config per client; Playwright MCP origins; reviewed flags | Accepted | AMB-010, RSK-004, REQ-010 shapes, OI-4 variable name |
+| [ADR-007](adr/ADR-007-project-root-and-host-config.md) | `QA_STUDIO_PROJECT_ROOT`, root named in every result, fail closed on an invalid value; host config per client; Playwright MCP origins; reviewed flags | Accepted; decisions 2 and 5 superseded by ADR-010 | AMB-010, RSK-004, REQ-010 shapes, OI-4 variable name |
 | [ADR-008](adr/ADR-008-serve-single-process-bridge.md) | `serve` as one loopback process: `/mcp`, the AppBridge host page, the `/text` fallback | Accepted (S3 decides bridge or fallback) | REQ-006 c3, c4, c7 |
 | [ADR-009](adr/ADR-009-init-static-detection.md) | `init`: static detection, the convention set, absent-key merge, `qa/` created even with no framework | Accepted (fold-in pending) | OI-4a, REQ-008 open points, results-location filling |
+| [ADR-010](adr/ADR-010-project-root-from-client-roots.md) | The server follows the project the MCP client has open: variable, else client roots, else working directory; a placeholder counts as unset; `config` per client as spec-drift | Accepted (Tech Lead `sess-qa-studio-464`) | REQ-007 c6, c8…c11; REQ-010 c1; replaces ADR-007 decisions 2 and 5 |
 
 ---
 
@@ -876,7 +899,7 @@ them, strongest argument against, consequences, steering consulted.
 | `src/domain/**/*.spec.ts` | unit (node:test) | D01…D12 rules, among them: the reference pattern and the c9 floor; extraction keys being stable; the verdict scale with rewrite triggers; ID allocation; credential and host detection; the grouping floor c15 as a property (equal message and location give an equal group) and c17 and c18; coverage gaps and orphans; redaction; paging (each item on exactly one page, every page ≤ 8 KB) |
 | `test/boundary.spec.ts` | static | No import that resolves under the kit `cli/`. No `child_process`, `vm`, `worker_threads`, or dynamic `import()` of a non-literal. `.harness` appears only in AD05. `src/domain` imports nothing from Nest, `node:fs` or adapters. |
 | `test/fixtures/` | data | A Playwright project, a Bruno collection, Allure results, Bruno JSON and JUnit, and a GitHub artifact zip. The parsers read only keys present in these fixtures (uncertainty factor 2). |
-| `test/e2e/*.e2e-spec.ts` | MCP client on stdio | Every tool, refusal and fault code. The fixture project without `.harness/` (REQ-007 c3). No file written before accept, using a git-status-like snapshot of the fixture (REQ-003 c4, c6). The first line names the root (ADR-007). |
+| `test/e2e/*.e2e-spec.ts` | MCP client on stdio | Every tool, refusal and fault code. The fixture project without `.harness/` (REQ-007 c3). No file written before accept, using a git-status-like snapshot of the fixture (REQ-003 c4, c6). The first line names the root (ADR-007). Root sources `env`, `client-roots` (the test client answers `roots/list`) and `cwd` (ADR-010). |
 | `test/perf.e2e-spec.ts` | performance | 500 cases and 5,000 results: tools at most 10 s, `check` at most 15 s, on the CI runner. |
 | `test/serve.e2e-spec.ts` | HTTP | Loopback bind only, Host and Origin rejection, `/text/<view>` matches the tool summary. |
 | `cli/test/install.sh` (K02) | kit (Node 22) | No `qa-studio` entry in a project `mcp.json`. No `tools/qa-studio` in the installed tree or in `npm pack --dry-run`. |
@@ -890,7 +913,8 @@ Adding `qa-studio` to that matrix is outside the intent's Mapped files (D-4).
 
 **Mapped files (narrowed from intent):**
 - `tools/qa-studio/**`: `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.nvmrc`, `.gitignore`, `biome.json`,
-  `tsconfig.json`, `vite.config.ts`, `scripts/build-server.mjs`, `bin/qa-studio.mjs`, `src/**`, `ui/**`, `test/**`,
+  `tsconfig.json`, `vite.config.ts`, `scripts/build-server.mjs`, `bin/qa-studio.mjs`, `bin/mcp-stdio` (stdio launcher for
+  GUI hosts, added 2026-12-08), `src/**`, `ui/**`, `test/**`,
   `README.md`. The throwaway `spike/` is created and then deleted in wave 0.
 - `cli/mcp/mcp.json`, plus the generated `.agents/mcp/mcp.json`, `.agents/mcp/mcp.opencode.json`, `opencode.json`,
   `.agents/mcp/mcp.codex.toml` and `.codex/config.toml` (only through `asdd kit self` or `sync-runtime-mcp.cjs`).

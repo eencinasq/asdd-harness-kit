@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-484",
+  "timestamp": "2026-12-08T15:10:00.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "concerns": [],
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-084",
+  "scope_paths": [
+    "tools/qa-studio/src/cli/serve.ts",
+    "tools/qa-studio/src/cli/cli.ts",
+    "tools/qa-studio/bin/qa-studio.mjs"
+  ],
+  "evidence": "DRIFT-02 re-verification after ADR-010 (project root from client roots, TASK-115..118, sess-qa-studio-464; 2026-12-08, Node 24.22.2): Q build -> exit 0; cd tools/qa-studio && (source ~/.nvm/nvm.sh && nvm exec 24.22.2 node bin/qa-studio.mjs serve --host 0.0.0.0; test $? -eq 2) -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1409/1409, Q test:e2e 76/76."
+}

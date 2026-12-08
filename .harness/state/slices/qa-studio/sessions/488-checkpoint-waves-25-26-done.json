@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-488",
+  "timestamp": "2026-12-08T15:20:00.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "mode": "full",
+  "note": "Waves 25-26 (ADR-010, project root from client roots) are passing: TASK-115..118. The 14 passing features whose files they edited were set to in_progress, re-verified and set back to passing (sess-qa-studio-474..487): TASK-026, 046, 053, 059, 060, 069, 077, 079, 080, 082, 084, 103, 110, 112. TASK-114 (slice regression) is restored to in_progress, not passing: its kit-side commands were not re-run to a green result here.",
+  "evidence": "Node 24.22.2: Q lint -> exit 0; Q build -> exit 0; Q test -> exit 0 (1409/1409); Q test:e2e -> exit 0 (76/76).",
+  "concerns": [
+    "TASK-114 stays in_progress: `npx asdd check` fails on QG-LEARN-05 (docs/knowledge-base/steering-proposals SP-014, 015, 017, 020, 021, 022, 024: applied_commit 5ff3650 is not a commit in this repository), present before this change.",
+    "Spec 1.2.6 and design 1.0.8 were written by the implementing session; no independent validation or QA pass ran on them."
+  ]
+}

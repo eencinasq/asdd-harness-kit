@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-464",
+  "timestamp": "2026-12-08T13:40:00.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "note": "Tech Lead decision 2026-12-08: the QA Studio MCP server resolves its project root exactly as spec-drift does. Problem: with QA_STUDIO_PROJECT_ROOT=${workspaceFolder} in Claude's config the variable is not expanded and every tool answers PROJECT_ROOT_INVALID; without the variable the server works on the kit checkout, never on the open repo. Decision: (1) server order = QA_STUDIO_PROJECT_ROOT when set and without a ${...} placeholder (source env; an absolute missing path still fails closed), else the first file:// root of roots/list refreshed before every call by an interceptor equivalent to spec-drift's ClientRootsInterceptor (source client-roots), else process.cwd() (source cwd), which replaces the kit checkout; (2) a blank or ${...} value counts as unset, as spec-drift's optionalRoot; (3) CLI order unchanged; (4) config --client as spec-drift's client-config.ts: cursor ${workspaceFolder}, claude-code \"$PWD\", claude-desktop no root, --project still pins an absolute path; (5) no import from spec-drift (ADR-001), the pattern is re-implemented and its origin cited. This reverses two alternatives ADR-007 rejected, so a new ADR supersedes ADR-007 decisions 2 and 5 and the consequence 'one entry per project'; REQ-007 c6/c8, REQ-010 c1, design.md and tasks.md follow; implementation is test-first.",
+  "evidence": "Written request from eencinas in the coordinating Claude Code session (2026-12-08).",
+  "concerns": []
+}

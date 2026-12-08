@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-466",
+  "timestamp": "2026-12-08T13:50:00.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-115",
+  "owner": "qs-w25-1",
+  "scope_paths": [
+    "tools/qa-studio/src/application/project-root.ts",
+    "tools/qa-studio/src/application/project-root.spec.ts",
+    "tools/qa-studio/src/application/project-context.spec.ts"
+  ],
+  "evidence": "Wave 25, ADR-010 (sess-qa-studio-464). RED: project-root.spec.ts rewritten first for the server order (variable, client root, working directory; placeholder counts as unset); Q exec node --import tsx --test src/application/project-root.spec.ts -> exit 1 against the ADR-007 resolver (the placeholder cases threw PROJECT_ROOT_INVALID, the client-root and working-directory fail-closed cases did not throw).",
+  "concerns": []
+}

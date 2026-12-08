@@ -38,8 +38,8 @@ if (args.length === 0) {
 	requireBuilt(new URL('../dist/main.js', import.meta.url));
 	// Literal specifier, resolved relative to this module (design §12 forbids non-literal dynamic imports).
 	const { bootstrap } = await import('../dist/main.js');
-	// The bundle lives in dist/, so the kit checkout is derived from this file, not the bundled default.
-	await bootstrap({ binPath });
+	// The project root is the variable, else the MCP client's roots, else the working directory (ADR-010).
+	await bootstrap();
 } else {
 	requireBuilt(new URL('../dist/cli.js', import.meta.url));
 	const CLI_NAMES = ['init', 'coverage', 'check', 'config', 'serve', 'help', '-h', '--help'];
@@ -52,6 +52,6 @@ if (args.length === 0) {
 
 	// Literal specifier, resolved relative to this module (design §12 forbids non-literal dynamic imports).
 	const { runCli, processDeps } = await import('../dist/cli.js');
-	// The bundle lives in dist/, so the bin path (printed by `config`, the kit checkout of `serve`) is this file.
+	// The bundle lives in dist/, so the bin path printed by `config` is this file, not the bundled default.
 	process.exit(await runCli(args, { ...processDeps(process), binPath }));
 }
