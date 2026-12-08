@@ -1,7 +1,7 @@
 /**
  * QA Studio MCP server composition (TASK-077; design §2, §3.2, §3.3; ADR-007; REQ-006 c5, REQ-007 c3).
  *
- * Registers the P2 and P3 tools (the 13 of design §6; TASK-103), the prompts and the `ui://` view resources with `@nestjs/mcp` (pattern re-implemented from
+ * Registers the P2 and P3 tools (the 14 of design §6; TASK-103, TASK-119), the prompts and the `ui://` view resources with `@nestjs/mcp` (pattern re-implemented from
  * tools/spec-drift/src/app.module.ts; nothing imported from it, ADR-001) and provides every tool's deps token by
  * factory over ONE session store, ONE result presenter, ONE redactor and the stderr structured logger.
  *
@@ -105,7 +105,7 @@ export const QA_STUDIO_VERSION = '0.1.0';
  */
 export const SERVER_INSTRUCTIONS = [
 	'QA Studio: testability review, test case proposals and coverage for the project named in the first line of every result. Every prompt is a tool sequence; call the tools directly when prompts are not offered.',
-	'Testability (prompt qa-review): qa_review_testability {text} returns the criterion keys and the verdict scale; judge each criterion, then qa_review_testability {text, verdicts}; on a refusal, fix the named criteria and resubmit.',
+	'Testability (prompt qa-review): qa_review_testability {text} returns the criterion keys and the verdict scale; judge each criterion, then qa_review_testability {text, verdicts}; on a refusal, fix the named criteria and resubmit; these calls show no view, and once the review is accepted qa_show_review {review_id} opens the Testability view with the findings.',
 	'Test cases (prompt qa-cases): qa_propose_cases {text, requirement_ref?}; if it answers needs_requirement_ref, ask the engineer and never invent one; then qa_propose_cases {text, requirement_ref, cases}; the engineer edits (qa_edit_proposed_case) and approves in the view or tells you, then qa_approve_case.',
 	'Automation (prompt qa-automate): qa_automate {case_id, generator?} returns, for a web case, a generation brief for Playwright MCP when generator is omitted or is generator playwright-mcp (the default), or a Playwright Test Agents directive with generator test-agents (explicit option, not verified by the P0 spike); the host generates the test (QA Studio never runs tests), writes it only under $TMPDIR/qa-studio/<change-key>/, submits it with qa_submit_change {purpose: automate, case_id, files}, and after the engineer decides calls qa_resolve_change {change_id, decision: accept|reject}; nothing is written before accept.',
 	'Triage (prompt qa-triage): qa_triage {source?} reads local results or a GitHub Actions run; while status is running, poll qa_triage {run_id}; optionally qa_triage {triage_id, labels}; then qa_triage_action {triage_id, group_id, action: fix_test|report_bug|mark_flaky, healer?}; fix_test on a web test returns a healing brief for Playwright MCP when healer is omitted or is healer playwright-mcp (the default), or a Playwright Test Agents healer directive with healer test-agents (explicit option, not verified by the P0 spike); fixes and flaky marks are reviewable changes resolved with qa_submit_change and qa_resolve_change.',
@@ -198,6 +198,11 @@ class RootCheckedTestability extends TestabilityReviewService {
 	override submit(text: string, verdicts: unknown): ReturnType<TestabilityReviewService['submit']> {
 		this.assertRoot();
 		return super.submit(text, verdicts);
+	}
+
+	override show(reviewId: string): ReturnType<TestabilityReviewService['show']> {
+		this.assertRoot();
+		return super.show(reviewId);
 	}
 
 	private assertRoot(): void {

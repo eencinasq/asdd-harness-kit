@@ -836,8 +836,8 @@
       ],
       "owner": "qs-w2-18",
       "notes": "Wave 2 | Criteria: REQ-001 c1, c2; REQ-006 c5",
-      "evidence": "Coordinator wave-2 barrier 2026-11-26T13:38:38Z (Node 24.22.2, pnpm 12.12.1, all 19 workers finished): Q exec node --import tsx --test src/mcp/prompts/qa-review.prompt.spec.ts -> exit 0 (tests 8, pass 8, fail 0); Q typecheck -> exit 0; Q exec biome check src/mcp/prompts/qa-review.prompt.ts src/mcp/prompts/qa-review.prompt.spec.ts -> exit 0. Package: Q lint exit 0 (40 files), Q test exit 0 (295/295). Worker RED observed (module not found before source). ",
-      "evidence_hash": "b5ce4118f5bb0ab675e3e0dccea7b528ae074a6c5a5c5ea34d67e39036a99928"
+      "evidence": "DRIFT-02 re-verification after TASK-119 (Testability view only for a finished review, sess-qa-studio-489; 2026-12-08, Node 24.22.2): Q exec node --import tsx --test src/mcp/prompts/qa-review.prompt.spec.ts -> exit 0 (tests 8, pass 8, fail 0); Q typecheck -> exit 0; Q exec biome check src/mcp/prompts/qa-review.prompt.ts src/mcp/prompts/qa-review.prompt.spec.ts -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1420/1420, Q test:e2e 76/76.",
+      "evidence_hash": "fbf28192a59da7aa1db3e73b47f6d56ea54fa9001fe826a072f4c3b917438954"
     },
     {
       "id": "TASK-032",
@@ -1300,8 +1300,8 @@
       ],
       "owner": "qs-w4-7",
       "notes": "Wave 4 | Criteria: REQ-001 c1, c2, c5, c6",
-      "evidence": "Coordinator wave-4 barrier 2026-11-26T13:50:50Z (Node 24.22.2): Q exec node --import tsx --test src/application/testability-review.service.spec.ts -> exit 0 (tests 8, pass 8, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/testability-review.service.ts src/application/testability-review.service.sp -> exit 0. Package: Q lint exit 0 (73 files), Q test exit 0 (562/562); boundary test 12/12. Worker RED observed. ",
-      "evidence_hash": "54fa3a476c78fa939f54d33ee369f844d81bc3df1aa028877735efc5605f7dde"
+      "evidence": "DRIFT-02 re-verification after TASK-119 (Testability view only for a finished review, sess-qa-studio-489; 2026-12-08, Node 24.22.2): Q exec node --import tsx --test src/application/testability-review.service.spec.ts -> exit 0 (tests 10, pass 10, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/testability-review.service.ts src/application/testability-review.service.spec.ts -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1420/1420, Q test:e2e 76/76.",
+      "evidence_hash": "c01fa434cc861d6f8d61eaab929b715c1e3274b7a2e9521e2a4bc9cffceb3a24"
     },
     {
       "id": "TASK-048",
@@ -1850,8 +1850,8 @@
       ],
       "owner": "qs-w11-1",
       "notes": "Wave 11 | Criteria: REQ-001 c1, c3, c5, c6",
-      "evidence": "DRIFT-02 re-verification after qa-studio-output-schema added outputSchema to the tools (2026-12-04, Node 24.22.2): typecheck 0, lint 0, test 1371/1371 (incl. each tool spec), build OK, test:e2e 73/73; TASK-110 README grep OK.",
-      "evidence_hash": "c287357c77c97b073109c868bcce2b86b24ae33fbe0411df939e93b95329acf6"
+      "evidence": "DRIFT-02 re-verification after TASK-119 (Testability view only for a finished review, sess-qa-studio-489; 2026-12-08, Node 24.22.2): Q exec node --import tsx --test src/mcp/testability.tools.spec.ts -> exit 0 (tests 21, pass 21, fail 0); Q typecheck -> exit 0; Q exec biome check src/mcp/testability.tools.ts src/mcp/testability.tools.spec.ts -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1420/1420, Q test:e2e 76/76.",
+      "evidence_hash": "14a4c4548542c58fd5da3b55810640508f0bd021df44af2d831d683df142c3e9"
     },
     {
       "id": "TASK-067",
@@ -2177,8 +2177,8 @@
       ],
       "owner": "qs-w12-1",
       "notes": "Wave 12 | Criteria: REQ-006 c5; REQ-007 c3",
-      "evidence": "DRIFT-02 re-verification after ADR-010 (project root from client roots, TASK-115..118, sess-qa-studio-464; 2026-12-08, Node 24.22.2): Q typecheck -> exit 0; Q test -> exit 0 (tests 1409, pass 1409, fail 0). Package: Q lint 0 (187 files), Q build 0, Q test 1409/1409, Q test:e2e 76/76.",
-      "evidence_hash": "4ffe50b3c1ef9bb62d5cbe61c98ece77a0b9d0fa96446010664afb3c1b8af670"
+      "evidence": "DRIFT-02 re-verification after TASK-119 (Testability view only for a finished review, sess-qa-studio-489; 2026-12-08, Node 24.22.2): Q typecheck -> exit 0; Q test -> exit 0 (tests 1420, pass 1420, fail 0). Package: Q lint 0 (187 files), Q build 0, Q test 1420/1420, Q test:e2e 76/76.",
+      "evidence_hash": "24287df055f1d0592650bd0e54f05b3fdfc154938584f276fa1d75741bf77a16"
     },
     {
       "id": "TASK-078",
@@ -2293,8 +2293,8 @@
       ],
       "owner": "qs-w14-1",
       "notes": "Wave 14 | Criteria: REQ-001 c5, c6; REQ-002 c3, c4, c8, c9, c10",
-      "evidence": "Coordinator barrier for TL decisions 2026-11-26T15:36:39Z (Node 24.22.2, fresh build): Q build -> exit 0; Q exec node --import tsx --test --test-concurrency=1 test/e2e/review-cases.e2e-spec.ts -> exit 0 (tests 23, pass 23, fail 0). Q lint exit 0 (148 files), Q test exit 0 (986/986); e2e review-cases 23/23, coverage-project 5/5, serve 5/5, perf check 1/1. TL 207 (3): e2e asserts the second approval of the last case is the PROPOSAL_INVALID refusal (passes on rebuilt dist).",
-      "evidence_hash": "8384e79d77064851422084747c229b75d985a696e1f252ccd80666700728cda2"
+      "evidence": "DRIFT-02 re-verification after TASK-119 (Testability view only for a finished review, sess-qa-studio-489; 2026-12-08, Node 24.22.2): Q build -> exit 0; Q exec node --import tsx --test --test-concurrency=1 test/e2e/review-cases.e2e-spec.ts -> exit 0 (tests 23, pass 23, fail 0). Package: Q lint 0 (187 files), Q build 0, Q test 1420/1420, Q test:e2e 76/76.",
+      "evidence_hash": "f21e696a280c4ef8d6aac591fa85499c1288c11a6b3b9d824cda27cd3f8a461f"
     },
     {
       "id": "TASK-082",
@@ -2921,8 +2921,8 @@
       ],
       "owner": "qs-w20-2",
       "notes": "Wave 20 | Criteria: REQ-003 c1; REQ-004 c1",
-      "evidence": "DRIFT-02 re-verification after ADR-010 (project root from client roots, TASK-115..118, sess-qa-studio-464; 2026-12-08, Node 24.22.2): Q build -> exit 0; Q exec mcp-inspector --cli node bin/qa-studio.mjs --method tools/list -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1409/1409, Q test:e2e 76/76.",
-      "evidence_hash": "971139012e5c1fff0d54466f7ba0d23692766b23b01c4a96bffd2e812d1c2c81"
+      "evidence": "DRIFT-02 re-verification after TASK-119 (Testability view only for a finished review, sess-qa-studio-489; 2026-12-08, Node 24.22.2): Q build -> exit 0; Q exec mcp-inspector --cli node bin/qa-studio.mjs --method tools/list -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1420/1420, Q test:e2e 76/76.",
+      "evidence_hash": "7d5f243285e512b9b084a6788b526b183f694eb1e5777bf915b418d455c2dba6"
     },
     {
       "id": "TASK-104",
@@ -3120,8 +3120,8 @@
       ],
       "owner": "qs-w22-3",
       "notes": "Wave 22 | Criteria: REQ-006 c5; REQ-007 c6; REQ-010 c1; REQ-003 c13",
-      "evidence": "DRIFT-02 re-verification after ADR-010 (project root from client roots, TASK-115..118, sess-qa-studio-464; 2026-12-08, Node 24.22.2): for w in Cursor 'Claude Desktop' 'Claude Code' allowed-origins qa-review qa-cases qa-automate qa-triage serve; do grep -q \"$w\" tools/qa-studio/README.md || { echo \"missing $w\"; exit 1; }; done -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1409/1409, Q test:e2e 76/76.",
-      "evidence_hash": "22579a5c3903bb76f78347b434415b5a2f68d7a5af4cf343321a9859eb68b8fa"
+      "evidence": "DRIFT-02 re-verification after TASK-119 (Testability view only for a finished review, sess-qa-studio-489; 2026-12-08, Node 24.22.2): for w in Cursor 'Claude Desktop' 'Claude Code' allowed-origins qa-review qa-cases qa-automate qa-triage serve; do grep -q \"$w\" tools/qa-studio/README.md || { echo \"missing $w\"; exit 1; }; done -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1420/1420, Q test:e2e 76/76.",
+      "evidence_hash": "3844b38790b5b7f2645d3b5a5a359e2e06d784d4fdfe6ffe06fc6305091ae3dc"
     },
     {
       "id": "TASK-111",
@@ -3235,7 +3235,7 @@
         "REQ-010"
       ],
       "owner": "qs-w24-1",
-      "notes": "Wave 24 | Criteria: REQ-001..REQ-010 (regression) | 2026-12-05 parked to pending and restored to in_progress around the TASK-075 rebuild (overlapping scope tools/qa-studio/ui/coverage). | 2026-12-08 parked to pending while waves 25-26 (TASK-115..118, ADR-010) edit tools/qa-studio; run again after them. Restored to in_progress 2026-12-08 after waves 25-26; its evidence predates ADR-010 and must be run again (tool suites are green: lint, build, test 1409/1409, test:e2e 76/76; `npx asdd check` still fails on QG-LEARN-05 SP-014..024 applied_commit, which predates this change).",
+      "notes": "Wave 24 | Criteria: REQ-001..REQ-010 (regression) | 2026-12-05 parked to pending and restored to in_progress around the TASK-075 rebuild (overlapping scope tools/qa-studio/ui/coverage). | 2026-12-08 parked to pending while waves 25-26 (TASK-115..118, ADR-010) edit tools/qa-studio; run again after them. Restored to in_progress 2026-12-08 after waves 25-26; its evidence predates ADR-010 and must be run again (tool suites are green: lint, build, test 1409/1409, test:e2e 76/76; `npx asdd check` still fails on QG-LEARN-05 SP-014..024 applied_commit, which predates this change). Parked to pending again 2026-12-08 for wave 27 (TASK-119). Restored to in_progress after wave 27; still to be run again.",
       "evidence": [
         "Q lint -> exit 0",
         "Q build -> exit 0",
@@ -3339,8 +3339,8 @@
       ],
       "owner": "qs-w26-1",
       "notes": "Wave 26 | Criteria: REQ-007 c6, c8, c9, c10, c11 | ADR-010, sess-qa-studio-464",
-      "evidence": "RED observed first (sess-qa-studio-468): the new app.module.spec.ts cases failed 6/35 against the ADR-007 implementation. GREEN: over real stdio with QA_STUDIO_PROJECT_ROOT=${workspaceFolder} a host that answers roots/list gets 'Project root: <root> (from client-roots).' and the next call follows a changed root; a host without roots gets the working directory (cwd) and one warning; an absolute missing path gives PROJECT_ROOT_INVALID on every tool. Manual run of the built server through bin/mcp-stdio with the placeholder entry: started from /, roots = /Users/eencinas/workspace/cencommerce/mi-local-core-features -> 'Project root: /Users/eencinas/workspace/cencommerce/mi-local-core-features (from client-roots).'; roots = mi-local-co -> that root; no roots, started in mi-local-core-features -> '(from cwd).' kitCheckout, kitCheckoutOf, DEFAULT_SERVER_BIN_PATH and the serve/bootstrap binPath plumbing removed. Verification (Node 24.22.2): Q typecheck -> exit 0; Q exec node --import tsx --test src/app.module.spec.ts src/mcp/project.tools.spec.ts src/serve/serve.spec.ts src/cli/serve.spec.ts src/cli/cli.spec.ts -> exit 0 (tests 98, pass 98, fail 0); Q build -> exit 0; Q exec node --import tsx --test --test-concurrency=1 test/e2e/coverage-project.e2e-spec.ts -> exit 0 (tests 8, pass 8, fail 0); Q exec node --import tsx --test test/boundary.spec.ts -> exit 0 (tests 12, pass 12, fail 0). Package (Node 24.22.2, 2026-12-08): Q lint -> exit 0 (187 files); Q build -> exit 0; Q test -> exit 0 (1409/1409); Q test:e2e -> exit 0 (76/76).",
-      "evidence_hash": "897e1c2ae73cea77c8ca86aae4a7eb8cf467ad33957e9bf3f250d80dec2a7ca8"
+      "evidence": "DRIFT-02 re-verification after TASK-119 (Testability view only for a finished review, sess-qa-studio-489; 2026-12-08, Node 24.22.2): Q typecheck -> exit 0; Q exec node --import tsx --test src/app.module.spec.ts src/mcp/project.tools.spec.ts src/serve/serve.spec.ts src/cli/serve.spec.ts src/cli/cli.spec.ts -> exit 0 (tests 100, pass 100, fail 0); Q build -> exit 0; Q exec node --import tsx --test --test-concurrency=1 test/e2e/coverage-project.e2e-spec.ts -> exit 0 (tests 8, pass 8, fail 0); Q exec node --import tsx --test test/boundary.spec.ts -> exit 0 (tests 12, pass 12, fail 0). Package: Q lint 0 (187 files), Q build 0, Q test 1420/1420, Q test:e2e 76/76.",
+      "evidence_hash": "cf20ff35057fe67a35fee8210b488804469be71b1ad5928e15a40e02661ceeb8"
     },
     {
       "id": "TASK-118",
@@ -3372,8 +3372,50 @@
       ],
       "owner": "qs-w26-2",
       "notes": "Wave 26 | Criteria: REQ-010 c1; REQ-007 c6, c8, c9 | ADR-010, sess-qa-studio-464",
-      "evidence": "RED observed first (sess-qa-studio-469): 6 of 22 config.spec.ts tests failed against the ADR-007 output. GREEN: without --project cursor prints ${workspaceFolder}, claude-code prints 'claude mcp add qa-studio -e QA_STUDIO_PROJECT_ROOT=\"$PWD\" -- <node> <bin>' (no --scope user), claude-desktop prints no env; --project pins the absolute path as before. README: section 'Which project QA Studio works on', 'one entry per project' removed; cli/mcp/README.md and .agents/mcp/README.md updated identically. Verification (Node 24.22.2): Q exec node --import tsx --test src/cli/config.spec.ts -> exit 0 (tests 22, pass 22, fail 0); Q exec biome check src/cli/config.ts src/cli/config.spec.ts -> exit 0; for w in 'client roots' qa_project 'working directory' workspaceFolder; do grep -q \"$w\" tools/qa-studio/README.md || { echo \"missing $w\"; exit 1; }; done; ! grep -q 'qa-studio-<project>' tools/qa-studio/README.md -> exit 0. Package (Node 24.22.2, 2026-12-08): Q lint -> exit 0 (187 files); Q build -> exit 0; Q test -> exit 0 (1409/1409); Q test:e2e -> exit 0 (76/76).",
-      "evidence_hash": "e6dc6ab3417bfc59c7a0184d870ec343e50ffffbbbaedee693312220a39b7a50"
+      "evidence": "DRIFT-02 re-verification after TASK-119 (Testability view only for a finished review, sess-qa-studio-489; 2026-12-08, Node 24.22.2): Q exec node --import tsx --test src/cli/config.spec.ts -> exit 0 (tests 22, pass 22, fail 0); Q exec biome check src/cli/config.ts src/cli/config.spec.ts -> exit 0; for w in 'client roots' qa_project 'working directory' workspaceFolder; do grep -q \"$w\" tools/qa-studio/README.md || { echo \"missing $w\"; exit 1; }; done; ! grep -q 'qa-studio-<project>' tools/qa-studio/README.md -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1420/1420, Q test:e2e 76/76.",
+      "evidence_hash": "5674e5a108bfa18c639df9c54f383048d8986eb2979b3c3df509bab6891d4347"
+    },
+    {
+      "id": "TASK-119",
+      "priority": 31,
+      "area": "qa-studio",
+      "title": "qa_review_testability without a view; qa_show_review opens the Testability view once",
+      "user_visible_behavior": "tools/list shows qa_review_testability with no ui meta and qa_show_review linked to ui://qa-studio/testability.html; after an accepted review qa_show_review returns the same rows and counts; an unknown id is a RESULT_EXPIRED fault; the prompt and the instructions name the third step.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/mcp/testability.tools.spec.ts src/application/testability-review.service.spec.ts src/mcp/output-schemas.spec.ts src/mcp/prompts/qa-review.prompt.spec.ts src/mcp/qa.prompts.spec.ts src/app.module.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio build",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test --test-concurrency=1 test/e2e/review-cases.e2e-spec.ts",
+        "grep -q qa_show_review tools/qa-studio/README.md"
+      ],
+      "depends_on": [
+        "TASK-066",
+        "TASK-103",
+        "TASK-081"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/mcp/testability.tools.ts",
+        "tools/qa-studio/src/mcp/testability.tools.spec.ts",
+        "tools/qa-studio/src/application/testability-review.service.ts",
+        "tools/qa-studio/src/application/testability-review.service.spec.ts",
+        "tools/qa-studio/src/mcp/output-schemas.ts",
+        "tools/qa-studio/src/mcp/output-schemas.spec.ts",
+        "tools/qa-studio/src/mcp/prompts/qa-review.prompt.ts",
+        "tools/qa-studio/src/mcp/prompts/qa-review.prompt.spec.ts",
+        "tools/qa-studio/src/app.module.ts",
+        "tools/qa-studio/src/app.module.spec.ts",
+        "tools/qa-studio/test/e2e/review-cases.e2e-spec.ts",
+        "tools/qa-studio/README.md"
+      ],
+      "req_ids": [
+        "REQ-001",
+        "REQ-006"
+      ],
+      "owner": "qs-w27-1",
+      "notes": "Wave 27 | Criteria: REQ-001 c3, c7; REQ-006 c5 | sess-qa-studio-489",
+      "evidence": "RED observed first: with the new specs and no implementation, Q exec node --import tsx --test src/mcp/testability.tools.spec.ts src/application/testability-review.service.spec.ts src/mcp/prompts/qa-review.prompt.spec.ts src/app.module.spec.ts -> exit 1 (tests 55, pass 46, fail 9; testability.tools.spec.ts could not load: no export SHOW_REVIEW_TOOL). GREEN: qa_review_testability has no ui meta; qa_show_review {review_id} is linked to ui://qa-studio/testability.html and returns the stored review; unknown id -> RESULT_EXPIRED; prompt step 5 and the server instructions name it; 14 tools. Verification (Node 24.22.2, 2026-12-08): Q typecheck -> exit 0; Q exec node --import tsx --test src/mcp/testability.tools.spec.ts src/application/testability-review.service.spec.ts src/mcp/output-schemas.spec.ts src/mcp/prompts/qa-review.prompt.spec.ts src/mcp/qa.prompts.spec.ts src/app.module.spec.ts -> exit 0 (tests 140, pass 140, fail 0); Q build -> exit 0; Q exec node --import tsx --test --test-concurrency=1 test/e2e/review-cases.e2e-spec.ts -> exit 0 (tests 23, pass 23, fail 0); grep -q qa_show_review tools/qa-studio/README.md -> exit 0. Package: Q lint -> exit 0 (187 files); Q test -> exit 0 (1420/1420); Q test:e2e -> exit 0 (76/76).",
+      "evidence_hash": "ff302cc96f7fb025648fd229b30ed93460f66740b63ff1e28cbd9a454f5e0ebd"
     }
   ]
 }

@@ -3,7 +3,7 @@
 **Author:** asdd-design-agent
 **Model/Tool:** claude-opus-5-5 (Claude Code sub-agent)
 
-Design version: 1.0.8
+Design version: 1.0.9
 Status: READY
 Requirements version: 1.2.2
 Domain model version: 1.0.0 (`docs/architecture/domain-model.md`, section "QA Studio (kit tool)", Domain phase 2026-11-26)
@@ -17,7 +17,7 @@ Uncertainty Factors:
    committed fixture contains (ADR-005, §12).
 3. Two spec fold-ins (OI-2 into REQ-004, OI-4a into REQ-008 c5, exact text in §14) and the natural-key ADR-003
    (Proposed) wait for the spec agent and the Tech Lead before Task Planning freezes `tasks.md`.
-Last updated: 2026-11-26 (1.0.1: CLI exit codes for `check` and `init` documented; `vscode` client removed from §6, VS Code deferred from v1 per spec 1.2.4. 1.0.2: `serve` exit 1 when it cannot start; `structuredContent` paged like the text summary, `sess-qa-studio-207`. 1.0.3: Tech Lead decisions `sess-qa-studio-329`, as implemented (`sess-qa-studio-357`): codes `TOO_MANY_LINKED_CASES` and `UPSTREAM_UNAVAILABLE`, GitHub failure behavior, change purposes, Bruno fix-test without file content, path-aware digit masking, cached `/text/triage`. 1.0.4: mark-flaky `case_ids` subset, Tech Lead `sess-qa-studio-358`, implemented `sess-qa-studio-367`. 1.0.5: mark-flaky `not_selected`, Tech Lead `sess-qa-studio-369`, implemented `sess-qa-studio-377`. 1.0.6: default generator and healer `playwright-mcp` (Tech Lead `sess-qa-studio-390`, spec 1.2.5 `sess-qa-studio-391`), spike outcomes in §0. 1.0.7: Allure read concurrency 128 and `UV_THREADPOOL_SIZE` 64 (Tech Lead `sess-qa-studio-438`); §6 `serve --host`, invalid `--project`, `qa_resolve_change` `confirm`. 1.0.8, 2026-12-08: the server follows the project the MCP client has open, ADR-010 supersedes ADR-007 decisions 2 and 5 (Tech Lead `sess-qa-studio-464`, spec 1.2.6): C11 `src/workspace/`, §3.5 project-root rows, §3.6, §6 root sources and `config`, §10 REQ-007 and REQ-010 rows)
+Last updated: 2026-11-26 (1.0.1: CLI exit codes for `check` and `init` documented; `vscode` client removed from §6, VS Code deferred from v1 per spec 1.2.4. 1.0.2: `serve` exit 1 when it cannot start; `structuredContent` paged like the text summary, `sess-qa-studio-207`. 1.0.3: Tech Lead decisions `sess-qa-studio-329`, as implemented (`sess-qa-studio-357`): codes `TOO_MANY_LINKED_CASES` and `UPSTREAM_UNAVAILABLE`, GitHub failure behavior, change purposes, Bruno fix-test without file content, path-aware digit masking, cached `/text/triage`. 1.0.4: mark-flaky `case_ids` subset, Tech Lead `sess-qa-studio-358`, implemented `sess-qa-studio-367`. 1.0.5: mark-flaky `not_selected`, Tech Lead `sess-qa-studio-369`, implemented `sess-qa-studio-377`. 1.0.6: default generator and healer `playwright-mcp` (Tech Lead `sess-qa-studio-390`, spec 1.2.5 `sess-qa-studio-391`), spike outcomes in §0. 1.0.7: Allure read concurrency 128 and `UV_THREADPOOL_SIZE` 64 (Tech Lead `sess-qa-studio-438`); §6 `serve --host`, invalid `--project`, `qa_resolve_change` `confirm`. 1.0.8, 2026-12-08: the server follows the project the MCP client has open, ADR-010 supersedes ADR-007 decisions 2 and 5 (Tech Lead `sess-qa-studio-464`, spec 1.2.6): C11 `src/workspace/`, §3.5 project-root rows, §3.6, §6 root sources and `config`, §10 REQ-007 and REQ-010 rows. 1.0.9, 2026-12-08: the Testability view opens once, with the finished review (Tech Lead `sess-qa-studio-489`, spec 1.2.7): `qa_review_testability` carries no view, new tool `qa_show_review`, 14 tools; §3.2, §5.1, §6, §10 REQ-001 row)
 Owner: Tech Lead (squad)
 
 **Inputs read:** `requirements.md` 1.2.2 (READY), `spec-validation-report.md` 1.1 (PASSED, `sess-qa-studio-012`),
@@ -131,7 +131,7 @@ internal layer.
 | **Delivery — MCP and CLI shells** | | |
 | C01 `bin/qa-studio.mjs` | Entry point | Checks Node ≥ 24.22.1 and the build, routes `init|coverage|check|serve|config` to the CLI, and serves stdio MCP otherwise (pattern of `tools/spec-drift/bin/spec-drift.mjs:24-35`). |
 | C02 `src/main.ts`, `src/app.module.ts` | Nest bootstrap | Builds the stdio MCP server, or the loopback HTTP app for `serve`. Logs go to stderr only. Owns the per-call project root: after C11 refreshes the client roots, it resolves the root (A01 rule) for the presenter header and for `openContext()` (§3.6). |
-| C03 `src/mcp/*.tools.ts` | MCP tool handlers | Thin handlers for the 13 tools of §6. They validate input with zod, call one application service, and hand the outcome to C06. |
+| C03 `src/mcp/*.tools.ts` | MCP tool handlers | Thin handlers for the 14 tools of §6. They validate input with zod, call one application service, and hand the outcome to C06. |
 | C04 `src/mcp/qa.prompts.ts` | MCP prompts | `qa-review`, `qa-cases`, `qa-automate`, `qa-triage`: the instructions the host model follows, including the judgement formats of §4.3. |
 | C05 `src/mcp/views.resources.ts`, `src/mcp/mcp-app.util.ts` | MCP App resources | Serves the four `ui://qa-studio/<view>.html` resources. `appToolMeta` and `readAppHtml` are re-implemented from the spec-drift pattern (`tools/spec-drift/src/common/mcp/mcp-app.util.ts:22-36`), not imported. |
 | C06 `src/mcp/result-presenter.ts` | Presenter | The only place a tool result is built: the project-root header, text summary items, 8 KB paging, `structuredContent` for the page, the redaction pass, and the mapping from refusal to result or from fault to `isError`. |
@@ -208,7 +208,7 @@ A prompt only carries instructions. The tools alone can deliver every behavior (
 
 | Prompt | Tool sequence the prompt prescribes |
 |---|---|
-| `qa-review {criteria}` | `qa_review_testability {text}` → the model judges each listed criterion → `qa_review_testability {text, verdicts}` → on refusal, fix the named criteria and resubmit |
+| `qa-review {criteria}` | `qa_review_testability {text}` → the model judges each listed criterion → `qa_review_testability {text, verdicts}` → on refusal, fix the named criteria and resubmit → once accepted, `qa_show_review {review_id}` opens the Testability view with the findings |
 | `qa-cases {criteria, requirement_ref?}` | `qa_propose_cases {text, requirement_ref?}`; if `needs_requirement_ref`, ask the engineer, never invent one → `qa_propose_cases {text, requirement_ref, cases}` → the engineer edits and approves in the view, or tells the model → `qa_approve_case` |
 | `qa-automate {case_id}` | `qa_automate {case_id, generator}` → the host agent generates as directed, or the model writes the Bruno request → `qa_submit_change` → the engineer decides → `qa_resolve_change` |
 | `qa-triage {source?}` | `qa_triage {source}`; poll with `run_id` while running → optional `qa_triage {triage_id, labels}` → `qa_triage_action {triage_id, group_id, action}` → for fix-test, the host acts and then calls `qa_submit_change` |
@@ -443,6 +443,7 @@ sequenceDiagram
   participant H as MCP host model
   participant T as qa_review_testability
   participant R as TestabilityReviewService
+  participant S as qa_show_review
   participant V as Testability view
   Eng->>H: /qa-review with story criteria
   H->>T: call with text
@@ -460,8 +461,12 @@ sequenceDiagram
       T-->>H: refusal (c6), model resubmits
     else valid
       R-->>T: review stored with rewrites for the PO
-      T-->>H: text summary and structuredContent
-      H-->>V: render (where the host renders views, c3)
+      T-->>H: text summary, review_id, no view (c7)
+      H->>S: call with review_id
+      S->>R: show(review_id)
+      R-->>S: the stored review
+      S-->>H: text summary and structuredContent
+      H-->>V: render once, with the findings (where the host renders views, c3)
     end
   end
 ```
@@ -670,7 +675,7 @@ Every tool needs auth "no": the server is local stdio, or loopback HTTP under RE
 
 | Tool | Purpose | Visibility, view | Request (zod) | Response (`structuredContent`) | Refusals and faults |
 |---|---|---|---|---|---|
-| `qa_review_testability` | Extracts criteria, or validates and stores a review (REQ-001) | model + app, Testability | `text` string ≤ 200 KB; `verdicts?` [{`criterion`, `verdict` ∈ scale, `reason?`, `reason_category?`, `rewrite?`, `suggestion?`}] | `criteria`[{key, text}] or `review`[{key, text, verdict, reason, rewrite}], counts by verdict | `NO_CRITERIA` (empty), `REVIEW_INCOMPLETE`, `REWRITE_MISSING` |
+| `qa_review_testability` | Extracts criteria, or validates and stores a review (REQ-001). Carries no view: a host opens none for the criteria, a refusal or the accepted review (REQ-001 c7). The `serve` host page still renders its result in the Testability tab, since that page picks the view itself | model + app, no view | `text` string ≤ 200 KB; `verdicts?` [{`criterion`, `verdict` ∈ scale, `reason?`, `reason_category?`, `rewrite?`, `suggestion?`}] | `criteria`[{key, text}] or `review`[{key, text, verdict, reason, rewrite}], counts by verdict | `NO_CRITERIA` (empty), `REVIEW_INCOMPLETE`, `REWRITE_MISSING` |
 | `qa_propose_cases` | Extracts criteria with the reference, or validates and holds proposals (REQ-002 c1, c8, c9, c10) | model + app, Cases | `text`; `requirement_ref?`; `cases?` [{`title`, `kind`, `type`, `priority`, `preconditions`, `steps`, `expected`, `credentials?`}] | `requirement_ref`, `criteria`, `approved_cases` for that reference, `proposal_id`, `proposed`[{key P-n, …, status `proposed`}] | `REQUIREMENT_REF_REQUIRED`, `REQUIREMENT_REF_UNSAFE`, `PROPOSAL_INVALID` (per case, field named) |
 | `qa_edit_proposed_case` | Edits a field of a proposed case (REQ-002 c2) | app only, Cases | `proposal_id`, `key`, `fields` (partial case) | updated proposed case | `PROPOSAL_INVALID`, `RESULT_EXPIRED` |
 | `qa_approve_case` | Approves and writes one case (REQ-002 c4, c5, c6) | model + app, Cases | `proposal_id`, `key`, `edits?` | `id` TC-NNN, `path` | `PROPOSAL_INVALID`, `CREDENTIAL_LITERAL`, `REQUIREMENT_REF_UNSAFE` |
@@ -680,6 +685,7 @@ Every tool needs auth "no": the server is local stdio, or loopback HTTP under RE
 | `qa_triage` | Reads results, groups failures, polls a job, sets labels (REQ-004 c1, c2, c3, c5, c6, c7, c15) | model + app, Triage | one of: `source?` {`paths?` relative[] or `github_run` URL or `owner/repo#id`}; `run_id`; `triage_id` + `labels`[{group_id, label}] | `status` running or done, `run_id?`, `triage_id`, `groups`[{group_id, label, signature, results[{test, case_link?, evidence}]}], `unparsed`[] | `GITHUB_AUTH_MISSING`, `GITHUB_RUN_NOT_FOUND`, `JOB_LIMIT` |
 | `qa_triage_action` | fix-test, report-bug or mark-flaky on a group (REQ-004 c9, c10, c12, c13, c14, c16) | model + app, Triage | `triage_id`, `group_id`, `action` ∈ `fix_test`, `report_bug`, `mark_flaky`; `healer?` ∈ `playwright-mcp` (default: healing brief), `test-agents` (explicit only, not spike-verified); `case_ids?` (mark-flaky only; 1–5 unique `TC-NNN`, each linked by a result in the group; refused for the other actions) | fix-test: per test, a `healer_directive`, a `healing_brief` or a `bru_regeneration` (the `.bru` path and masked evidence, never the file content; the host reads the file from disk). report-bug: `text`. mark-flaky: `change_id` with diffs and `skipped` (unlinked); with `case_ids`, also `not_selected`, the linked cases not marked, as [{`case_id`, `test`, `test_path`}], in the text summary and `structuredContent` and paged like the other lists (empty when `case_ids` is absent) | `ENV_ALLOWLIST_EMPTY` (fix-test), `NO_LINKED_RESULT` (per skipped result, and per `case_ids` entry the group does not link, naming that case), `TOO_MANY_LINKED_CASES` (mark-flaky: more than 5 linked cases and no `case_ids`, or more than 5 `case_ids`; the message points to `case_ids`) |
 | `qa_coverage` | Coverage rows and gaps (REQ-005 c1, c2, c3, c7, c9, c10) | model + app, Coverage | `requirement_ref?` filter | `rows`, `gaps`, `orphans`, `counts`, `invalid_cases`, `results_note` | `CONFIG_INVALID` |
+| `qa_show_review` | Opens the Testability view with one accepted review, read from the session store (REQ-001 c3). Same role as spec-drift's `pr_review_status`: the only testability tool linked to the view | model + app, Testability | `review_id` string | `review`[{key, text, verdict, reason, rewrite}], counts by verdict, `review_id` | `RESULT_EXPIRED` (unknown or expired review) |
 | `qa_project` | Project root, config state, frameworks, allowlist review state (ADR-007, ADR-010; REQ-007 c6, c8, c11). The tool to ask which project is active | model | none | `project` {root, source: `env` \| `client-roots` \| `cwd`}, `config` state, effective locations, allowlist, results locations, `harness_adapter` available | `PROJECT_ROOT_INVALID` |
 | `qa_requirements` | Harness requirements as references (REQ-009) | model | `slice?` | `references`[{ref `<slice>.REQ-NNN`, title, criteria}], or `available: false` | — |
 | `qa_next_page` | The next page of any paged result (REQ-006 c2) | model + app | `result_id`, `page` ≥ 2 | that page, same shape as the original | `RESULT_EXPIRED` |
@@ -859,7 +865,7 @@ telemetry and nothing under `.harness/state` (REQ-007 c2).
 
 | Requirement | Component(s) | Notes |
 |---|---|---|
-| REQ-001 | C03 `qa_review_testability`, C04 `qa-review`, A02, D02, D03, C06, C09 Testability | c1 and c6 from the deterministic extraction (D02) plus validation (D03). c2: the scale of §4.3, where `partially_verifiable` and `not_verifiable` need a rewrite. c3: view. c4: §9 budget. c5: outcome `empty`. AMB-007 decided (ADR-004). |
+| REQ-001 | C03 `qa_review_testability` and `qa_show_review` (c3, c7: the view opens once, for the accepted review), C04 `qa-review`, A02, D02, D03, C06, C09 Testability | c1 and c6 from the deterministic extraction (D02) plus validation (D03). c2: the scale of §4.3, where `partially_verifiable` and `not_verifiable` need a rewrite. c3: view. c4: §9 budget. c5: outcome `empty`. AMB-007 decided (ADR-004). |
 | REQ-002 | C03 `qa_propose_cases`, `qa_edit_proposed_case`, `qa_approve_case`, C04 `qa-cases`, A03, D01, D04, D06, P02, C10, C09 Cases | c3: proposals only in C10. c4 and c5: §4.3 schema and ID allocation. c6: credential scan. c8: reference resolution order and the S6 ask. c9: D01 pattern. c10: per-case refusal. Open points decided: reference format, statuses, flaky format (ADR-004). |
 | REQ-003 | C03 `qa_automate`, `qa_submit_change`, `qa_resolve_change`, C04 `qa-automate`, A04, A05, D05, D06, D07, P02 | c1, c12, c13: directive or brief carrying the allowlist. c2: Bruno directive, the host model writes. c3: D05. c4: pending change with diff, and S4 Mode A (Mode B only via D-2). c5: effective location. c6: reject. c7: D07. c8: D06. c9: status gate. c10: D06. c11: no process (§7, boundary test). c14: refusal before any directive. Allowlist shape decided (ADR-004). |
 | REQ-004 | C03 `qa_triage`, `qa_triage_action`, C04 `qa-triage`, A06, D08, D10, AD02, AD03, AD04, C10 jobs, C09 Triage | c1 and c15 (plus the proposed c17 and c18, §14): D08. c2 and c11: AD04 and the environment token. c3: evidence after D10. c5 and c6: 8 s turnover to `runId`. c7: `unparsed[]`. c8: no process. c9: through A05. c10: report-bug only returns text, no network call except GitHub reads. c12 and c16: healer directive, healing brief or `.bru` regeneration. c13: text from the case file and evidence. c14: flaky change, unlinked results skipped and named. |

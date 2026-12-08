@@ -1,4 +1,7 @@
-/** TASK-066: MCP tool qa_review_testability (design §5.1, §6; REQ-001 c1, c2, c3, c5, c6; REQ-006 c5). */
+/**
+ * TASK-066, TASK-119: MCP tools qa_review_testability and qa_show_review (design §5.1, §6; REQ-001 c1, c2, c3, c5, c6,
+ * c7; REQ-006 c5).
+ */
 import 'reflect-metadata';
 
 import assert from 'node:assert/strict';
@@ -18,6 +21,7 @@ import { type PresentedResult, ResultPresenter } from './result-presenter.ts';
 import {
 	REVIEW_TESTABILITY_TOOL,
 	ReviewTestabilityInputSchema,
+	SHOW_REVIEW_TOOL,
 	TESTABILITY_TEXT_MAX_BYTES,
 	TESTABILITY_TOOL_DEPS,
 	type TestabilityToolDeps,
@@ -107,6 +111,53 @@ describe('TestabilityTools (qa_review_testability handler)', () => {
 		assert.equal(deps.testability.get(reviewId).items.length, 3);
 		assert.match(r.content[0].text, /AC-2.*not_verifiable/);
 		assert.match(r.content[0].text, /within 2 seconds/);
+	});
+
+	test('REQ-001 c7: the accepted review names qa_show_review and its review_id as the way to open the view', async () => {
+		const tools = new TestabilityTools(fakeDeps());
+		const r = await tools.reviewTestability({ text: STORY, verdicts: VERDICTS });
+		const reviewId = sc(r).review_id as string;
+		assert.ok(r.content[0].text.includes(`qa_show_review {review_id: "${reviewId}"}`), r.content[0].text);
+	});
+
+	test('REQ-001 c3: qa_show_review returns the accepted review with every verdict, rewrite and count', async () => {
+		const tools = new TestabilityTools(fakeDeps());
+		const accepted = await tools.reviewTestability({ text: STORY, verdicts: VERDICTS });
+		const shown = await tools.showReview({ review_id: sc(accepted).review_id as string });
+		assert.equal(shown.isError, undefined);
+		assert.equal(sc(shown).outcome, 'ok');
+		assert.equal(sc(shown).stage, 'review');
+		assert.equal(sc(shown).review_id, sc(accepted).review_id);
+		assert.deepEqual(sc(shown).review, sc(accepted).review);
+		assert.deepEqual(sc(shown).counts, { verifiable: 1, partially_verifiable: 1, not_verifiable: 1 });
+		assert.match(shown.content[0].text, /AC-2.*not_verifiable/);
+		assert.match(shown.content[0].text, /Rewrite for the PO: The page loads within 2 seconds at p95\./);
+		assert.doesNotMatch(shown.content[0].text, /qa_show_review/, 'the shown review does not ask to be shown again');
+	});
+
+	test('REQ-001 c3: qa_show_review can be called again for the same review', async () => {
+		const tools = new TestabilityTools(fakeDeps());
+		const accepted = await tools.reviewTestability({ text: STORY, verdicts: VERDICTS });
+		const id = sc(accepted).review_id as string;
+		const first = await tools.showReview({ review_id: id });
+		const second = await tools.showReview({ review_id: id });
+		assert.deepEqual(sc(second).review, sc(first).review);
+	});
+
+	test('REQ-001 c3: qa_show_review with an unknown or expired review is a RESULT_EXPIRED fault, not an empty view', async () => {
+		const tools = new TestabilityTools(fakeDeps());
+		const r = await tools.showReview({ review_id: 'no-such-review' });
+		assert.equal(r.isError, true);
+		assert.equal(sc(r).code, 'RESULT_EXPIRED');
+		assert.equal(sc(r).review, undefined);
+	});
+
+	test('REQ-001 c7: a refused submission stores nothing to show', async () => {
+		const deps = fakeDeps();
+		const tools = new TestabilityTools(deps);
+		const refused = await tools.reviewTestability({ text: STORY, verdicts: VERDICTS.slice(1) });
+		assert.equal(sc(refused).code, 'REVIEW_INCOMPLETE');
+		assert.equal(sc(refused).review_id, undefined);
 	});
 
 	test('REQ-001 c5: a text without criteria gives outcome empty (NO_CRITERIA) and no verdict, not isError', async () => {
@@ -283,24 +334,50 @@ describe('qa_review_testability over MCP', () => {
 
 	test('REQ-001 (qa-studio-output-schema): qa_review_testability declares an object outputSchema with the result envelope', async () => {
 		const { tools } = await client.listTools();
-		for (const name of [REVIEW_TESTABILITY_TOOL]) {
+		for (const name of [REVIEW_TESTABILITY_TOOL, SHOW_REVIEW_TOOL]) {
 			const schema = tools.find((t) => t.name === name)?.outputSchema;
 			assert.equal(schema?.type, 'object', name);
 			assert.ok(Object.keys(schema?.properties ?? {}).includes('outcome'), name);
 		}
 	});
 
-	test('REQ-001 c3: tools/list advertises qa_review_testability linked to the Testability view (model + app)', async () => {
+	test('REQ-001 c7: tools/list advertises qa_review_testability with no view, so a host opens none while the review runs', async () => {
+		// Until sess-qa-studio-489 this tool was linked to the Testability view, and a host opened the view for the
+		// criteria to judge and for every refusal. The view now belongs to qa_show_review only.
 		const { tools } = await client.listTools();
 		const tool = tools.find((t) => t.name === REVIEW_TESTABILITY_TOOL);
 		assert.ok(tool);
-		const ui = (tool._meta as { ui?: { resourceUri?: string; visibility?: string[] } } | undefined)?.ui;
-		assert.equal(ui?.resourceUri, viewResourceUri('testability'));
-		assert.equal(ui?.visibility, undefined);
+		const meta = (tool._meta ?? {}) as Record<string, unknown>;
+		assert.equal(meta['ui'], undefined);
+		assert.equal(meta['ui/resourceUri'], undefined);
 		const props = (tool.inputSchema as { properties?: Record<string, unknown>; required?: string[] }).properties;
 		assert.ok(props?.text);
 		assert.ok(props?.verdicts);
 		assert.deepEqual(tool.inputSchema.required, ['text']);
+	});
+
+	test('REQ-001 c3: tools/list advertises qa_show_review linked to the Testability view (model + app), taking a review_id', async () => {
+		const { tools } = await client.listTools();
+		const tool = tools.find((t) => t.name === SHOW_REVIEW_TOOL);
+		assert.ok(tool);
+		const meta = (tool._meta ?? {}) as { ui?: { resourceUri?: string; visibility?: string[] } } & Record<
+			string,
+			unknown
+		>;
+		assert.equal(meta.ui?.resourceUri, viewResourceUri('testability'));
+		assert.equal(meta.ui?.visibility, undefined);
+		assert.equal(meta['ui/resourceUri'], viewResourceUri('testability'));
+		assert.deepEqual(tool.inputSchema.required, ['review_id']);
+		assert.equal(tool.annotations?.readOnlyHint, true);
+	});
+
+	test('REQ-001 c3 / c7: over MCP the review runs with no view and qa_show_review then returns the findings', async () => {
+		const ok = await client.callTool({ name: REVIEW_TESTABILITY_TOOL, arguments: { text: STORY, verdicts: VERDICTS } });
+		const reviewId = (ok.structuredContent as { review_id?: string }).review_id;
+		assert.ok(reviewId);
+		const shown = await client.callTool({ name: SHOW_REVIEW_TOOL, arguments: { review_id: reviewId } });
+		assert.equal(shown.isError ?? false, false);
+		assert.equal((shown.structuredContent as { review?: unknown[] }).review?.length, 3);
 	});
 
 	test('REQ-001 c1 / c6: tools/call runs both steps and returns the refusal as a normal result', async () => {

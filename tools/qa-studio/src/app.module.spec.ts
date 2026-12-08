@@ -29,6 +29,7 @@ const WORKSPACE_FOLDER = `${DOLLAR}{workspaceFolder}`;
 
 const P2_TOOLS = [
 	'qa_review_testability',
+	'qa_show_review',
 	'qa_propose_cases',
 	'qa_edit_proposed_case',
 	'qa_approve_case',
@@ -40,7 +41,7 @@ const P2_TOOLS = [
 
 const P3_TOOLS = ['qa_automate', 'qa_submit_change', 'qa_resolve_change', 'qa_triage', 'qa_triage_action'];
 
-/** The 13 tools of design §6 (P2 + P3). */
+/** The 14 tools of design §6 (P2 + P3). */
 const ALL_TOOLS = [...P2_TOOLS, ...P3_TOOLS];
 
 const ALL_PROMPTS = ['qa-review', 'qa-cases', 'qa-automate', 'qa-triage'];
@@ -102,7 +103,7 @@ describe('AppModule (P2 MCP server)', () => {
 		rmSync(noViews, { recursive: true, force: true });
 	});
 
-	test('REQ-006 c5, REQ-003 c1, REQ-004 c1: tools/list has exactly the 13 tools of design §6', async () => {
+	test('REQ-006 c5, REQ-003 c1, REQ-004 c1: tools/list has exactly the 14 tools of design §6', async () => {
 		const { tools } = await client.listTools();
 		assert.deepEqual(tools.map((t) => t.name).sort(), [...ALL_TOOLS].sort());
 	});
@@ -126,6 +127,13 @@ describe('AppModule (P2 MCP server)', () => {
 		assert.equal(instructions, SERVER_INSTRUCTIONS);
 		for (const name of ALL_TOOLS) assert.match(instructions, new RegExp(name));
 		for (const name of ALL_PROMPTS) assert.match(instructions, new RegExp(name));
+	});
+
+	test('REQ-001 c3, c7: the server instructions say the review runs first and qa_show_review opens the view once it is accepted', () => {
+		assert.match(
+			SERVER_INSTRUCTIONS,
+			/qa_review_testability \{text, verdicts\}[^.]*accepted[^.]*qa_show_review \{review_id\}/,
+		);
 	});
 
 	test('REQ-003 c1, REQ-004 c16: the server instructions name playwright-mcp as the default generator and healer, never test-agents', () => {
@@ -203,6 +211,7 @@ describe('AppModule with an invalid project root', () => {
 		['qa_requirements', {}],
 		['qa_propose_cases', { text: '- Given a cart, when the user pays, then the order is confirmed.' }],
 		['qa_review_testability', { text: '- Given a cart, when the user pays, then the order is confirmed.' }],
+		['qa_show_review', { review_id: 'any' }],
 		['qa_automate', { case_id: 'TC-001' }],
 		['qa_triage', {}],
 	] as const) {

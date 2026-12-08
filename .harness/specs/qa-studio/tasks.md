@@ -3,7 +3,7 @@
 **Author:** asdd-task-planning-agent
 **Model/Tool:** claude-opus-5-5 (Claude Code sub-agent)
 
-Tasks version: 1.1.7 (waves 25–26 added: the server follows the project the MCP client has open, TASK-115…TASK-118, per `sess-qa-studio-464`, ADR-010, spec 1.2.6, design 1.0.8; 1.1.6: teardown Option A and default generator/healer path `playwright-mcp`, per `sess-qa-studio-390`: TASK-012 scope narrowed to spike-report.md, TASK-001..003 abandoned, TASK-087/095 default updated; 1.1.5: P3 no longer waits for the spike, except conditional TASK-096; kit tasks stay gated on TASK-011; per `sess-qa-studio-236`; 1.1.4: P2 no longer waits for the spike and TASK-076 is unconditional, per `sess-qa-studio-134`; P3 and kit stay gated; 1.1.3: P1 no longer waits for the spike: TASK-013 has no dependency, and P2/P3 roots TASK-061, 062, 063, 064, 065, 071, 086, 090 depend on TASK-011, per `sess-qa-studio-032`; 1.1.2: mandatory v1 hosts reduced to Cursor, Claude Desktop and Claude Code Desktop and REQ-010 to three clients, per sess-qa-studio-029 / spec 1.2.4; 1.1.1: verification fixes; 1.1.0: D-7 folded into TASK-096, SP-002 PASS)
+Tasks version: 1.1.8 (wave 27 added: the Testability view opens once with the finished review, TASK-119, per `sess-qa-studio-489`, spec 1.2.7, design 1.0.9; 1.1.7: waves 25–26 added: the server follows the project the MCP client has open, TASK-115…TASK-118, per `sess-qa-studio-464`, ADR-010, spec 1.2.6, design 1.0.8; 1.1.6: teardown Option A and default generator/healer path `playwright-mcp`, per `sess-qa-studio-390`: TASK-012 scope narrowed to spike-report.md, TASK-001..003 abandoned, TASK-087/095 default updated; 1.1.5: P3 no longer waits for the spike, except conditional TASK-096; kit tasks stay gated on TASK-011; per `sess-qa-studio-236`; 1.1.4: P2 no longer waits for the spike and TASK-076 is unconditional, per `sess-qa-studio-134`; P3 and kit stay gated; 1.1.3: P1 no longer waits for the spike: TASK-013 has no dependency, and P2/P3 roots TASK-061, 062, 063, 064, 065, 071, 086, 090 depend on TASK-011, per `sess-qa-studio-032`; 1.1.2: mandatory v1 hosts reduced to Cursor, Claude Desktop and Claude Code Desktop and REQ-010 to three clients, per sess-qa-studio-029 / spec 1.2.4; 1.1.1: verification fixes; 1.1.0: D-7 folded into TASK-096, SP-002 PASS)
 Design version: 1.0.1 (`sess-qa-studio-133`; design WARN acknowledged by override `sess-qa-studio-016`, D-1…D-6); waves 25–26 follow design 1.0.8 (`sess-qa-studio-464`)
 Requirements version: 1.2.4 (`sess-qa-studio-030`; VS Code Copilot deferred by `sess-qa-studio-029`); waves 25–26 follow 1.2.6 (`sess-qa-studio-464`)
 Scope: ad-hoc (Tech Lead request 2026-11-25) / no scope ID
@@ -29,6 +29,7 @@ Task planning confidence: 0.87 (QG-TPL-01 PASS; uncertainty factors under "Gate 
 - **Waves 10–15, P2:** MCP shell (presenter, the 8 P2 tools, prompts provider, resources), views Testability, Cases, Coverage, `serve` with the bridge (conditional on S3) or `/text`.
 - **Waves 16–21, P3:** GitHub source, automation (`qa_automate`, `qa_submit_change`, `qa_resolve_change`), triage and its actions, Triage view, conditional Mode B (D-2), e2e and budgets.
 - **Waves 22–24, kit side:** K01 MCP registration, K04 CI, K03 docs, K02 install test, host acceptance, regression.
+- **Wave 27, Testability view only for a finished review (`sess-qa-studio-489`):** `qa_review_testability` loses its view link and `qa_show_review` opens the view once. It changes files that TASK-066, TASK-047, TASK-071, TASK-077, TASK-081, TASK-103 and TASK-110 own, so those features are re-verified after it (DRIFT-02).
 - **Waves 25–26, project root from client roots (ADR-010, `sess-qa-studio-464`):** added after the plan was frozen, as an amendment to passing work. Wave 25 builds the pure server rule and the `roots/list` interceptor; wave 26 wires them and changes `config --client` and the docs. They change files that earlier passing tasks own (TASK-026, TASK-053, TASK-077, TASK-079, TASK-080, TASK-082, TASK-084, TASK-110), so those features are re-verified after wave 26 (DRIFT-02), and TASK-114 is run again last.
 
 ### Wave 0.1: P0 spike — foundation (agent)
@@ -1302,6 +1303,19 @@ Task planning confidence: 0.87 (QG-TPL-01 PASS; uncertainty factors under "Gate 
   - **Verification:** `Q exec node --import tsx --test src/cli/config.spec.ts`; `Q exec biome check src/cli/config.ts src/cli/config.spec.ts`; `for w in 'client roots' qa_project 'working directory' workspaceFolder; do grep -q "$w" tools/qa-studio/README.md || { echo "missing $w"; exit 1; }; done; ! grep -q 'qa-studio-<project>' tools/qa-studio/README.md`
   - **Sub-Agent Context:** Toolchain: Node 24.22.2 via `nvm exec 24.22.2` (pnpm 12.12.1 is installed only there; 24.22.3 has no pnpm), ADR-001. No import from the kit `cli/` or from `tools/spec-drift` (re-implement, cite the origin), no child_process/vm/worker_threads, `.harness` only in src/adapters/harness-requirements.ts (test/boundary.spec.ts enforces). Errors are QaRefusal/QaFault from src/domain/errors.ts with the codes of design §3.3. Test names carry REQ-NNN. Run Biome --write only on the named files.
 
+### Wave 27: Testability view only for a finished review (`sess-qa-studio-489`)
+
+- [ ] TASK-119: `qa_review_testability` without a view; `qa_show_review` opens the Testability view once
+  - **Type:** controller
+  - **File(s):** `tools/qa-studio/src/mcp/testability.tools.ts`, `tools/qa-studio/src/mcp/testability.tools.spec.ts`, `tools/qa-studio/src/application/testability-review.service.ts`, `tools/qa-studio/src/application/testability-review.service.spec.ts`, `tools/qa-studio/src/mcp/output-schemas.ts`, `tools/qa-studio/src/mcp/output-schemas.spec.ts`, `tools/qa-studio/src/mcp/prompts/qa-review.prompt.ts`, `tools/qa-studio/src/mcp/prompts/qa-review.prompt.spec.ts`, `tools/qa-studio/src/app.module.ts`, `tools/qa-studio/src/app.module.spec.ts`, `tools/qa-studio/test/e2e/review-cases.e2e-spec.ts`, `tools/qa-studio/README.md`
+  - **Writable scope:** `tools/qa-studio/src/mcp/testability.tools.ts`, `tools/qa-studio/src/mcp/testability.tools.spec.ts`, `tools/qa-studio/src/application/testability-review.service.ts`, `tools/qa-studio/src/application/testability-review.service.spec.ts`, `tools/qa-studio/src/mcp/output-schemas.ts`, `tools/qa-studio/src/mcp/output-schemas.spec.ts`, `tools/qa-studio/src/mcp/prompts/qa-review.prompt.ts`, `tools/qa-studio/src/mcp/prompts/qa-review.prompt.spec.ts`, `tools/qa-studio/src/app.module.ts`, `tools/qa-studio/src/app.module.spec.ts`, `tools/qa-studio/test/e2e/review-cases.e2e-spec.ts`, `tools/qa-studio/README.md` (planned owner `qs-w27-1`)
+  - **Description:** Hosts open a tool's linked view on every call, so the Testability view appeared for the criteria to judge and for each refusal (design §5.1). Remove the view `_meta` from `qa_review_testability`; its accepted result names `qa_show_review` and the `review_id`. Add the tool `qa_show_review {review_id}`, linked to the Testability view: it reads the stored review through A02 (`show`) and returns the review payload (`stage: review`, rows, counts), or `RESULT_EXPIRED` for an unknown or expired review. Same split as `tools/spec-drift/src/pr-review/pr-review.tools.ts` (work tools without a view, `pr_review_status` with the dashboard), re-implemented. Update the `qa-review` prompt, the server instructions, the README tool table and the tool-count pins (14 tools).
+  - **Depends on:** TASK-066, TASK-103, TASK-081
+  - **Acceptance:** tools/list shows `qa_review_testability` with no `ui` meta and `qa_show_review` linked to `ui://qa-studio/testability.html`; after an accepted review `qa_show_review` returns the same rows and counts; an unknown id is a `RESULT_EXPIRED` fault; the prompt and the instructions name the third step.
+  - **Requirement(s):** REQ-001 c3, c7; REQ-006 c5
+  - **Verification:** `Q typecheck`; `Q exec node --import tsx --test src/mcp/testability.tools.spec.ts src/application/testability-review.service.spec.ts src/mcp/output-schemas.spec.ts src/mcp/prompts/qa-review.prompt.spec.ts src/mcp/qa.prompts.spec.ts src/app.module.spec.ts`; `Q build`; `Q exec node --import tsx --test --test-concurrency=1 test/e2e/review-cases.e2e-spec.ts`; `grep -q qa_show_review tools/qa-studio/README.md`
+  - **Sub-Agent Context:** Toolchain: Node 24.22.2 via `nvm exec 24.22.2` (pnpm 12.12.1 is installed only there; 24.22.3 has no pnpm), ADR-001. No import from the kit `cli/` or from `tools/spec-drift`, no child_process/vm/worker_threads (test/boundary.spec.ts enforces). Errors are QaRefusal/QaFault from src/domain/errors.ts. Test names carry REQ-NNN. Run Biome --write only on the named files.
+
 ---
 
 ## Human-run spike and acceptance tasks
@@ -1508,6 +1522,12 @@ flowchart TD
   W2n --> W25n
   W12n --> W25n
   W25n --> W26n
+  subgraph W27["Wave 27: Testability view only for a finished review"]
+    W27n["119"]
+  end
+  W11n --> W27n
+  W20n --> W27n
+  W14n --> W27n
   W20n --> W26n
   W14n --> W26n
   W5n --> W26n
@@ -1522,9 +1542,10 @@ Task-level edges are the **Depends on** lines; the graph is acyclic by construct
 |---|---|---|
 | REQ-001 | c1 | TASK-015, TASK-031, TASK-033, TASK-047, TASK-066, TASK-071 |
 | REQ-001 | c2 | TASK-031, TASK-033, TASK-047 |
-| REQ-001 | c3 | TASK-062, TASK-063, TASK-066, TASK-072, TASK-073 |
+| REQ-001 | c3 | TASK-062, TASK-063, TASK-066, TASK-072, TASK-073, TASK-119 |
 | REQ-001 | c4 | TASK-083, TASK-109 |
 | REQ-001 | c5 | TASK-015, TASK-047, TASK-066, TASK-081 |
+| REQ-001 | c7 | TASK-119 |
 | REQ-001 | c6 | TASK-033, TASK-047, TASK-066, TASK-081 |
 | REQ-002 | c1 | TASK-032, TASK-049, TASK-067, TASK-071 |
 | REQ-002 | c2 | TASK-049, TASK-063, TASK-067, TASK-072, TASK-074 |
@@ -1611,7 +1632,7 @@ Task-level edges are the **Depends on** lines; the graph is acyclic by construct
 | REQ-010 | c1 | TASK-007, TASK-053, TASK-110, TASK-118 |
 | REQ-010 | c2 | TASK-053, TASK-059 |
 
-Every criterion of REQ-001…REQ-010 (requirements 1.2.6) maps to at least one task; TASK-114 re-runs all of them.
+Every criterion of REQ-001…REQ-010 (requirements 1.2.7) maps to at least one task; TASK-114 re-runs all of them.
 
 ## Gate record
 

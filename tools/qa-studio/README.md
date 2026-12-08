@@ -172,16 +172,21 @@ The server exposes four prompts: `qa-review`, `qa-cases`, `qa-automate` and `qa-
 sequence of tool calls, so you can reach every behaviour through the tools alone. All three mandatory hosts list the
 prompts. On a host that does not, paste the matching sentence into the chat:
 
-- **qa-review:** `Call qa_review_testability with the criteria below as text, judge every returned criterion on its scale, then call qa_review_testability again with {text, verdicts}, and fix and resubmit any criterion it refuses: <criteria>`
+- **qa-review:** `Call qa_review_testability with the criteria below as text, judge every returned criterion on its scale, then call qa_review_testability again with {text, verdicts}, fix and resubmit any criterion it refuses, and once the review is accepted call qa_show_review with its review_id: <criteria>`
 - **qa-cases:** `Call qa_propose_cases with the criteria below as text and requirement_ref <ref>; if it answers needs_requirement_ref, ask me and never invent one; then submit the proposed cases with {text, requirement_ref, cases} and wait for my approval before calling qa_approve_case: <criteria>`
 - **qa-automate:** `Call qa_automate for case <TC-NNN>, generate the test as the result directs, write files only under the staging folder it names, submit them with qa_submit_change, and call qa_resolve_change only after I accept or reject the diff.`
 - **qa-triage:** `Call qa_triage with source <paths or GitHub Actions run URL, or none for the configured local results>, poll with run_id while it is running, then show me the failure groups so I can pick a qa_triage_action (fix_test, report_bug or mark_flaky).`
 
 ## Tools
 
+The testability review runs without a view: the criteria to judge and any refused submission are steps of the
+work, not results. When the review is accepted, `qa_show_review` opens the Testability view once, with every
+verdict, reason and rewrite.
+
 | Tool                    | What it does                                                                                             |
 | ----------------------- | -------------------------------------------------------------------------------------------------------- |
-| `qa_review_testability` | Extracts criteria, then validates and stores a testability review                                        |
+| `qa_review_testability` | Extracts criteria, then validates and stores a testability review. Opens no view                         |
+| `qa_show_review`        | Opens the Testability view with an accepted review and its findings                                      |
 | `qa_propose_cases`      | Extracts criteria with the requirement reference, then validates and holds proposed cases                |
 | `qa_edit_proposed_case` | Edits a field of a proposed case (from the view)                                                         |
 | `qa_approve_case`       | Approves a proposed case and writes it as `TC-NNN`                                                       |

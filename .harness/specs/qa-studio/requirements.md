@@ -3,7 +3,7 @@
 **Author:** asdd-spec-agent
 **Model/Tool:** claude-opus-5-5 (Claude Code sub-agent)
 
-Spec version: 1.2.6
+Spec version: 1.2.7
 Status: READY
 Scope: ad-hoc (Tech Lead request 2026-11-25) / no scope ID (must_have: MH-01…MH-07; nice_to_have: N-01, N-02;
 N-03 deferred to a follow-up slice)
@@ -31,8 +31,8 @@ Uncertainty Factors:
 
 Last updated: 2026-12-08
 Owner: Tech Lead (squad). Decision records: `sess-qa-studio-006` (Q-1…Q-10, OI-1, N-03), `sess-qa-studio-008`
-(validation decisions), `sess-qa-studio-010` (OI-7) and `sess-qa-studio-464` (project root from client roots), all
-human checkpoints by eencinas.
+(validation decisions), `sess-qa-studio-010` (OI-7), `sess-qa-studio-464` (project root from client roots) and
+`sess-qa-studio-489` (Testability view only for a finished review), all human checkpoints by eencinas.
 
 **Sources:** [`capability.md`](capability.md) rev 2 (B-01…B-08, N-01, N-02; N-03 deferred; NFRs; Q-1…Q-10),
 [`intent.md`](intent.md) (MH-01…MH-07, no-gos, Mapped files widened by Q-7 and CON-003),
@@ -41,6 +41,17 @@ human checkpoints by eencinas.
 **Glossary:** [`glossary.md`](glossary.md) (rev 4). **Anti-pattern gate:** [`anti-patterns.md`](anti-patterns.md).
 
 ## Changelog
+
+### 1.2.7 (2026-12-08): the Testability view opens once, with the finished review
+
+Decision record: human checkpoint `sess-qa-studio-489` (Tech Lead, 2026-12-08). The testability review tool was
+linked to the Testability view, so a host that renders views opened one for every step: the extracted criteria with
+no verdict, each refused submission, and the accepted review. The review now runs without a view, and a separate
+display tool opens the view once, as spec-drift's PR review does (work tools carry no view; `pr_review_status` opens
+the dashboard). This revision is recorded as a checkpoint, so the slice stays in `implementation`. No REQ is
+renumbered.
+- **REQ-001 c3:** the view shows the accepted review, through the review display tool.
+- **REQ-001 c7 (new):** no view opens while the review is in progress.
 
 ### 1.2.6 (2026-12-08): the server follows the project the MCP client has open
 
@@ -208,13 +219,17 @@ rewrites); Developer (receives the findings)
   Each criterion shall carry exactly one testability verdict.
 - c2. When a testability verdict states that a criterion is not verifiable, QA Studio shall attach a suggested rewrite
   of that criterion, addressed to the PO.
-- c3. Where the MCP host renders MCP App views, QA Studio shall show the review result in the Testability view.
+- c3. Where the MCP host renders MCP App views, when the review display tool is called with the identifier of an
+  accepted review, QA Studio shall show that review, with every verdict and rewrite, in the Testability view.
 - c4. When the engineer calls the testability review tool, QA Studio shall return its result within the synchronous
   budget.
 - c5. If the supplied text contains no acceptance criterion, then QA Studio shall return a result that says no
   criterion was found, and shall return no verdict.
 - c6. If a review result submitted to the testability review tool leaves out a criterion of the supplied text, or
   gives a criterion more than one verdict, then QA Studio shall reject the result and shall name that criterion.
+- c7. While a testability review is in progress, that is, when the testability review tool returns the criteria to
+  judge, a refusal or an accepted review, QA Studio shall not open the Testability view for that result. The
+  accepted result shall name the review display tool and the review identifier (`sess-qa-studio-489`).
 
 **Open:** none. The verdict scale is decided by design ADR-004 (`design.md` §4.3): `verifiable`,
 `partially_verifiable`, `not_verifiable`. The latter two trigger the c2 rewrite (AMB-007).

@@ -98,6 +98,22 @@ describe('TestabilityReviewService.submit', () => {
 		assert.deepEqual(service.get(result.review_id), stored);
 	});
 
+	test('REQ-001 c3: show returns the accepted review as it was returned on submit, for the view', () => {
+		const { service } = setup();
+		const result = service.submit(STORY, validVerdicts);
+		assert.equal(result.outcome, 'review');
+		if (result.outcome !== 'review') return;
+		assert.deepEqual(service.show(result.review_id), result);
+	});
+
+	test('REQ-001 c3: show throws RESULT_EXPIRED for an unknown review', () => {
+		const { service } = setup();
+		assert.throws(
+			() => service.show('no-such-review'),
+			(error: unknown) => error instanceof Error && (error as { code?: string }).code === 'RESULT_EXPIRED',
+		);
+	});
+
 	test('REQ-001 c2: not verifiable and partially verifiable rows carry a rewrite addressed to the PO', () => {
 		const { service } = setup();
 		const result = service.submit(STORY, validVerdicts);
