@@ -699,8 +699,8 @@
       ],
       "owner": "qs-w2-13",
       "notes": "Wave 2 | Criteria: REQ-007 c6, c8",
-      "evidence": "Coordinator wave-2 barrier 2026-11-26T13:38:38Z (Node 24.22.2, pnpm 12.12.1, all 19 workers finished): Q exec node --import tsx --test src/application/project-root.spec.ts -> exit 0 (tests 20, pass 20, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/project-root.ts src/application/project-root.spec.ts -> exit 0. Package: Q lint exit 0 (40 files), Q test exit 0 (295/295). Worker RED observed (module not found before source). ",
-      "evidence_hash": "43eb044ce56af56614ec2d8ade62942d61c6ceacd77b441f946ffdb35d881c0e"
+      "evidence": "DRIFT-02 re-verification after ADR-010 (project root from client roots, TASK-115..118, sess-qa-studio-464; 2026-12-08, Node 24.22.2): Q exec node --import tsx --test src/application/project-root.spec.ts -> exit 0 (tests 24, pass 24, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/project-root.ts src/application/project-root.spec.ts -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1409/1409, Q test:e2e 76/76.",
+      "evidence_hash": "291271cb8b02e54c2df9a34f658427c9b6b8ff995871287cbd2493136cf5a5bd"
     },
     {
       "id": "TASK-027",
@@ -836,8 +836,8 @@
       ],
       "owner": "qs-w2-18",
       "notes": "Wave 2 | Criteria: REQ-001 c1, c2; REQ-006 c5",
-      "evidence": "Coordinator wave-2 barrier 2026-11-26T13:38:38Z (Node 24.22.2, pnpm 12.12.1, all 19 workers finished): Q exec node --import tsx --test src/mcp/prompts/qa-review.prompt.spec.ts -> exit 0 (tests 8, pass 8, fail 0); Q typecheck -> exit 0; Q exec biome check src/mcp/prompts/qa-review.prompt.ts src/mcp/prompts/qa-review.prompt.spec.ts -> exit 0. Package: Q lint exit 0 (40 files), Q test exit 0 (295/295). Worker RED observed (module not found before source). ",
-      "evidence_hash": "b5ce4118f5bb0ab675e3e0dccea7b528ae074a6c5a5c5ea34d67e39036a99928"
+      "evidence": "DRIFT-02 re-verification after TASK-119 (Testability view only for a finished review, sess-qa-studio-489; 2026-12-08, Node 24.22.2): Q exec node --import tsx --test src/mcp/prompts/qa-review.prompt.spec.ts -> exit 0 (tests 8, pass 8, fail 0); Q typecheck -> exit 0; Q exec biome check src/mcp/prompts/qa-review.prompt.ts src/mcp/prompts/qa-review.prompt.spec.ts -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1420/1420, Q test:e2e 76/76.",
+      "evidence_hash": "fbf28192a59da7aa1db3e73b47f6d56ea54fa9001fe826a072f4c3b917438954"
     },
     {
       "id": "TASK-032",
@@ -1272,8 +1272,8 @@
       ],
       "owner": "qs-w4-6",
       "notes": "Wave 4 | Criteria: REQ-008 c4; REQ-003 c14; REQ-005 c10",
-      "evidence": "Coordinator wave-4 barrier 2026-11-26T13:50:50Z (Node 24.22.2): Q exec node --import tsx --test src/application/project-context.spec.ts -> exit 0 (tests 19, pass 19, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/project-context.ts src/application/project-context.spec.ts -> exit 0. Package: Q lint exit 0 (73 files), Q test exit 0 (562/562); boundary test 12/12. Worker RED observed. Bad config never throws on load (status invalid, valid sections kept); fixture reports no results location (REQ-005 c10).",
-      "evidence_hash": "0340b17d16f6bbbee6ef164927f0e626bed11ca186e00a8c502f8f56f658fb26"
+      "evidence": "DRIFT-02 re-verification after ADR-010 (project root from client roots, TASK-115..118, sess-qa-studio-464; 2026-12-08, Node 24.22.2): Q exec node --import tsx --test src/application/project-context.spec.ts -> exit 0 (tests 19, pass 19, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/project-context.ts src/application/project-context.spec.ts -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1409/1409, Q test:e2e 76/76.",
+      "evidence_hash": "823be5987cd7f8479b6d63e101e17d63d59c6400abcebe1fb9745b2974c5f3b6"
     },
     {
       "id": "TASK-047",
@@ -1300,8 +1300,8 @@
       ],
       "owner": "qs-w4-7",
       "notes": "Wave 4 | Criteria: REQ-001 c1, c2, c5, c6",
-      "evidence": "Coordinator wave-4 barrier 2026-11-26T13:50:50Z (Node 24.22.2): Q exec node --import tsx --test src/application/testability-review.service.spec.ts -> exit 0 (tests 8, pass 8, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/testability-review.service.ts src/application/testability-review.service.sp -> exit 0. Package: Q lint exit 0 (73 files), Q test exit 0 (562/562); boundary test 12/12. Worker RED observed. ",
-      "evidence_hash": "54fa3a476c78fa939f54d33ee369f844d81bc3df1aa028877735efc5605f7dde"
+      "evidence": "DRIFT-02 re-verification after TASK-119 (Testability view only for a finished review, sess-qa-studio-489; 2026-12-08, Node 24.22.2): Q exec node --import tsx --test src/application/testability-review.service.spec.ts -> exit 0 (tests 10, pass 10, fail 0); Q typecheck -> exit 0; Q exec biome check src/application/testability-review.service.ts src/application/testability-review.service.spec.ts -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1420/1420, Q test:e2e 76/76.",
+      "evidence_hash": "c01fa434cc861d6f8d61eaab929b715c1e3274b7a2e9521e2a4bc9cffceb3a24"
     },
     {
       "id": "TASK-048",
@@ -1480,8 +1480,8 @@
       ],
       "owner": "qs-w5-4",
       "notes": "Wave 5 | Criteria: REQ-010 c1, c2; REQ-007 c6",
-      "evidence": "Coordinator wave-5 barrier 2026-11-26T13:56:10Z (Node 24.22.2): Q exec node --import tsx --test src/cli/config.spec.ts -> exit 0 (tests 16, pass 16, fail 0); Q typecheck -> exit 0; Q exec biome check src/cli/config.ts src/cli/config.spec.ts -> exit 0. Package: Q lint exit 0 (81 files), Q test exit 0 (616/616); boundary test 12/12. Worker RED observed. Three clients (cursor, claude-code, claude-desktop), vscode exits 2. Doc drift: design §6 and ADR-007 decision 5 still list vscode (design agent).",
-      "evidence_hash": "47e170b0317c4906a63087b6b0d314b295f6025bd0cabd33b39a9ad8c9194433"
+      "evidence": "DRIFT-02 re-verification after ADR-010 (project root from client roots, TASK-115..118, sess-qa-studio-464; 2026-12-08, Node 24.22.2): Q exec node --import tsx --test src/cli/config.spec.ts -> exit 0 (tests 22, pass 22, fail 0); Q typecheck -> exit 0; Q exec biome check src/cli/config.ts src/cli/config.spec.ts -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1409/1409, Q test:e2e 76/76.",
+      "evidence_hash": "b08a1ede858097d171d706338c0871ec9c7895f01842ca1433738fafd8384a2f"
     },
     {
       "id": "TASK-054",
@@ -1647,8 +1647,8 @@
         "REQ-008"
       ],
       "notes": "Wave 8 | Criteria: REQ-005 c5; REQ-010 c2; REQ-008 c1",
-      "evidence": "Coordinator wave-13/14 barrier 2026-11-26T15:06:37Z (Node 24.22.2, fresh build): Q exec node --import tsx --test src/cli/cli.spec.ts -> exit 0 (tests 13, pass 13, fail 0); Q typecheck -> exit 0; Q exec biome check src/cli/cli.ts src/cli/cli.spec.ts -> exit 0. Q lint exit 0 (147 files), Q test exit 0 (947/947); boundary 12/12; no listener left. DRIFT-02 re-verification after TASK-084 changed cli.ts/cli.spec.ts (serve routed).",
-      "evidence_hash": "c112d7f72c8a2ae4b47b5ae216403a84c43188f59ae9e9cfd84a83ba0e26d899"
+      "evidence": "DRIFT-02 re-verification after ADR-010 (project root from client roots, TASK-115..118, sess-qa-studio-464; 2026-12-08, Node 24.22.2): Q exec node --import tsx --test src/cli/cli.spec.ts -> exit 0 (tests 13, pass 13, fail 0); Q typecheck -> exit 0; Q exec biome check src/cli/cli.ts src/cli/cli.spec.ts -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1409/1409, Q test:e2e 76/76.",
+      "evidence_hash": "325fc124623f9f1a6c53491734bee20cddc7e5e88955ae031d81dfa4c476058f"
     },
     {
       "id": "TASK-060",
@@ -1676,12 +1676,14 @@
       ],
       "notes": "Wave 9 | Criteria: REQ-005 c5; REQ-007 c6 (NFR-003, ADR-001)",
       "evidence": [
+        "DRIFT-02 re-verification after ADR-010 (project root from client roots, TASK-115..118, sess-qa-studio-464; 2026-12-08, Node 24.22.2):",
         "Q build -> exit 0",
-        "cd tools/qa-studio && source ~/.nvm/nvm.sh && nvm exec 24.22.2 node bin/qa-studio.mjs check --project test/fix -> exit 0",
-        "cd tools/qa-studio && (source ~/.nvm/nvm.sh && nvm exec 22 node bin/qa-studio.mjs check; test $? -eq 1) -> exit 0"
+        "cd tools/qa-studio && source ~/.nvm/nvm.sh && nvm exec 24.22.2 node bin/qa-studio.mjs check --project test/fixtures/project -> exit 0",
+        "cd tools/qa-studio && (source ~/.nvm/nvm.sh && nvm exec 22 node bin/qa-studio.mjs check; test $? -eq 1) -> exit 0",
+        "Package: Q lint 0 (187 files), Q build 0, Q test 1409/1409, Q test:e2e 76/76."
       ],
       "owner": "qs-w25-1",
-      "evidence_hash": "9a14aa20c2f8215ed01ddfe59618c5b40975030c31d5bf9c65a06311d7f75410"
+      "evidence_hash": "5b471e752ad311089110aa3e7eda161f876300a411e32ff0dd7794a645549310"
     },
     {
       "id": "TASK-061",
@@ -1848,8 +1850,8 @@
       ],
       "owner": "qs-w11-1",
       "notes": "Wave 11 | Criteria: REQ-001 c1, c3, c5, c6",
-      "evidence": "DRIFT-02 re-verification after qa-studio-output-schema added outputSchema to the tools (2026-12-04, Node 24.22.2): typecheck 0, lint 0, test 1371/1371 (incl. each tool spec), build OK, test:e2e 73/73; TASK-110 README grep OK.",
-      "evidence_hash": "c287357c77c97b073109c868bcce2b86b24ae33fbe0411df939e93b95329acf6"
+      "evidence": "DRIFT-02 re-verification after TASK-119 (Testability view only for a finished review, sess-qa-studio-489; 2026-12-08, Node 24.22.2): Q exec node --import tsx --test src/mcp/testability.tools.spec.ts -> exit 0 (tests 21, pass 21, fail 0); Q typecheck -> exit 0; Q exec biome check src/mcp/testability.tools.ts src/mcp/testability.tools.spec.ts -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1420/1420, Q test:e2e 76/76.",
+      "evidence_hash": "14a4c4548542c58fd5da3b55810640508f0bd021df44af2d831d683df142c3e9"
     },
     {
       "id": "TASK-067",
@@ -1937,8 +1939,8 @@
       ],
       "owner": "qs-w11-4",
       "notes": "Wave 11 | Criteria: REQ-007 c6, c8; REQ-009 c1, c3",
-      "evidence": "DRIFT-02 re-verification after qa-studio-output-schema added outputSchema to the tools (2026-12-04, Node 24.22.2): typecheck 0, lint 0, test 1371/1371 (incl. each tool spec), build OK, test:e2e 73/73; TASK-110 README grep OK.",
-      "evidence_hash": "eb7a5cd08e439f73f334c831cee599457f2c3d192cc8c48c602eb30524c3bc06"
+      "evidence": "DRIFT-02 re-verification after ADR-010 (project root from client roots, TASK-115..118, sess-qa-studio-464; 2026-12-08, Node 24.22.2): Q exec node --import tsx --test src/mcp/project.tools.spec.ts -> exit 0 (tests 15, pass 15, fail 0); Q typecheck -> exit 0; Q exec biome check src/mcp/project.tools.ts src/mcp/project.tools.spec.ts -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1409/1409, Q test:e2e 76/76.",
+      "evidence_hash": "a2ac31d19c55d60c0779d0d1f90d73595758df24787282bc89ab94dba0e16a47"
     },
     {
       "id": "TASK-070",
@@ -2175,8 +2177,8 @@
       ],
       "owner": "qs-w12-1",
       "notes": "Wave 12 | Criteria: REQ-006 c5; REQ-007 c3",
-      "evidence": "Coordinator kit wave-23 barrier 2026-11-26T19:53:57Z: Q typecheck -> exit 0; Q test -> exit 0 (tests 1310, pass 1310, fail 0). DRIFT-02 re-verification after the SERVER_INSTRUCTIONS fix in app.module.ts/app.module.spec.ts.",
-      "evidence_hash": "3e4c348b5a2ba701690e884ab39ef3570a01b1749d91a6d6ac66d05ee939201a"
+      "evidence": "DRIFT-02 re-verification after TASK-119 (Testability view only for a finished review, sess-qa-studio-489; 2026-12-08, Node 24.22.2): Q typecheck -> exit 0; Q test -> exit 0 (tests 1420, pass 1420, fail 0). Package: Q lint 0 (187 files), Q build 0, Q test 1420/1420, Q test:e2e 76/76.",
+      "evidence_hash": "24287df055f1d0592650bd0e54f05b3fdfc154938584f276fa1d75741bf77a16"
     },
     {
       "id": "TASK-078",
@@ -2232,10 +2234,12 @@
       "owner": "qs-w13-1",
       "notes": "Wave 13 | Criteria: REQ-007 c6, c8",
       "evidence": [
+        "DRIFT-02 re-verification after ADR-010 (project root from client roots, TASK-115..118, sess-qa-studio-464; 2026-12-08, Node 24.22.2):",
         "Q build -> exit 0",
-        "Q exec mcp-inspector --cli node bin/qa-studio.mjs --method tools/list -> exit 0"
+        "Q exec mcp-inspector --cli node bin/qa-studio.mjs --method tools/list -> exit 0",
+        "Package: Q lint 0 (187 files), Q build 0, Q test 1409/1409, Q test:e2e 76/76."
       ],
-      "evidence_hash": "7f9b7e6dd37afd946f16d60ff640f02f3721362c78872e621f194deab26bdce7"
+      "evidence_hash": "13957e297b39fe21e27cf3a53dc821ebca15b25b55a56feff2770f61d2f079a3"
     },
     {
       "id": "TASK-080",
@@ -2263,8 +2267,8 @@
       ],
       "owner": "qs-w13-2",
       "notes": "Wave 13 | Criteria: REQ-006 c3, c4, c7",
-      "evidence": "Coordinator barrier for TL sess-qa-studio-329 2026-11-26T18:48:39Z (Node 24.22.2, fresh build): Q exec node --import tsx --test src/serve/serve.spec.ts -> exit 0 (tests 25, pass 25, fail 0); Q typecheck -> exit 0; Q exec biome check src/serve/serve.ts src/serve/serve.spec.ts -> exit 0. Q test 1281/1281, Q lint exit 0 (180 files). TL 329: serve records done qa_triage outputs as latest triage; one in-flight read; running polls run_id; 4 loads same triage id.",
-      "evidence_hash": "a2e98413bb972953f15c9711fbe15ce67c81f88f8b716ed39385ac171898e2a2"
+      "evidence": "DRIFT-02 re-verification after ADR-010 (project root from client roots, TASK-115..118, sess-qa-studio-464; 2026-12-08, Node 24.22.2): Q exec node --import tsx --test src/serve/serve.spec.ts -> exit 0 (tests 25, pass 25, fail 0); Q typecheck -> exit 0; Q exec biome check src/serve/serve.ts src/serve/serve.spec.ts -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1409/1409, Q test:e2e 76/76.",
+      "evidence_hash": "37f9bc470e6dfd7e73394c09dfd60fef9473fdc1f5833ceb86268806e417db59"
     },
     {
       "id": "TASK-081",
@@ -2289,8 +2293,8 @@
       ],
       "owner": "qs-w14-1",
       "notes": "Wave 14 | Criteria: REQ-001 c5, c6; REQ-002 c3, c4, c8, c9, c10",
-      "evidence": "Coordinator barrier for TL decisions 2026-11-26T15:36:39Z (Node 24.22.2, fresh build): Q build -> exit 0; Q exec node --import tsx --test --test-concurrency=1 test/e2e/review-cases.e2e-spec.ts -> exit 0 (tests 23, pass 23, fail 0). Q lint exit 0 (148 files), Q test exit 0 (986/986); e2e review-cases 23/23, coverage-project 5/5, serve 5/5, perf check 1/1. TL 207 (3): e2e asserts the second approval of the last case is the PROPOSAL_INVALID refusal (passes on rebuilt dist).",
-      "evidence_hash": "8384e79d77064851422084747c229b75d985a696e1f252ccd80666700728cda2"
+      "evidence": "DRIFT-02 re-verification after TASK-119 (Testability view only for a finished review, sess-qa-studio-489; 2026-12-08, Node 24.22.2): Q build -> exit 0; Q exec node --import tsx --test --test-concurrency=1 test/e2e/review-cases.e2e-spec.ts -> exit 0 (tests 23, pass 23, fail 0). Package: Q lint 0 (187 files), Q build 0, Q test 1420/1420, Q test:e2e 76/76.",
+      "evidence_hash": "f21e696a280c4ef8d6aac591fa85499c1288c11a6b3b9d824cda27cd3f8a461f"
     },
     {
       "id": "TASK-082",
@@ -2316,8 +2320,8 @@
       ],
       "owner": "qs-w14-2",
       "notes": "Wave 14 | Criteria: REQ-007 c3, c6, c8; REQ-005 c1; REQ-006 c2",
-      "evidence": "Coordinator wave-13/14 barrier 2026-11-26T15:06:37Z (Node 24.22.2, fresh build): Q build -> exit 0; Q exec node --import tsx --test --test-concurrency=1 test/e2e/coverage-project.e2e-spec.ts -> exit 0 (tests 5, pass 5, fail 0). Q lint exit 0 (147 files), Q test exit 0 (947/947); boundary 12/12; no listener left. Stdio e2e: coverage on fixture without harness folder; root line env/kit-checkout; literal workspaceFolder gives PROJECT_ROOT_INVALID and server keeps running; 300-case result pages <= 8 KB text each, every item once.",
-      "evidence_hash": "5c6fe487643891c3071befa4202d1acd73d5f3738e78e760d4f956aeb00f5df7"
+      "evidence": "DRIFT-02 re-verification after ADR-010 (project root from client roots, TASK-115..118, sess-qa-studio-464; 2026-12-08, Node 24.22.2): Q build -> exit 0; Q exec node --import tsx --test --test-concurrency=1 test/e2e/coverage-project.e2e-spec.ts -> exit 0 (tests 8, pass 8, fail 0). Package: Q lint 0 (187 files), Q build 0, Q test 1409/1409, Q test:e2e 76/76.",
+      "evidence_hash": "cebec669de2bdcf05f8bf749562773b68aa0f04f5d391cd9c029e55202e846a4"
     },
     {
       "id": "TASK-083",
@@ -2374,10 +2378,12 @@
       "owner": "qs-w14-4",
       "notes": "Wave 14 | Criteria: REQ-006 c3, c4",
       "evidence": [
+        "DRIFT-02 re-verification after ADR-010 (project root from client roots, TASK-115..118, sess-qa-studio-464; 2026-12-08, Node 24.22.2):",
         "Q build -> exit 0",
-        "cd tools/qa-studio && (source ~/.nvm/nvm.sh && nvm exec 24.22.2 node bin/qa-studio.mjs serve --host 0.0.0.0; t -> exit 0"
+        "cd tools/qa-studio && (source ~/.nvm/nvm.sh && nvm exec 24.22.2 node bin/qa-studio.mjs serve --host 0.0.0.0; test $? -eq 2) -> exit 0",
+        "Package: Q lint 0 (187 files), Q build 0, Q test 1409/1409, Q test:e2e 76/76."
       ],
-      "evidence_hash": "99b8b8955973cb5e8e04a62c5ff16c2fc06ae83615eefd6f2e2d1fabb34e2db5"
+      "evidence_hash": "eb28ad460e720e051ab4653f01d3bfb332a49e4aa6ab508d0bafc293a7165aff"
     },
     {
       "id": "TASK-085",
@@ -2915,8 +2921,8 @@
       ],
       "owner": "qs-w20-2",
       "notes": "Wave 20 | Criteria: REQ-003 c1; REQ-004 c1",
-      "evidence": "Coordinator kit wave-23 barrier 2026-11-26T19:53:57Z: Q build -> exit 0; Q exec mcp-inspector --cli node bin/qa-studio.mjs --method tools/list -> exit 0. Reopened: SERVER_INSTRUCTIONS names playwright-mcp as the default generator and healer (spec 1.2.5), test-agents explicit and unverified; app.module.spec 28/28; build + stdio tools/list 13 tools.",
-      "evidence_hash": "c7569225621cdb45c9bdd589edb9df27812dd52cdd04374c77b2ccdb93331c72"
+      "evidence": "DRIFT-02 re-verification after TASK-119 (Testability view only for a finished review, sess-qa-studio-489; 2026-12-08, Node 24.22.2): Q build -> exit 0; Q exec mcp-inspector --cli node bin/qa-studio.mjs --method tools/list -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1420/1420, Q test:e2e 76/76.",
+      "evidence_hash": "7d5f243285e512b9b084a6788b526b183f694eb1e5777bf915b418d455c2dba6"
     },
     {
       "id": "TASK-104",
@@ -3114,8 +3120,8 @@
       ],
       "owner": "qs-w22-3",
       "notes": "Wave 22 | Criteria: REQ-006 c5; REQ-007 c6; REQ-010 c1; REQ-003 c13",
-      "evidence": "DRIFT-02 re-verification after qa-studio-output-schema added outputSchema to the tools (2026-12-04, Node 24.22.2): typecheck 0, lint 0, test 1371/1371 (incl. each tool spec), build OK, test:e2e 73/73; TASK-110 README grep OK.",
-      "evidence_hash": "245010e0b7744b8974c6a5fd26b03672b0f2b7d4d99a866153ac64e9767fc1fa"
+      "evidence": "DRIFT-02 re-verification after TASK-119 (Testability view only for a finished review, sess-qa-studio-489; 2026-12-08, Node 24.22.2): for w in Cursor 'Claude Desktop' 'Claude Code' allowed-origins qa-review qa-cases qa-automate qa-triage serve; do grep -q \"$w\" tools/qa-studio/README.md || { echo \"missing $w\"; exit 1; }; done -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1420/1420, Q test:e2e 76/76.",
+      "evidence_hash": "3844b38790b5b7f2645d3b5a5a359e2e06d784d4fdfe6ffe06fc6305091ae3dc"
     },
     {
       "id": "TASK-111",
@@ -3164,8 +3170,8 @@
       ],
       "owner": "qs-w23-2",
       "notes": "Wave 23 | Criteria: REQ-007 c6, c7",
-      "evidence": "grep -q qa-studio cli/mcp/README.md && grep -q tools/qa-studio README.md -> exit 0 (re-verified after ci-merge-gate README --ci section)|cmp cli/mcp/README.md .agents/mcp/README.md -> identical|node cli/bin/asdd.mjs kit self --check -> exit 0",
-      "evidence_hash": "5389c45e34a3401614f44614c11726fd848c02b8ff1929b03cb597bd84779b70"
+      "evidence": "DRIFT-02 re-verification after ADR-010 (project root from client roots, TASK-115..118, sess-qa-studio-464; 2026-12-08, Node 24.22.2): grep -q qa-studio cli/mcp/README.md && grep -q tools/qa-studio README.md -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1409/1409, Q test:e2e 76/76.",
+      "evidence_hash": "5a19f1ecace8abfba742db3e1aa7a09ebc21ad00c115c2b58a8bd390d05893d0"
     },
     {
       "id": "TASK-113",
@@ -3229,7 +3235,7 @@
         "REQ-010"
       ],
       "owner": "qs-w24-1",
-      "notes": "Wave 24 | Criteria: REQ-001..REQ-010 (regression) | 2026-12-05 parked to pending and restored to in_progress around the TASK-075 rebuild (overlapping scope tools/qa-studio/ui/coverage).",
+      "notes": "Wave 24 | Criteria: REQ-001..REQ-010 (regression) | 2026-12-05 parked to pending and restored to in_progress around the TASK-075 rebuild (overlapping scope tools/qa-studio/ui/coverage). | 2026-12-08 parked to pending while waves 25-26 (TASK-115..118, ADR-010) edit tools/qa-studio; run again after them. Restored to in_progress 2026-12-08 after waves 25-26; its evidence predates ADR-010 and must be run again (tool suites are green: lint, build, test 1409/1409, test:e2e 76/76; `npx asdd check` still fails on QG-LEARN-05 SP-014..024 applied_commit, which predates this change). Parked to pending again 2026-12-08 for wave 27 (TASK-119). Restored to in_progress after wave 27; still to be run again.",
       "evidence": [
         "Q lint -> exit 0",
         "Q build -> exit 0",
@@ -3238,6 +3244,178 @@
         "source ~/.nvm/nvm.sh && nvm use >/dev/null && npm test -> exit 0",
         "source ~/.nvm/nvm.sh && nvm use >/dev/null && npx asdd check -> exit 0"
       ]
+    },
+    {
+      "id": "TASK-115",
+      "priority": 29,
+      "area": "qa-studio",
+      "title": "A01 server root order: variable, client root, working directory",
+      "user_visible_behavior": "Tests pin: the variable wins over a client root; a blank or ${workspaceFolder} variable falls to the client root; with no client root it falls to the working directory; a missing absolute path in the variable and a missing client root fail closed with PROJECT_ROOT_INVALID; the CLI cases are unchanged.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/application/project-root.spec.ts src/application/project-context.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test test/boundary.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/application/project-root.ts src/application/project-root.spec.ts src/application/project-context.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-026"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/application/project-root.ts",
+        "tools/qa-studio/src/application/project-root.spec.ts",
+        "tools/qa-studio/src/application/project-context.spec.ts"
+      ],
+      "req_ids": [
+        "REQ-007"
+      ],
+      "owner": "qs-w25-1",
+      "notes": "Wave 25 | Criteria: REQ-007 c6, c8, c9, c10 | ADR-010, sess-qa-studio-464",
+      "evidence": "RED observed first (sess-qa-studio-466). Server order per ADR-010: variable (env), client root (client-roots), working directory (cwd); a blank or ${...} variable counts as unset; bare $NAME, relative, missing path and a missing client root fail closed; CLI unchanged; kit-checkout source removed. Verification (Node 24.22.2): Q exec node --import tsx --test src/application/project-root.spec.ts src/application/project-context.spec.ts -> exit 0 (tests 43, pass 43, fail 0); Q exec node --import tsx --test test/boundary.spec.ts -> exit 0 (tests 12, pass 12, fail 0); Q exec biome check src/application/project-root.ts src/application/project-root.spec.ts src/application/project-context.spec.ts -> exit 0. Package (Node 24.22.2, 2026-12-08): Q lint -> exit 0 (187 files); Q build -> exit 0; Q test -> exit 0 (1409/1409); Q test:e2e -> exit 0 (76/76).",
+      "evidence_hash": "2acdaa0c1b872084c62ce0cfb68be9554595cf9a69859e74f06c10444177a85b"
+    },
+    {
+      "id": "TASK-116",
+      "priority": 29,
+      "area": "qa-studio",
+      "title": "C11 WorkspaceRoot and the roots/list interceptor",
+      "user_visible_behavior": "Tests pin: roots asked only over stdio in the legacy era; the first file:// root is adopted and a later call replaces it; a non-file root is skipped; after a failure the client is asked once, the fallback root is kept and exactly one warning names the root and the variable.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/workspace/workspace-root.spec.ts src/workspace/client-roots.interceptor.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test test/boundary.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/workspace"
+      ],
+      "depends_on": [
+        "TASK-077"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/workspace"
+      ],
+      "req_ids": [
+        "REQ-007"
+      ],
+      "owner": "qs-w25-2",
+      "notes": "Wave 25 | Criteria: REQ-007 c8 | ADR-010, sess-qa-studio-464",
+      "evidence": "RED observed first (sess-qa-studio-467). WorkspaceRoot adopts the first file:// root; ClientRootsSync asks roots/list only on stdio + legacy era with a 2 s timeout, stops after one failure and warns once naming the root in use and QA_STUDIO_PROJECT_ROOT. Re-implemented from tools/spec-drift/src/workspace, nothing imported. Verification (Node 24.22.2): Q exec node --import tsx --test src/workspace/workspace-root.spec.ts src/workspace/client-roots.interceptor.spec.ts -> exit 0 (tests 15, pass 15, fail 0); Q exec node --import tsx --test test/boundary.spec.ts -> exit 0 (tests 12, pass 12, fail 0); Q exec biome check src/workspace -> exit 0. Package (Node 24.22.2, 2026-12-08): Q lint -> exit 0 (187 files); Q build -> exit 0; Q test -> exit 0 (1409/1409); Q test:e2e -> exit 0 (76/76).",
+      "evidence_hash": "bd9f752296ee74881073d1b28959712b3f98589b30b690ecbc3bd31371a96b2b"
+    },
+    {
+      "id": "TASK-117",
+      "priority": 30,
+      "area": "qa-studio",
+      "title": "Wire the per-call root into the server; remove the kit-checkout fallback",
+      "user_visible_behavior": "Over real stdio with QA_STUDIO_PROJECT_ROOT=${workspaceFolder}, a client that answers roots/list gets 'Project root: <its root> (from client-roots).' from qa_project, and a second call after the client changes its root reports the new one; a client without roots gets the working directory with source cwd; an absolute missing path still gives PROJECT_ROOT_INVALID on every tool; nothing but protocol messages reaches stdout.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/app.module.spec.ts src/mcp/project.tools.spec.ts src/serve/serve.spec.ts src/cli/serve.spec.ts src/cli/cli.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio build",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test --test-concurrency=1 test/e2e/coverage-project.e2e-spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test test/boundary.spec.ts"
+      ],
+      "depends_on": [
+        "TASK-115",
+        "TASK-116",
+        "TASK-103",
+        "TASK-084"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/app.module.ts",
+        "tools/qa-studio/src/app.module.spec.ts",
+        "tools/qa-studio/src/main.ts",
+        "tools/qa-studio/src/serve/serve.ts",
+        "tools/qa-studio/src/serve/serve.spec.ts",
+        "tools/qa-studio/src/cli/serve.ts",
+        "tools/qa-studio/src/cli/serve.spec.ts",
+        "tools/qa-studio/src/cli/cli.ts",
+        "tools/qa-studio/src/cli/cli.spec.ts",
+        "tools/qa-studio/src/mcp/project.tools.ts",
+        "tools/qa-studio/src/mcp/project.tools.spec.ts",
+        "tools/qa-studio/bin",
+        "tools/qa-studio/test/e2e/coverage-project.e2e-spec.ts"
+      ],
+      "req_ids": [
+        "REQ-007"
+      ],
+      "owner": "qs-w26-1",
+      "notes": "Wave 26 | Criteria: REQ-007 c6, c8, c9, c10, c11 | ADR-010, sess-qa-studio-464",
+      "evidence": "DRIFT-02 re-verification after TASK-119 (Testability view only for a finished review, sess-qa-studio-489; 2026-12-08, Node 24.22.2): Q typecheck -> exit 0; Q exec node --import tsx --test src/app.module.spec.ts src/mcp/project.tools.spec.ts src/serve/serve.spec.ts src/cli/serve.spec.ts src/cli/cli.spec.ts -> exit 0 (tests 100, pass 100, fail 0); Q build -> exit 0; Q exec node --import tsx --test --test-concurrency=1 test/e2e/coverage-project.e2e-spec.ts -> exit 0 (tests 8, pass 8, fail 0); Q exec node --import tsx --test test/boundary.spec.ts -> exit 0 (tests 12, pass 12, fail 0). Package: Q lint 0 (187 files), Q build 0, Q test 1420/1420, Q test:e2e 76/76.",
+      "evidence_hash": "cf20ff35057fe67a35fee8210b488804469be71b1ad5928e15a40e02661ceeb8"
+    },
+    {
+      "id": "TASK-118",
+      "priority": 30,
+      "area": "qa-studio",
+      "title": "config --client follows the open project; README and kit MCP README",
+      "user_visible_behavior": "Tests pin the table of ADR-010 decision 5 for the three clients, with and without --project; the README names the order QA_STUDIO_PROJECT_ROOT, client roots, working directory, and qa_project, and no longer contains qa-studio-<project>.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/cli/config.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/cli/config.ts src/cli/config.spec.ts",
+        "for w in 'client roots' qa_project 'working directory' workspaceFolder; do grep -q \"$w\" tools/qa-studio/README.md || { echo \"missing $w\"; exit 1; }; done; ! grep -q 'qa-studio-<project>' tools/qa-studio/README.md"
+      ],
+      "depends_on": [
+        "TASK-115",
+        "TASK-053",
+        "TASK-110"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/cli/config.ts",
+        "tools/qa-studio/src/cli/config.spec.ts",
+        "tools/qa-studio/README.md",
+        "cli/mcp/README.md",
+        ".agents/mcp/README.md"
+      ],
+      "req_ids": [
+        "REQ-010",
+        "REQ-007"
+      ],
+      "owner": "qs-w26-2",
+      "notes": "Wave 26 | Criteria: REQ-010 c1; REQ-007 c6, c8, c9 | ADR-010, sess-qa-studio-464",
+      "evidence": "DRIFT-02 re-verification after TASK-119 (Testability view only for a finished review, sess-qa-studio-489; 2026-12-08, Node 24.22.2): Q exec node --import tsx --test src/cli/config.spec.ts -> exit 0 (tests 22, pass 22, fail 0); Q exec biome check src/cli/config.ts src/cli/config.spec.ts -> exit 0; for w in 'client roots' qa_project 'working directory' workspaceFolder; do grep -q \"$w\" tools/qa-studio/README.md || { echo \"missing $w\"; exit 1; }; done; ! grep -q 'qa-studio-<project>' tools/qa-studio/README.md -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1420/1420, Q test:e2e 76/76.",
+      "evidence_hash": "5674e5a108bfa18c639df9c54f383048d8986eb2979b3c3df509bab6891d4347"
+    },
+    {
+      "id": "TASK-119",
+      "priority": 31,
+      "area": "qa-studio",
+      "title": "qa_review_testability without a view; qa_show_review opens the Testability view once",
+      "user_visible_behavior": "tools/list shows qa_review_testability with no ui meta and qa_show_review linked to ui://qa-studio/testability.html; after an accepted review qa_show_review returns the same rows and counts; an unknown id is a RESULT_EXPIRED fault; the prompt and the instructions name the third step.",
+      "status": "passing",
+      "verification": [
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/mcp/testability.tools.spec.ts src/application/testability-review.service.spec.ts src/mcp/output-schemas.spec.ts src/mcp/prompts/qa-review.prompt.spec.ts src/mcp/qa.prompts.spec.ts src/app.module.spec.ts",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio build",
+        "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test --test-concurrency=1 test/e2e/review-cases.e2e-spec.ts",
+        "grep -q qa_show_review tools/qa-studio/README.md"
+      ],
+      "depends_on": [
+        "TASK-066",
+        "TASK-103",
+        "TASK-081"
+      ],
+      "scope_paths": [
+        "tools/qa-studio/src/mcp/testability.tools.ts",
+        "tools/qa-studio/src/mcp/testability.tools.spec.ts",
+        "tools/qa-studio/src/application/testability-review.service.ts",
+        "tools/qa-studio/src/application/testability-review.service.spec.ts",
+        "tools/qa-studio/src/mcp/output-schemas.ts",
+        "tools/qa-studio/src/mcp/output-schemas.spec.ts",
+        "tools/qa-studio/src/mcp/prompts/qa-review.prompt.ts",
+        "tools/qa-studio/src/mcp/prompts/qa-review.prompt.spec.ts",
+        "tools/qa-studio/src/app.module.ts",
+        "tools/qa-studio/src/app.module.spec.ts",
+        "tools/qa-studio/test/e2e/review-cases.e2e-spec.ts",
+        "tools/qa-studio/README.md"
+      ],
+      "req_ids": [
+        "REQ-001",
+        "REQ-006"
+      ],
+      "owner": "qs-w27-1",
+      "notes": "Wave 27 | Criteria: REQ-001 c3, c7; REQ-006 c5 | sess-qa-studio-489",
+      "evidence": "RED observed first: with the new specs and no implementation, Q exec node --import tsx --test src/mcp/testability.tools.spec.ts src/application/testability-review.service.spec.ts src/mcp/prompts/qa-review.prompt.spec.ts src/app.module.spec.ts -> exit 1 (tests 55, pass 46, fail 9; testability.tools.spec.ts could not load: no export SHOW_REVIEW_TOOL). GREEN: qa_review_testability has no ui meta; qa_show_review {review_id} is linked to ui://qa-studio/testability.html and returns the stored review; unknown id -> RESULT_EXPIRED; prompt step 5 and the server instructions name it; 14 tools. Verification (Node 24.22.2, 2026-12-08): Q typecheck -> exit 0; Q exec node --import tsx --test src/mcp/testability.tools.spec.ts src/application/testability-review.service.spec.ts src/mcp/output-schemas.spec.ts src/mcp/prompts/qa-review.prompt.spec.ts src/mcp/qa.prompts.spec.ts src/app.module.spec.ts -> exit 0 (tests 140, pass 140, fail 0); Q build -> exit 0; Q exec node --import tsx --test --test-concurrency=1 test/e2e/review-cases.e2e-spec.ts -> exit 0 (tests 23, pass 23, fail 0); grep -q qa_show_review tools/qa-studio/README.md -> exit 0. Package: Q lint -> exit 0 (187 files); Q test -> exit 0 (1420/1420); Q test:e2e -> exit 0 (76/76).",
+      "evidence_hash": "ff302cc96f7fb025648fd229b30ed93460f66740b63ff1e28cbd9a454f5e0ebd"
     }
   ]
 }

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-489",
+  "timestamp": "2026-12-08T16:30:00.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "checkpoint",
+  "phase": "implementation",
+  "mode": "full",
+  "features_path": ".harness/features/qa-studio.features.json",
+  "note": "Tech Lead decision 2026-12-08: the testability review runs in the background and the dashboard is shown only after it finished, with the findings; no partial UIs, as spec-drift does when it runs a code review. Cause: qa_review_testability is linked to the Testability view, so a host opens the view for the criteria to judge, for each refusal and for the accepted review. Decision as implemented: qa_review_testability carries no view; new tool qa_show_review {review_id} is the only testability tool linked to the view and returns the stored review (14 tools). Records written before code: requirements.md 1.2.7 (REQ-001 c3 reworded, new c7), design.md 1.0.9 (sections 3.2, 5.1, 6, 10), tasks.md 1.1.8 (wave 27, TASK-119), feature TASK-119 in_progress, TASK-114 parked to pending.",
+  "evidence": "Written request from eencinas in the coordinating Claude Code session (2026-12-08).",
+  "concerns": [
+    "The tool split (a third call, a 14th tool) is the implementing session's reading of 'like spec-drift'; the Tech Lead did not choose between alternatives.",
+    "Spec 1.2.7 was written by the implementing session; no independent validation pass ran."
+  ]
+}

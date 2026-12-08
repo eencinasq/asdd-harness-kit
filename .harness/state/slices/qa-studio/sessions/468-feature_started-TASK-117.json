@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-468",
+  "timestamp": "2026-12-08T14:05:00.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-117",
+  "owner": "qs-w26-1",
+  "scope_paths": [
+    "tools/qa-studio/src/app.module.ts",
+    "tools/qa-studio/src/app.module.spec.ts",
+    "tools/qa-studio/src/main.ts",
+    "tools/qa-studio/src/serve/serve.ts",
+    "tools/qa-studio/src/serve/serve.spec.ts",
+    "tools/qa-studio/src/cli/serve.ts",
+    "tools/qa-studio/src/cli/serve.spec.ts",
+    "tools/qa-studio/src/cli/cli.ts",
+    "tools/qa-studio/src/cli/cli.spec.ts",
+    "tools/qa-studio/src/mcp/project.tools.ts",
+    "tools/qa-studio/src/mcp/project.tools.spec.ts",
+    "tools/qa-studio/bin",
+    "tools/qa-studio/test/e2e/coverage-project.e2e-spec.ts"
+  ],
+  "evidence": "Wave 26, ADR-010. RED: app.module.spec.ts rewritten first (placeholder now resolves; fail-closed case moved to an absolute missing path; new real-stdio suite with a host that answers roots/list). With the new specs and the ADR-007 implementation of app.module.ts, main.ts and project-root.ts restored from HEAD: Q exec node --import tsx --test src/app.module.spec.ts -> exit 1 (tests 35, pass 29, fail 6).",
+  "concerns": []
+}

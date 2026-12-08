@@ -9,7 +9,8 @@
  *
  * Project root: `--project` is resolved like the other commands (relative to the working directory, must be an
  * existing directory) and handed to the server as `QA_STUDIO_PROJECT_ROOT`, its server-mode source (ADR-007). Without
- * the flag the server resolves `QA_STUDIO_PROJECT_ROOT`, else the kit checkout derived from `binPath`.
+ * the flag the server resolves `QA_STUDIO_PROJECT_ROOT`, else the working directory (ADR-010; `serve` is HTTP, which
+ * has no client roots request).
  *
  * Never calls `process.exit`: `runServe` resolves with the exit code once the server stopped.
  */
@@ -40,8 +41,6 @@ export interface ServeCommandDeps {
 	readonly env: Readonly<Record<string, string | undefined>>;
 	/** Absolute working directory. */
 	readonly cwd: string;
-	/** The bin entry; the server derives the kit checkout from it (the bundled default is wrong, P1 carry-over). */
-	readonly binPath?: string;
 	/** Starts the app; defaults to C08 `startServe`. */
 	readonly start?: (options: ServeOptions) => Promise<ServeHandle>;
 	/** Waits for the stop request; defaults to {@link waitForProcessSignal}. */
@@ -163,7 +162,6 @@ export async function runServe(argv: readonly string[], deps: ServeCommandDeps):
 			port: args.port ?? DEFAULT_SERVE_PORT,
 			env,
 			cwd: deps.cwd,
-			...(deps.binPath === undefined ? {} : { binPath: deps.binPath }),
 			...(deps.logSink === undefined ? {} : { logSink: deps.logSink }),
 		});
 	} catch (error) {

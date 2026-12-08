@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-473",
+  "timestamp": "2026-12-08T14:53:00.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-118",
+  "owner": "qs-w26-2",
+  "scope_paths": [
+    "tools/qa-studio/src/cli/config.ts",
+    "tools/qa-studio/src/cli/config.spec.ts",
+    "tools/qa-studio/README.md",
+    "cli/mcp/README.md",
+    ".agents/mcp/README.md"
+  ],
+  "evidence": "RED observed first (sess-qa-studio-469): 6 of 22 config.spec.ts tests failed against the ADR-007 output. GREEN: without --project cursor prints ${workspaceFolder}, claude-code prints 'claude mcp add qa-studio -e QA_STUDIO_PROJECT_ROOT=\"$PWD\" -- <node> <bin>' (no --scope user), claude-desktop prints no env; --project pins the absolute path as before. README: section 'Which project QA Studio works on', 'one entry per project' removed; cli/mcp/README.md and .agents/mcp/README.md updated identically. Verification (Node 24.22.2): Q exec node --import tsx --test src/cli/config.spec.ts -> exit 0 (tests 22, pass 22, fail 0); Q exec biome check src/cli/config.ts src/cli/config.spec.ts -> exit 0; for w in 'client roots' qa_project 'working directory' workspaceFolder; do grep -q \"$w\" tools/qa-studio/README.md || { echo \"missing $w\"; exit 1; }; done; ! grep -q 'qa-studio-<project>' tools/qa-studio/README.md -> exit 0. Package (Node 24.22.2, 2026-12-08): Q lint -> exit 0 (187 files); Q build -> exit 0; Q test -> exit 0 (1409/1409); Q test:e2e -> exit 0 (76/76).",
+  "concerns": [
+    "claude-code without --project drops --scope user (ADR-010 decision 5): with $PWD expanded by the shell a user-scope entry would pin every project to one directory. This differs from the previous user-scope command; flagged to the Tech Lead."
+  ]
+}

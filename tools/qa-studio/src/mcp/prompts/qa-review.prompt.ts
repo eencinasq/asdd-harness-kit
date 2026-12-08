@@ -30,7 +30,8 @@ export function buildQaReviewMessage({ criteria }: QaReviewArgsInput): string {
    - \`${notVerifiable}\`: no test can decide pass or fail as written.
    Rewrite rule: \`${partially}\` and \`${notVerifiable}\` need a \`rewrite\` of the criterion, addressed to the PO and different from the original text, and a \`reason\`. Optional \`reason_category\`: ambiguous_term, no_observable_outcome, unbounded_quantity, compound, external_dependency or other.
 3. Call \`${QA_REVIEW_TOOL}\` with {text, verdicts}: the same text, and verdicts as [{criterion, verdict, reason?, reason_category?, rewrite?, suggestion?}], where criterion is the key from step 1.
-4. If the result is refused (REVIEW_INCOMPLETE or REWRITE_MISSING), fix only the named criteria and resubmit as in step 3. A refusal is not an error: it names what to fix. When accepted, summarize the counts by verdict and list the rewrites for the PO.
+4. If the result is refused (REVIEW_INCOMPLETE or REWRITE_MISSING), fix only the named criteria and resubmit as in step 3. A refusal is not an error: it names what to fix.
+5. Call \`qa_show_review\` with {review_id} from the accepted result, once. It opens the Testability view with the findings. Do not call \`qa_show_review\` before the review is accepted. Then summarize the counts by verdict and list the rewrites for the PO.
 
 Rules:
 - Never invent a requirement reference; use only what the engineer or the tools give you.

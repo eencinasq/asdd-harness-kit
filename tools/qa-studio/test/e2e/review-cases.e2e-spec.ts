@@ -262,6 +262,16 @@ describe('review and cases over stdio (TASK-081)', () => {
 			],
 		);
 		assert.match(review[2]?.rewrite ?? '', /within 2 seconds/);
+
+		// REQ-001 c3, c7: the review ran with no view; qa_show_review then opens the Testability view with the findings.
+		const { tools } = await client.listTools();
+		const metaOf = (name: string) =>
+			(tools.find((t) => t.name === name)?._meta ?? {}) as { ui?: { resourceUri?: string } };
+		assert.equal(metaOf('qa_review_testability').ui, undefined);
+		assert.equal(metaOf('qa_show_review').ui?.resourceUri, 'ui://qa-studio/testability.html');
+		const shown = assertOk(await call('qa_show_review', { review_id: sc['review_id'] }));
+		assert.deepEqual(shown['review'], sc['review']);
+		assert.deepEqual(shown['counts'], sc['counts']);
 	});
 
 	// ---- REQ-002 refusals ----

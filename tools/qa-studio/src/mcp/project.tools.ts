@@ -1,8 +1,8 @@
 /**
- * C03 MCP tools `qa_project` and `qa_requirements` (design §2 C03, §6; ADR-007; REQ-007 c6, c8; REQ-009 c1, c3;
- * REQ-003 c14).
+ * C03 MCP tools `qa_project` and `qa_requirements` (design §2 C03, §6; ADR-007, ADR-010; REQ-007 c6, c8, c11;
+ * REQ-009 c1, c3; REQ-003 c14).
  *
- * - `qa_project` reports the resolved project context: root and its source (env, flag, cwd or kit checkout), config
+ * - `qa_project` reports the resolved project context: root and its source (env, client-roots or cwd), config
  *   state, effective test locations, the environment allowlist with its review state, results locations, and whether
  *   the harness requirements adapter has anything to offer. Model-visible, no view.
  * - `qa_requirements` lists harness requirements as slice-qualified references through A09. "Not available" is a

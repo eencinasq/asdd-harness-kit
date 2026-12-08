@@ -4,7 +4,9 @@
 **Model/Tool:** claude-opus-5-5 (Claude Code sub-agent)
 
 ## Status
-Accepted
+Accepted. Partly superseded by [ADR-010](ADR-010-project-root-from-client-roots.md) (2026-12-08): decisions 2 and 5
+and the consequence "one entry per project" no longer hold. Decisions 1, 3, 4 and 6 stand. In decision 4, the
+sources are now `env`, `client-roots`, `cwd` and `flag`; `kit-checkout` is removed.
 
 ## Date
 2026-11-26

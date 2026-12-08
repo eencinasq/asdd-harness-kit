@@ -1,5 +1,6 @@
 /**
- * TASK-082: coverage, project root and paging end to end over stdio (REQ-007 c3, c6, c8; REQ-005 c1; REQ-006 c2).
+ * TASK-082, TASK-117: coverage, project root and paging end to end over stdio (REQ-007 c3, c6, c8, c9, c10;
+ * REQ-005 c1; REQ-006 c2; ADR-010).
  *
  * Every test spawns the built server (`node bin/qa-studio.mjs`, no command = MCP on stdio) through the
  * `@modelcontextprotocol/client` stdio transport, with only the environment given here, and works on a temp copy of
@@ -10,7 +11,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, sta
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
@@ -44,17 +45,33 @@ interface Server {
 	readonly close: () => Promise<void>;
 }
 
-/** Starts the built server with only PATH, HOME and the given project root variable (when not undefined). */
-async function startServer(projectRoot: string | undefined): Promise<Server> {
+/** Where every test server is started: an empty directory that is no project (removed afterwards). */
+const LAUNCH_DIR = realpathSync(mkdtempSync(join(tmpdir(), 'qa-studio-e2e-launch-')));
+temps.push(LAUNCH_DIR);
+
+/**
+ * Starts the built server with only PATH, HOME and the given project root variable (when not undefined). With
+ * `openRoots` the client declares the roots capability and answers `roots/list` with them, as a host with an open
+ * project does; without it the client has no roots.
+ */
+async function startServer(projectRoot: string | undefined, openRoots?: () => readonly string[]): Promise<Server> {
 	const env: Record<string, string> = {};
 	for (const key of ['PATH', 'HOME']) {
 		const value = process.env[key];
 		if (value !== undefined) env[key] = value;
 	}
 	if (projectRoot !== undefined) env['QA_STUDIO_PROJECT_ROOT'] = projectRoot;
-	const client = new Client({ name: 'qa-studio-e2e', version: '0' });
+	const client = new Client(
+		{ name: 'qa-studio-e2e', version: '0' },
+		openRoots === undefined ? {} : { capabilities: { roots: {} } },
+	);
+	if (openRoots !== undefined) {
+		client.setRequestHandler('roots/list', () => ({
+			roots: openRoots().map((root) => ({ uri: pathToFileURL(root).href })),
+		}));
+	}
 	await client.connect(
-		new StdioClientTransport({ command: process.execPath, args: [BIN], cwd: tmpdir(), env, stderr: 'ignore' }),
+		new StdioClientTransport({ command: process.execPath, args: [BIN], cwd: LAUNCH_DIR, env, stderr: 'ignore' }),
 	);
 	return {
 		call: async (name, args = {}) => {
@@ -102,14 +119,29 @@ test('REQ-007 c6: the first text line names the project root and its source', as
 	}
 });
 
-test('REQ-007 c8: with QA_STUDIO_PROJECT_ROOT unset the root is the kit checkout', async () => {
+test('REQ-007 c8: with QA_STUDIO_PROJECT_ROOT unset and a client without roots, the root is the working directory', async () => {
 	const server = await startServer(undefined);
 	try {
-		const result = await server.call('qa_coverage');
-		const match = /^Project root: (.+) \(from kit-checkout\)\.$/.exec(firstLine(result.text));
-		assert.ok(match, firstLine(result.text));
-		const root = match[1] ?? '';
-		assert.ok(statSync(root).isDirectory(), `${root} is a directory`);
+		const result = await server.call('qa_project');
+		assert.equal(firstLine(result.text), `Project root: ${LAUNCH_DIR} (from cwd).`);
+		assert.ok(statSync(LAUNCH_DIR).isDirectory());
+	} finally {
+		await server.close();
+	}
+});
+
+test('REQ-007 c8: with QA_STUDIO_PROJECT_ROOT unset the root is the project the client has open, and follows it', async () => {
+	const first = fixtureCopy();
+	const second = fixtureCopy();
+	let open = first;
+	const server = await startServer(undefined, () => [open]);
+	try {
+		assert.equal(firstLine((await server.call('qa_project')).text), `Project root: ${first} (from client-roots).`);
+		open = second;
+		const coverage = await server.call('qa_coverage');
+		assert.equal(coverage.isError, false, coverage.text);
+		assert.equal(firstLine(coverage.text), `Project root: ${second} (from client-roots).`);
+		assert.deepEqual(coverage.structured['project'], { root: second, source: 'client-roots' });
 	} finally {
 		await server.close();
 	}
@@ -118,14 +150,39 @@ test('REQ-007 c8: with QA_STUDIO_PROJECT_ROOT unset the root is the kit checkout
 // biome-ignore lint/suspicious/noTemplateCurlyInString: the unexpanded host placeholder an MCP config may pass verbatim
 const WORKSPACE_FOLDER_LITERAL = '${workspaceFolder}';
 
-test(`REQ-007 c6: QA_STUDIO_PROJECT_ROOT=${WORKSPACE_FOLDER_LITERAL} is a PROJECT_ROOT_INVALID fault naming it; the server keeps running`, async () => {
-	const literal = WORKSPACE_FOLDER_LITERAL;
-	const server = await startServer(literal);
+// Until ADR-010 this value was a PROJECT_ROOT_INVALID fault on every tool: a host that does not expand the placeholder
+// (Claude Desktop) could not use a user-level entry at all. It now counts as unset (REQ-007 c9).
+test(`REQ-007 c9: QA_STUDIO_PROJECT_ROOT=${WORKSPACE_FOLDER_LITERAL} counts as unset: the project the client has open is used`, async () => {
+	const root = fixtureCopy();
+	const server = await startServer(WORKSPACE_FOLDER_LITERAL, () => [root]);
+	try {
+		const result = await server.call('qa_coverage');
+		assert.equal(result.isError, false, result.text);
+		assert.equal(firstLine(result.text), `Project root: ${root} (from client-roots).`);
+	} finally {
+		await server.close();
+	}
+});
+
+test(`REQ-007 c9: QA_STUDIO_PROJECT_ROOT=${WORKSPACE_FOLDER_LITERAL} with a client without roots falls to the working directory`, async () => {
+	const server = await startServer(WORKSPACE_FOLDER_LITERAL);
+	try {
+		const result = await server.call('qa_project');
+		assert.equal(result.isError, false, result.text);
+		assert.equal(firstLine(result.text), `Project root: ${LAUNCH_DIR} (from cwd).`);
+	} finally {
+		await server.close();
+	}
+});
+
+test('REQ-007 c10: QA_STUDIO_PROJECT_ROOT naming a missing absolute path is a PROJECT_ROOT_INVALID fault, even with an open project; the server keeps running', async () => {
+	const missing = join(LAUNCH_DIR, 'qa-studio-e2e-no-such-project');
+	const server = await startServer(missing, () => [fixtureCopy()]);
 	try {
 		const result = await server.call('qa_coverage');
 		assert.equal(result.isError, true);
 		assert.match(result.text, /PROJECT_ROOT_INVALID/);
-		assert.ok(result.text.includes(literal), result.text);
+		assert.ok(result.text.includes(missing), result.text);
 		// Still serving: a second call answers the same fault instead of a closed transport.
 		const again = await server.call('qa_coverage');
 		assert.equal(again.isError, true);

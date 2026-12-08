@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-490",
+  "timestamp": "2026-12-08T17:10:00.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-119",
+  "owner": "qs-w27-1",
+  "scope_paths": [
+    "tools/qa-studio/src/mcp/testability.tools.ts",
+    "tools/qa-studio/src/mcp/testability.tools.spec.ts",
+    "tools/qa-studio/src/application/testability-review.service.ts",
+    "tools/qa-studio/src/application/testability-review.service.spec.ts",
+    "tools/qa-studio/src/mcp/output-schemas.ts",
+    "tools/qa-studio/src/mcp/output-schemas.spec.ts",
+    "tools/qa-studio/src/mcp/prompts/qa-review.prompt.ts",
+    "tools/qa-studio/src/mcp/prompts/qa-review.prompt.spec.ts",
+    "tools/qa-studio/src/app.module.ts",
+    "tools/qa-studio/src/app.module.spec.ts",
+    "tools/qa-studio/test/e2e/review-cases.e2e-spec.ts",
+    "tools/qa-studio/README.md"
+  ],
+  "evidence": "RED observed first: with the new specs and no implementation, Q exec node --import tsx --test src/mcp/testability.tools.spec.ts src/application/testability-review.service.spec.ts src/mcp/prompts/qa-review.prompt.spec.ts src/app.module.spec.ts -> exit 1 (tests 55, pass 46, fail 9; testability.tools.spec.ts could not load: no export SHOW_REVIEW_TOOL). GREEN: qa_review_testability has no ui meta; qa_show_review {review_id} is linked to ui://qa-studio/testability.html and returns the stored review; unknown id -> RESULT_EXPIRED; prompt step 5 and the server instructions name it; 14 tools. Verification (Node 24.22.2, 2026-12-08): Q typecheck -> exit 0; Q exec node --import tsx --test src/mcp/testability.tools.spec.ts src/application/testability-review.service.spec.ts src/mcp/output-schemas.spec.ts src/mcp/prompts/qa-review.prompt.spec.ts src/mcp/qa.prompts.spec.ts src/app.module.spec.ts -> exit 0 (tests 140, pass 140, fail 0); Q build -> exit 0; Q exec node --import tsx --test --test-concurrency=1 test/e2e/review-cases.e2e-spec.ts -> exit 0 (tests 23, pass 23, fail 0); grep -q qa_show_review tools/qa-studio/README.md -> exit 0. Package: Q lint -> exit 0 (187 files); Q test -> exit 0 (1420/1420); Q test:e2e -> exit 0 (76/76).",
+  "concerns": [
+    "Not run in a real host: that Cursor and Claude Code open no view for qa_review_testability and one view for qa_show_review follows from the tools' _meta, checked through tools/list only.",
+    "The model must make a third call (qa_show_review); a host model that skips it shows no view, only the text summary."
+  ]
+}

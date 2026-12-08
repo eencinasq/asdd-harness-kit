@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-467",
+  "timestamp": "2026-12-08T13:58:00.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-116",
+  "owner": "qs-w25-2",
+  "scope_paths": [
+    "tools/qa-studio/src/workspace"
+  ],
+  "evidence": "Wave 25, ADR-010. RED: src/workspace/workspace-root.spec.ts and client-roots.interceptor.spec.ts written first; Q exec node --import tsx --test src/workspace/workspace-root.spec.ts src/workspace/client-roots.interceptor.spec.ts -> exit 1 (ERR_MODULE_NOT_FOUND for both modules).",
+  "concerns": []
+}

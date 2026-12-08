@@ -12,7 +12,6 @@ import type { ServeHandle, ServeOptions } from '../serve/serve.ts';
 import { runServe, SERVE_USAGE, type ServeCommandDeps, waitForProcessSignal } from './serve.ts';
 
 const FIXTURE = realpathSync(fileURLToPath(new URL('../../test/fixtures/project', import.meta.url)));
-const KIT_CHECKOUT = realpathSync(fileURLToPath(new URL('../../../..', import.meta.url)));
 
 /** A stop source the test fires by hand. */
 function manualStop() {
@@ -90,7 +89,6 @@ function deps(overrides: Partial<ServeCommandDeps> = {}) {
 		},
 		env: { KEEP: '1' },
 		cwd: FIXTURE,
-		binPath: join(KIT_CHECKOUT, 'tools', 'qa-studio', 'bin', 'qa-studio.mjs'),
 		...overrides,
 	};
 	return {
@@ -140,7 +138,6 @@ describe('qa-studio serve command', () => {
 		await fake.started();
 		const options = fake.calls[0];
 		assert.equal(options?.port, 3013);
-		assert.equal(options?.binPath, io.deps.binPath);
 		assert.equal(options?.cwd, FIXTURE);
 		assert.deepEqual(options?.env, { KEEP: '1' });
 		stop.stop();

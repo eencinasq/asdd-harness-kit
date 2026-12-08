@@ -31,7 +31,8 @@ import {
 import { type PresentedResult, ResultPresenter } from './result-presenter.ts';
 
 const ENV_ROOT: ProjectRoot = { root: '/work/shop', source: 'env' };
-const KIT_ROOT: ProjectRoot = { root: '/work/kit', source: 'kit-checkout' };
+const CLIENT_ROOT: ProjectRoot = { root: '/work/open', source: 'client-roots' };
+const CWD_ROOT: ProjectRoot = { root: '/work/launch', source: 'cwd' };
 
 const silentLogger: EventLogger = { event: () => {} };
 
@@ -154,11 +155,18 @@ describe('qa_project', () => {
 		assert.equal(s.outcome, 'ok');
 	});
 
-	test('REQ-007 c8: without a project-root variable the root is the kit checkout, and says so', async () => {
-		const r = await toolsWith(KIT_ROOT).project();
-		assert.equal(text(r).split('\n')[0], 'Project root: /work/kit (from kit-checkout).');
-		assert.match(text(r), /- project root: \/work\/kit \(source kit-checkout\)/);
-		assert.deepEqual(r.structuredContent.project, { root: '/work/kit', source: 'kit-checkout' });
+	test('REQ-007 c8, c11: without a project-root variable the root is the one the MCP client has open, and says so', async () => {
+		const r = await toolsWith(CLIENT_ROOT).project();
+		assert.equal(text(r).split('\n')[0], 'Project root: /work/open (from client-roots).');
+		assert.match(text(r), /- project root: \/work\/open \(source client-roots\)/);
+		assert.deepEqual(r.structuredContent.project, { root: '/work/open', source: 'client-roots' });
+	});
+
+	test('REQ-007 c8, c11: with no variable and no client root the root is the working directory, and says so', async () => {
+		const r = await toolsWith(CWD_ROOT).project();
+		assert.equal(text(r).split('\n')[0], 'Project root: /work/launch (from cwd).');
+		assert.match(text(r), /- project root: \/work\/launch \(source cwd\)/);
+		assert.deepEqual(r.structuredContent.project, { root: '/work/launch', source: 'cwd' });
 	});
 
 	test('REQ-003 c14: the allowlist state is reported and unreviewed entries are named as a warning', async () => {

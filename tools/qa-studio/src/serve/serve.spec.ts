@@ -110,7 +110,7 @@ describe('startServe: loopback only (REQ-006 c4)', () => {
 		test(`REQ-006 c4: --host ${host} is refused before listening`, async () => {
 			const logs: string[] = [];
 			await assert.rejects(
-				startServe({ host, port: 0, kitCheckout: KIT_CHECKOUT, env: {}, logSink: (l) => logs.push(l) }),
+				startServe({ host, port: 0, cwd: KIT_CHECKOUT, env: {}, logSink: (l) => logs.push(l) }),
 				(error: unknown) => {
 					assert.ok(error instanceof QaRefusal);
 					assert.equal(error.code, 'HOST_NOT_ALLOWED');
@@ -130,7 +130,7 @@ describe('startServe: loopback only (REQ-006 c4)', () => {
 
 	for (const host of ['127.0.0.1', 'localhost', '::1']) {
 		test(`REQ-006 c4: --host ${host} is accepted and the listen address is 127.0.0.1`, async () => {
-			const handle = await startServe({ host, port: 0, kitCheckout: KIT_CHECKOUT, env: {}, logSink: () => {} });
+			const handle = await startServe({ host, port: 0, cwd: KIT_CHECKOUT, env: {}, logSink: () => {} });
 			try {
 				const url = new URL(handle.url);
 				assert.equal(url.hostname, '127.0.0.1');
@@ -156,7 +156,7 @@ describe('serve app over HTTP (REQ-006 c3, c4, c7)', () => {
 		distUiDir = realDistBuilt() ? REAL_DIST_UI : fakeDist(tmp, [HOST_FILE, ...VIEW_FILES, OPTIONAL_VIEW_FILE]);
 		handle = await startServe({
 			port: 0,
-			kitCheckout: KIT_CHECKOUT,
+			cwd: KIT_CHECKOUT,
 			env: { QA_STUDIO_PROJECT_ROOT: FIXTURE },
 			distUiDir,
 			logSink: (l) => logs.push(l),
@@ -252,7 +252,7 @@ describe('serve app over HTTP (REQ-006 c3, c4, c7)', () => {
 	});
 
 	test('REQ-006 c4: close() stops the listener', async () => {
-		const other = await startServe({ port: 0, kitCheckout: KIT_CHECKOUT, env: {}, distUiDir, logSink: () => {} });
+		const other = await startServe({ port: 0, cwd: KIT_CHECKOUT, env: {}, distUiDir, logSink: () => {} });
 		await other.close();
 		await assert.rejects(http(`${other.url}text/triage`), /ECONNREFUSED/);
 	});
@@ -288,7 +288,7 @@ describe('serve /text/triage recomputed from disk (REQ-006 c7)', () => {
 	const textTriage = async (root: string): Promise<HttpReply> => {
 		const handle = await startServe({
 			port: 0,
-			kitCheckout: KIT_CHECKOUT,
+			cwd: KIT_CHECKOUT,
 			env: { QA_STUDIO_PROJECT_ROOT: root },
 			distUiDir: fakeDist(join(tmp, `${root.split('/').pop()}-dist`), [HOST_FILE, ...VIEW_FILES]),
 			logSink: () => {},
@@ -337,7 +337,7 @@ describe('serve /text/triage reuses the latest triage (REQ-006 c7, TL sess-qa-st
 		);
 		handle = await startServe({
 			port: 0,
-			kitCheckout: KIT_CHECKOUT,
+			cwd: KIT_CHECKOUT,
 			env: { QA_STUDIO_PROJECT_ROOT: root },
 			distUiDir: fakeDist(tmp, [HOST_FILE, ...VIEW_FILES]),
 			logSink: () => {},
@@ -407,7 +407,7 @@ describe('serve app when the views are not built (REQ-006 c3, c7)', () => {
 			const tmp = mkdtempSync(join(tmpdir(), 'qa-serve-nobuild-'));
 			const handle = await startServe({
 				port: 0,
-				kitCheckout: KIT_CHECKOUT,
+				cwd: KIT_CHECKOUT,
 				env: { QA_STUDIO_PROJECT_ROOT: FIXTURE },
 				distUiDir: fakeDist(tmp, files),
 				logSink: () => {},

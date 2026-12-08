@@ -28,7 +28,7 @@ export const CLI_USAGE = [
 	'The project root is --project, else QA_STUDIO_PROJECT_ROOT, else the working directory.',
 ].join('\n');
 
-/** Dependencies the router injects into every command; `execPath` is used by `config`, `binPath` by `config` and `serve`. */
+/** Dependencies the router injects into every command; `execPath` and `binPath` are used by `config`. */
 export interface CliDeps {
 	readonly stdout: (text: string) => void;
 	readonly stderr: (text: string) => void;

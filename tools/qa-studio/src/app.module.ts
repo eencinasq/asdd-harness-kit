@@ -1,7 +1,7 @@
 /**
  * QA Studio MCP server composition (TASK-077; design §2, §3.2, §3.3; ADR-007; REQ-006 c5, REQ-007 c3).
  *
- * Registers the P2 and P3 tools (the 13 of design §6; TASK-103), the prompts and the `ui://` view resources with `@nestjs/mcp` (pattern re-implemented from
+ * Registers the P2 and P3 tools (the 14 of design §6; TASK-103, TASK-119), the prompts and the `ui://` view resources with `@nestjs/mcp` (pattern re-implemented from
  * tools/spec-drift/src/app.module.ts; nothing imported from it, ADR-001) and provides every tool's deps token by
  * factory over ONE session store, ONE result presenter, ONE redactor and the stderr structured logger.
  *
@@ -10,10 +10,14 @@
  * {@link JobRunner} per runtime. The stderr logger is passed as the design §8 `EventLog` (`events`) wherever a factory
  * accepts it.
  *
- * Project root (ADR-007, server mode): `QA_STUDIO_PROJECT_ROOT`, else the kit checkout. It is resolved once at boot for
- * the presenter's first line, and again by `openContext()` on every call (with `NodeProjectFs`), so edits to
- * `qa/qa-studio.yaml` are seen. An invalid root never stops the server: it boots, and every tool returns the
- * `PROJECT_ROOT_INVALID` fault per call, so the host can show it.
+ * Project root (ADR-007, ADR-010, server mode; design §3.6): `QA_STUDIO_PROJECT_ROOT`, else the first `file://` root
+ * the MCP client reports, else the working directory. One {@link WorkspaceRoot} per runtime holds the client root, and
+ * {@link ClientRootsInterceptor} refreshes it before every MCP call (pattern re-implemented from
+ * tools/spec-drift/src/workspace/ and its registration in tools/spec-drift/src/app.module.ts; nothing imported,
+ * ADR-001). The root is resolved at boot and again after each refresh: the presenter's first line, the testability
+ * guard and `openContext()` (with `NodeProjectFs`, so edits to `qa/qa-studio.yaml` are seen) all read that per-call
+ * root. An invalid root never stops the server: it boots, and every tool returns the `PROJECT_ROOT_INVALID` fault per
+ * call, so the host can show it.
  *
  * Transport: stdio only by default (`path: false`). `qa-studio serve` (TASK-080; design §3.4, ADR-008) passes
  * `mcpHttpPath` to serve the SAME module as Streamable HTTP at that path, behind the C08 {@link LoopbackGuard} and the
@@ -45,7 +49,12 @@ import { NodeProjectFs } from './adapters/node-project-fs.ts';
 import { parseYaml } from './adapters/yaml-codec.ts';
 import { JobRunner } from './application/job-runner.ts';
 import { openProjectContext, type ProjectContext } from './application/project-context.ts';
-import { type ProjectRoot, type ProjectRootProbe, resolveProjectRoot } from './application/project-root.ts';
+import {
+	type ProjectRoot,
+	type ProjectRootProbe,
+	resolveProjectRoot,
+	type ServerProjectRootInput,
+} from './application/project-root.ts';
 import { SessionStore } from './application/session-store.ts';
 import { TestabilityReviewService } from './application/testability-review.service.ts';
 import type { TriageSnapshot } from './application/triage.service.ts';
@@ -84,6 +93,8 @@ import { createTriageServices, TRIAGE_TOOL_DEPS, type TriageToolDeps, TriageTool
 import { VIEW_RESOURCES_DEPS, ViewResources, type ViewResourcesDeps } from './mcp/views.resources.ts';
 import type { ProjectFs } from './ports/index.ts';
 import { LoopbackGuard } from './serve/loopback.guard.ts';
+import { ClientRootsInterceptor, ClientRootsSync } from './workspace/client-roots.interceptor.ts';
+import { WorkspaceRoot } from './workspace/workspace-root.ts';
 
 export const QA_STUDIO_NAME = 'qa-studio';
 export const QA_STUDIO_VERSION = '0.1.0';
@@ -94,7 +105,7 @@ export const QA_STUDIO_VERSION = '0.1.0';
  */
 export const SERVER_INSTRUCTIONS = [
 	'QA Studio: testability review, test case proposals and coverage for the project named in the first line of every result. Every prompt is a tool sequence; call the tools directly when prompts are not offered.',
-	'Testability (prompt qa-review): qa_review_testability {text} returns the criterion keys and the verdict scale; judge each criterion, then qa_review_testability {text, verdicts}; on a refusal, fix the named criteria and resubmit.',
+	'Testability (prompt qa-review): qa_review_testability {text} returns the criterion keys and the verdict scale; judge each criterion, then qa_review_testability {text, verdicts}; on a refusal, fix the named criteria and resubmit; these calls show no view, and once the review is accepted qa_show_review {review_id} opens the Testability view with the findings.',
 	'Test cases (prompt qa-cases): qa_propose_cases {text, requirement_ref?}; if it answers needs_requirement_ref, ask the engineer and never invent one; then qa_propose_cases {text, requirement_ref, cases}; the engineer edits (qa_edit_proposed_case) and approves in the view or tells you, then qa_approve_case.',
 	'Automation (prompt qa-automate): qa_automate {case_id, generator?} returns, for a web case, a generation brief for Playwright MCP when generator is omitted or is generator playwright-mcp (the default), or a Playwright Test Agents directive with generator test-agents (explicit option, not verified by the P0 spike); the host generates the test (QA Studio never runs tests), writes it only under $TMPDIR/qa-studio/<change-key>/, submits it with qa_submit_change {purpose: automate, case_id, files}, and after the engineer decides calls qa_resolve_change {change_id, decision: accept|reject}; nothing is written before accept.',
 	'Triage (prompt qa-triage): qa_triage {source?} reads local results or a GitHub Actions run; while status is running, poll qa_triage {run_id}; optionally qa_triage {triage_id, labels}; then qa_triage_action {triage_id, group_id, action: fix_test|report_bug|mark_flaky, healer?}; fix_test on a web test returns a healing brief for Playwright MCP when healer is omitted or is healer playwright-mcp (the default), or a Playwright Test Agents healer directive with healer test-agents (explicit option, not verified by the P0 spike); fixes and flaky marks are reviewable changes resolved with qa_submit_change and qa_resolve_change.',
@@ -104,11 +115,9 @@ export const SERVER_INSTRUCTIONS = [
 ].join(' ');
 
 export interface AppModuleOptions {
-	/** The kit checkout (derived from the bin location): the root when `QA_STUDIO_PROJECT_ROOT` is unset (REQ-007 c8). */
-	readonly kitCheckout: string;
 	/** The process environment. Defaults to `process.env`. */
 	readonly env?: Readonly<Record<string, string | undefined>>;
-	/** The working directory. Defaults to `process.cwd()`. */
+	/** The working directory: the root when neither the variable nor the client names one. Defaults to `process.cwd()`. */
 	readonly cwd?: string;
 	/** Where log lines go. Defaults to stderr; never stdout (stdout is the MCP stdio channel). */
 	readonly logSink?: LogSink;
@@ -132,10 +141,19 @@ export interface QaRuntime {
 	readonly presenter: ResultPresenter;
 	readonly redactor: Redactor;
 	readonly logger: StructuredLogger;
-	/** The root resolved at boot, or `undefined` with {@link rootFault} set. */
+	/**
+	 * The root of the call in progress: resolved at boot and again by {@link resolveRoot} before each MCP call, or
+	 * `undefined` with {@link rootFault} set.
+	 */
 	readonly project: ProjectRoot | undefined;
 	readonly rootFault: QaFault | undefined;
-	/** Opens the project context for one call (root per ADR-007, config re-read). */
+	/**
+	 * Resolves the root again from the variable, the client root adopted by C11 and the working directory (ADR-010),
+	 * and makes it the root {@link project} and the presenter report. Never throws: a fault is kept in
+	 * {@link rootFault}.
+	 */
+	readonly resolveRoot: () => Promise<ProjectRoot | undefined>;
+	/** Opens the project context for one call (root per ADR-007 and ADR-010, config re-read). */
 	readonly openContext: () => Promise<ProjectContext>;
 	/** The project fs opened together with a context by {@link openContext}. */
 	readonly fsOf: (context: ProjectContext) => ProjectFs;
@@ -160,21 +178,36 @@ const asFault = (error: unknown): QaFault =>
 		? error
 		: new QaFault('PROJECT_ROOT_INVALID', `Project root could not be resolved: ${String(error)}`, []);
 
-/** A02 for a server whose root is invalid: every call answers the boot-time `PROJECT_ROOT_INVALID` fault. */
-class UnresolvedRootTestability extends TestabilityReviewService {
+/**
+ * A02 behind the root of the call: it opens no project context, so it checks the root itself and answers the
+ * `PROJECT_ROOT_INVALID` fault of this call when there is one.
+ */
+class RootCheckedTestability extends TestabilityReviewService {
 	constructor(
 		sessions: SessionStore,
-		private readonly fault: QaFault,
+		private readonly rootFault: () => QaFault | undefined,
 	) {
 		super(sessions);
 	}
 
-	override extract(): never {
-		throw this.fault;
+	override extract(text: string): ReturnType<TestabilityReviewService['extract']> {
+		this.assertRoot();
+		return super.extract(text);
 	}
 
-	override submit(): never {
-		throw this.fault;
+	override submit(text: string, verdicts: unknown): ReturnType<TestabilityReviewService['submit']> {
+		this.assertRoot();
+		return super.submit(text, verdicts);
+	}
+
+	override show(reviewId: string): ReturnType<TestabilityReviewService['show']> {
+		this.assertRoot();
+		return super.show(reviewId);
+	}
+
+	private assertRoot(): void {
+		const fault = this.rootFault();
+		if (fault !== undefined) throw fault;
 	}
 }
 
@@ -207,29 +240,39 @@ class ObservedResultPresenter extends ResultPresenter {
 	}
 }
 
-async function createRuntime(options: AppModuleOptions): Promise<QaRuntime> {
+async function createRuntime(options: AppModuleOptions, workspace: WorkspaceRoot): Promise<QaRuntime> {
 	const env = options.env ?? process.env;
 	const cwd = options.cwd ?? process.cwd();
 	const redactor = createRedactor({ env });
 	const logger = createLogger({ redactor, ...(options.logSink === undefined ? {} : { sink: options.logSink }) });
 	const sessions = new SessionStore();
-	const rootInput = { mode: 'server', env, cwd, probe, kitCheckout: options.kitCheckout } as const;
+	/** The server input of this moment: the client root may have changed since the last call. */
+	const rootInput = (): ServerProjectRootInput => {
+		const clientRoot = workspace.clientRoot();
+		return { mode: 'server', env, cwd, probe, ...(clientRoot === undefined ? {} : { clientRoot }) };
+	};
 
 	let project: ProjectRoot | undefined;
 	let rootFault: QaFault | undefined;
-	try {
-		project = await resolveProjectRoot(rootInput);
-	} catch (error) {
-		// Never crash at boot: the host shows this fault on every call instead.
-		rootFault = asFault(error);
-		logger.error(rootFault.message, 'QaStudio');
-	}
+	const resolveRoot = async (): Promise<ProjectRoot | undefined> => {
+		try {
+			project = await resolveProjectRoot(rootInput());
+			rootFault = undefined;
+		} catch (error) {
+			project = undefined;
+			rootFault = asFault(error);
+		}
+		return project;
+	};
+	await resolveRoot();
+	// Never crash at boot: the host shows this fault on every call instead.
+	if (rootFault !== undefined) logger.error((rootFault as QaFault).message, 'QaStudio');
 
 	const opened = new WeakMap<ProjectContext, ProjectFs>();
 	const openContext = async (): Promise<ProjectContext> => {
 		let fs: ProjectFs | undefined;
 		const context = await openProjectContext({
-			rootInput,
+			rootInput: rootInput(),
 			openFs: async (root) => {
 				fs = await NodeProjectFs.open(root);
 				return fs;
@@ -245,13 +288,41 @@ async function createRuntime(options: AppModuleOptions): Promise<QaRuntime> {
 		return fs;
 	};
 
-	const presenterDeps = { project, sessions, redactor, logger };
+	const presenterDeps = {
+		// Read per result: the root of the call in progress, not the one resolved at boot.
+		get project() {
+			return project;
+		},
+		sessions,
+		redactor,
+		logger,
+	};
 	const presenter =
 		options.onToolOutput === undefined
 			? new ResultPresenter(presenterDeps)
 			: new ObservedResultPresenter(presenterDeps, options.onToolOutput);
-	return { sessions, presenter, redactor, logger, project, rootFault, openContext, fsOf };
+	return {
+		sessions,
+		presenter,
+		redactor,
+		logger,
+		get project() {
+			return project;
+		},
+		get rootFault() {
+			return rootFault;
+		},
+		resolveRoot,
+		openContext,
+		fsOf,
+	};
 }
+
+/** The root in use as the roots warning names it (`<root> (from <source>)`), or why there is none. */
+const describeRoot = (rt: QaRuntime): string =>
+	rt.project === undefined
+		? `no valid root (${rt.rootFault?.message ?? 'not resolved'})`
+		: `${rt.project.root} (from ${rt.project.source})`;
 
 /**
  * `@nestjs/mcp` reports only HttpException and ProtocolError messages; anything else becomes "Internal server error".
@@ -283,15 +354,31 @@ function depsProviders(options: AppModuleOptions): Provider[] {
 		useFactory: build,
 	});
 	return [
-		{ provide: QA_RUNTIME, useFactory: () => createRuntime(options) },
+		// One WorkspaceRoot per runtime: the interceptor feeds it the client's roots, the runtime reads it per call.
+		{ provide: WorkspaceRoot, useFactory: () => new WorkspaceRoot() },
+		{
+			provide: QA_RUNTIME,
+			inject: [WorkspaceRoot],
+			useFactory: (workspace: WorkspaceRoot) => createRuntime(options, workspace),
+		},
+		{
+			provide: ClientRootsSync,
+			inject: [QA_RUNTIME, WorkspaceRoot],
+			useFactory: (rt: QaRuntime, workspace: WorkspaceRoot) =>
+				new ClientRootsSync({
+					workspace,
+					warn: (message) => rt.logger.warn(message, 'Workspace'),
+					resolveRoot: async () => {
+						await rt.resolveRoot();
+						return describeRoot(rt);
+					},
+				}),
+		},
 		runtime(
 			TESTABILITY_TOOL_DEPS,
 			(rt): TestabilityToolDeps => ({
 				presenter: rt.presenter,
-				testability:
-					rt.rootFault === undefined
-						? new TestabilityReviewService(rt.sessions)
-						: new UnresolvedRootTestability(rt.sessions, rt.rootFault),
+				testability: new RootCheckedTestability(rt.sessions, () => rt.rootFault),
 			}),
 		),
 		runtime(
@@ -347,6 +434,8 @@ function depsProviders(options: AppModuleOptions): Provider[] {
 			useValue: (options.distUiDir === undefined ? {} : { distUiDir: options.distUiDir }) satisfies ViewResourcesDeps,
 		},
 		{ provide: APP_INTERCEPTOR, useClass: QaProtocolErrorsInterceptor },
+		// After the errors interceptor, so it wraps this one: roots are refreshed and the root resolved before the handler.
+		{ provide: APP_INTERCEPTOR, useClass: ClientRootsInterceptor },
 	];
 }
 

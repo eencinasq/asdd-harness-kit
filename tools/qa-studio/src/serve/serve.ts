@@ -39,7 +39,6 @@ import { createLogger, type LogSink } from '../common/logger.ts';
 import { QaRefusal } from '../domain/errors.ts';
 import { createRedactor } from '../domain/redaction.ts';
 import type { SummaryItem } from '../domain/text-summary.ts';
-import { DEFAULT_SERVER_BIN_PATH, kitCheckoutOf } from '../main.ts';
 import { createCoverageService } from '../mcp/coverage.tools.ts';
 import { defaultViewDistDir, QA_STUDIO_VIEWS, VIEW_DIST_DIR } from '../mcp/mcp-app.util.ts';
 import type { PresentedResult, ResultPresenter, ToolOutput } from '../mcp/result-presenter.ts';
@@ -76,11 +75,8 @@ export interface ServeOptions {
 	readonly host?: string;
 	/** `--port`; default {@link DEFAULT_SERVE_PORT}. `0` picks a free port. */
 	readonly port?: number;
-	/** The kit checkout (root when `QA_STUDIO_PROJECT_ROOT` is unset). Default: derived from {@link binPath}. */
-	readonly kitCheckout?: string;
-	/** The bin entry that started `serve`; the kit checkout is derived from it when `kitCheckout` is unset. */
-	readonly binPath?: string;
 	readonly env?: Readonly<Record<string, string | undefined>>;
+	/** The working directory: the root when `QA_STUDIO_PROJECT_ROOT` is unset (ADR-010). Default `process.cwd()`. */
 	readonly cwd?: string;
 	/** Log sink; defaults to stderr. */
 	readonly logSink?: LogSink;
@@ -376,7 +372,6 @@ export async function startServe(options: ServeOptions): Promise<ServeHandle> {
 
 	const latest = new LatestTextViews();
 	const appModule = AppModule.forRoot({
-		kitCheckout: options.kitCheckout ?? kitCheckoutOf(options.binPath ?? DEFAULT_SERVER_BIN_PATH),
 		env,
 		...(options.cwd === undefined ? {} : { cwd: options.cwd }),
 		...(options.logSink === undefined ? {} : { logSink: options.logSink }),

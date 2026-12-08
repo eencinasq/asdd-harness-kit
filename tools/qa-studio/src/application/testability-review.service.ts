@@ -1,5 +1,5 @@
 /**
- * A02 testability review service (design §5.1; REQ-001 c1, c2, c5, c6). Application layer: depends on the domain and
+ * A02 testability review service (design §5.1; REQ-001 c1, c2, c3, c5, c6). Application layer: depends on the domain and
  * the session store only.
  *
  * Two calls over the same text:
@@ -9,6 +9,9 @@
  *    in the session store (kind `review`). A text without criteria again gives outcome `empty` and no verdict (c5).
  *    `REVIEW_INCOMPLETE` (c6) and `REWRITE_MISSING` (c2) are thrown as `QaRefusal`; the tool maps them with
  *    `toResult()` (design §3.3). Nothing is stored on a refusal.
+ *
+ * `show(reviewId)` reads a kept review back in the shape `submit` returned, for the tool that opens the Testability
+ * view once the review is accepted (REQ-001 c3).
  */
 import { type AcceptanceCriterion, requireCriteria } from '../domain/criteria.ts';
 import { QaRefusal, type RefusalResult } from '../domain/errors.ts';
@@ -74,12 +77,12 @@ export class TestabilityReviewService {
 		if (!Array.isArray(criteria)) return criteria as EmptyOutcome;
 		const review = validateReview(criteria as readonly AcceptanceCriterion[], verdicts);
 		const reviewId = this.sessions.put<TestabilityReview>('review', review);
-		return Object.freeze({
-			outcome: 'review',
-			review_id: reviewId,
-			items: Object.freeze(review.items.map(toRow)),
-			counts: review.counts,
-		});
+		return toOutcome(reviewId, review);
+	}
+
+	/** A kept review as `submit` returned it (REQ-001 c3); throws QaFault `RESULT_EXPIRED` like {@link get}. */
+	show(reviewId: string): ReviewOutcome {
+		return toOutcome(reviewId, this.get(reviewId));
 	}
 
 	/** A kept review; throws QaFault `RESULT_EXPIRED` for an expired or unknown handle. */
@@ -95,6 +98,15 @@ function criteriaOrEmpty(text: string): readonly AcceptanceCriterion[] | EmptyOu
 		if (err instanceof QaRefusal && err.code === 'NO_CRITERIA') return err.toResult() as EmptyOutcome;
 		throw err;
 	}
+}
+
+function toOutcome(reviewId: string, review: TestabilityReview): ReviewOutcome {
+	return Object.freeze({
+		outcome: 'review',
+		review_id: reviewId,
+		items: Object.freeze(review.items.map(toRow)),
+		counts: review.counts,
+	});
 }
 
 function toRow(item: ReviewItem): ReviewRow {

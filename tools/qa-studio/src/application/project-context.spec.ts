@@ -140,7 +140,7 @@ describe('A01 project context on the fixture project (design §2 A01, §4.3)', (
 		const probe: ProjectRootProbe = { isDirectory: async () => true };
 		const opened: string[] = [];
 		const ctx = await openProjectContext({
-			rootInput: { mode: 'server', env: { QA_STUDIO_PROJECT_ROOT: FIXTURE }, cwd: '/', kitCheckout: '/kit', probe },
+			rootInput: { mode: 'server', env: { QA_STUDIO_PROJECT_ROOT: FIXTURE }, cwd: '/', probe },
 			openFs: (root) => {
 				opened.push(root);
 				return NodeProjectFs.open(root);

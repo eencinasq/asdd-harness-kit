@@ -76,6 +76,9 @@ describe('C04 qa-review prompt text (design §3.2, §4.3)', () => {
 		assert.match(message, /1\. Call `qa_review_testability`/);
 		assert.match(message, /2\. /);
 		assert.match(message, /3\. Call `qa_review_testability`/);
+		// REQ-001 c3, c7: the view is opened once, after the review is accepted.
+		assert.match(message, /5\. Call `qa_show_review` with \{review_id\}/);
+		assert.match(message, /Do not call `qa_show_review` before the review is accepted/);
 		assert.match(message, /4\. /);
 		// A refusal is an answer to act on, not an error.
 		assert.match(message, /refusal is not an error/i);

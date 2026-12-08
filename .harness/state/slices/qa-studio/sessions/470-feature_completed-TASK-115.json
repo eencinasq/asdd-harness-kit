@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-qa-studio-470",
+  "timestamp": "2026-12-08T14:50:00.000Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-115",
+  "owner": "qs-w25-1",
+  "scope_paths": [
+    "tools/qa-studio/src/application/project-root.ts",
+    "tools/qa-studio/src/application/project-root.spec.ts",
+    "tools/qa-studio/src/application/project-context.spec.ts"
+  ],
+  "evidence": "RED observed first (sess-qa-studio-466). Server order per ADR-010: variable (env), client root (client-roots), working directory (cwd); a blank or ${...} variable counts as unset; bare $NAME, relative, missing path and a missing client root fail closed; CLI unchanged; kit-checkout source removed. Verification (Node 24.22.2): Q exec node --import tsx --test src/application/project-root.spec.ts src/application/project-context.spec.ts -> exit 0 (tests 43, pass 43, fail 0); Q exec node --import tsx --test test/boundary.spec.ts -> exit 0 (tests 12, pass 12, fail 0); Q exec biome check src/application/project-root.ts src/application/project-root.spec.ts src/application/project-context.spec.ts -> exit 0. Package (Node 24.22.2, 2026-12-08): Q lint -> exit 0 (187 files); Q build -> exit 0; Q test -> exit 0 (1409/1409); Q test:e2e -> exit 0 (76/76).",
+  "concerns": []
+}

@@ -1,23 +1,27 @@
 /**
- * Project root resolution (ADR-007; REQ-007 c6, c8).
+ * Project root resolution (ADR-007, ADR-010; REQ-007 c6, c8, c9, c10).
  *
- * Application layer: no fs and no `process` reads. The caller injects the environment, the working directory, the kit
- * checkout (derived from the `bin` location by the entry point) and a directory probe backed by an adapter.
+ * Application layer: no fs and no `process` reads. The caller injects the environment, the working directory, in
+ * server mode the root adopted from the MCP client (`roots/list` is asked by the delivery layer, never here) and a
+ * directory probe backed by an adapter.
  *
  * Order:
  * - CLI: `--project <dir>`, else `QA_STUDIO_PROJECT_ROOT`, else the working directory.
- * - Server: `QA_STUDIO_PROJECT_ROOT`, else the kit checkout (REQ-007 c8). MCP client roots are not used.
+ * - Server (ADR-010, the rule of spec-drift's `WorkspaceRoot` and `optionalRoot`, re-implemented): the variable, else
+ *   the MCP client's root, else the working directory. A blank variable, or one that still holds an unexpanded `${…}`
+ *   placeholder, counts as not set (REQ-007 c9): a host that does not expand `${workspaceFolder}` then follows the
+ *   open project instead of failing every tool.
  *
- * Fail closed: a chosen value that still contains an unexpanded `${…}` or `$NAME`, that is not absolute (variable),
- * or that is not an existing directory throws QaFault `PROJECT_ROOT_INVALID` naming the value. There is no fallback to
- * the next source.
+ * Fail closed: a chosen value that still contains an unexpanded `${…}` (CLI) or `$NAME`, that is not absolute
+ * (variable), or that is not an existing directory throws QaFault `PROJECT_ROOT_INVALID` naming the value. There is no
+ * fallback to the next source.
  */
 import { QaFault } from '../domain/errors.ts';
 
 export const PROJECT_ROOT_ENV = 'QA_STUDIO_PROJECT_ROOT';
 
 /** Where the root came from; named in the first line of every summary and in `structuredContent.project`. */
-export type ProjectRootSource = 'flag' | 'env' | 'cwd' | 'kit-checkout';
+export type ProjectRootSource = 'flag' | 'env' | 'client-roots' | 'cwd';
 
 export interface ProjectRoot {
 	readonly root: string;
@@ -32,7 +36,7 @@ export interface ProjectRootProbe {
 interface CommonInput {
 	/** The process environment, injected (never read from `process` here). */
 	readonly env: Readonly<Record<string, string | undefined>>;
-	/** The working directory, absolute; base for a relative `--project`. */
+	/** The working directory, absolute; base for a relative `--project`, and the last root of both modes. */
 	readonly cwd: string;
 	readonly probe: ProjectRootProbe;
 }
@@ -45,12 +49,13 @@ export interface CliProjectRootInput extends CommonInput {
 
 export interface ServerProjectRootInput extends CommonInput {
 	readonly mode: 'server';
-	/** The kit checkout's absolute path, derived from the `bin` location (REQ-007 c8). */
-	readonly kitCheckout: string;
+	/** The first `file://` root the MCP client reported, as an absolute path; absent when it reported none (REQ-007 c8). */
+	readonly clientRoot?: string;
 }
 
 export type ProjectRootInput = CliProjectRootInput | ServerProjectRootInput;
 
+const UNEXPANDED_PLACEHOLDER = /\$\{[^}]*\}/;
 const UNEXPANDED_VARIABLE = /\$\{[^}]*\}|\$[A-Za-z_][A-Za-z0-9_]*/;
 
 /** True when the value still holds a shell or host placeholder such as `${workspaceFolder}` or `$HOME`. */
@@ -63,13 +68,22 @@ export async function resolveProjectRoot(input: ProjectRootInput): Promise<Proje
 		return validate(input.flag, 'flag', input);
 	}
 	const variable = input.env[PROJECT_ROOT_ENV];
-	if (variable !== undefined && variable.trim() !== '') {
+	if (
+		variable !== undefined &&
+		variable.trim() !== '' &&
+		!(input.mode === 'server' && isUnexpandedHostValue(variable))
+	) {
 		return validate(variable, 'env', input);
 	}
-	if (input.mode === 'cli') {
-		return validate(input.cwd, 'cwd', input);
+	if (input.mode === 'server' && input.clientRoot !== undefined) {
+		return validate(input.clientRoot, 'client-roots', input);
 	}
-	return validate(input.kitCheckout, 'kit-checkout', input);
+	return validate(input.cwd, 'cwd', input);
+}
+
+/** A value the host passed verbatim because it expands no `${…}` there: it names no folder (REQ-007 c9). */
+function isUnexpandedHostValue(value: string): boolean {
+	return UNEXPANDED_PLACEHOLDER.test(value);
 }
 
 async function validate(value: string, source: ProjectRootSource, input: ProjectRootInput): Promise<ProjectRoot> {
@@ -112,8 +126,8 @@ function invalid(value: string, source: ProjectRootSource, reason: string, cause
 const SOURCE_LABEL: Record<ProjectRootSource, string> = {
 	flag: '--project',
 	env: PROJECT_ROOT_ENV,
+	'client-roots': "the MCP client's roots",
 	cwd: 'the working directory',
-	'kit-checkout': 'the kit checkout',
 };
 
 const WINDOWS_DRIVE = /^[A-Za-z]:[\\/]/;
