@@ -926,6 +926,18 @@ test('context-pack-boot-scope TASK-012 the boot-scope report states method, unro
 const t013Result = (before_sum, after_sum) => ({ before_sum, after_sum, ratio: before_sum > 0 ? (before_sum - after_sum) / before_sum : 0 });
 const t013Pct = (b, a) => (b === 0 ? 0 : Math.round(((b - a) / b) * 10000) / 100); // the measure() reduction_pct formula
 const t013Pack = (bytes) => () => ({ status: 0, stdout: 'x'.repeat(bytes), stderr: '' });
+// A pack just big enough to put the live repo under the 25% reduction gate. A fixed size broke whenever the kit's own
+// harness state grew (a new slice adds to registry.json), so the size is found against the repo as it is.
+let t013LowBytes;
+const t013LowPack = () => {
+  if (t013LowBytes === undefined) {
+    for (let bytes = 40000; bytes <= 400000 && t013LowBytes === undefined; bytes += 2000) {
+      if (measure({ root: ROOT, ...quick, contextRunner: t013Pack(bytes), method: T008_BOOT() }).ratio < 0.25) t013LowBytes = bytes;
+    }
+    if (t013LowBytes === undefined) throw new Error('no pack size puts the boot-scope ratio under 0.25');
+  }
+  return t013Pack(t013LowBytes);
+};
 
 test('context-pack-boot-scope TASK-013 BOOT_SCOPE_MIN_REDUCTION is 0.25', () => {
   assert.equal(BOOT_SCOPE_MIN_REDUCTION, 0.25);
@@ -952,9 +964,9 @@ test('context-pack-boot-scope TASK-014 checkMeasurement fails below 0.25; at or 
   const dir = mkdtempSync(join(tmpdir(), 'measure-boot-'));
   try {
     const outPath = join(dir, 'measurement.md');
-    const low = measure({ root: ROOT, ...quick, contextRunner: t013Pack(40000), method: T008_BOOT() });
+    const low = measure({ root: ROOT, ...quick, contextRunner: t013LowPack(), method: T008_BOOT() });
     assert.ok(low.ratio < 0.25 && low.after_sum <= low.before_sum, `ratio ${low.ratio} must be under 0.25 yet pass after <= before`);
-    const fail = checkMeasurement({ root: ROOT, ...quick, contextRunner: t013Pack(40000), method: T008_BOOT(), outPath, requireReport: true });
+    const fail = checkMeasurement({ root: ROOT, ...quick, contextRunner: t013LowPack(), method: T008_BOOT(), outPath, requireReport: true });
     assert.equal(fail.check.gate, 'FAIL');
     assert.equal(fail.check.match, 'n/a');
     assert.equal(fail.check.exitCode, 1);
@@ -1024,7 +1036,7 @@ test('context-pack-boot-scope TASK-013 a QA per-pair increase does not gate when
 });
 
 test('context-pack-boot-scope TASK-013 the boot-scope report states the reduction gate; parseReport still reads it', () => {
-  const r = measure({ root: ROOT, ...quick, contextRunner: t013Pack(40000), method: T008_BOOT() });
+  const r = measure({ root: ROOT, ...quick, contextRunner: t013LowPack(), method: T008_BOOT() });
   const text = renderReport(r, { generatedAt: T012_AT, method: T008_BOOT() });
   const lines = text.split('\n');
   assert.ok(lines.includes('## Totals (gated: reduction >= 25%, unrounded)'));

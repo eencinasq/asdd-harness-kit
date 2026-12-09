@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "mcp-user-install",
+  "concerns": [],
+  "timestamp": "2026-12-09T14:32:12.000Z",
+  "session_id": "sess-mcp-user-install-048",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-005",
+  "scope_paths": [
+    "cli/registry/contribution-points.json",
+    ".harness/config/contribution-points.json",
+    "cli/src/harness/commands.mjs",
+    "cli/src/main.mjs",
+    "cli/test/registry.test.mjs",
+    "cli/test/full-pipeline.sh"
+  ],
+  "evidence": "Reopened 2026-12-08: npm test failed in full-pipeline.sh section 3 (pipeline-e2e REQ-003: \"mcp install: no smoke run declared\"); added mcp install|uninstall to its SKIP set (they write user-level client config; mcp-install.test.mjs covers them with a fake HOME), --help still checked. bash cli/test/full-pipeline.sh -> exit 0 (55 commands: --help ok). | node --test cli/test/registry.test.mjs cli/test/mcp-install.test.mjs -> exit 0 (pass 49 incl. control group mcp {install, uninstall}); node cli/bin/asdd.mjs kit self --check -> exit 0 (OK installed copies match cli/). Manual: asdd mcp install --help prints generated options; asdd help mcp lists install|uninstall; asdd --help shows both under Install and check; asdd completion bash offers mcp; asdd mcp install --client nope -> exit 2. | Re-verified 2026-12-09 after client-ci-seeds (registry .harness/examples rows retired, --ci-extras, README/install.sh edits): each verification command re-run -> exit 0, bash cli/test/install.sh -> EXIT 0; npm test not re-run (its unit suites above pass). | Re-verified 2026-12-09 after client-ci-seeds REQ-003 (kit-internal config stays in the package): each verification command re-run -> exit 0 (runtime-hooks REQ-004 100 ms timing assert flaked once, 27/27 on two reruns), bash cli/test/install.sh -> EXIT 0; npm test not re-run."
+}

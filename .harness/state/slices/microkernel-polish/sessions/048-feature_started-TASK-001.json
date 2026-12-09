@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "microkernel-polish",
+  "concerns": [],
+  "timestamp": "2026-12-09T14:50:54.000Z",
+  "session_id": "sess-microkernel-polish-048",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-001",
+  "scope_paths": [
+    "cli/src/kit/versions.mjs",
+    "cli/src/harness/learn.mjs",
+    "cli/src/harness/sync-knowledge.mjs",
+    "cli/src/main.mjs",
+    "cli/registry/contribution-points.json",
+    "cli/test/versions.test.mjs"
+  ],
+  "evidence": "TASK-001 started."
+}

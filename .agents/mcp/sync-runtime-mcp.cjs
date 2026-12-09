@@ -4,9 +4,10 @@
  * Cross-platform (macOS / Linux / Windows) — prefer this over the .sh wrapper.
  */
 const { readFileSync, writeFileSync, existsSync } = require('node:fs');
-const { dirname, join } = require('node:path');
+const { join, resolve } = require('node:path');
 
-const root = join(__dirname, '..', '..');
+// The project root: the argument (the installer runs this script from the kit), else two levels up (the kit repo's copy).
+const root = process.argv[2] ? resolve(process.argv[2]) : join(__dirname, '..', '..');
 const mcpJson = join(root, '.agents/mcp/mcp.json');
 const mcp = JSON.parse(readFileSync(mcpJson, 'utf8'));
 
@@ -71,7 +72,7 @@ if (existsSync(codexCfg)) {
   const end = '# --- end MCP ---';
   const block =
     begin +
-    '; do not edit by hand — run node .agents/mcp/sync-runtime-mcp.cjs) ---\n' +
+    '; do not edit by hand — asdd install regenerates it) ---\n' +
     frag +
     end +
     '\n';

@@ -130,6 +130,6 @@ An undeclared `_`-file carrying `## Invariants` / `## Negative Space` /
   files describe the kit itself and are never shipped (stubs ship instead);
   `module`-class files ship only when their module is enabled.
 - All changes to steering content flow through a steering proposal
-  (`templates/steering-proposal.md`).
+  (`asdd template steering-proposal`).
 - `templates/` scaffolds are `artifact_template` — outside this grammar; their
   contract lives in [_template-profile.md](_template-profile.md) (`D-9`).

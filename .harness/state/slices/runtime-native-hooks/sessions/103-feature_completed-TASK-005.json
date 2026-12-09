@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-native-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-09T15:54:10.000Z",
+  "session_id": "sess-runtime-native-hooks-103",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-005",
+  "scope_paths": [
+    "cli/test/fixtures/runtimes/devin/",
+    "cli/src/harness/hook-owner.mjs",
+    "tools/jev-gate/src/harness/hook-owner.mjs",
+    "cli/src/harness/command-gate.mjs",
+    "tools/jev-gate/src/harness/command-gate.mjs",
+    "cli/src/harness/edit-gate.mjs",
+    "cli/src/harness/verify-on-stop.mjs",
+    "cli/src/harness/boot.mjs",
+    "cli/src/install/runtimes.mjs",
+    "cli/src/uninstall.mjs",
+    ".devin/hooks.v1.json",
+    "README.md",
+    "cli/test/install.sh",
+    "cli/test/runtime-native-hooks.test.mjs"
+  ],
+  "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: node --test --test-name-pattern=REQ-005 cli/test/runtime-native-hooks.test.mjs ; node cli/bin/asdd.mjs kit vendor --check ; bash cli/test/install.sh -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3). | GREEN 2026-12-08: live devin 3000.16.16 capture (workspace trusted by the user) saved sanitized in cli/test/fixtures/runtimes/devin/; .devin/hooks.v1.json flat map with exec / edit|write matchers (Claude Code's Bash/Write never match under Devin); isDevinPayload labels Devin calls and Claude Code's Stop/SessionStart copies step aside; boot answers JSON additionalContext (plain stdout dropped by Devin); live run of the installed kit (claude,devin): readonly shell write blocked, out-of-slice write blocked, mapped write allowed, boot summary quoted by the model, failing check at Stop continued the session, every span runtime devin, no duplicate claude span; with all 7 runtimes installed Devin loads only claude + devin hooks (not .cursor/hooks.json); runtime-native-hooks 17/17, runtime suites + verify-on-stop + stop-mode 77/77, command-gate 19/19, kit vendor --check OK. | Re-verified 2026-12-09 after the README catch-up (root, cli, cli/mcp, cli/runtimes, tools/knowledge: asdd mcp, runtime rendering list, Kiro nested dispatch, HARNESS_ROOT placeholder rule) and kit self: every verification command exits 0 (kit self --check exit 0 after kit self copied .agents/mcp/README.md); npm test not rerun: docs-only change, its last full run had only the known codegraph env failures. | Re-verified 2026-12-09 after client-ci-seeds (registry .harness/examples rows retired, --ci-extras, README/install.sh edits): each verification command re-run -> exit 0, bash cli/test/install.sh -> EXIT 0; npm test not re-run (its unit suites above pass). | Re-verified 2026-12-09 after client-ci-seeds REQ-003 (kit-internal config stays in the package): each verification command re-run -> exit 0 (runtime-hooks REQ-004 100 ms timing assert flaked once, 27/27 on two reruns), bash cli/test/install.sh -> EXIT 0; npm test not re-run. | Re-verified 2026-12-09 after client-ci-seeds REQ-004 (project MCP files only on demand): each verification command re-run -> exit 0, bash cli/test/install.sh -> exit 0; npm test not re-run.client-ci-seeds REQ-005 (templates via asdd template) touched shared scope; reverify15: 39/39 commands exit 0; npm test install.sh/lifecycle/full-pipeline OK"
+}

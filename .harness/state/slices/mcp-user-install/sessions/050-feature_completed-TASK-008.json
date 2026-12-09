@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "mcp-user-install",
+  "concerns": [],
+  "timestamp": "2026-12-09T14:32:12.000Z",
+  "session_id": "sess-mcp-user-install-050",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-008",
+  "scope_paths": [
+    "cli/mcp/README.md",
+    "README.md",
+    "tools/spec-drift/README.md",
+    "tools/knowledge/README.md",
+    "tools/qa-studio/README.md",
+    "docs/knowledge-base/runtime-proposals/claude-code-layers-v1.md",
+    "docs/knowledge-base/runtime-proposals/README.md",
+    "docs/architecture/domain-model.md"
+  ],
+  "evidence": "grep -q \"asdd mcp install\" cli/mcp/README.md README.md tools/spec-drift/README.md tools/knowledge/README.md tools/qa-studio/README.md -> exit 0; node cli/bin/asdd.mjs kit guidance --only stale . -> PASS. Runtime proposals mark P-7 implemented; domain-model section 'MCP user install'; .agents/mcp/README.md refreshed by kit self; tools/knowledge lint 0 after biome --write on README.md only. | Re-verified 2026-12-09 after the README catch-up (root, cli, cli/mcp, cli/runtimes, tools/knowledge: asdd mcp, runtime rendering list, Kiro nested dispatch, HARNESS_ROOT placeholder rule) and kit self: every verification command exits 0 (kit self --check exit 0 after kit self copied .agents/mcp/README.md); npm test not rerun: docs-only change, its last full run had only the known codegraph env failures. | Re-verified 2026-12-09 after client-ci-seeds (registry .harness/examples rows retired, --ci-extras, README/install.sh edits): each verification command re-run -> exit 0, bash cli/test/install.sh -> EXIT 0; npm test not re-run (its unit suites above pass). | Re-verified 2026-12-09 after client-ci-seeds REQ-003 (kit-internal config stays in the package): each verification command re-run -> exit 0 (runtime-hooks REQ-004 100 ms timing assert flaked once, 27/27 on two reruns), bash cli/test/install.sh -> EXIT 0; npm test not re-run."
+}

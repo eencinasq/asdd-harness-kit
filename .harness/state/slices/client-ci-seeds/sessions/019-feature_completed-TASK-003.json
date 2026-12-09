@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "client-ci-seeds",
+  "concerns": [],
+  "timestamp": "2026-12-09T14:50:54.000Z",
+  "session_id": "sess-client-ci-seeds-019",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-003",
+  "scope_paths": [
+    "cli/registry/contribution-points.json",
+    "cli/src/install/phases.mjs",
+    "cli/src/harness/check-skill-profile.mjs",
+    "cli/src/harness/check-skill-fleet.mjs",
+    "cli/src/harness/sync-state.mjs",
+    "tools/jev-gate/src/harness/sync-state.mjs",
+    "tools/knowledge/src/harness/sync-state.mjs",
+    "tools/spec-drift/src/harness/sync-state.mjs",
+    "cli/src/kit/versions.mjs",
+    "cli/test/registry.test.mjs",
+    "cli/test/install.sh",
+    "README.md",
+    "cli/README.md"
+  ],
+  "evidence": "GREEN 2026-12-09: node --test registry/versions/sync-state -> 69 pass 0 fail; kit self/versions/vendor --check -> 0; bash cli/test/install.sh -> EXIT 0 (plain install lacks contribution-points.json, versions.json, skill-profile-waivers.json; upgrade removes kit-managed copies, asdd sync passes, both loadWaivers read the package list). Node 22.23.3. | Re-verified 2026-12-09 after client-ci-seeds REQ-004 (project MCP files only on demand): each verification command re-run -> exit 0, bash cli/test/install.sh -> exit 0; npm test not re-run."
+}

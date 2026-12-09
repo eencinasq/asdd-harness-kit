@@ -164,7 +164,7 @@ After the user answers, restate the refined decision and confirm any material as
 
 ## Output: capability.md
 
-Generate `.harness/specs/[spec-name]/capability.md` from `.harness/steering/templates/capability.md` (every section,
+Generate `.harness/specs/[spec-name]/capability.md` with `asdd template capability --out <that path>` (every section,
 including `## Open Questions` and `## Confidence Score`).
 
 ## Integrated Skills

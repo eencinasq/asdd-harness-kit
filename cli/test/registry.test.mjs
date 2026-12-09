@@ -142,8 +142,9 @@ test('fails closed: missing module.json', () => {
 test('files table: every src exists; mounts classified and policy-shaped', async () => {
   const { registryFiles } = await import('../src/install/registry.mjs');
   const files = registryFiles(KIT_ROOT);
-  // ci-merge-gate REQ-002: + the two merge-gate examples (cli/templates/ci/)
-  assert.equal(files.length, 39);
+  // client-ci-seeds REQ-001: no .harness/examples/ rows (the CI templates are written only on request)
+  assert.equal(files.length, 34); // client-ci-seeds REQ-005: no .harness/steering/templates row
+  assert.ok(!files.some((f) => f.dest.startsWith('.harness/examples/')), 'a .harness/examples/ row is back');
   for (const f of files) {
     assert.ok(existsSync(join(KIT_ROOT, f.src)), `missing src: ${f.src}`);
     assert.ok(loadRegistry(KIT_ROOT).contribution_points[f.class], `unregistered class: ${f.class}`);
@@ -156,27 +157,23 @@ test('derived SELF_COPIES/HARNESS_FILES parity with legacy enumerations', async 
   const { HARNESS_FILES, SELF_COPIES } = await import('../src/install/phases.mjs');
   const harnessDests = HARNESS_FILES.map(([d]) => d).sort();
   assert.deepEqual(harnessDests, [
-    '.harness/audits/README.md', '.harness/config/README.md', '.harness/config/contribution-points.json',
-    '.harness/config/models.json', '.harness/config/project.schema.json', '.harness/config/skill-profile-waivers.json',
-    '.harness/config/steering.registry.json', '.harness/config/versions.json', '.harness/examples/CODEOWNERS.harness.example',
-    '.harness/examples/harness-audit.yml.example', '.harness/examples/harness-gates.yml.example',
-    '.harness/examples/harness-gates.gitlab-ci.yml.example', '.harness/features/feature.schema.json',
+    // client-ci-seeds REQ-003: no contribution-points.json, versions.json or skill-profile-waivers.json (CLI reads its own)
+    '.harness/audits/README.md', '.harness/config/README.md',
+    '.harness/config/models.json', '.harness/config/project.schema.json',
+    '.harness/config/steering.registry.json', '.harness/features/feature.schema.json',
     '.harness/state/telemetry/README.md', '.harness/state/telemetry/telemetry.schema.json',
-    '.harness/steering/templates',
+    // client-ci-seeds REQ-005: the artifact templates ship with the CLI (asdd template)
   ].sort());
   const selfDests = new Set(SELF_COPIES.map(([d]) => d));
   // Every legacy self-copy dest is present: steering files, templates, agents/skills/rules, mcp paths, AGENTS.md
   for (const d of [
-    '.harness/steering/templates', '.agents/agents', '.agents/skills', '.agents/rules',
+    '.agents/agents', '.agents/skills', '.agents/rules',
     '.agents/mcp/bin', '.agents/mcp/sync-runtime-mcp.cjs', '.agents/mcp/README.md', '.agents/mcp/mcp.json',
     'AGENTS.md', '.harness/specs/README.md', '.harness/features/README.md',
     '.harness/state/slices/README.md', '.harness/state/archive/README.md',
   ]) assert.ok(selfDests.has(d), `missing self-copy dest: ${d}`);
-  // GitHub examples are NOT self-copied (projects only)
-  assert.ok(!selfDests.has('.harness/examples/CODEOWNERS.harness.example'));
-  assert.ok(!selfDests.has('.harness/examples/harness-gates.yml.example'));
   // 16 steering files + 24 self rows
-  assert.equal(SELF_COPIES.length, 40);
+  assert.equal(SELF_COPIES.length, 39);
 });
 
 test('module mount parity: mountMap dests match the retired switch mounts', () => {
@@ -209,7 +206,7 @@ test('runtime/committed/retired sections derive the retired enumerations', async
   assert.deepEqual(RUNTIME_PATHS.cursor, runtimes.cursor.committed);
   // retired lists moved to data
   assert.equal(retiredPaths(KIT_ROOT, 'jev_files').length, 5);
-  assert.equal(retiredPaths(KIT_ROOT, 'kit_paths').length, 19);
+  assert.equal(retiredPaths(KIT_ROOT, 'kit_paths').length, 26); // + .harness/examples, 3 config copies, 3 .agents/mcp files (client-ci-seeds)
   // gitignore lines derive from untracked classes only (derived_singleton first — declared earlier in the file)
   const lines = gitignoreLines(KIT_ROOT);
   assert.deepEqual(lines, [
@@ -366,7 +363,7 @@ test('PHASES/SLICE_MODES derive from registry vocabulary (G-3/D-3)', async () =>
 
 test('command tables derive from registry commands (D-9)', async () => {
   const { HARNESS_COMMANDS, KIT_COMMANDS } = await import('../src/harness/commands.mjs');
-  assert.equal(Object.keys(HARNESS_COMMANDS).length, 33);
+  assert.equal(Object.keys(HARNESS_COMMANDS).length, 34); // + template (client-ci-seeds REQ-005)
   assert.equal(Object.keys(KIT_COMMANDS).length, 10);
   // every harness script exists under cli/src/harness
   const scripts = Object.values(HARNESS_COMMANDS).flatMap((e) =>

@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "client-ci-seeds",
+  "concerns": [],
+  "timestamp": "2026-12-09T15:54:06.000Z",
+  "session_id": "sess-client-ci-seeds-023",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-001",
+  "scope_paths": [
+    "cli/registry/contribution-points.json",
+    ".harness/config/contribution-points.json",
+    "cli/templates/ci/CODEOWNERS.harness",
+    "cli/templates/ci/harness-audit.github.yml",
+    "package.json",
+    "cli/test/registry.test.mjs",
+    "cli/test/install.sh",
+    "cli/versions.json",
+    ".harness/config/versions.json"
+  ],
+  "evidence": "GREEN 2026-12-09: node --test cli/test/registry.test.mjs -> 35 pass 0 fail; bash cli/test/install.sh -> EXIT 0 (plain install has no .harness/examples, .github, .gitlab-ci.yml; upgrade removes kit-managed .harness/examples; npm pack lists cli/templates/ci/{harness-audit.github.yml,CODEOWNERS.harness}, no .github/). Node 22.23.3. | Re-verified 2026-12-09 after client-ci-seeds REQ-003 (kit-internal config stays in the package): each verification command re-run -> exit 0 (runtime-hooks REQ-004 100 ms timing assert flaked once, 27/27 on two reruns), bash cli/test/install.sh -> EXIT 0; npm test not re-run. | Re-verified 2026-12-09 after client-ci-seeds REQ-004 (project MCP files only on demand): each verification command re-run -> exit 0, bash cli/test/install.sh -> exit 0; npm test not re-run.client-ci-seeds REQ-005 (templates via asdd template) touched shared scope; reverify15: 39/39 commands exit 0; npm test install.sh/lifecycle/full-pipeline OK"
+}

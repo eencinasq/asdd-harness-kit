@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-native-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-09T14:50:57.000Z",
+  "session_id": "sess-runtime-native-hooks-093",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-004",
+  "scope_paths": [
+    "cli/runtimes/opencode/asdd-plugin.js",
+    "cli/src/install/runtimes.mjs",
+    "cli/src/kit/versions.mjs",
+    ".opencode/plugins/asdd.js",
+    "README.md",
+    "package.json",
+    "cli/test/runtime-native-hooks.test.mjs"
+  ],
+  "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: node --test --test-name-pattern=REQ-004 cli/test/runtime-native-hooks.test.mjs ; node cli/bin/asdd.mjs kit versions --check -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3). | GREEN 2026-12-08: plugin installed to .opencode/plugins/asdd.js (kept when changed, --force restores, uninstall removes); unit tests on captured events: shell/write/edit gated, deny thrown, install hint without asdd, idle checks root only and continues via synthetic; live opencode v2.4.6 run: readonly shell write blocked, out-of-slice write blocked (file not created), failing check at idle continued the session until it passed, spans labeled opencode. | Re-verified 2026-12-09 after the 3.17.0 version bump (asdd kit versions bump 3.17.0, kit regen, kit self: versions.json/installed-versions.json/project.json/package.json restamped): every verification command exits 0 (kit versions --check and kit self --check exit 0; conformance, mcp-*, runtime-* test files pass in isolation), except npm test, which fails only in the known codegraph env tests (codegraph init: unknown option -y; degraded pack, no codegraph index) and p95 timing asserts after the machine slept: 861 pass. | Re-verified 2026-12-09 after the README catch-up (root, cli, cli/mcp, cli/runtimes, tools/knowledge: asdd mcp, runtime rendering list, Kiro nested dispatch, HARNESS_ROOT placeholder rule) and kit self: every verification command exits 0 (kit self --check exit 0 after kit self copied .agents/mcp/README.md); npm test not rerun: docs-only change, its last full run had only the known codegraph env failures. | Re-verified 2026-12-09 after client-ci-seeds (registry .harness/examples rows retired, --ci-extras, README/install.sh edits): each verification command re-run -> exit 0, bash cli/test/install.sh -> EXIT 0; npm test not re-run (its unit suites above pass). | Re-verified 2026-12-09 after client-ci-seeds REQ-003 (kit-internal config stays in the package): each verification command re-run -> exit 0 (runtime-hooks REQ-004 100 ms timing assert flaked once, 27/27 on two reruns), bash cli/test/install.sh -> EXIT 0; npm test not re-run. | Re-verified 2026-12-09 after client-ci-seeds REQ-004 (project MCP files only on demand): each verification command re-run -> exit 0, bash cli/test/install.sh -> exit 0; npm test not re-run."
+}

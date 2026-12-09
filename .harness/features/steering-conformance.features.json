@@ -72,8 +72,8 @@
         "TASK-001",
         "TASK-002"
       ],
-      "evidence": "Re-verified 2026-12-08 after runtime-coexistence/runtime-boot-dispatch/runtime-hooks touched shared scope files: every verification command of this feature exits 0 (npm test: 800 pass, 4 fail only in codegraph env tests — codegraph 1.3.1 rejects init -y; asdd check/kit regen --check re-run after re-stamp).",
-      "evidence_hash": "9403458c9b8a90fc184b85d5cfd7b4c95e3e9bd7d401d66bca4e8d26b7476105"
+      "evidence": "Re-verified 2026-12-08 after runtime-coexistence/runtime-boot-dispatch/runtime-hooks touched shared scope files: every verification command of this feature exits 0 (npm test: 800 pass, 4 fail only in codegraph env tests — codegraph 1.3.1 rejects init -y; asdd check/kit regen --check re-run after re-stamp). | Re-verified 2026-12-09 after client-ci-seeds (registry .harness/examples rows retired, --ci-extras, README/install.sh edits): each verification command re-run -> exit 0, bash cli/test/install.sh -> EXIT 0; npm test not re-run (its unit suites above pass).client-ci-seeds REQ-005 (templates via asdd template) touched shared scope; reverify15: 39/39 commands exit 0; npm test install.sh/lifecycle/full-pipeline OK",
+      "evidence_hash": "e4a62646784c27a83a584b3f97ff5288b92d27f07a584fd90657bc7c527224a7"
     }
   ]
 }

@@ -267,7 +267,7 @@ export function checks(dir) {
     gate ? 'ok' : 'warn',
     gate
       ? `${gate} runs asdd check (make that job a required status check so a failure blocks the merge)`
-      : `no CI file runs asdd check, so nothing blocks a merge${verifyHook ? '' : ', and no installed runtime has a kit verify hook, so nothing checks this project automatically'}: asdd install ${dir} --ci github|gitlab (or copy .harness/examples/harness-gates.*.example), then make the job a required status check`,
+      : `no CI file runs asdd check, so nothing blocks a merge${verifyHook ? '' : ', and no installed runtime has a kit verify hook, so nothing checks this project automatically'}: asdd install ${dir} --ci github|gitlab, then make the job a required status check`,
   );
   add('bindings', project.bindings_complete ? 'ok' : 'warn', project.bindings_complete ? 'complete' : 'still stubs; fill .harness/steering/{product,structure,tech,domain-layer.project,quality-gates.project}.md');
 

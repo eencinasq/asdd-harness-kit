@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "concerns": [],
+  "timestamp": "2026-12-09T15:54:07.000Z",
+  "session_id": "sess-qa-studio-537",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-111",
+  "scope_paths": [
+    "cli/test/install.sh"
+  ],
+  "evidence": "TASK-111 started."
+}

@@ -10,13 +10,14 @@ import { c, info, isTty, log, ok, prompter, section, setQuiet, warn } from '../u
 import { fileHash, InstallContext } from './context.mjs';
 import { describe, ignoreReport } from './ignored.mjs';
 import { enableModules, retireJev } from './modules.mjs';
-import { CI_GATES, installOptions, list, MODULES, RUNTIMES } from './options.mjs';
+import { CI_EXTRAS, CI_GATES, installOptions, list, MODULES, RUNTIMES } from './options.mjs';
 import { gitattributeLines, gitignoreLines, runtimeMap } from './registry.mjs';
 import { guardRuleCollisions } from './rule-collisions.mjs';
 import { guardSkillCollisions } from './skill-collisions.mjs';
 import { guardSteeringCollisions } from './steering-collisions.mjs';
 import {
   installAgentsCore,
+  pruneEmptyMcpDirs,
   installBindings,
   installDocsRoot,
   installHarnessScaffold,
@@ -199,11 +200,29 @@ function installCiGate(ctx) {
   const gate = CI_GATES[ctx.ci];
   if (!gate) return;
   const dest = join(ctx.target, gate.dest);
+  const src = join(ctx.kit, 'cli/templates', gate.src);
   if (ctx.ci === 'gitlab' && existsSync(dest)) {
-    warn(`${gate.dest} exists and stays as it is: add the harness-gates job from ${gate.example}`);
+    warn(`${gate.dest} exists and stays as it is: add the harness-gates job from ${src}`);
     return;
   }
-  ctx.copyFile(join(ctx.kit, 'cli/templates', gate.src), dest, 'create');
+  ctx.copyFile(src, dest, 'create');
+}
+
+/**
+ * `--ci-extras audit,codeowners`: the scheduled audit workflow and CODEOWNERS, written once when missing and the
+ * project's from then on, like the merge gate. An existing file stays as it is: the warning names the kit template.
+ */
+function installCiExtras(ctx) {
+  for (const name of ctx.ciExtras ?? []) {
+    const extra = CI_EXTRAS[name];
+    const src = join(ctx.kit, 'cli/templates', extra.src);
+    const dest = join(ctx.target, extra.dest);
+    if (existsSync(dest)) {
+      warn(`${extra.dest} exists and stays as it is: merge the lines you need from ${src}`);
+      continue;
+    }
+    ctx.copyFile(src, dest, 'create');
+  }
 }
 
 /** Written when an install starts writing files and removed when they are all written: its presence means an interrupted install. */
@@ -422,6 +441,7 @@ export function runInstall(o, kit) {
   installBindings(ctx);
   installHarnessScaffold(ctx);
   installCiGate(ctx);
+  installCiExtras(ctx);
   installProjectAdapter(ctx);
   installAgentsCore(ctx);
   removeRetiredKitFiles(ctx);
@@ -432,6 +452,7 @@ export function runInstall(o, kit) {
   enableModules(ctx);
   refreshSkillsIndex(ctx);
   wireRuntimes(ctx);
+  pruneEmptyMcpDirs(ctx);
   installHarnessIgnores(ctx);
   installGitattributes(ctx);
   installVersionManifest(ctx);

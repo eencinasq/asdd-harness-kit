@@ -109,6 +109,18 @@ test('REQ-001: the Codex fixtures are a sanitized live capture of Claude-shaped 
 
 // --- REQ-002: install --runtime=codex ------------------------------------------------------------------------------
 
+/** client-ci-seeds REQ-004: the MCP block and projection exist only for a project that declares a server. */
+function withProjectMcp(dir) {
+  mkdirSync(join(dir, '.agents/mcp'), { recursive: true });
+  writeFileSync(join(dir, '.agents/mcp/mcp.json'), '{"mcpServers":{"app":{"command":"app-mcp"}}}\n');
+}
+
+test('client-ci-seeds REQ-004: without project MCP servers, no .codex/config.toml and no projection', project((dir) => {
+  assert.ok(!existsSync(join(dir, '.codex/config.toml')));
+  assert.ok(!existsSync(join(dir, '.agents/mcp')));
+  assert.ok(existsSync(join(dir, '.codex/hooks.json')), 'the hooks do not depend on MCP');
+}));
+
 test('REQ-002: install writes .codex/config.toml with only the MCP block, mcp.codex.toml without OpenCode, and TOML agents', project((dir) => {
   const config = readFileSync(join(dir, '.codex/config.toml'), 'utf8');
   assert.match(config, /# --- MCP \(projected from \.agents\/mcp\/mcp\.json[\s\S]*# --- end MCP ---/);
@@ -122,7 +134,7 @@ test('REQ-002: install writes .codex/config.toml with only the MCP block, mcp.co
   assert.match(qa, /^name = "asdd-qa-agent"$/m);
   assert.match(qa, /^developer_instructions = '''\nTool envelope \(from \.agents\/agents\/asdd-qa-agent\.md; Codex does not enforce it/m);
   assert.doesNotMatch(qa, /sandbox_mode/, 'a live run showed Codex does not enforce it');
-}));
+}, { before: withProjectMcp }));
 
 test('REQ-002: an existing .codex/config.toml keeps everything outside the MCP block, and uninstall takes only the block', project((dir) => {
   const file = join(dir, '.codex/config.toml');
@@ -137,6 +149,7 @@ test('REQ-002: an existing .codex/config.toml keeps everything outside the MCP b
   assert.ok(!existsSync(join(dir, '.codex/agents/asdd-qa-agent.toml')), 'rendered agents go');
 }, {
   before: (dir) => {
+    withProjectMcp(dir);
     mkdirSync(join(dir, '.codex'));
     writeFileSync(join(dir, '.codex/config.toml'), 'model = "my-model"\n\n[mcp_servers.mine]\ncommand = "mine"\n');
   },

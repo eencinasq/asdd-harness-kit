@@ -238,11 +238,10 @@ test('--json: one object on stdout, for the result and for an error', () => {
 test('uninstall (REQ-015): removes what the kit added and keeps the project changes', () => {
   const dir = app('uninstall');
   writeFileSync(join(dir, '.gitignore'), 'dist/\n');
+  // The project's own MCP server (client-ci-seeds REQ-004: the kit seeds no mcp.json, the project writes it)
   mkdirSync(join(dir, '.agents/mcp'), { recursive: true });
+  writeFileSync(join(dir, '.agents/mcp/mcp.json'), JSON.stringify({ mcpServers: { mine: { command: 'mine' } } }));
   asdd(['install', dir, '--runtime=cursor,claude', '--modules=http-api', '--skip-deps', '--json']);
-  patch(join(dir, '.agents/mcp/mcp.json'), (m) => {
-    m.mcpServers.mine = { command: 'mine' };
-  });
   appendFileSync(join(dir, '.agents/skills/shape-up/SKILL.md'), '\nmine\n');
   writeFileSync(join(dir, '.harness/steering/product.md'), '# Our product\n');
   mkdirSync(join(dir, '.harness/specs/feature-x'), { recursive: true });

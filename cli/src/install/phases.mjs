@@ -5,14 +5,14 @@ import { basename, dirname, join } from 'node:path';
 
 import { CliError, KIT_REF, KIT_REMOTE, TEMPLATES } from '../paths.mjs';
 import { c, info, log, warn } from '../ui.mjs';
-import { filesUnder, isSymlink, previousManaged } from './context.mjs';
+import { fileHash, filesUnder, isSymlink, previousManaged } from './context.mjs';
 import { registryFiles, retiredPaths } from './registry.mjs';
 
 /** Where the shipped steering lives in the kit: the CLI. The kit's own .harness/steering holds only its bindings (and links). */
 export const STEERING_SOURCE = 'cli/steering';
 const KIT_ROOT = join(import.meta.dirname, '../../..');
 /**
- * Portable steering = the top-level files of cli/steering (templates/ ships via copyTree below). The directory is
+ * Portable steering = the top-level files of cli/steering (templates/ ships with the CLI: `asdd template`). The directory is
  * the source of truth: a new file installs by existing — the old hardcoded list could silently omit it (G-8).
  */
 const STEERING = Object.freeze(
@@ -224,7 +224,6 @@ function removeLegacyScripts(ctx) {
 export function installHarnessScaffold(ctx) {
   const { kit, target } = ctx;
   retireProjectCli(ctx);
-  // Examples only: the target's .github/ is never touched (their rows are refresh but self:false)
   for (const f of REFRESH_FILES) if (!f.dest.startsWith('.agents/')) installFileRow(ctx, f, 'refresh');
   for (const f of SCAFFOLD_CREATE_FILES) ctx.copyFile(join(kit, f.src), join(target, f.dest), 'create');
 
@@ -357,8 +356,6 @@ export const KIT_TOOL_SERVERS = Object.freeze([...new Set([...KNOWN_TOOL_SERVERS
 
 const mcpFile = (ctx) => join(ctx.target, '.agents/mcp/mcp.json');
 
-/** Empty project MCP seed: chat MCP servers stay in the kit (`tools/`); projects use `asdd` for the same checks. */
-const PROJECT_MCP = { mcpServers: {} };
 
 /** Drop a retired kit server from an existing mcp.json (other servers stay). */
 export function unregisterMcpServer(ctx, name) {
@@ -439,25 +436,35 @@ export function removeInstalledToolSources(ctx) {
   }
 }
 
-/** Write the empty project mcp.json seed (create-only), or replace it with --force-mcp. */
-function seedProjectMcp(ctx) {
+/**
+ * No MCP seed (client-ci-seeds REQ-004): .agents/mcp/mcp.json exists only when the project declares servers. An empty
+ * file (the seed older kits wrote, or what is left once retired kit entries go) is removed; --force-mcp removes the file.
+ */
+function retireEmptyMcp(ctx) {
   const file = mcpFile(ctx);
-  const text = `${JSON.stringify(PROJECT_MCP, null, 2)}\n`;
+  if (!existsSync(file)) return;
   if (ctx.forceMcp) {
-    ctx.forced(() => {
-      log(`${c.blue('COPY')}  ${file}`);
-      if (!ctx.dryRun) {
-        mkdirSync(dirname(file), { recursive: true });
-        writeFileSync(file, text);
-      }
-    });
+    ctx.remove(file, '--force-mcp');
     return;
   }
-  if (existsSync(file)) return;
-  log(`${c.green('CREATE')} ${file}`);
-  if (!ctx.dryRun) {
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, text);
+  let data;
+  try {
+    data = JSON.parse(readFileSync(file, 'utf8'));
+  } catch {
+    return;
+  }
+  const keys = Object.keys(data ?? {});
+  if (keys.length === 1 && keys[0] === 'mcpServers' && !Object.keys(data.mcpServers ?? {}).length) {
+    ctx.remove(file, 'empty: the project declares no MCP servers');
+  }
+}
+
+/** Folders the MCP files lived in: removed once nothing is left in them. */
+export function pruneEmptyMcpDirs(ctx) {
+  if (ctx.dryRun) return;
+  for (const rel of ['.agents/mcp', '.junie/mcp']) {
+    const dir = join(ctx.target, rel);
+    if (existsSync(dir) && statSync(dir).isDirectory() && !readdirSync(dir).length) ctx.remove(dir, 'empty');
   }
 }
 
@@ -466,14 +473,14 @@ export function installAgentsCore(ctx) {
   for (const f of AGENTS_REFRESH_FILES) installFileRow(ctx, f, 'refresh');
   // tools/* MCP servers stay in the kit; projects use `asdd knowledge|drift|audit`.
   removeInstalledToolSources(ctx);
-  seedProjectMcp(ctx);
   unregisterMcpServer(ctx, 'spec-drift-auditor');
   // The kit's codegraph MCP entry goes (the codegraph skill runs the CLI); a project's own codegraph server stays.
   upgradeLegacyEntry(ctx, 'codegraph', '.agents/mcp/bin/codegraph-mcp.cjs');
   upgradeLegacyEntry(ctx, 'knowledge', '.agents/mcp/knowledge-server.mjs');
   upgradeLegacyEntry(ctx, 'jev-gate', '.agents/mcp/jev-gate-server.mjs');
   unregisterKitToolServers(ctx);
-  ctx.recordManaged(mcpFile(ctx));
+  retireEmptyMcp(ctx);
+  if (existsSync(mcpFile(ctx))) ctx.recordManaged(mcpFile(ctx));
 }
 
 export function installDocsRoot(ctx) {
@@ -554,11 +561,36 @@ export function migrateGlobalManifest(ctx) {
   ctx.remove(path, 'superseded by generated registry.json');
 }
 
+/**
+ * The artifact templates ship with the CLI (`asdd template`), not in projects (client-ci-seeds REQ-005). On upgrade
+ * each template the kit wrote and the project left unchanged goes; one the project edited, or added, stays as the
+ * project's own copy, which `asdd template` prefers. Never in the kit repo (its self copy stays).
+ */
+export const PROJECT_TEMPLATES_DIR = '.harness/steering/templates';
+export function retireSteeringTemplates(ctx) {
+  const dir = join(ctx.target, PROJECT_TEMPLATES_DIR);
+  if (ctx.self || !existsSync(dir)) return;
+  const kept = [];
+  for (const f of filesUnder(dir)) {
+    const rel = `${PROJECT_TEMPLATES_DIR}/${f}`;
+    const path = join(dir, f);
+    const recorded = ctx.kitHashes[rel];
+    const unchanged = recorded ? fileHash(path) === recorded : ctx.legacyOwned(rel);
+    if (unchanged) ctx.remove(path, 'templates ship with the CLI: asdd template');
+    else kept.push(rel);
+  }
+  if (kept.length) warn(`kept as the project's own templates (asdd template prefers them): ${kept.join(', ')}`);
+  else ctx.remove(dir, 'templates ship with the CLI: asdd template');
+}
+
 export function removeRetiredKitFiles(ctx) {
   migrateGlobalManifest(ctx);
+  retireSteeringTemplates(ctx);
+  // A path retired from projects can still be one of the kit repo's own self copies (client-ci-seeds REQ-003).
+  const selfDests = ctx.self ? new Set(SELF_COPIES.map(([dest]) => dest)) : new Set();
   for (const rel of RETIRED_KIT_PATHS) {
     const path = join(ctx.target, rel);
-    if (!existsSync(path)) continue;
+    if (selfDests.has(rel) || !existsSync(path)) continue;
     if (provablyKitOwned(ctx, rel)) ctx.remove(path, 'retired kit file');
     else warn(`${rel} exists but is not kit-managed — the kit retired this path; reconcile or remove it manually`);
   }

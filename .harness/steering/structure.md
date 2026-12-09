@@ -41,7 +41,7 @@ classification: binding
 ├── tools/knowledge/     # knowledge MCP server, NestJS: index search/trace/slice + learning patterns (source shipped; build in place)
 │                        # tools/*/src/harness/ = GENERATED copies of cli/src/harness libs (asdd kit vendor); servers never load the project's harness
 ├── docs/                # seeded logs and knowledge-base README (seeded); architecture notes; ASDD-ROADMAP.md and PLAYBOOK.md
-├── .github/workflows/   # harness-invariants.yml (CI: tests, install smoke, vendor/self checks); harness-audit.yml.example (shipped example)
+├── .github/workflows/   # harness-invariants.yml (CI: tests, install smoke, vendor/self checks); client CI templates live in cli/templates/ci/
 ├── AGENTS.md            # COPY of cli/AGENTS.md (asdd kit self)
 └── README.md            # kit documentation (kit-only)
 ```

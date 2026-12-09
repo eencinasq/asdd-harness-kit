@@ -74,6 +74,11 @@ The servers under `tools/` are self-contained: they never load the project's har
 
 Servers with `"enabled": false` are skipped by `sync-runtime-mcp.cjs` projections.
 
+**Project servers.** `asdd install` writes no MCP file into a project. A project that wants servers of its own
+writes them to `.agents/mcp/mcp.json` and reruns `asdd install`: the installer links that file into each runtime
+(`.cursor/mcp.json`, `.mcp.json`, Kiro, Devin, Kimi, Junie) and projects it for OpenCode and Codex, running this
+script from the kit. With no server declared, those links and projections are removed, and so is an empty `mcp.json`.
+
 ```bash
 echo '{"command":"git status"}' | asdd gate
 ```

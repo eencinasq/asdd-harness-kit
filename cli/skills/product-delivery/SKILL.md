@@ -66,7 +66,7 @@ A raw idea, request, or unshaped problem, or a `needs_shaping`, `ready_for_bet`,
   `docs/pitches/<pitch-id>/scope-map.yaml`); `scope_split_review` (`markdown`,
   [`scope-split-review.md`](./references/scope-split-review.md)); `scope_grounding` (`markdown`, one Reuse / Extend / New
   table per scope, written to `docs/pitches/<pitch-id>/scope-grounding.md`); `intents` (`markdown`, one
-  `.harness/specs/<slice-id>/intent.md` per **fit** kept scope, from `.harness/steering/templates/intent.md`).
+  `.harness/specs/<slice-id>/intent.md` per **fit** kept scope, from the `intent` template: `asdd template intent`).
 
 ## Execution Protocol
 

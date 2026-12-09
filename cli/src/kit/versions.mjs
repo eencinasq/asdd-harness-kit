@@ -1,5 +1,5 @@
 /**
- * asdd kit versions — scan the kit and produce cli/versions.json (installed as .harness/config/versions.json)
+ * asdd kit versions — scan the kit and produce cli/versions.json (the kit repo keeps a self copy at .harness/config/versions.json; projects get none)
  *
  * Usage:
  *   asdd kit versions                 # restamp at package.json version
@@ -92,7 +92,7 @@ function collectArtifacts(root = KIT) {
     if (relative(join(root, 'cli/mcp/dist'), path).startsWith('..')) record(relative(root, path));
   }
 
-  // Contribution-point registry (installed as .harness/config/contribution-points.json)
+  // Contribution-point registry (self copy at .harness/config/contribution-points.json; projects read the package's)
   for (const path of walk(join(root, 'cli/registry'))) {
     record(relative(root, path));
   }

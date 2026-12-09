@@ -92,7 +92,7 @@ records learning signals without blocking the session — useful during adoption
 - [ ] `asdd check-config` and `asdd check` exit 0
 - [ ] CI runs `asdd check` on every pull request
 - [ ] The Tech Lead owns the gate files, bindings, `controls.md` and hook config in CODEOWNERS
-      (example: `.github/CODEOWNERS.harness.example`)
+      (`asdd install . --ci-extras codeowners` writes a starting `.github/CODEOWNERS`)
 
 ---
 

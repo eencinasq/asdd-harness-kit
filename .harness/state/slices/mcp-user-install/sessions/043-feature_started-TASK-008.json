@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "mcp-user-install",
+  "concerns": [],
+  "timestamp": "2026-12-09T14:17:39.000Z",
+  "session_id": "sess-mcp-user-install-043",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-008",
+  "scope_paths": [
+    "cli/mcp/README.md",
+    "README.md",
+    "tools/spec-drift/README.md",
+    "tools/knowledge/README.md",
+    "tools/qa-studio/README.md",
+    "docs/knowledge-base/runtime-proposals/claude-code-layers-v1.md",
+    "docs/knowledge-base/runtime-proposals/README.md",
+    "docs/architecture/domain-model.md"
+  ],
+  "evidence": "TASK-008 started."
+}

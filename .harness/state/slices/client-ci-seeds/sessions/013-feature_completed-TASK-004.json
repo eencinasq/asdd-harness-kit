@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "client-ci-seeds",
+  "concerns": [],
+  "timestamp": "2026-12-09T14:45:11.000Z",
+  "session_id": "sess-client-ci-seeds-013",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-004",
+  "scope_paths": [
+    "cli/registry/contribution-points.json",
+    "cli/src/install/phases.mjs",
+    "cli/src/install/index.mjs",
+    "cli/src/install/runtimes.mjs",
+    "cli/mcp/sync-runtime-mcp.cjs",
+    ".agents/mcp/sync-runtime-mcp.cjs",
+    "cli/mcp/README.md",
+    ".agents/mcp/README.md",
+    "cli/runtimes/README.md",
+    "cli/test/install.sh",
+    "cli/test/registry.test.mjs",
+    "cli/test/runtime-codex.test.mjs",
+    "cli/test/install-lifecycle.test.mjs",
+    "README.md",
+    "cli/README.md"
+  ],
+  "evidence": "GREEN 2026-12-09: node --test runtime-codex/registry/install-lifecycle + runtime suites -> 135 pass 0 fail; kit self/vendor/versions --check -> 0; bash cli/test/install.sh -> exit 0 (plain and all-runtime installs have no MCP files; matrix with a project server links and projects it; upgrade from the old layout removes seed, links, projections, helpers and empty dirs, keeps a project-owned .devin/mcp_config.json). Node 22.23.3."
+}

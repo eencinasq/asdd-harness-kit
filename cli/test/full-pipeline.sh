@@ -175,6 +175,7 @@ const RUNS = {
   'gate-edit': [['--owner=claude'], [0], '{"hook_event_name":"PreToolUse","tool_name":"Edit","tool_input":{"file_path":"README.md"}}'],
   boot: [['--budget', '2000'], [0]],
   context: [['invoice-export'], [0]],
+  template: [['intent'], [0]],
 };
 // Not run here: they write slices, start a server, or write user-level MCP client config (lifecycle.sh,
 // full-flow.sh, mcp-install.test.mjs with a fake HOME, and the unit tests run them).

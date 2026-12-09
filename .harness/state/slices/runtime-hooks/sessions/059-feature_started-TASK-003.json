@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-09T14:50:57.000Z",
+  "session_id": "sess-runtime-hooks-059",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-003",
+  "scope_paths": [
+    "cli/src/harness/boot.mjs",
+    "cli/registry/contribution-points.json",
+    ".harness/config/contribution-points.json",
+    "cli/src/install/runtimes.mjs",
+    "cli/src/install/phases.mjs",
+    "cli/runtimes/claude/README.md",
+    ".claude/settings.json",
+    "cli/test/runtime-hooks.test.mjs",
+    "cli/src/main.mjs",
+    "cli/test/registry.test.mjs",
+    "cli/test/full-pipeline.sh"
+  ],
+  "evidence": "TASK-003 started."
+}

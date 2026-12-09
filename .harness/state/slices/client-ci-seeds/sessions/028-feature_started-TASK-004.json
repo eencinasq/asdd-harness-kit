@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "client-ci-seeds",
+  "concerns": [],
+  "timestamp": "2026-12-09T15:54:06.000Z",
+  "session_id": "sess-client-ci-seeds-028",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-004",
+  "scope_paths": [
+    "cli/registry/contribution-points.json",
+    "cli/src/install/phases.mjs",
+    "cli/src/install/index.mjs",
+    "cli/src/install/runtimes.mjs",
+    "cli/mcp/sync-runtime-mcp.cjs",
+    ".agents/mcp/sync-runtime-mcp.cjs",
+    "cli/mcp/README.md",
+    ".agents/mcp/README.md",
+    "cli/runtimes/README.md",
+    "cli/test/install.sh",
+    "cli/test/registry.test.mjs",
+    "cli/test/runtime-codex.test.mjs",
+    "cli/test/install-lifecycle.test.mjs",
+    "README.md",
+    "cli/README.md"
+  ],
+  "evidence": "TASK-004 started."
+}

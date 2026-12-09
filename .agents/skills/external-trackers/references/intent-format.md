@@ -2,7 +2,7 @@
 
 One **Intent item** = one scope of a bet pitch = one future ASDD slice. The PO/PM writes it in the project's tracker
 (`tracker` in `.harness/config/project.json`); an engineer imports it with `asdd intake` and works on it with the
-harness. The body is the `intent.md` template content (`.harness/steering/templates/intent.md`), plus a machine block
+harness. The body is the `intent.md` template content (`asdd template intent`), plus a machine block
 and a grounding table, so `asdd intake` can validate it without a model and write `intent.md` verbatim.
 
 ## Body

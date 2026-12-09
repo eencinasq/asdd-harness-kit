@@ -40,8 +40,8 @@ Checks `DRIFT-00`…`DRIFT-07` and their gates `QG-DRIFT-01`…`05` are defined 
 - **SPT-01.** Review a PR with `asdd drift --base <base> --target <head> --pr-branch <branch> --pr-body "<body>"` (adds DRIFT-07). In chat, the `pr-review` prompt or `audit_diff` mode `review` also applies TL triage.
 - **SPT-02.** Findings are drafts for review comments. The dashboard's "Draft comment" and "Dismiss…" only send chat messages; nothing is posted or written by the server.
 - **SPT-03.** Dismiss a finding with `asdd triage <id> --dismiss --reason "<why>"`. The dismissal lasts until the finding's files change. Confirm inferential findings with `--confirm` before they count.
-- **SPT-04.** Run `asdd audit` on a schedule (runner open: copy `.harness/examples/harness-audit.yml.example` into `.github/workflows/`; the pull-request merge gate is `asdd install <dir> --ci github|gitlab`) and the `codebase-audit` skill for the inferential pass. The audit runs the same Semgrep scan as the MCP tool `verify_architecture_rules` and writes each problem with its fix to `.harness/audits/<timestamp>.json` (`audit_report` shows it on the dashboard in chat). A finding seen three times triggers `QG-DEB-06`.
-- **SPT-05.** The TL owns the rules: steering, bindings, and sensors (example: [`.github/CODEOWNERS.harness.example`](../../.github/CODEOWNERS.harness.example)).
+- **SPT-04.** Run `asdd audit` on a schedule (runner open: `asdd install <dir> --ci-extras audit` writes `.github/workflows/harness-audit.yml`; the pull-request merge gate is `asdd install <dir> --ci github|gitlab`) and the `codebase-audit` skill for the inferential pass. The audit runs the same Semgrep scan as the MCP tool `verify_architecture_rules` and writes each problem with its fix to `.harness/audits/<timestamp>.json` (`audit_report` shows it on the dashboard in chat). A finding seen three times triggers `QG-DEB-06`.
+- **SPT-05.** The TL owns the rules: steering, bindings, and sensors (`asdd install <dir> --ci-extras codeowners` writes a starting `.github/CODEOWNERS`).
 
 ## Enforcement
 

@@ -42,7 +42,7 @@ For each **fit** kept scope:
 
 1. **Choose a slice ID.** Lowercase, hyphenated, named after the scope in the project's language (e.g. `orders-quick-reorder`). Do not create a second slice for a scope that already has one.
 2. **Create the slice.** `asdd slice init <slice-id>` (lite by default; `--full` only when `intent_fit` records an explicit full decision).
-3. **Write `.harness/specs/<slice-id>/intent.md`** from `.harness/steering/templates/intent.md`:
+3. **Write `.harness/specs/<slice-id>/intent.md`** from the `intent` template (`asdd template intent --out .harness/specs/<slice-id>/intent.md`):
    - Source: `Pitch ID`, `Scope ID`, scope map link, `bet`, cycle, scope class.
    - Problem and desired outcome narrowed to this scope.
    - Appetite: the bet's appetite (shared by all scopes).

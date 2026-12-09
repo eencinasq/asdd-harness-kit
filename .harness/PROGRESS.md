@@ -22,6 +22,7 @@
 | claude-hook-cwd | escalated | knowledge | DONE | 0 |
 | cli-args | escalated | knowledge | DONE | 0 |
 | cli-harness | escalated | knowledge | ABANDONED | 0 |
+| client-ci-seeds | lite | discovery | in_progress | 0 |
 | context-pack | full | knowledge | DONE | 0 |
 | context-pack-adoption | full | knowledge | DONE | 0 |
 | context-pack-boot-scope | full | knowledge | DONE | 0 |

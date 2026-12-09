@@ -1,6 +1,6 @@
 # Template profile — `artifact_template` class (D-9)
 
-Registry class `artifact_template` covers the scaffolds under `.harness/steering/templates/`. They are **not** `kit_steering_rule` files: no `inclusion`/`tags` frontmatter, no JIT loading, exempt from the rule-slot linter (`steering-profile.mjs` skips the class). They are copied or filled into other locations, where the artifact's own spec governs them.
+Registry class `artifact_template` covers the scaffolds in `cli/steering/templates/`. They ship with the CLI and are not copied into projects: `asdd template` lists, prints, or writes one, and prefers a project's own copy at `.harness/steering/templates/<file>`. They are **not** `kit_steering_rule` files: no `inclusion`/`tags` frontmatter, no JIT loading, exempt from the rule-slot linter (`steering-profile.mjs` skips the class). They are copied or filled into other locations, where the artifact's own spec governs them.
 
 ## Grammar classes
 

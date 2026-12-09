@@ -43,12 +43,22 @@ const OPTION_OF = {
   runtime: 'runtimes',
   'target-os': 'targetOs',
   ci: 'ci',
+  'ci-extras': 'ciExtras',
 };
 
 /** `--ci <provider>`: the merge-gate template each provider gets (under the kit's cli/templates/) and where it is written, once. */
 export const CI_GATES = Object.freeze({
-  github: { src: 'ci/harness-gates.github.yml', dest: '.github/workflows/harness-gates.yml', example: '.harness/examples/harness-gates.yml.example' },
-  gitlab: { src: 'ci/harness-gates.gitlab-ci.yml', dest: '.gitlab-ci.yml', example: '.harness/examples/harness-gates.gitlab-ci.yml.example' },
+  github: { src: 'ci/harness-gates.github.yml', dest: '.github/workflows/harness-gates.yml' },
+  gitlab: { src: 'ci/harness-gates.gitlab-ci.yml', dest: '.gitlab-ci.yml' },
+});
+
+/**
+ * `--ci-extras audit,codeowners`: the other GitHub files the kit offers (under the kit's cli/templates/), written once
+ * when missing. They are never installed as copies under .harness/: a project gets them only by asking.
+ */
+export const CI_EXTRAS = Object.freeze({
+  audit: { src: 'ci/harness-audit.github.yml', dest: '.github/workflows/harness-audit.yml' },
+  codeowners: { src: 'ci/CODEOWNERS.harness', dest: '.github/CODEOWNERS' },
 });
 
 /**
@@ -65,6 +75,14 @@ export function installOptions({ values, args }) {
   }
   if (o.ci !== undefined && !Object.hasOwn(CI_GATES, o.ci)) {
     throw new CliError(`unknown --ci: ${o.ci} (expected ${Object.keys(CI_GATES).join(' or ')})`);
+  }
+  if (o.ciExtras !== undefined) {
+    const extras = list(o.ciExtras);
+    const unknown = extras.filter((e) => !Object.hasOwn(CI_EXTRAS, e));
+    if (!extras.length || unknown.length) {
+      throw new CliError(`unknown --ci-extras: ${unknown.join(',') || '(empty)'} (expected ${Object.keys(CI_EXTRAS).join(', ')})`);
+    }
+    o.ciExtras = [...new Set(extras)];
   }
   return o;
 }
