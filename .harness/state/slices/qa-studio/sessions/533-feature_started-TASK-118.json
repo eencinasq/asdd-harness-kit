@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "concerns": [],
+  "timestamp": "2026-12-09T12:13:25.000Z",
+  "session_id": "sess-qa-studio-521",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-118",
+  "scope_paths": [
+    "tools/qa-studio/src/cli/config.ts",
+    "tools/qa-studio/src/cli/config.spec.ts",
+    "tools/qa-studio/README.md",
+    "cli/mcp/README.md",
+    ".agents/mcp/README.md"
+  ],
+  "evidence": "TASK-118 started."
+}

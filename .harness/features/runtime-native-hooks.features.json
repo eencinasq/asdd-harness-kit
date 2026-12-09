@@ -101,7 +101,7 @@
         "node --test --test-name-pattern=REQ-004 cli/test/runtime-native-hooks.test.mjs",
         "node cli/bin/asdd.mjs kit versions --check"
       ],
-      "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: node --test --test-name-pattern=REQ-004 cli/test/runtime-native-hooks.test.mjs ; node cli/bin/asdd.mjs kit versions --check -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3). | GREEN 2026-12-08: plugin installed to .opencode/plugins/asdd.js (kept when changed, --force restores, uninstall removes); unit tests on captured events: shell/write/edit gated, deny thrown, install hint without asdd, idle checks root only and continues via synthetic; live opencode v2.4.6 run: readonly shell write blocked, out-of-slice write blocked (file not created), failing check at idle continued the session until it passed, spans labeled opencode. | Re-verified 2026-12-09 after the 3.17.0 version bump (asdd kit versions bump 3.17.0, kit regen, kit self: versions.json/installed-versions.json/project.json/package.json restamped): every verification command exits 0 (kit versions --check and kit self --check exit 0; conformance, mcp-*, runtime-* test files pass in isolation), except npm test, which fails only in the known codegraph env tests (codegraph init: unknown option -y; degraded pack, no codegraph index) and p95 timing asserts after the machine slept: 861 pass.",
+      "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: node --test --test-name-pattern=REQ-004 cli/test/runtime-native-hooks.test.mjs ; node cli/bin/asdd.mjs kit versions --check -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3). | GREEN 2026-12-08: plugin installed to .opencode/plugins/asdd.js (kept when changed, --force restores, uninstall removes); unit tests on captured events: shell/write/edit gated, deny thrown, install hint without asdd, idle checks root only and continues via synthetic; live opencode v2.4.6 run: readonly shell write blocked, out-of-slice write blocked (file not created), failing check at idle continued the session until it passed, spans labeled opencode. | Re-verified 2026-12-09 after the 3.17.0 version bump (asdd kit versions bump 3.17.0, kit regen, kit self: versions.json/installed-versions.json/project.json/package.json restamped): every verification command exits 0 (kit versions --check and kit self --check exit 0; conformance, mcp-*, runtime-* test files pass in isolation), except npm test, which fails only in the known codegraph env tests (codegraph init: unknown option -y; degraded pack, no codegraph index) and p95 timing asserts after the machine slept: 861 pass. | Re-verified 2026-12-09 after the README catch-up (root, cli, cli/mcp, cli/runtimes, tools/knowledge: asdd mcp, runtime rendering list, Kiro nested dispatch, HARNESS_ROOT placeholder rule) and kit self: every verification command exits 0 (kit self --check exit 0 after kit self copied .agents/mcp/README.md); npm test not rerun: docs-only change, its last full run had only the known codegraph env failures.",
       "scope_paths": [
         "cli/runtimes/opencode/asdd-plugin.js",
         "cli/src/install/runtimes.mjs",
@@ -111,7 +111,7 @@
         "package.json",
         "cli/test/runtime-native-hooks.test.mjs"
       ],
-      "evidence_hash": "991c85b1ba37937ed39ff1e8a5a7fdd819601cbb7ae23a97529a93b8daf9d462"
+      "evidence_hash": "0c74742960a2afe3c944cfad10a11800bc2a0c8eef314b3ac6a7aaa2f8e4a728"
     },
     {
       "id": "TASK-005",
@@ -131,7 +131,7 @@
         "node cli/bin/asdd.mjs kit vendor --check",
         "bash cli/test/install.sh"
       ],
-      "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: node --test --test-name-pattern=REQ-005 cli/test/runtime-native-hooks.test.mjs ; node cli/bin/asdd.mjs kit vendor --check ; bash cli/test/install.sh -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3). | GREEN 2026-12-08: live devin 3000.16.16 capture (workspace trusted by the user) saved sanitized in cli/test/fixtures/runtimes/devin/; .devin/hooks.v1.json flat map with exec / edit|write matchers (Claude Code's Bash/Write never match under Devin); isDevinPayload labels Devin calls and Claude Code's Stop/SessionStart copies step aside; boot answers JSON additionalContext (plain stdout dropped by Devin); live run of the installed kit (claude,devin): readonly shell write blocked, out-of-slice write blocked, mapped write allowed, boot summary quoted by the model, failing check at Stop continued the session, every span runtime devin, no duplicate claude span; with all 7 runtimes installed Devin loads only claude + devin hooks (not .cursor/hooks.json); runtime-native-hooks 17/17, runtime suites + verify-on-stop + stop-mode 77/77, command-gate 19/19, kit vendor --check OK. | Re-verified 2026-12-08 after runtime-followups TASK-005 (OpenCode boot: plugin context hook, OWN_HOOKS.opencode boot + vendored copy, opencode fixture/README, root README, installed plugin hash): every verification command of this feature exits 0.",
+      "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: node --test --test-name-pattern=REQ-005 cli/test/runtime-native-hooks.test.mjs ; node cli/bin/asdd.mjs kit vendor --check ; bash cli/test/install.sh -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3). | GREEN 2026-12-08: live devin 3000.16.16 capture (workspace trusted by the user) saved sanitized in cli/test/fixtures/runtimes/devin/; .devin/hooks.v1.json flat map with exec / edit|write matchers (Claude Code's Bash/Write never match under Devin); isDevinPayload labels Devin calls and Claude Code's Stop/SessionStart copies step aside; boot answers JSON additionalContext (plain stdout dropped by Devin); live run of the installed kit (claude,devin): readonly shell write blocked, out-of-slice write blocked, mapped write allowed, boot summary quoted by the model, failing check at Stop continued the session, every span runtime devin, no duplicate claude span; with all 7 runtimes installed Devin loads only claude + devin hooks (not .cursor/hooks.json); runtime-native-hooks 17/17, runtime suites + verify-on-stop + stop-mode 77/77, command-gate 19/19, kit vendor --check OK. | Re-verified 2026-12-09 after the README catch-up (root, cli, cli/mcp, cli/runtimes, tools/knowledge: asdd mcp, runtime rendering list, Kiro nested dispatch, HARNESS_ROOT placeholder rule) and kit self: every verification command exits 0 (kit self --check exit 0 after kit self copied .agents/mcp/README.md); npm test not rerun: docs-only change, its last full run had only the known codegraph env failures.",
       "scope_paths": [
         "cli/test/fixtures/runtimes/devin/",
         "cli/src/harness/hook-owner.mjs",
@@ -148,7 +148,7 @@
         "cli/test/install.sh",
         "cli/test/runtime-native-hooks.test.mjs"
       ],
-      "evidence_hash": "2ed569103a9837eb47e7a12c67550d92561ada4992cefaade6d69240774e0170"
+      "evidence_hash": "d96b72424e72d5da92decb2f8f0036dca98bb75e4985e9cd296053de72991428"
     },
     {
       "id": "TASK-006",
@@ -167,7 +167,7 @@
         "node --test --test-name-pattern=REQ-006 cli/test/runtime-native-hooks.test.mjs",
         "node --test cli/test/install-lifecycle.test.mjs"
       ],
-      "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: node --test --test-name-pattern=REQ-006 cli/test/runtime-native-hooks.test.mjs ; node --test cli/test/install-lifecycle.test.mjs -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3). | GREEN 2026-12-08: live Devin 3000.16.16 run: .devin/agents/ wins over .agents/agents and its tools: allowlist is enforced (spike researcher could not write; native exec granted); Devin has no --agent flag and subagents get no run_subagent, so dispatch devin: main-thread. Live OpenCode 2.4.6: subagent depth limit 1, opencode run --agent works only for mode: all, so the orchestrator renders mode: all and dispatch opencode: main-thread. REQ-006 tests (renderDevin allowlists, rendered .devin/agents, OpenCode mode) pass; install-lifecycle passes; install.sh exit 0; repo re-installed with all 7 runtimes. | Re-verified 2026-12-08 after runtime-followups TASK-006 (Kiro nested dispatch: KIRO_PERMISSION subagent, dispatch.kiro nested, re-rendered installed Kiro orchestrator, Kiro READMEs): every verification command of this feature exits 0.",
+      "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: node --test --test-name-pattern=REQ-006 cli/test/runtime-native-hooks.test.mjs ; node --test cli/test/install-lifecycle.test.mjs -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3). | GREEN 2026-12-08: live Devin 3000.16.16 run: .devin/agents/ wins over .agents/agents and its tools: allowlist is enforced (spike researcher could not write; native exec granted); Devin has no --agent flag and subagents get no run_subagent, so dispatch devin: main-thread. Live OpenCode 2.4.6: subagent depth limit 1, opencode run --agent works only for mode: all, so the orchestrator renders mode: all and dispatch opencode: main-thread. REQ-006 tests (renderDevin allowlists, rendered .devin/agents, OpenCode mode) pass; install-lifecycle passes; install.sh exit 0; repo re-installed with all 7 runtimes. | Re-verified 2026-12-09 after the README catch-up (root, cli, cli/mcp, cli/runtimes, tools/knowledge: asdd mcp, runtime rendering list, Kiro nested dispatch, HARNESS_ROOT placeholder rule) and kit self: every verification command exits 0 (kit self --check exit 0 after kit self copied .agents/mcp/README.md); npm test not rerun: docs-only change, its last full run had only the known codegraph env failures.",
       "scope_paths": [
         "cli/src/install/agent-frontmatter.mjs",
         "cli/src/install/runtimes.mjs",
@@ -183,7 +183,7 @@
         "cli/test/install-lifecycle.test.mjs",
         "cli/test/runtime-native-hooks.test.mjs"
       ],
-      "evidence_hash": "f59e1b8af1cfd04d547c57332138c185c561232b205c94a8d0a39d9113782afa"
+      "evidence_hash": "e06c361a874b891d7911556be53385b78c967c52a506c986bd8b15d08bebff51"
     },
     {
       "id": "TASK-007",

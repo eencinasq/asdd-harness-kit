@@ -39,7 +39,8 @@ Devin configuration is preserved.
 ## Kiro
 
 The installer renders `.kiro/agents/asdd-*.json` (native JSON agents that carry the kit hooks), and links `.kiro/skills`
-and `.kiro/settings/mcp.json`.
+and `.kiro/settings/mcp.json`. The orchestrator dispatches nested (`dispatch.kiro: nested`). Headless runs need
+`--agent-engine v3` to load these agents. Details: [`kiro/README.md`](kiro/README.md).
 
 ## Codex
 

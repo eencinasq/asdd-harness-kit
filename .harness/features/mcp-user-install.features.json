@@ -225,8 +225,8 @@
       ],
       "owner": "coordinator",
       "source_tasks": ".harness/specs/mcp-user-install/tasks.md",
-      "evidence": "grep -q \"asdd mcp install\" cli/mcp/README.md README.md tools/spec-drift/README.md tools/knowledge/README.md tools/qa-studio/README.md -> exit 0; node cli/bin/asdd.mjs kit guidance --only stale . -> PASS. Runtime proposals mark P-7 implemented; domain-model section 'MCP user install'; .agents/mcp/README.md refreshed by kit self; tools/knowledge lint 0 after biome --write on README.md only. | Re-verified 2026-12-08 after runtime-followups updated the local runtime proposals (MCP rows for P-7, Kiro dispatch): its verification exits 0.",
-      "evidence_hash": "1a1ffb015158c88d9f41d1fb59ece1ecbdd4744b9a55a2a7b02e87956bdb389b"
+      "evidence": "grep -q \"asdd mcp install\" cli/mcp/README.md README.md tools/spec-drift/README.md tools/knowledge/README.md tools/qa-studio/README.md -> exit 0; node cli/bin/asdd.mjs kit guidance --only stale . -> PASS. Runtime proposals mark P-7 implemented; domain-model section 'MCP user install'; .agents/mcp/README.md refreshed by kit self; tools/knowledge lint 0 after biome --write on README.md only. | Re-verified 2026-12-09 after the README catch-up (root, cli, cli/mcp, cli/runtimes, tools/knowledge: asdd mcp, runtime rendering list, Kiro nested dispatch, HARNESS_ROOT placeholder rule) and kit self: every verification command exits 0 (kit self --check exit 0 after kit self copied .agents/mcp/README.md); npm test not rerun: docs-only change, its last full run had only the known codegraph env failures.",
+      "evidence_hash": "8c400e6f5ab63785ccb270517c95b2cd71424dc93145a6c55ff560d47c410ecc"
     },
     {
       "id": "TASK-009",

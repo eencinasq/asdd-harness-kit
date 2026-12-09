@@ -478,7 +478,7 @@
     ".agents/mcp/bin/npx-mcp.cjs": "9d6ec625ef7f0146acf31e6effd2767ed4696e8844182724f96cb2ebda5e1cbb",
     ".agents/mcp/bin/resolve-node.cjs": "693a5a97b8fcb8b5809768f4ac780e4452f97db7b123f9192b45cc8fd0c11f94",
     ".agents/mcp/mcp.json": "2e223a4fcd8cfeed35a136c99d4674e8e2e91a3c51859e710b044fb9e5fa497a",
-    ".agents/mcp/README.md": "aa57c59a6fb2381516ab8dbd5742b0e51df306dff3864aee5aaa5859e6533ac6",
+    ".agents/mcp/README.md": "fb9041d212de0b249f3293017cc9ea2c0ac4cea404830d5a5c6b82797b9b5d97",
     ".agents/mcp/sync-runtime-mcp.cjs": "567e5873a10cda97d6ddd67c0bb9663648adf149056c42136e03b428eb0fd6f6",
     ".agents/rules/_rule-profile.md": "c8e51b769a3830a3e0f63f1b3cc25077ea273936ef6907a44fe2e443a5ec6a1c",
     ".agents/skills/anti-pattern-detection/SKILL.md": "0023494184316f8db65a9b1c872ab00d2a30869db64ee8f5cb100efd0838337e",

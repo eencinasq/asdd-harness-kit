@@ -27,7 +27,8 @@ asdd mcp uninstall [--client …]           # removes only the kit's entries
 - **Which project.** One server serves every project its client opens, so each tool call asks the client for its MCP
   roots and works on the first `file://` root. An explicit pin in the entry's `env` wins (`HARNESS_ROOT` for
   spec-drift and knowledge, `QA_STUDIO_PROJECT_ROOT` for qa-studio); with neither, the server's working directory. A
-  client that sends no roots (Claude Desktop chat has no project) needs that `env` pin.
+  client that sends no roots (Claude Desktop chat has no project) needs that `env` pin. All three servers treat a
+  blank pin, or one that still holds an unexpanded `${…}` placeholder, as unset.
 - **Not for projects or other runtimes.** `asdd install` keeps the project MCP projection empty; Codex, OpenCode,
   Kiro, Junie, Kimi and Devin are not registered. `jev-gate` is not shipped.
 

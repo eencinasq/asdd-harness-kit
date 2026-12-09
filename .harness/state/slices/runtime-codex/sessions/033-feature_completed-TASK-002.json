@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-codex",
+  "concerns": [],
+  "timestamp": "2026-12-09T12:13:26.000Z",
+  "session_id": "sess-runtime-codex-033",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-002",
+  "scope_paths": [
+    "cli/registry/contribution-points.json",
+    "cli/src/install/runtimes.mjs",
+    "cli/src/install/agent-frontmatter.mjs",
+    "cli/src/uninstall.mjs",
+    "cli/agents/asdd-implementation-agent.md",
+    ".agents/agents/asdd-implementation-agent.md",
+    "cli/agents/_runtime-template.md",
+    ".agents/agents/_runtime-template.md",
+    "cli/agents/README.md",
+    "cli/runtimes/codex/README.md",
+    "cli/runtimes/README.md",
+    "README.md",
+    "cli/src/harness/audit-codebase.mjs",
+    "cli/test/agents-lint.test.mjs",
+    "cli/test/registry.test.mjs",
+    "cli/test/install.sh",
+    "package.json",
+    "cli/test/runtime-codex.test.mjs"
+  ],
+  "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: node --test --test-name-pattern=REQ-002 cli/test/runtime-codex.test.mjs ; node --test cli/test/agents-lint.test.mjs cli/test/registry.test.mjs ; node cli/bin/asdd.mjs kit agents-lint ; bash cli/test/install.sh -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3). | GREEN 2026-12-08: install --runtime=codex writes .codex/config.toml (MCP block only; existing content kept), mcp.codex.toml without OpenCode, 13 TOML agents (valid per tomllib; envelope line, no sandbox_mode: live run showed it did not stop a subagent's Bash write), .codex/hooks.json (SessionStart boot, PreToolUse Bash gate, apply_patch|Edit|Write gate-edit, Stop verify, --owner=codex); [hooks] in config.toml skips hooks.json; re-install idempotent; uninstall keeps project entries and content. dispatch codex: main-thread. REQ-002 tests (5), agents-lint + registry tests (49), kit agents-lint PASS, install.sh exit 0 (codex alone and in the 8-runtime install). | LIVE 2026-12-08, installed kit in a Codex 0.174.0 project the user trusted with the 4 kit hooks approved (doctor codex-trust ok): boot summary reached the model; readonly gate blocked touch; a normal-mode allow answers {} (Codex marks permissionDecision allow as a failed hook: found live, fixed, tested); edit gate denied an unmapped apply_patch (src/z.txt) and passed a mapped one (src/a.txt); a failing Stop continued the turn, the next Stop guard-skip; all spans runtime codex. Full npm test 846 pass, 3 fail only in codegraph env tests. | Re-verified 2026-12-09 after the 3.17.0 version bump (asdd kit versions bump 3.17.0, kit regen, kit self: versions.json/installed-versions.json/project.json/package.json restamped): every verification command exits 0 (kit versions --check and kit self --check exit 0; conformance, mcp-*, runtime-* test files pass in isolation), except npm test, which fails only in the known codegraph env tests (codegraph init: unknown option -y; degraded pack, no codegraph index) and p95 timing asserts after the machine slept: 861 pass. | Re-verified 2026-12-09 after the README catch-up (root, cli, cli/mcp, cli/runtimes, tools/knowledge: asdd mcp, runtime rendering list, Kiro nested dispatch, HARNESS_ROOT placeholder rule) and kit self: every verification command exits 0 (kit self --check exit 0 after kit self copied .agents/mcp/README.md); npm test not rerun: docs-only change, its last full run had only the known codegraph env failures."
+}

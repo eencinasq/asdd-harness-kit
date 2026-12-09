@@ -42,7 +42,7 @@ launcher prints the build command on stderr and exits.
 
 | Variable                     | Default                              | Purpose                                                                     |
 | ---------------------------- | ------------------------------------ | --------------------------------------------------------------------------- |
-| `HARNESS_ROOT`               | client roots, then working directory | Harness repo pin; the server `chdir`s there and reads `.harness/knowledge/` |
+| `HARNESS_ROOT`               | client roots, then working directory | Harness repo pin; the server `chdir`s there and reads `.harness/knowledge/`. Blank or `${…}` = unset |
 | `KNOWLEDGE_EMBEDDINGS_URL`   | —                                    | OpenAI-compatible embeddings endpoint for query vectors                     |
 | `KNOWLEDGE_EMBEDDINGS_MODEL` | —                                    | Model name; must match the one the index was built with                     |
 | `KNOWLEDGE_EMBEDDINGS_KEY`   | —                                    | Bearer token for the endpoint                                               |
@@ -55,7 +55,9 @@ because MCP clients do not pass the shell environment. Values read for one proje
 
 **Which project.** Without `HARNESS_ROOT`, each tool call over stdio asks the client for its MCP roots and answers for
 the first `file://` root (one user-level server serves every project the client opens); a client that does not answer
-`roots/list` within 2 s is not asked again, and the working directory is used. Calls run one at a time.
+`roots/list` within 2 s is not asked again, and the working directory is used. Calls run one at a time. A blank
+`HARNESS_ROOT`, or one that still holds an unexpanded `${…}` placeholder (a client that does not expand
+`${workspaceFolder}`), counts as unset, as in `spec-drift` and `qa-studio`.
 
 ## Develop
 

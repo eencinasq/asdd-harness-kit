@@ -737,10 +737,12 @@ Each agent declares a tier and what it may do in its frontmatter (`metadata.tier
 | Claude Code (`.claude/agents/`) | `tools` allowlist (auditors without `Edit`; `Agent` only for the orchestrator), or `disallowedTools` for agents that need MCP tools; `maxTurns` |
 | Cursor (`.cursor/agents/`) | `readonly: true` for agents that write nothing |
 | OpenCode (`.opencode/agents/`) | `permissions`: edits denied outside `write_paths`, sub-agents denied except for the orchestrator; `steps` |
-| Kiro (`.kiro/agents/*.json`) | Native JSON agent: `tools` and `permissions.rules` (writes limited to `write_paths`), skills as `skill://` resources, the kit hooks; the prompt is a `file://` reference to `.agents/agents/` |
+| Kiro (`.kiro/agents/*.json`) | Native JSON agent: `tools` and `permissions.rules` (writes limited to `write_paths`; `subagent: allow` only for the orchestrator), skills as `skill://` resources, the kit hooks; the prompt is a `file://` reference to `.agents/agents/`. Kiro applies a sub-agent's `tools` but approves its calls with the launching agent's rules, so the edit gate is what limits a sub-agent's writes there |
 | Devin (`.devin/agents/`) | `tools` allowlist (Claude Code names plus Devin's `exec`, `run_subagent`, `mcp_*`); Devin ignores `capabilities` |
 | Codex (`.codex/agents/*.toml`) | `name`, `description`, and the agent body as `developer_instructions`, which opens with the envelope. Codex enforces no tool field (an agent's `sandbox_mode` did not stop its writes in a live run), so the kit hooks check its shell commands and edits |
 | Kimi, Junie | A link to `.agents/agents/` (no per-agent tool field) |
+
+The orchestrator's `dispatch` frontmatter says how it runs on each runtime: as the session's main agent on Claude Code, OpenCode, Devin and Codex (`main-thread`), also as a sub-agent on Cursor and Kiro (`nested`, both checked live), and not yet checked on Junie and Kimi. `asdd status` shows it for the installed runtimes.
 
 Claude Code has no per-path write rule, so an auditor there keeps `Write` and `Bash`; its negative mutation check and `DRIFT-01` cover the rest. Details: [`cli/agents/_runtime-template.md`](cli/agents/_runtime-template.md).
 
