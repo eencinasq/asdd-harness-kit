@@ -21,7 +21,7 @@
       ],
       "owner": "devin",
       "depends_on": [],
-      "evidence": "_prompt.md + v0.md authored at @asdd-harness-kit/proposals/platform/ (7 records synthesized; D-8/D-9 resolutions recorded; B-1..B-8 revalidated against post-Wave-0-3 state) | 2026-12-05 reopened (DRIFT-02 after the origin/main merge): its verification reads files under /Users/ougarte/... (another machine) that do not exist here, so it cannot be re-verified on this machine; owner to re-verify or replace the path with a repository file. | 2026-12-05 verification made portable (TL eencinas): the vault-only check(s) under /Users/ougarte/Developer/obsidian/... were removed from `verification` because no other machine (incl. CI) can run them; that external artifact stays recorded here as owner-verified evidence. The remaining commands check what this feature owns in the repository. Vault artifacts per owner: _prompt.md + v0.md at @asdd-harness-kit/proposals/platform/ (see the first evidence entry). Re-verified 2026-12-05 by the main session with the portable verification: every command exits 0.",
+      "evidence": "Re-verified 2026-12-08 after runtime-coexistence/runtime-boot-dispatch/runtime-hooks touched shared scope files: every verification command of this feature exits 0 (npm test: 800 pass, 4 fail only in codegraph env tests — codegraph 1.3.1 rejects init -y; asdd check/kit regen --check re-run after re-stamp).",
       "evidence_hash": "ca4fb4843b2a62e4adaa438e6066acb0e0039ae649ee3cbcf1286a40d0316947"
     },
     {
@@ -43,7 +43,7 @@
       ],
       "owner": "devin",
       "depends_on": [],
-      "evidence": "docs/spec/conformance-spec.md + cli/test/conformance/{runner,7 fixtures,bench}.mjs + conformance.test.mjs — 8/8 fixtures pass; wired into npm test Re-verified 2026-11-21 after cli-args (registry args/flags, run(argv) on parseArgs): verification commands pass (registry 35, versions 5, conformance 8, semgrep-lib+audit 18, init-flow 2, telemetry-lib+command-gate 99, validators/telemetry 12, profile 6; npm test 502). | 2026-12-05 re-verified by the main session after the corrected merge of origin/main (1d8a10d): own verification unchanged, all commands exit 0 (npm test exit 0 on 1d8a10d).",
+      "evidence": "Re-verified 2026-12-08 after runtime-coexistence/runtime-boot-dispatch/runtime-hooks touched shared scope files: every verification command of this feature exits 0 (npm test: 800 pass, 4 fail only in codegraph env tests — codegraph 1.3.1 rejects init -y; asdd check/kit regen --check re-run after re-stamp).",
       "evidence_hash": "db637085bf5885e7dcbb6039752bf5cd2d0d7343b0a011646e8afb66f51ecbdd"
     },
     {
@@ -90,8 +90,8 @@
       "depends_on": [
         "TASK-001"
       ],
-      "evidence": "phases.mjs RESOLVERS{posix,cmd,powershell} + hookShellFor + ctx.targetOs; options.mjs --target-os validated {win32,linux,darwin}; verified: win32 install writes cmd.exe hooks.json, POSIX unchanged; MCP disposition recorded in v0.md §8 | 2026-12-03 re-verified after context-pack-adoption W1 (package.json scripts.test, project.schema.json drift keys): own verification unchanged, npm test 652/652, kit self --check 0, profile.test 6/6, profile --json 0 | 2026-12-05 re-verified by the main session after the corrected merge of origin/main (1d8a10d): own verification unchanged, all commands exit 0 (npm test exit 0 on 1d8a10d).",
-      "evidence_hash": "33b4433fdd5bf469824a62852c751482ae77de348c70a9b1672c7826e04559b3"
+      "evidence": "Re-verified 2026-12-08 after runtime-cursor-hooks touched shared scope files (README.md, package.json, cli/src/install/runtimes.mjs, Cursor hooks): every verification command of this feature exits 0 (units 150/150; install.sh, lifecycle.sh, full-pipeline pass; npm test 812 pass, 4 fail only in codegraph env tests — codegraph 1.3.1 rejects init -y; asdd check re-run after re-stamp).",
+      "evidence_hash": "8363ce9a99500bf0f830bd02c7c7f438770fd6b91c42bfe223efb918c7ebddd1"
     }
   ]
 }

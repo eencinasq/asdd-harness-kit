@@ -20,6 +20,9 @@ from the CLI (see [CLI commands](#cli-commands)). If the bundles are missing, it
 
 ## Register QA Studio with a host
 
+**Without a checkout:** the asdd-harness-kit npm package ships QA Studio prebuilt; `asdd mcp install` registers it at user
+level in Claude Desktop, Claude Code and Cursor ([`cli/mcp/README.md`](../../cli/mcp/README.md#user-level-install-asdd-mcp-install)).
+
 v1 has three mandatory hosts: **Cursor**, **Claude Desktop** and **Claude Code** (Claude Code Desktop). VS Code
 Copilot is deferred out of v1 (`sess-qa-studio-029`), so `config` has no `vscode` client.
 

@@ -1,0 +1,46 @@
+{
+  "SessionStart": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node cli/bin/asdd.mjs boot --owner=devin 2>/dev/null; exit 0",
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "PreToolUse": [
+    {
+      "matcher": "exec",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node cli/bin/asdd.mjs gate --owner=devin",
+          "timeout": 30
+        }
+      ]
+    },
+    {
+      "matcher": "edit|write",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node cli/bin/asdd.mjs gate-edit --owner=devin",
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "Stop": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node cli/bin/asdd.mjs verify --owner=devin",
+          "timeout": 45
+        }
+      ]
+    }
+  ]
+}

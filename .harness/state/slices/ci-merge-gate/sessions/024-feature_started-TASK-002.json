@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "ci-merge-gate",
+  "concerns": [],
+  "timestamp": "2026-12-08T17:09:13.000Z",
+  "session_id": "sess-ci-merge-gate-024",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-002",
+  "scope_paths": [
+    "cli/src/doctor.mjs",
+    "cli/test/install.sh"
+  ],
+  "evidence": "TASK-002 started."
+}

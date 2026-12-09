@@ -5,8 +5,8 @@
     "name": "asdd-harness-kit",
     "source": "https://github.com/eencinasq/asdd-harness-kit",
     "ref": "main",
-    "version": "3.16.0",
-    "installed_at": "2026-12-05T03:53:05Z"
+    "version": "3.17.0",
+    "installed_at": "2026-12-09T12:04:18Z"
   },
   "harness_version": "2.0",
   "mode": "full",
@@ -46,7 +46,11 @@
   "runtimes": [
     "cursor",
     "claude",
-    "devin"
+    "devin",
+    "opencode",
+    "kimi",
+    "junie",
+    "kiro"
   ],
   "domain_model_version": "0.0.0"
 }

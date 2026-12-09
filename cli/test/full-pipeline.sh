@@ -171,12 +171,15 @@ const RUNS = {
   audit: [['--json', '--no-write'], [0]], triage: [['--list'], [0]], 'skill-eval': [['--json'], [0, 1]],
   profile: [['--json'], [0, 3]], profiling: [['--json'], [0, 3]],
   span: [[], [0], '{"kind":"turn","slice_id":"invoice-export"}'],
-  observe: [['claude'], [0], '{}'], gate: [[], [0], '{"command":"ls"}'], verify: [[], [0], '{"status":"completed"}'],
+  observe: [['claude'], [0], '{}'], gate: [['--owner=cursor'], [0], '{"command":"ls"}'], verify: [[], [0], '{"status":"completed"}'],
+  'gate-edit': [['--owner=claude'], [0], '{"hook_event_name":"PreToolUse","tool_name":"Edit","tool_input":{"file_path":"README.md"}}'],
+  boot: [['--budget', '2000'], [0]],
   context: [['invoice-export'], [0]],
 };
-// Not run here: they write slices or start a server (lifecycle.sh, full-flow.sh, and the unit tests run them).
+// Not run here: they write slices, start a server, or write user-level MCP client config (lifecycle.sh,
+// full-flow.sh, mcp-install.test.mjs with a fake HOME, and the unit tests run them).
 const SKIP = new Set(['init-flow', 'slice init', 'slice escalate', 'slice amend', 'intake', 'ui', 'gate-decide',
-  'install', 'uninstall', 'doctor']);
+  'install', 'uninstall', 'doctor', 'mcp install', 'mcp uninstall']);
 const failures = [];
 for (const [name, spec] of allCommands()) {
   const words = name.split(' ');

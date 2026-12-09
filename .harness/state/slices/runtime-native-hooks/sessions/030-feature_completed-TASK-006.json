@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-native-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-08T19:43:01.000Z",
+  "session_id": "sess-runtime-native-hooks-030",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-006",
+  "scope_paths": [
+    "cli/src/install/agent-frontmatter.mjs",
+    "cli/src/install/runtimes.mjs",
+    "cli/agents/asdd-implementation-agent.md",
+    ".agents/agents/asdd-implementation-agent.md",
+    "cli/agents/_runtime-template.md",
+    ".agents/agents/_runtime-template.md",
+    "cli/agents/README.md",
+    "README.md",
+    ".devin/agents/",
+    ".opencode/agents/",
+    "cli/test/install.sh",
+    "cli/test/install-lifecycle.test.mjs",
+    "cli/test/runtime-native-hooks.test.mjs"
+  ],
+  "evidence": "GREEN 2026-12-08: live Devin 3000.16.16 run: .devin/agents/ wins over .agents/agents and its tools: allowlist is enforced (spike researcher could not write; native exec granted); Devin has no --agent flag and subagents get no run_subagent, so dispatch devin: main-thread. Live OpenCode 2.4.6: subagent depth limit 1, opencode run --agent works only for mode: all, so the orchestrator renders mode: all and dispatch opencode: main-thread. REQ-006 tests (renderDevin allowlists, rendered .devin/agents, OpenCode mode) pass; install-lifecycle passes; install.sh exit 0; repo re-installed with all 7 runtimes."
+}

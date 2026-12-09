@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "mcp-user-install",
+  "concerns": [],
+  "phase": "implementation",
+  "feature_id": "TASK-005",
+  "scope_paths": [
+    "cli/registry/contribution-points.json",
+    ".harness/config/contribution-points.json",
+    "cli/src/harness/commands.mjs",
+    "cli/src/main.mjs",
+    "cli/test/registry.test.mjs",
+    "cli/test/full-pipeline.sh"
+  ],
+  "session_id": "sess-mcp-user-install-026",
+  "timestamp": "2026-12-09T02:11:13.730Z",
+  "event_type": "feature_completed",
+  "evidence": "mcp install|uninstall in full-pipeline.sh SKIP; bash cli/test/full-pipeline.sh -> exit 0; node --test cli/test/registry.test.mjs cli/test/mcp-install.test.mjs -> exit 0."
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "mcp-user-install",
+  "concerns": [],
+  "timestamp": "2026-12-09T02:38:36.000Z",
+  "session_id": "sess-mcp-user-install-031",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-006",
+  "scope_paths": [
+    "tools/knowledge/src/workspace",
+    "tools/knowledge/src/knowledge/knowledge.module.ts",
+    "tools/knowledge/src/knowledge/knowledge.service.ts",
+    "tools/knowledge/src/knowledge/knowledge.tools.ts",
+    "tools/knowledge/src/app.module.ts",
+    "tools/knowledge/src/main.ts",
+    "tools/knowledge/test"
+  ],
+  "evidence": "TASK-006 started."
+}

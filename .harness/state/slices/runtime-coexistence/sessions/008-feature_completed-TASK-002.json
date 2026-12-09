@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-coexistence",
+  "concerns": [],
+  "timestamp": "2026-12-08T14:54:03.000Z",
+  "session_id": "sess-runtime-coexistence-008",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-002",
+  "scope_paths": [
+    "cli/test/runtime-coexistence.test.mjs",
+    "cli/test/install.sh",
+    "package.json"
+  ],
+  "evidence": "GREEN 2026-12-08: npm test 773 pass / 3 fail / 1 skip \u2014 the 3 failures are context-pack.test.mjs codegraph fixtures ('codegraph init -y': unknown option in the local codegraph 1.3.1), unrelated to this slice; install.sh passed including the seven-runtime block (install, no-op second install, project.json runtimes, asdd check, uninstall); runtime-coexistence.test.mjs 6/6."
+}

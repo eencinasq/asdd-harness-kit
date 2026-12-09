@@ -10,6 +10,8 @@ import { McpErrorsInterceptor } from './common/mcp/mcp-errors.interceptor.ts';
 import { type Env, validateEnv } from './config/env.schema.ts';
 import { HealthModule } from './health/health.module.ts';
 import { KnowledgeModule } from './knowledge/knowledge.module.ts';
+import { ClientRootsInterceptor } from './workspace/client-roots.interceptor.ts';
+import { WorkspaceModule } from './workspace/workspace.module.ts';
 
 const LOCAL_NAMES = ['localhost', '127.0.0.1', '[::1]'];
 
@@ -39,9 +41,14 @@ const LOCAL_NAMES = ['localhost', '127.0.0.1', '[::1]'];
 				},
 			}),
 		}),
+		WorkspaceModule,
 		HealthModule,
 		KnowledgeModule,
 	],
-	providers: [{ provide: APP_INTERCEPTOR, useClass: McpErrorsInterceptor }],
+	providers: [
+		// Roots first, so the tool (and any error it raises) runs on the client's project (REQ-008).
+		{ provide: APP_INTERCEPTOR, useClass: ClientRootsInterceptor },
+		{ provide: APP_INTERCEPTOR, useClass: McpErrorsInterceptor },
+	],
 })
 export class AppModule {}

@@ -7,9 +7,8 @@
       "source": "sensor",
       "episodes": [
         {
-          "at": "2026-12-08T13:25:05.327Z",
-          "slice_id": null,
-          "last_at": "2026-12-08T14:08:43.664Z"
+          "at": "2026-12-08T14:10:44.430Z",
+          "slice_id": null
         }
       ],
       "examples": [
@@ -20,14 +19,261 @@
       "source": "sensor",
       "episodes": [
         {
-          "at": "2026-12-08T13:42:54.755Z",
+          "at": "2026-12-08T18:56:43.135Z",
+          "slice_id": null
+        },
+        {
+          "at": "2026-12-09T01:56:11.274Z",
           "slice_id": null,
-          "last_at": "2026-12-08T14:08:43.664Z"
+          "last_at": "2026-12-09T02:19:08.245Z"
         }
       ],
       "examples": [
-        "DRIFT-02 passing feature TASK-026 changed after its verification (scope_paths no longer match evidence_hash); set it back to in_progress and rerun verification",
-        "DRIFT-02 passing feature TASK-031 changed after its verification (scope_paths no longer match evidence_hash); set it back to in_progress and rerun verification"
+        "DRIFT-02 passing feature TASK-001 changed after its verification (scope_paths no longer match evidence_hash); set it back to in_progress and rerun verification"
+      ]
+    },
+    "warn:QG-DEC-09": {
+      "source": "warn",
+      "episodes": [
+        {
+          "at": "2026-12-08T18:56:43.135Z",
+          "slice_id": "agents-use-scripts",
+          "last_at": "2026-12-08T19:01:23.711Z"
+        },
+        {
+          "at": "2026-12-09T01:56:04.024Z",
+          "slice_id": "mcp-user-install",
+          "last_at": "2026-12-09T02:19:27.499Z"
+        }
+      ],
+      "examples": [
+        "QG-DEC-09 slice \"agents-use-scripts\": qa completed (sess-agents-use-scripts-009) with no implementation gate recorded",
+        "QG-DEC-09 slice \"mcp-user-install\": domain completed (sess-mcp-user-install-005) while the validation gate is WARN without a Tech Lead override"
+      ]
+    },
+    "warn:DRIFT-04": {
+      "source": "warn",
+      "episodes": [
+        {
+          "at": "2026-12-08T18:56:43.135Z",
+          "slice_id": null,
+          "last_at": "2026-12-08T19:01:23.711Z"
+        },
+        {
+          "at": "2026-12-09T01:56:11.274Z",
+          "slice_id": null,
+          "last_at": "2026-12-09T02:19:08.245Z"
+        }
+      ],
+      "examples": [
+        "DRIFT-04 no test file mentions REQ-026"
+      ]
+    },
+    "warn:CTX-REFS slice \"*\" N-phase_completed-spec.json: no context_refs (record an overr": {
+      "source": "warn",
+      "episodes": [
+        {
+          "at": "2026-12-08T18:56:43.135Z",
+          "slice_id": "runtime-boot-dispatch",
+          "last_at": "2026-12-08T19:01:23.711Z"
+        },
+        {
+          "at": "2026-12-09T01:56:04.024Z",
+          "slice_id": "mcp-user-install",
+          "last_at": "2026-12-09T02:19:27.499Z"
+        }
+      ],
+      "examples": [
+        "CTX-REFS slice \"runtime-boot-dispatch\" 002-phase_completed-spec.json: no context_refs (record an override session with context_refs, move drift.context_refs_cutover, or lower drift.context_refs)",
+        "CTX-REFS slice \"mcp-user-install\" 003-phase_completed-spec.json: no context_refs (record an override session with context_refs, move drift.context_refs_cutover, or lower drift.context_refs)"
+      ]
+    },
+    "warn:CTX-REFS slice \"*\" N-phase_completed-design.json: no context_refs (record an ove": {
+      "source": "warn",
+      "episodes": [
+        {
+          "at": "2026-12-08T18:56:43.135Z",
+          "slice_id": "runtime-boot-dispatch",
+          "last_at": "2026-12-08T19:01:23.711Z"
+        },
+        {
+          "at": "2026-12-09T01:56:04.024Z",
+          "slice_id": "mcp-user-install",
+          "last_at": "2026-12-09T02:19:27.499Z"
+        }
+      ],
+      "examples": [
+        "CTX-REFS slice \"runtime-boot-dispatch\" 003-phase_completed-design.json: no context_refs (record an override session with context_refs, move drift.context_refs_cutover, or lower drift.context_refs)",
+        "CTX-REFS slice \"mcp-user-install\" 006-phase_completed-design.json: no context_refs (record an override session with context_refs, move drift.context_refs_cutover, or lower drift.context_refs)"
+      ]
+    },
+    "warn:CTX-REFS slice \"*\" N-phase_completed-task_planning.json: no context_refs (record": {
+      "source": "warn",
+      "episodes": [
+        {
+          "at": "2026-12-08T18:56:43.135Z",
+          "slice_id": "runtime-boot-dispatch",
+          "last_at": "2026-12-08T19:01:23.711Z"
+        },
+        {
+          "at": "2026-12-09T01:56:04.024Z",
+          "slice_id": "mcp-user-install",
+          "last_at": "2026-12-09T02:19:27.499Z"
+        }
+      ],
+      "examples": [
+        "CTX-REFS slice \"runtime-boot-dispatch\" 004-phase_completed-task_planning.json: no context_refs (record an override session with context_refs, move drift.context_refs_cutover, or lower drift.context_refs)",
+        "CTX-REFS slice \"mcp-user-install\" 007-phase_completed-task_planning.json: no context_refs (record an override session with context_refs, move drift.context_refs_cutover, or lower drift.context_refs)"
+      ]
+    },
+    "warn:CTX-REFS slice \"*\" N-phase_completed-implementation.json: no context_refs (recor": {
+      "source": "warn",
+      "episodes": [
+        {
+          "at": "2026-12-08T18:56:43.135Z",
+          "slice_id": "runtime-boot-dispatch",
+          "last_at": "2026-12-08T19:01:23.711Z"
+        },
+        {
+          "at": "2026-12-09T01:56:04.024Z",
+          "slice_id": "mcp-user-install",
+          "last_at": "2026-12-09T02:19:27.499Z"
+        }
+      ],
+      "examples": [
+        "CTX-REFS slice \"runtime-boot-dispatch\" 011-phase_completed-implementation.json: no context_refs (record an override session with context_refs, move drift.context_refs_cutover, or lower drift.context_refs)",
+        "CTX-REFS slice \"mcp-user-install\" 024-phase_completed-implementation.json: no context_refs (record an override session with context_refs, move drift.context_refs_cutover, or lower drift.context_refs)"
+      ]
+    },
+    "warn:CTX-REFS slice \"*\" N-phase_completed-spec.json: unresolved context_refs id \"*\" (": {
+      "source": "warn",
+      "episodes": [
+        {
+          "at": "2026-12-08T18:56:43.135Z",
+          "slice_id": "runtime-native-hooks"
+        }
+      ],
+      "examples": [
+        "CTX-REFS slice \"runtime-native-hooks\" 002-phase_completed-spec.json: unresolved context_refs id \"spec:runtime-native-hooks:spec\" (record an override session with context_refs, move drift.context_refs_cutover, or lower drift.context_refs)"
+      ]
+    },
+    "warn:CTX-REFS slice \"*\" N-phase_completed-design.json: unresolved context_refs id \"*\"": {
+      "source": "warn",
+      "episodes": [
+        {
+          "at": "2026-12-08T18:56:43.135Z",
+          "slice_id": "runtime-native-hooks"
+        }
+      ],
+      "examples": [
+        "CTX-REFS slice \"runtime-native-hooks\" 003-phase_completed-design.json: unresolved context_refs id \"spec:runtime-native-hooks:spec\" (record an override session with context_refs, move drift.context_refs_cutover, or lower drift.context_refs)"
+      ]
+    },
+    "warn:CTX-REFS slice \"*\" N-phase_completed-task_planning.json: unresolved context_refs": {
+      "source": "warn",
+      "episodes": [
+        {
+          "at": "2026-12-08T18:56:43.135Z",
+          "slice_id": "runtime-native-hooks"
+        }
+      ],
+      "examples": [
+        "CTX-REFS slice \"runtime-native-hooks\" 004-phase_completed-task_planning.json: unresolved context_refs id \"spec:runtime-native-hooks:design\" (record an override session with context_refs, move drift.context_refs_cutover, or lower drift.context_refs)"
+      ]
+    },
+    "warn:CTX-REFS slice \"*\" N-phase_completed-implementation.json: unresolved context_ref": {
+      "source": "warn",
+      "episodes": [
+        {
+          "at": "2026-12-08T18:56:43.135Z",
+          "slice_id": "runtime-native-hooks"
+        }
+      ],
+      "examples": [
+        "CTX-REFS slice \"runtime-native-hooks\" 013-phase_completed-implementation.json: unresolved context_refs id \"spec:runtime-native-hooks:spec\" (record an override session with context_refs, move drift.context_refs_cutover, or lower drift.context_refs)"
+      ]
+    },
+    "warn:CONVERGE-02": {
+      "source": "warn",
+      "episodes": [
+        {
+          "at": "2026-12-08T18:56:43.135Z",
+          "slice_id": null,
+          "last_at": "2026-12-08T19:01:23.711Z"
+        },
+        {
+          "at": "2026-12-09T01:56:11.274Z",
+          "slice_id": null,
+          "last_at": "2026-12-09T02:19:08.245Z"
+        }
+      ],
+      "examples": [
+        "CONVERGE-02 feature TASK-014 lists REQ-026 but no test file mentions it"
+      ]
+    },
+    "warn:<path>: feature TASK-N has unknown key \"*\" (ignored)": {
+      "source": "warn",
+      "episodes": [
+        {
+          "at": "2026-12-09T01:56:04.024Z",
+          "slice_id": "mcp-user-install",
+          "last_at": "2026-12-09T02:19:27.499Z"
+        }
+      ],
+      "examples": [
+        ".harness/features/mcp-user-install.features.json: feature TASK-001 has unknown key \"source_tasks\" (ignored)"
+      ]
+    },
+    "warn:CTX-REFS slice \"*\" N-phase_completed-discovery.json: no context_refs (record an ": {
+      "source": "warn",
+      "episodes": [
+        {
+          "at": "2026-12-09T01:56:04.024Z",
+          "slice_id": "mcp-user-install",
+          "last_at": "2026-12-09T02:19:27.499Z"
+        }
+      ],
+      "examples": [
+        "CTX-REFS slice \"mcp-user-install\" 002-phase_completed-discovery.json: no context_refs (record an override session with context_refs, move drift.context_refs_cutover, or lower drift.context_refs)"
+      ]
+    },
+    "warn:CTX-REFS slice \"*\" N-phase_completed-validation.json: no context_refs (record an": {
+      "source": "warn",
+      "episodes": [
+        {
+          "at": "2026-12-09T01:56:04.024Z",
+          "slice_id": "mcp-user-install",
+          "last_at": "2026-12-09T02:19:27.499Z"
+        }
+      ],
+      "examples": [
+        "CTX-REFS slice \"mcp-user-install\" 004-phase_completed-validation.json: no context_refs (record an override session with context_refs, move drift.context_refs_cutover, or lower drift.context_refs)"
+      ]
+    },
+    "warn:CTX-REFS slice \"*\" N-phase_completed-domain.json: no context_refs (record an ove": {
+      "source": "warn",
+      "episodes": [
+        {
+          "at": "2026-12-09T01:56:04.024Z",
+          "slice_id": "mcp-user-install",
+          "last_at": "2026-12-09T02:19:27.499Z"
+        }
+      ],
+      "examples": [
+        "CTX-REFS slice \"mcp-user-install\" 005-phase_completed-domain.json: no context_refs (record an override session with context_refs, move drift.context_refs_cutover, or lower drift.context_refs)"
+      ]
+    },
+    "sensor:DRIFT-01:outputs": {
+      "source": "sensor",
+      "episodes": [
+        {
+          "at": "2026-12-09T01:56:11.274Z",
+          "slice_id": null,
+          "last_at": "2026-12-09T01:57:14.680Z"
+        }
+      ],
+      "examples": [
+        "DRIFT-01 Claude outputs/asdd-harness-kit-linkedin.png changed but is not mapped by mcp-user-install, microkernel-polish, platform-spec, pr-review-dashboard-ux, qa-studio, runtime-boot-dispatch, runtime-codex, runtime-coexistence, runtime-cursor-hooks, runtime-followups, runtime-hooks, runtime-native-hooks, semgrep-union, spec-drift-apps, steering-conformance, telemetry-phase2 (intent/design/tasks/spec or scope_paths)"
       ]
     }
   }

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-mcp-user-install-013",
+  "timestamp": "2026-12-09T03:23:00.000Z",
+  "agent": "asdd-implementation",
+  "human": "squad",
+  "slice_id": "mcp-user-install",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-003",
+  "scope_paths": [
+    "package.json",
+    "cli/test/install.sh",
+    "cli/src/kit/versions.mjs"
+  ],
+  "evidence": "npm run build -> OK; bash cli/test/install.sh -> exit 0 incl. 'OK packaged asdd mcp install/uninstall (fake HOME)' (npm pack tarball, global prefix install, asdd mcp install --client cursor,claude-desktop --node nvm v24, bundles exist, uninstall removes ~/.asdd/mcp of the fake HOME); pack check: no tools/ path, three cli/mcp/dist/<server>/bin files. node cli/bin/asdd.mjs kit versions --check -> exit 0 (145 artifacts; cli/mcp/dist excluded). Real ~/.asdd absent after the run. Note: this machine has npm ignore-scripts=true, so prepack does not run locally; npm test builds cli/dist first.",
+  "concerns": []
+}

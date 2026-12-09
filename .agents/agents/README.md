@@ -48,10 +48,10 @@ Optional stack modules (Bruno, Playwright, web-UI, HTTP API): [`modules/README.m
 | Cursor | `.cursor/agents/*` → rendered from here (`readonly` from capabilities) |
 | Claude Code | `.claude/agents/*` → rendered from here (`tools` / `disallowedTools`, `maxTurns`) |
 | Junie | `.junie/agents/*` → symlinks here |
-| Devin | `.devin/agents/*` → symlinks here |
+| Devin | `.devin/agents/*` → rendered from here (`tools` allowlist with Devin's `exec`, `run_subagent`, `mcp_*`); Devin also reads `.agents/agents` |
 | Kimi | `.kimi-code/agents` → symlink here (also native `.agents/agents` discovery) |
 | OpenCode | `.opencode/agents/*` → rendered from here (`permissions`, `steps`); `opencode.json` loads `AGENTS.md` |
-| Kiro | `.kiro/agents/*` → symlinks here |
-| Codex | No agent adapter; MCP projection only (`.agents/mcp/mcp.codex.toml`) |
+| Kiro | `.kiro/agents/*.json` → rendered from here (native V3 agent: tools, `permissions.rules`, skills, kit hooks) |
+| Codex | `.codex/agents/*.toml` → rendered from here (`name`, `description`, the body as `developer_instructions` with the envelope; Codex enforces no tool field) |
 
 Skills remain under `.agents/skills/` for all runtimes.

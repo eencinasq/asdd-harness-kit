@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "ci-merge-gate",
+  "concerns": [],
+  "timestamp": "2026-12-08T19:42:57.000Z",
+  "session_id": "sess-ci-merge-gate-033",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-001",
+  "scope_paths": [
+    "cli/templates/ci",
+    "cli/src/install/options.mjs",
+    "cli/src/install/index.mjs",
+    "cli/registry/contribution-points.json",
+    "cli/versions.json",
+    "cli/test/install.sh",
+    "cli/test/registry.test.mjs"
+  ],
+  "evidence": "TASK-001 started."
+}

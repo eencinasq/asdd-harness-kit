@@ -4,11 +4,42 @@ The installer renders `.claude/agents/asdd-*.md` from the canonical `.agents/age
 `capabilities` (an auditor without `Edit`, `Agent` only for the orchestrator), or `disallowedTools` when it needs MCP
 tools, plus `maxTurns`. It links `.claude/skills` to `.agents/skills`, exposes the shared MCP configuration as `.mcp.json`
 at the project root, wires the Stop (verify), SubagentStop (verify, usage only) and PreToolUse (command gate) hooks, and
-creates `CLAUDE.md` pointing to `AGENTS.md`. Edit `.agents/agents/`, not the rendered files.
+creates `CLAUDE.md` that imports `AGENTS.md` (`@AGENTS.md`, so Claude Code loads it every session). Edit `.agents/agents/`, not the rendered files.
+
+Two more hooks close gaps the model would otherwise have to remember:
+
+- `PreToolUse` (matcher `Write|Edit|NotebookEdit`) runs `asdd gate-edit`: an edit to a file that no editing slice maps
+  (the DRIFT-01 mapping) gets a warning when it happens instead of a FAIL at Stop. `drift.edit_gate` in
+  `.harness/config/project.json` (or `HARNESS_EDIT_GATE`) sets the mode: `warn` (default), `enforce` (deny), `off`.
+- `SessionStart` runs `asdd boot`, which adds a budgeted summary to the session (the always-loaded steering files, the
+  open slices with phase and mode, the next ready feature). It is fail-open: without `asdd` it prints nothing.
+
+Every kit hook names its owner (`--owner=claude`). Cursor also runs the hooks in `.claude/settings.json`; when Cursor is
+installed too, a Claude hook that Cursor triggers steps aside for Cursor's own gate and verify hooks, so each check runs
+once. With only Claude Code installed, Cursor still runs the Claude hooks.
 
 It also wires a `PostToolUse` hook (matcher `Read|Skill`) that runs `asdd observe claude` to record steering and skill
 loads in `.harness/state/telemetry/spans.jsonl`; the hook is fail-open (no `failClosed`, timeout 10) and exits 0 with no
 output even when `asdd` is not installed.
+
+## MCP servers
+
+In an installed project `.mcp.json` links to `.agents/mcp/mcp.json`, which the installer seeds empty on purpose: agents
+run `asdd <command>` for the same checks (`asdd drift`, `asdd knowledge`, `asdd audit`), so the MCP layer is optional.
+Add your own servers there; the installer keeps them. The kit's own MCP servers (`tools/`) run only from a kit
+checkout.
+
+## Implementation phase: run the orchestrator as the main thread
+
+A Claude Code sub-agent cannot start sub-agents, so `asdd-implementation-agent` dispatched as a sub-agent cannot dispatch
+its tasks (`dispatch.claude: main-thread` in its frontmatter). Start it as the session's main agent:
+
+```bash
+claude --agent asdd-implementation-agent
+```
+
+When it runs as a sub-agent anyway, it returns a dispatch plan (one contract per ready task) to its caller and edits no
+product files; the caller dispatches each contract.
 
 ## Cloud environments (claude.ai/code, Claude Desktop Code tab)
 

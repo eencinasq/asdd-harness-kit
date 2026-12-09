@@ -299,7 +299,7 @@ function printSummary(ctx, previous) {
     log(c.dim('Runtime-specific notes:'));
     log("  Agents use model: inherit (they run on the invoking session's model).");
     log('  Review .harness/config/models.json for tier rationale.');
-    if (runtimes.includes('cursor')) log('  Cursor:  verify-on-stop + command-gate hooks active in .cursor/hooks.json');
+    if (runtimes.includes('cursor')) log('  Cursor:  verify-on-stop, command-gate, edit-gate, and boot hooks active in .cursor/hooks.json');
     if (runtimes.includes('claude')) {
       log('  Claude:  .claude/settings.json PreToolUse(Bash)+Stop hooks');
       log('  Claude:  read CLAUDE.md for session instructions');

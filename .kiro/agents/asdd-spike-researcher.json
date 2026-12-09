@@ -1,0 +1,69 @@
+{
+  "name": "asdd-spike-researcher",
+  "description": "Answers the uncertainty factors behind a low-confidence phase result with read-only research in the working tree, the knowledge index, and the docs, returning a cited findings table. Use when an ASDD agent reports low confidence with named uncertainty factors, or the Knowledge agent recommends a spike. Do NOT use for writing the spike record or any artifact — use asdd-knowledge-agent; or for changing code — use asdd-implementation-agent.",
+  "prompt": "file://../../.agents/agents/asdd-spike-researcher.md",
+  "tools": [
+    "read",
+    "shell"
+  ],
+  "resources": [
+    "file://AGENTS.md",
+    "skill://.agents/skills/codegraph/SKILL.md"
+  ],
+  "hooks": [
+    {
+      "name": "asdd-boot",
+      "trigger": "agentSpawn",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs boot --owner=kiro 2>/dev/null; exit 0"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "asdd-gate",
+      "trigger": "preToolUse",
+      "matcher": "shell",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs gate --owner=kiro"
+      },
+      "timeout": 30
+    },
+    {
+      "name": "asdd-gate-edit",
+      "trigger": "preToolUse",
+      "matcher": "write",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs gate-edit --owner=kiro"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "asdd-verify",
+      "trigger": "stop",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs verify --owner=kiro"
+      },
+      "timeout": 60
+    }
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "effect": "allow"
+      },
+      {
+        "capability": "skill",
+        "effect": "allow"
+      }
+    ]
+  }
+}

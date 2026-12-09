@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio",
+  "concerns": [],
+  "timestamp": "2026-12-08T17:37:42.000Z",
+  "session_id": "sess-qa-studio-469",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-112",
+  "scope_paths": [
+    "cli/mcp/README.md",
+    "README.md"
+  ],
+  "evidence": "Re-verified 2026-12-08 after runtime-cursor-hooks touched shared scope files (README.md, package.json, cli/src/install/runtimes.mjs, Cursor hooks): every verification command of this feature exits 0 (units 150/150; install.sh, lifecycle.sh, full-pipeline pass; npm test 812 pass, 4 fail only in codegraph env tests \u2014 codegraph 1.3.1 rejects init -y; asdd check re-run after re-stamp)."
+}

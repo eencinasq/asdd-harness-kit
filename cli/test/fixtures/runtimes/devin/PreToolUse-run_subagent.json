@@ -1,0 +1,12 @@
+{
+  "hook_event_name": "PreToolUse",
+  "tool_name": "run_subagent",
+  "tool_input": {
+    "profile": "subagent_explore",
+    "task": "Read the file /workspace/project/src/b.txt and report its exact contents.",
+    "title": "Read src/b.txt"
+  },
+  "tool_use_id": "call_8b8cfebb9932b4e6",
+  "session_id": "quiet-fixture-session",
+  "prompt_id": "00000000-0000-4000-8000-000000000002"
+}

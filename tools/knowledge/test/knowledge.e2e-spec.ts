@@ -18,7 +18,7 @@ import { connectMcpClient } from '@nestjs/mcp/testing';
 import { Test, type TestingModule } from '@nestjs/testing';
 
 import { AppModule } from '../src/app.module.ts';
-import { KNOWLEDGE_OPTIONS, type KnowledgeOptions } from '../src/knowledge/knowledge.service.ts';
+import { WorkspaceRoot } from '../src/workspace/workspace-root.ts';
 
 const MAIN = path.resolve(import.meta.dirname, '../src/main.ts');
 const TOOLS = [
@@ -199,10 +199,9 @@ describe('knowledge (in-memory)', () => {
 	before(async () => {
 		root = fixture();
 		process.chdir(root);
-		const options: KnowledgeOptions = { root };
 		moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-			.overrideProvider(KNOWLEDGE_OPTIONS)
-			.useValue(options)
+			.overrideProvider(WorkspaceRoot)
+			.useValue(new WorkspaceRoot(root, root))
 			.compile();
 		await moduleRef.init();
 		client = await connectMcpClient(moduleRef);

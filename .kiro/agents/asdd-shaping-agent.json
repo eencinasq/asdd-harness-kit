@@ -1,0 +1,73 @@
+{
+  "name": "asdd-shaping-agent",
+  "description": "Helps a PO or PM shape a pitch and split a bet into intents, grounded in the repository's existing code, specs, and past slices, and writes the results only to the project's tracker. Use when a PO or PM shapes an idea, records a bet, or produces intents for engineers from Claude Desktop, claude.ai/code, or an IDE. Do NOT use for turning an intent into a slice on an engineer's machine — use external-trackers; or for changing repository files — use asdd-lite-agent.",
+  "prompt": "file://../../.agents/agents/asdd-shaping-agent.md",
+  "tools": [
+    "read",
+    "shell"
+  ],
+  "resources": [
+    "file://AGENTS.md",
+    "skill://.agents/skills/shape-up/SKILL.md",
+    "skill://.agents/skills/product-delivery/SKILL.md",
+    "skill://.agents/skills/codegraph/SKILL.md",
+    "skill://.agents/skills/external-trackers/SKILL.md"
+  ],
+  "hooks": [
+    {
+      "name": "asdd-boot",
+      "trigger": "agentSpawn",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs boot --owner=kiro 2>/dev/null; exit 0"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "asdd-gate",
+      "trigger": "preToolUse",
+      "matcher": "shell",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs gate --owner=kiro"
+      },
+      "timeout": 30
+    },
+    {
+      "name": "asdd-gate-edit",
+      "trigger": "preToolUse",
+      "matcher": "write",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs gate-edit --owner=kiro"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "asdd-verify",
+      "trigger": "stop",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs verify --owner=kiro"
+      },
+      "timeout": 60
+    }
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "effect": "allow"
+      },
+      {
+        "capability": "skill",
+        "effect": "allow"
+      }
+    ]
+  },
+  "includeMcpJson": true
+}

@@ -3,17 +3,30 @@
   "hooks": {
     "beforeShellExecution": [
       {
-        "command": "b=node_modules/.bin/asdd; [ -x \"$b\" ] || b=asdd; command -v \"$b\" >/dev/null 2>&1 || { echo \"asdd is not installed: npm i -D asdd-harness-kit (or npm i -g asdd-harness-kit)\" >&2; exit 2; }; exec \"$b\" gate",
+        "command": "b=node_modules/.bin/asdd; [ -x \"$b\" ] || b=asdd; command -v \"$b\" >/dev/null 2>&1 || { echo \"asdd is not installed: npm i -D asdd-harness-kit (or npm i -g asdd-harness-kit)\" >&2; exit 2; }; exec \"$b\" gate --owner=cursor",
         "timeout": 30,
         "failClosed": true
       }
     ],
     "stop": [
       {
-        "command": "b=node_modules/.bin/asdd; [ -x \"$b\" ] || b=asdd; command -v \"$b\" >/dev/null 2>&1 || { echo \"asdd is not installed: npm i -D asdd-harness-kit (or npm i -g asdd-harness-kit)\" >&2; exit 2; }; exec \"$b\" verify",
+        "command": "b=node_modules/.bin/asdd; [ -x \"$b\" ] || b=asdd; command -v \"$b\" >/dev/null 2>&1 || { echo \"asdd is not installed: npm i -D asdd-harness-kit (or npm i -g asdd-harness-kit)\" >&2; exit 2; }; exec \"$b\" verify --owner=cursor",
         "timeout": 60,
         "loop_limit": 3,
         "failClosed": true
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "b=node_modules/.bin/asdd; [ -x \"$b\" ] || b=asdd; command -v \"$b\" >/dev/null 2>&1 || { echo \"asdd is not installed: npm i -D asdd-harness-kit (or npm i -g asdd-harness-kit)\" >&2; exit 2; }; exec \"$b\" gate-edit --owner=cursor",
+        "matcher": "Write",
+        "timeout": 10
+      }
+    ],
+    "sessionStart": [
+      {
+        "command": "b=node_modules/.bin/asdd; [ -x \"$b\" ] || b=asdd; command -v \"$b\" >/dev/null 2>&1 && \"$b\" boot --owner=cursor 2>/dev/null; exit 0",
+        "timeout": 10
       }
     ]
   }

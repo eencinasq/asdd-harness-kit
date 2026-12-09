@@ -1,0 +1,11 @@
+{
+  "session_id": "01a2574c-15ec-7cf3-9f4a-efb412169154",
+  "turn_id": "01a2574c-1a8a-7901-a80b-31a6479d8712",
+  "transcript_path": "/Users/user/.codex/sessions/2026/12/08/rollout-2026-12-08T16-15-33-01a2574c-15ec-7cf3-9f4a-efb412169154.jsonl",
+  "cwd": "/path/to/project",
+  "hook_event_name": "Stop",
+  "model": "gpt-6-luna",
+  "permission_mode": "default",
+  "stop_hook_active": true,
+  "last_assistant_message": "The command was blocked by the shell gate: `echo verified` did not run."
+}

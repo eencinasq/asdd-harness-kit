@@ -1,0 +1,17 @@
+# Auto-generated from .agents/mcp/mcp.json — do not edit by hand
+[mcp_servers.knowledge]
+command = "node"
+args = ["tools/knowledge/bin/knowledge.mjs"]
+
+[mcp_servers.spec-drift]
+command = "node"
+args = ["tools/spec-drift/bin/spec-drift.mjs"]
+
+[mcp_servers.jev-gate]
+command = "node"
+args = ["tools/jev-gate/bin/jev-gate.mjs"]
+
+[mcp_servers.qa-studio]
+command = "node"
+args = ["tools/qa-studio/bin/qa-studio.mjs"]
+

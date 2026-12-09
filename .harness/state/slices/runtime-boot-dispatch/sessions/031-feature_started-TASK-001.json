@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-boot-dispatch",
+  "concerns": [],
+  "timestamp": "2026-12-08T23:19:40.000Z",
+  "session_id": "sess-runtime-boot-dispatch-031",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-001",
+  "scope_paths": [
+    "cli/src/install/claude-md.mjs",
+    "cli/src/install/runtimes.mjs",
+    "cli/src/uninstall.mjs",
+    "cli/src/doctor.mjs",
+    "CLAUDE.md",
+    "cli/test/runtime-boot-dispatch.test.mjs",
+    "cli/test/install.sh",
+    "package.json"
+  ],
+  "evidence": "TASK-001 started."
+}

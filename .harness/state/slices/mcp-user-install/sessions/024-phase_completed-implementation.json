@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-mcp-user-install-024",
+  "timestamp": "2026-12-09T03:40:00.000Z",
+  "agent": "asdd-implementation",
+  "human": "squad",
+  "slice_id": "mcp-user-install",
+  "event_type": "phase_completed",
+  "phase": "implementation",
+  "features_path": ".harness/features/mcp-user-install.features.json",
+  "evidence": "Verdict: CONVERGED. TASK-001..008 passing with evidence. TASK-006 by a context-fresh worker (knowledge roots); TASK-007 verification-only after git pull of main 1de8e60 (user request mid-slice; fast-forward, one conflict in qa-studio.features.json TASK-110 evidence resolved to main's side, local copies backed up). Implementation confidence 0.85. Uncertainty factors: TASK-004 tests written after code; Claude Desktop roots unverified; npm ignore-scripts=true on this machine means prepack/prepublishOnly do not run locally.",
+  "concerns": [
+    "AMB-004 user decision pending (clients without roots)",
+    "qa-studio slice TL: REQ-007 c4/c5 and the 'no npm publication' no-go are superseded for the MCP bundle by P-7 (REQ-002 AC4); amend that slice's spec text"
+  ]
+}

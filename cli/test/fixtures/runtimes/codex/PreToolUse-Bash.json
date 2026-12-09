@@ -1,0 +1,14 @@
+{
+  "session_id": "01a2574b-a13e-7783-9e17-4ce47e48088e",
+  "turn_id": "01a2574b-a5c9-7da0-9e4c-1a683cbdf368",
+  "transcript_path": "/Users/user/.codex/sessions/2026/12/08/rollout-2026-12-08T16-15-04-01a2574b-a13e-7783-9e17-4ce47e48088e.jsonl",
+  "cwd": "/path/to/project",
+  "hook_event_name": "PreToolUse",
+  "model": "gpt-6-luna",
+  "permission_mode": "default",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "cat src/a.txt"
+  },
+  "tool_use_id": "exec-ad9d71c6-f1d2-4599-873a-f0a8e09053fb"
+}

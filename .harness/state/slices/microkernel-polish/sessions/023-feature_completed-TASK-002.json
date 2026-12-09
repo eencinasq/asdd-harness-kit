@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "microkernel-polish",
+  "concerns": [],
+  "timestamp": "2026-12-08T20:55:48.000Z",
+  "session_id": "sess-microkernel-polish-023",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-002",
+  "scope_paths": [
+    "cli/src/install/registry.mjs",
+    "cli/registry/contribution-points.json",
+    "cli/test/registry.test.mjs"
+  ],
+  "evidence": "Re-verified 2026-12-08 after runtime-coexistence/runtime-boot-dispatch/runtime-hooks touched shared scope files: every verification command of this feature exits 0 (npm test: 800 pass, 4 fail only in codegraph env tests \u2014 codegraph 1.3.1 rejects init -y; asdd check/kit regen --check re-run after re-stamp). | Re-verified 2026-12-08 after runtime-codex (Codex as the eighth runtime: registry, installer, gates, doctor, docs) touched shared scope files: every verification command exits 0 (npm test 846 pass, 3 fail only in codegraph env tests)."
+}

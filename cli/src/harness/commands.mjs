@@ -36,7 +36,7 @@ function loadRegistry() {
 const REGISTRY = loadRegistry();
 export const HARNESS_COMMANDS = REGISTRY.commands.harness;
 export const KIT_COMMANDS = REGISTRY.commands.kit;
-/** install, uninstall, doctor: the full package's control-plane commands. */
+/** install, uninstall, doctor, mcp install|uninstall: the full package's control-plane commands. */
 export const CONTROL_COMMANDS = REGISTRY.commands.control ?? {};
 
 /** A wrong command line: the CLI prints it with the command's usage and exits 2. */
@@ -69,7 +69,10 @@ export function allCommands() {
     if (e.sub) for (const [s, x] of Object.entries(e.sub)) out.push([`${name} ${s}`, x]);
     else out.push([name, e]);
   }
-  for (const [name, e] of Object.entries(CONTROL_COMMANDS)) out.push([name, e]);
+  for (const [name, e] of Object.entries(CONTROL_COMMANDS)) {
+    if (e.sub) for (const [sub, x] of Object.entries(e.sub)) out.push([`${name} ${sub}`, x]);
+    else out.push([name, e]);
+  }
   for (const [name, e] of Object.entries(KIT_COMMANDS)) out.push([`kit ${name}`, e]);
   return out;
 }

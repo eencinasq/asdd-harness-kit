@@ -124,6 +124,19 @@ export const observeCommand = (ctx, runtime) =>
     ? `node ${KIT_BIN} observe ${runtime} >/dev/null 2>&1; exit 0`
     : `b=node_modules/.bin/asdd; [ -x "$b" ] || b=asdd; command -v "$b" >/dev/null 2>&1 && "$b" observe ${runtime} >/dev/null 2>&1; exit 0`;
 
+/**
+ * The SessionStart boot hook (`asdd boot`, runtime-hooks REQ-008), fail-open like observe: asdd missing or failing, it
+ * prints nothing and exits 0, so a session always starts. Its stdout is the summary Claude Code adds to the context.
+ */
+export const bootCommand = (ctx, runtime, shell = 'posix') => {
+  if (ctx.self) return `node ${KIT_BIN} boot --owner=${runtime} ${shell === 'cmd' ? '2>nul & exit /b 0' : '2>/dev/null; exit 0'}`;
+  if (shell === 'cmd') {
+    // Cursor on Windows runs hooks in cmd (runtime-cursor-hooks REQ-004): the same fail-open contract.
+    return `(if exist "node_modules\\.bin\\asdd.cmd" (call "node_modules\\.bin\\asdd.cmd" boot --owner=${runtime} 2>nul) else (asdd boot --owner=${runtime} 2>nul)) & exit /b 0`;
+  }
+  return `b=node_modules/.bin/asdd; [ -x "$b" ] || b=asdd; command -v "$b" >/dev/null 2>&1 && "$b" boot --owner=${runtime} 2>/dev/null; exit 0`;
+};
+
 /** The asdd the installer itself runs on the target (checks, skills index): this kit's, never one the project had. */
 export const installerBin = (ctx) => join(ctx.kit, KIT_BIN);
 

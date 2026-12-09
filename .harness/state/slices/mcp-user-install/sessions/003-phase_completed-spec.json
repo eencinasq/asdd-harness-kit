@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-mcp-user-install-003",
+  "timestamp": "2026-12-09T02:30:00.000Z",
+  "agent": "asdd-spec",
+  "human": "squad",
+  "slice_id": "mcp-user-install",
+  "event_type": "phase_completed",
+  "phase": "spec",
+  "evidence": "Spec Gate PASS (QG-SPC-04): requirements.md 1.0.0 READY, REQ-001..009 (all MUST) + NFR-001/002 in EARS, covering BEH-01..07. Spec confidence 0.87. Uncertainty factors: capability Q1-Q4 defaults pending user confirmation; Claude Desktop roots unverified (REQ-009 AC3 fails closed); size bounds set from the spike with ~2x headroom.",
+  "concerns": []
+}

@@ -95,7 +95,7 @@ export class KnowledgeTools {
 			'ASDD pipeline adoption metrics (same as `asdd status --json`): lite share, escalation rate, phase medians, stop-FAIL counts, open learning patterns. Read-only; writes nothing.',
 		inputSchema: PipelineStatusInputSchema,
 	})
-	pipelineStatus() {
-		return present(this.knowledge.pipelineStatus());
+	async pipelineStatus() {
+		return present(await this.knowledge.pipelineStatus());
 	}
 }

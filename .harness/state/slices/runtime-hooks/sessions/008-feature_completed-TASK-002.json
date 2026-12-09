@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-08T15:18:33.000Z",
+  "session_id": "sess-runtime-hooks-008",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-002",
+  "scope_paths": [
+    "cli/src/harness/edit-gate.mjs",
+    "cli/registry/contribution-points.json",
+    ".harness/config/contribution-points.json",
+    "cli/src/install/runtimes.mjs",
+    "cli/src/uninstall.mjs",
+    "cli/scaffold/config/project.schema.json",
+    ".harness/config/project.schema.json",
+    ".claude/settings.json",
+    "cli/test/runtime-hooks.test.mjs",
+    "cli/src/main.mjs",
+    "cli/test/registry.test.mjs"
+  ],
+  "evidence": "GREEN 2026-12-08: RED first (missing edit-gate.mjs), then runtime-hooks 12/12 + registry + install-lifecycle: gate-edit maps a file like DRIFT-01 (no decision when mapped/harness/test/no editing slice/out of repo), warn by default (systemMessage, no permissionDecision), deny in enforce (HARNESS_EDIT_GATE or drift.edit_gate), off; span on warn/deny, signal on deny; <100 ms in the kit repo; installer wires PreToolUse Write|Edit|NotebookEdit once; runsAsdd no longer matches gate-edit as gate."
+}

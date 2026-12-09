@@ -1,0 +1,80 @@
+{
+  "name": "asdd-domain-agent",
+  "description": "Maintains docs/architecture/domain-model.md, the shared vocabulary of PO, engineers, and agents, and resolves DOM- findings from validation. Use when a validated slice adds or changes domain terms, entities, events, or rules. Do NOT use for architecture or persistence decisions — use asdd-design-agent; or for extracting the terms of one text — use the domain-language-extraction skill.",
+  "prompt": "file://../../.agents/agents/asdd-domain-agent.md",
+  "tools": [
+    "read",
+    "shell",
+    "write"
+  ],
+  "resources": [
+    "file://AGENTS.md",
+    "skill://.agents/skills/codegraph/SKILL.md",
+    "skill://.agents/skills/domain-language-extraction/SKILL.md"
+  ],
+  "hooks": [
+    {
+      "name": "asdd-boot",
+      "trigger": "agentSpawn",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs boot --owner=kiro 2>/dev/null; exit 0"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "asdd-gate",
+      "trigger": "preToolUse",
+      "matcher": "shell",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs gate --owner=kiro"
+      },
+      "timeout": 30
+    },
+    {
+      "name": "asdd-gate-edit",
+      "trigger": "preToolUse",
+      "matcher": "write",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs gate-edit --owner=kiro"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "asdd-verify",
+      "trigger": "stop",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs verify --owner=kiro"
+      },
+      "timeout": 60
+    }
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "effect": "allow"
+      },
+      {
+        "capability": "fs_write",
+        "match": [
+          "./docs/architecture/domain-model.md",
+          "./.harness/specs/*/glossary.md",
+          "./.harness/state/slices/*/sessions/*"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "skill",
+        "effect": "allow"
+      }
+    ]
+  }
+}

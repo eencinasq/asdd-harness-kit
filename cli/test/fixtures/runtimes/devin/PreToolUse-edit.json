@@ -1,0 +1,12 @@
+{
+  "hook_event_name": "PreToolUse",
+  "tool_name": "edit",
+  "tool_input": {
+    "file_path": "/workspace/project/src/a.txt",
+    "new_string": "hello world",
+    "old_string": "hello"
+  },
+  "tool_use_id": "call_8e4023d08a9eeeaa",
+  "session_id": "quiet-fixture-session",
+  "prompt_id": "00000000-0000-4000-8000-000000000002"
+}

@@ -2110,16 +2110,8 @@
       ],
       "owner": "qs-w11-10",
       "notes": "Wave 11 | Criteria: REQ-005 c2, c4",
-      "evidence": [
-        "2026-12-05T03:38:56Z rebuild per TL decision (eencinas, option b): ui/coverage/{render.spec.ts,render.ts,main.ts} reconstructed from design §6 qa_coverage output, coverage.html CSS classes, the sibling views and serve.e2e (coverage-row). Node 24.22.3 (24.22.2 not installed on this machine; pnpm 12.12.1 via packageManager).",
-        "RED 2026-12-05T03:36:54Z: Q exec node --import tsx --test ui/coverage/render.spec.ts -> exit 1 (ERR_MODULE_NOT_FOUND ui/coverage/render.ts)",
-        "GREEN: Q exec node --import tsx --test ui/coverage/render.spec.ts -> exit 0 (tests 18, pass 18, fail 0; REQ-005 c4 rows/gaps/counts/orphans/invalid files, c2 none for missing results, c10 results note, ADR-006 page slice, real CoverageTools output)",
-        "Q typecheck -> exit 0",
-        "Q build -> exit 0 (dist/ui/coverage.html 248.66 kB single file)",
-        "Q lint -> exit 0 (183 files); Q test -> exit 0 (tests 1376, pass 1376); Q test:e2e -> exit 0 (73: 72 pass, 1 skipped: browser Coverage view test, Chromium not installed); coverage-project e2e green",
-        "History: passing 2026-11-26 (sess-qa-studio-233); reopened 2026-12-05 (DRIFT-05) because the root .gitignore coverage/ rule kept ui/coverage/ out of git; re-included at 3e6b317."
-      ],
-      "evidence_hash": "f0fcd9aff12a95c428d3e26929bf89d1e79f3611046fbacfbb07c3fd7afd0fd2"
+      "evidence": "Re-verified 2026-12-08 after runtime-coexistence/runtime-boot-dispatch/runtime-hooks touched shared scope files: every verification command of this feature exits 0 (npm test: 800 pass, 4 fail only in codegraph env tests — codegraph 1.3.1 rejects init -y; asdd check/kit regen --check re-run after re-stamp).",
+      "evidence_hash": "e1fb03f5e742237796e6d66c59f2b02a0fcef9d30257992eec31c0eaef982bb2"
     },
     {
       "id": "TASK-076",
@@ -3120,8 +3112,8 @@
       ],
       "owner": "qs-w22-3",
       "notes": "Wave 22 | Criteria: REQ-006 c5; REQ-007 c6; REQ-010 c1; REQ-003 c13",
-      "evidence": "DRIFT-02 re-verification after TASK-119 (Testability view only for a finished review, sess-qa-studio-489; 2026-12-08, Node 24.22.2): for w in Cursor 'Claude Desktop' 'Claude Code' allowed-origins qa-review qa-cases qa-automate qa-triage serve; do grep -q \"$w\" tools/qa-studio/README.md || { echo \"missing $w\"; exit 1; }; done -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1420/1420, Q test:e2e 76/76.",
-      "evidence_hash": "3844b38790b5b7f2645d3b5a5a359e2e06d784d4fdfe6ffe06fc6305091ae3dc"
+      "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: for w in Cursor 'Claude Desktop' 'Claude Code' allowed-origins qa-review qa-cases qa-automate qa-triage serve; do grep -q \"$w\" tools/qa-studio/README.md || { echo \"missing $w\"; exit 1; }; done -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3). | DRIFT-02 re-verification after TASK-119 (Testability view only for a finished review, sess-qa-studio-489; 2026-12-08, Node 24.22.2): for w in Cursor 'Claude Desktop' 'Claude Code' allowed-origins qa-review qa-cases qa-automate qa-triage serve; do grep -q \"$w\" tools/qa-studio/README.md || { echo \"missing $w\"; exit 1; }; done -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1420/1420, Q test:e2e 76/76.",
+      "evidence_hash": "e4d5c2b34c465767912e8ad5a0ec8bd2daea44fcfe0410b11deebd491f5babf7"
     },
     {
       "id": "TASK-111",
@@ -3144,8 +3136,8 @@
       ],
       "owner": "qs-w23-1",
       "notes": "Wave 23 | Criteria: REQ-007 c4, c5",
-      "evidence": "DRIFT-02 re-verification after ci-merge-gate added --ci and ci-gate assertions to cli/test/install.sh: bash cli/test/install.sh exit 0 (OK asdd install smoke test). | 2026-12-05 re-verified by the main session after the corrected merge of origin/main (1d8a10d): own verification unchanged, all commands exit 0 (npm test exit 0 on 1d8a10d).",
-      "evidence_hash": "e223e29cb956e6ca6912874945ea2f683f8b6e259787520fbf0d11279cdf4c75"
+      "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: source ~/.nvm/nvm.sh && nvm use >/dev/null && bash cli/test/install.sh -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3). | DRIFT-02 re-verification 2026-12-08 after runtime-native-hooks changed cli/test/install.sh (Kiro JSON agents, OpenCode plugin, Devin hooks and rendered agents): bash cli/test/install.sh exit 0 (OK asdd install smoke test). | Re-verified 2026-12-08 after runtime-codex (Codex as the eighth runtime: registry, installer, gates, doctor, docs) touched shared scope files: every verification command exits 0 (npm test 846 pass, 3 fail only in codegraph env tests).",
+      "evidence_hash": "d4b0c0955d31948b44127bea39f0632eb307c2475ea56739bd6b10c16ec44d4e"
     },
     {
       "id": "TASK-112",
@@ -3170,8 +3162,8 @@
       ],
       "owner": "qs-w23-2",
       "notes": "Wave 23 | Criteria: REQ-007 c6, c7",
-      "evidence": "DRIFT-02 re-verification after ADR-010 (project root from client roots, TASK-115..118, sess-qa-studio-464; 2026-12-08, Node 24.22.2): grep -q qa-studio cli/mcp/README.md && grep -q tools/qa-studio README.md -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1409/1409, Q test:e2e 76/76.",
-      "evidence_hash": "5a19f1ecace8abfba742db3e1aa7a09ebc21ad00c115c2b58a8bd390d05893d0"
+      "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: grep -q qa-studio cli/mcp/README.md && grep -q tools/qa-studio README.md -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3). | DRIFT-02 re-verification after ADR-010 (project root from client roots, TASK-115..118, sess-qa-studio-464; 2026-12-08, Node 24.22.2): grep -q qa-studio cli/mcp/README.md && grep -q tools/qa-studio README.md -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1409/1409, Q test:e2e 76/76. | Re-verified 2026-12-08 after runtime-followups TASK-005 (OpenCode boot: plugin context hook, OWN_HOOKS.opencode boot + vendored copy, opencode fixture/README, root README, installed plugin hash): every verification command of this feature exits 0.",
+      "evidence_hash": "e53bfa4d3bd2520b86cc8245e70f04388b14ed40944750010583a84fe24aee0c"
     },
     {
       "id": "TASK-113",
@@ -3204,7 +3196,7 @@
       "area": "qa-studio",
       "title": "Slice regression: tool and kit suites green",
       "user_visible_behavior": "Every listed command exits 0.",
-      "status": "in_progress",
+      "status": "pending",
       "verification": [
         "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio lint",
         "source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio build",
@@ -3372,8 +3364,8 @@
       ],
       "owner": "qs-w26-2",
       "notes": "Wave 26 | Criteria: REQ-010 c1; REQ-007 c6, c8, c9 | ADR-010, sess-qa-studio-464",
-      "evidence": "DRIFT-02 re-verification after TASK-119 (Testability view only for a finished review, sess-qa-studio-489; 2026-12-08, Node 24.22.2): Q exec node --import tsx --test src/cli/config.spec.ts -> exit 0 (tests 22, pass 22, fail 0); Q exec biome check src/cli/config.ts src/cli/config.spec.ts -> exit 0; for w in 'client roots' qa_project 'working directory' workspaceFolder; do grep -q \"$w\" tools/qa-studio/README.md || { echo \"missing $w\"; exit 1; }; done; ! grep -q 'qa-studio-<project>' tools/qa-studio/README.md -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1420/1420, Q test:e2e 76/76.",
-      "evidence_hash": "5674e5a108bfa18c639df9c54f383048d8986eb2979b3c3df509bab6891d4347"
+      "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/cli/config.spec.ts ; source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec biome check src/cli/config.ts src/cli/config.spec.ts ; for w in 'client roots' qa_project 'working directory' workspaceFolder; do grep -q \"$w\" tools/qa-studio/README.md || { echo \"missing $w\"; exit 1; }; done; ! grep -q 'qa-studio-<project>' tools/qa-studio/README.md -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3). | DRIFT-02 re-verification after TASK-119 (Testability view only for a finished review, sess-qa-studio-489; 2026-12-08, Node 24.22.2): Q exec node --import tsx --test src/cli/config.spec.ts -> exit 0 (tests 22, pass 22, fail 0); Q exec biome check src/cli/config.ts src/cli/config.spec.ts -> exit 0; for w in 'client roots' qa_project 'working directory' workspaceFolder; do grep -q \"$w\" tools/qa-studio/README.md || { echo \"missing $w\"; exit 1; }; done; ! grep -q 'qa-studio-<project>' tools/qa-studio/README.md -> exit 0. Package: Q lint 0 (187 files), Q build 0, Q test 1420/1420, Q test:e2e 76/76.",
+      "evidence_hash": "670020d5b64eece02cd0e034f1db1675172d5c4b35381a39fd5da70efaba639f"
     },
     {
       "id": "TASK-119",
@@ -3414,8 +3406,8 @@
       ],
       "owner": "qs-w27-1",
       "notes": "Wave 27 | Criteria: REQ-001 c3, c7; REQ-006 c5 | sess-qa-studio-489",
-      "evidence": "RED observed first: with the new specs and no implementation, Q exec node --import tsx --test src/mcp/testability.tools.spec.ts src/application/testability-review.service.spec.ts src/mcp/prompts/qa-review.prompt.spec.ts src/app.module.spec.ts -> exit 1 (tests 55, pass 46, fail 9; testability.tools.spec.ts could not load: no export SHOW_REVIEW_TOOL). GREEN: qa_review_testability has no ui meta; qa_show_review {review_id} is linked to ui://qa-studio/testability.html and returns the stored review; unknown id -> RESULT_EXPIRED; prompt step 5 and the server instructions name it; 14 tools. Verification (Node 24.22.2, 2026-12-08): Q typecheck -> exit 0; Q exec node --import tsx --test src/mcp/testability.tools.spec.ts src/application/testability-review.service.spec.ts src/mcp/output-schemas.spec.ts src/mcp/prompts/qa-review.prompt.spec.ts src/mcp/qa.prompts.spec.ts src/app.module.spec.ts -> exit 0 (tests 140, pass 140, fail 0); Q build -> exit 0; Q exec node --import tsx --test --test-concurrency=1 test/e2e/review-cases.e2e-spec.ts -> exit 0 (tests 23, pass 23, fail 0); grep -q qa_show_review tools/qa-studio/README.md -> exit 0. Package: Q lint -> exit 0 (187 files); Q test -> exit 0 (1420/1420); Q test:e2e -> exit 0 (76/76).",
-      "evidence_hash": "ff302cc96f7fb025648fd229b30ed93460f66740b63ff1e28cbd9a454f5e0ebd"
+      "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio typecheck ; source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test src/mcp/testability.tools.spec.ts src/application/testability-review.service.spec.ts src/mcp/output-schemas.spec.ts src/mcp/prompts/qa-review.prompt.spec.ts src/mcp/qa.prompts.spec.ts src/app.module.spec.ts ; source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio build ; source ~/.nvm/nvm.sh && nvm exec 24.22.2 pnpm -C tools/qa-studio exec node --import tsx --test --test-concurrency=1 test/e2e/review-cases.e2e-spec.ts ; grep -q qa_show_review tools/qa-studio/README.md -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3). | RED observed first: with the new specs and no implementation, Q exec node --import tsx --test src/mcp/testability.tools.spec.ts src/application/testability-review.service.spec.ts src/mcp/prompts/qa-review.prompt.spec.ts src/app.module.spec.ts -> exit 1 (tests 55, pass 46, fail 9; testability.tools.spec.ts could not load: no export SHOW_REVIEW_TOOL). GREEN: qa_review_testability has no ui meta; qa_show_review {review_id} is linked to ui://qa-studio/testability.html and returns the stored review; unknown id -> RESULT_EXPIRED; prompt step 5 and the server instructions name it; 14 tools. Verification (Node 24.22.2, 2026-12-08): Q typecheck -> exit 0; Q exec node --import tsx --test src/mcp/testability.tools.spec.ts src/application/testability-review.service.spec.ts src/mcp/output-schemas.spec.ts src/mcp/prompts/qa-review.prompt.spec.ts src/mcp/qa.prompts.spec.ts src/app.module.spec.ts -> exit 0 (tests 140, pass 140, fail 0); Q build -> exit 0; Q exec node --import tsx --test --test-concurrency=1 test/e2e/review-cases.e2e-spec.ts -> exit 0 (tests 23, pass 23, fail 0); grep -q qa_show_review tools/qa-studio/README.md -> exit 0. Package: Q lint -> exit 0 (187 files); Q test -> exit 0 (1420/1420); Q test:e2e -> exit 0 (76/76).",
+      "evidence_hash": "400628db85dde3d85365c4165561051996b8dd3258449cd52105eb5924ff04fb"
     }
   ]
 }

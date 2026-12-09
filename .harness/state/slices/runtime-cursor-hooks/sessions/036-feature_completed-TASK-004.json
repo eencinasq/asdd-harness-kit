@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-cursor-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-09T12:04:34.000Z",
+  "session_id": "sess-runtime-cursor-hooks-036",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-004",
+  "scope_paths": [
+    "cli/src/install/runtimes.mjs",
+    "cli/src/install/phases.mjs",
+    "cli/src/install/index.mjs",
+    "cli/src/uninstall.mjs",
+    "cli/runtimes/cursor/hooks.json",
+    ".cursor/hooks.json",
+    "README.md",
+    "cli/test/runtime-cursor-hooks.test.mjs",
+    "package.json"
+  ],
+  "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: node --test cli/test/runtime-cursor-hooks.test.mjs cli/test/runtime-hooks.test.mjs ; node cli/bin/asdd.mjs kit vendor --check -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3). | GREEN 2026-12-08: install --runtime=cursor writes preToolUse matcher Write \u2192 gate-edit --owner=cursor and sessionStart \u2192 boot (no failClosed; exit 0 without asdd; cmd form on Windows), equal to cli/runtimes/cursor/hooks.json, idempotent, keeps project entries, removed by uninstall. npm test 812 pass / 4 codegraph-env fails (codegraph 1.3.1 rejects init -y); full-pipeline, install.sh, lifecycle.sh pass. | 2026-12-08 re-verified after runtime-native-hooks changed shared files (DRIFT-02 reopened it): every verification command exit 0 (command-gate test files run with --test-concurrency=1 as npm test does; npm test 829 pass, 3 known codegraph env failures outside this slice; kit regen --check exit 0 after asdd kit versions, kit self, learn and knowledge sync regenerated their generated artifacts). | Re-verified 2026-12-09 after the 3.17.0 version bump (asdd kit versions bump 3.17.0, kit regen, kit self: versions.json/installed-versions.json/project.json/package.json restamped): every verification command exits 0 (kit versions --check and kit self --check exit 0; conformance, mcp-*, runtime-* test files pass in isolation), except npm test, which fails only in the known codegraph env tests (codegraph init: unknown option -y; degraded pack, no codegraph index) and p95 timing asserts after the machine slept: 861 pass."
+}

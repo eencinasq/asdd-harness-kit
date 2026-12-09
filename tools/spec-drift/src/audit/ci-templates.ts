@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { PROJECT_ROOT } from '../config/paths.ts';
 import type { AuditPayload } from './audit.types.ts';
@@ -8,10 +8,21 @@ export type CiProvider = (typeof CI_PROVIDERS)[number];
 
 /**
  * One template source: the merge-gate files `asdd install --ci <provider>` writes (cli/templates/ci/). PROJECT_ROOT is
- * tools/spec-drift both under tsx (src/) and bundled (dist/server/), and the kit checkout and the asdd-harness-kit
- * package both hold cli/templates two levels above it.
+ * tools/spec-drift both under tsx (src/) and bundled (dist/server/): the kit checkout holds cli/templates two levels
+ * above it, and the self-contained bundle the kit package ships (`asdd mcp install`, mcp-user-install REQ-001 AC2)
+ * carries a copy in its own templates/ci/, looked up first.
  */
-const TEMPLATE_DIR = path.resolve(PROJECT_ROOT, '../../cli/templates/ci');
+export const templateDirs = (root: string = PROJECT_ROOT): readonly string[] => [
+	path.join(root, 'templates/ci'),
+	path.resolve(root, '../../cli/templates/ci'),
+];
+
+/** The first existing copy of a template file, else the checkout path (named in the not-found error). */
+export const templateFile = (file: string, root: string = PROJECT_ROOT): string => {
+	const dirs = templateDirs(root);
+	const found = dirs.map((dir) => path.join(dir, file)).find((candidate) => existsSync(candidate));
+	return found ?? path.join(dirs[dirs.length - 1] as string, file);
+};
 
 const CI_TEMPLATES: Record<CiProvider, { path: string; file: string }> = {
 	github: { path: '.github/workflows/harness-gates.yml', file: 'harness-gates.github.yml' },
@@ -22,7 +33,7 @@ const CI_TEMPLATES: Record<CiProvider, { path: string; file: string }> = {
 export const generateCiGate = (provider: string): AuditPayload => {
 	const template = CI_TEMPLATES[provider as CiProvider];
 	if (!template) return { error: `unknown provider "${provider}"`, available: [...CI_PROVIDERS] };
-	const file = path.join(TEMPLATE_DIR, template.file);
+	const file = templateFile(template.file);
 	let content: string;
 	try {
 		content = readFileSync(file, 'utf8');

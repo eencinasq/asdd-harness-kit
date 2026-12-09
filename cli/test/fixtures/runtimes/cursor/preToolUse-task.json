@@ -1,0 +1,21 @@
+{
+  "conversation_id": "0274166d-5d94-4e82-9f36-3b66dec84c84",
+  "generation_id": "bee8bce3-d40b-4ef0-930d-ee4e4d1d3d43",
+  "model": "",
+  "tool_name": "Task",
+  "tool_input": {
+    "description": "Read src/b.txt content",
+    "prompt": "Read the file at /workspace/project/src/b.txt and report its exact content back to me. Nothing else.",
+    "model": "inherit",
+    "subagent_type": "generalPurpose"
+  },
+  "tool_use_id": "call-337ed153-f168-4cf0-9b3d-9dc6c4ffce28-5\nfc_3038b602-844f-4f2e-91ff-e79071568a08_0",
+  "session_id": "0274166d-5d94-4e82-9f36-3b66dec84c84",
+  "hook_event_name": "preToolUse",
+  "cursor_version": "2026.10.01-e373342",
+  "workspace_roots": [
+    "/workspace/project"
+  ],
+  "user_email": "user@example.com",
+  "transcript_path": "/home/user/.cursor/projects/workspace-project/agent-transcripts/session.jsonl"
+}

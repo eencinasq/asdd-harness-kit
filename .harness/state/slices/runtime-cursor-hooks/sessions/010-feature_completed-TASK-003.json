@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-cursor-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-08T17:35:51.000Z",
+  "session_id": "sess-runtime-cursor-hooks-010",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-003",
+  "scope_paths": [
+    "cli/src/harness/boot.mjs",
+    "cli/test/runtime-cursor-hooks.test.mjs"
+  ],
+  "evidence": "GREEN 2026-12-08: boot answers sessionStart with {additional_context} (live: cursor-agent quoted a code word only the hook gave), Claude SessionStart with plain text, and Claude's copy answers {} when Cursor owns boot. 27/27."
+}

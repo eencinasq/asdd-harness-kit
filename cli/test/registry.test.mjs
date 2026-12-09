@@ -200,7 +200,7 @@ test('MODULES derives from cli/modules dirs (module.json present per dir)', asyn
 
 test('runtime/committed/retired sections derive the retired enumerations', async () => {
   const runtimes = runtimeMap(KIT_ROOT);
-  assert.deepEqual(Object.keys(runtimes), ['cursor', 'claude', 'opencode', 'kimi', 'junie', 'devin', 'kiro']);
+  assert.deepEqual(Object.keys(runtimes), ['cursor', 'claude', 'opencode', 'kimi', 'junie', 'devin', 'kiro', 'codex']);
   assert.equal(runtimes.kimi.dir, '.kimi-code');
   assert.deepEqual(runtimes.cursor.committed, ['.cursor/hooks.json']);
   // ignored.mjs exports match the registry sections
@@ -366,7 +366,7 @@ test('PHASES/SLICE_MODES derive from registry vocabulary (G-3/D-3)', async () =>
 
 test('command tables derive from registry commands (D-9)', async () => {
   const { HARNESS_COMMANDS, KIT_COMMANDS } = await import('../src/harness/commands.mjs');
-  assert.equal(Object.keys(HARNESS_COMMANDS).length, 31);
+  assert.equal(Object.keys(HARNESS_COMMANDS).length, 33);
   assert.equal(Object.keys(KIT_COMMANDS).length, 10);
   // every harness script exists under cli/src/harness
   const scripts = Object.values(HARNESS_COMMANDS).flatMap((e) =>
@@ -374,10 +374,13 @@ test('command tables derive from registry commands (D-9)', async () => {
   for (const s of scripts) assert.ok(existsSync(join(KIT_ROOT, 'cli/src/harness', s)), `no script: ${s}`);
   // every kit and control module exists under cli/src
   const { CONTROL_COMMANDS } = await import('../src/harness/commands.mjs');
-  for (const spec of [...Object.values(KIT_COMMANDS), ...Object.values(CONTROL_COMMANDS)]) {
+  const control = Object.values(CONTROL_COMMANDS).flatMap((e) => (e.sub ? Object.values(e.sub) : [e]));
+  for (const spec of [...Object.values(KIT_COMMANDS), ...control]) {
     assert.ok(existsSync(join(KIT_ROOT, 'cli/src', spec.module)), `no module: ${spec.module}`);
   }
-  assert.deepEqual(Object.keys(CONTROL_COMMANDS), ['install', 'uninstall', 'doctor']);
+  // mcp-user-install REQ-007 AC1: the mcp group (install, uninstall) sits with the control commands
+  assert.deepEqual(Object.keys(CONTROL_COMMANDS), ['install', 'uninstall', 'doctor', 'mcp']);
+  assert.deepEqual(Object.keys(CONTROL_COMMANDS.mcp.sub), ['install', 'uninstall']);
 });
 
 test('every command declares well-formed arguments: help, flags, positionals', async () => {

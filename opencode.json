@@ -1,0 +1,38 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "AGENTS.md"
+  ],
+  "mcp": {
+    "servers": {
+      "knowledge": {
+        "type": "local",
+        "command": [
+          "node",
+          "tools/knowledge/bin/knowledge.mjs"
+        ]
+      },
+      "spec-drift": {
+        "type": "local",
+        "command": [
+          "node",
+          "tools/spec-drift/bin/spec-drift.mjs"
+        ]
+      },
+      "jev-gate": {
+        "type": "local",
+        "command": [
+          "node",
+          "tools/jev-gate/bin/jev-gate.mjs"
+        ]
+      },
+      "qa-studio": {
+        "type": "local",
+        "command": [
+          "node",
+          "tools/qa-studio/bin/qa-studio.mjs"
+        ]
+      }
+    }
+  }
+}

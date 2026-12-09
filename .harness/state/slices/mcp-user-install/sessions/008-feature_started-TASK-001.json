@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-mcp-user-install-008",
+  "timestamp": "2026-12-09T03:18:00.000Z",
+  "agent": "asdd-implementation",
+  "human": "squad",
+  "slice_id": "mcp-user-install",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-001",
+  "scope_paths": [
+    "cli/src/kit/mcp-bundle.mjs",
+    "tools/spec-drift/src/audit/ci-templates.ts",
+    "tools/spec-drift/src/audit/ci-templates.spec.ts"
+  ],
+  "evidence": "Started",
+  "concerns": []
+}

@@ -49,6 +49,7 @@
 | latency-tests-hotfix | hotfix | knowledge | DONE | 0 |
 | learn-eval-gate | lite | knowledge | DONE | 0 |
 | mcp-standalone | escalated | qa | ABANDONED | 0 |
+| mcp-user-install | full | qa | in_progress | 0 |
 | metrics-data-quality | hotfix | knowledge | DONE | 0 |
 | microkernel-polish | lite | qa | in_progress | 0 |
 | modules-top-level | escalated | qa | ABANDONED | 0 |
@@ -67,6 +68,13 @@
 | review-quality | full | knowledge | DONE | 0 |
 | rule-coverage | full | knowledge | DONE | 0 |
 | rules-landing | lite | knowledge | DONE | 0 |
+| runtime-boot-dispatch | lite | qa | in_progress | 0 |
+| runtime-codex | lite | implementation | in_progress | 0 |
+| runtime-coexistence | lite | qa | in_progress | 0 |
+| runtime-cursor-hooks | lite | qa | in_progress | 0 |
+| runtime-followups | lite | implementation | in_progress | 0 |
+| runtime-hooks | lite | qa | in_progress | 0 |
+| runtime-native-hooks | lite | qa | in_progress | 0 |
 | security-recon-untracked | hotfix | knowledge | DONE | 0 |
 | security-review | full | knowledge | DONE | 0 |
 | semgrep-union | lite | qa | in_progress | 0 |
@@ -87,7 +95,7 @@
 | steering-conformance | lite | qa | in_progress | 1 |
 | telemetry-contract | lite | knowledge | DONE | 0 |
 | telemetry-emitters | full | knowledge | DONE | 0 |
-| telemetry-phase2 | lite | qa | in_progress | 0 |
+| telemetry-phase2 | lite | qa | in_progress | 1 |
 | tracker-binding | escalated | knowledge | DONE | 0 |
 | ui-assets-dist | hotfix | knowledge | DONE | 0 |
 | ui-drift-dead-link | hotfix | knowledge | DONE | 0 |

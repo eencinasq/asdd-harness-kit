@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "telemetry-phase2",
+  "concerns": [],
+  "timestamp": "2026-12-08T19:09:57.000Z",
+  "session_id": "sess-telemetry-phase2-021",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-004",
+  "scope_paths": [
+    "cli/src/harness/profile.mjs",
+    "cli/src/harness/learning-lib.mjs",
+    "cli/scaffold/config/project.schema.json",
+    ".harness/config/project.json",
+    "cli/test/lifecycle.sh"
+  ],
+  "evidence": "asdd profile --slice exit 0 writes profiling.json (phase rollups incl. synthesized markers, turn p50/p95, boot tax, H-* findings, bottleneck_score surfaces); --bottlenecks ranked; exit 3 on no data, 2 on usage \u2014 smoke-verified; project.json commands.profile+capabilities.telemetry; lifecycle.sh telemetry row green Re-verified 2026-11-21 after cli-args (registry args/flags, run(argv) on parseArgs): verification commands pass (registry 35, versions 5, conformance 8, semgrep-lib+audit 18, init-flow 2, telemetry-lib+command-gate 99, validators/telemetry 12, profile 6; npm test 502). Restamped for 3.14.0 (package.json, project.json version) after npm test 502 pass + full-pipeline OK, profile tests 6 pass. Re-verified after PR #13 review fixes (main.mjs / project.json): versions 5 + profile 6 pass, npm test 503 pass + full-pipeline OK. Re-verified 2026-11-23 after attack-the-premise (PREMISE-01 validator wired into check-invariants, session-loop clause, package.json test list): generate-runtime-steering --check PASS, kit self --check OK, telemetry-lib+command-gate+validators/telemetry+profile tests pass, asdd profile --json exit 0, v2.md status: converged, npm test 511/511 + full-pipeline OK. Re-verified 2026-11-23 after integrating mutation-testing, attack-the-premise and behavior-tests: npm test 525 pass + full-pipeline OK; semgrep --test 23/23 and scan 0 findings; kit self/generate-runtime-steering --check OK; premise 8, skill-eval-lib+agents-lint 29, versions+registry 40, telemetry-lib+profile 86 pass. Restamped for 3.15.0 (package.json, project.json version): npm test 529 pass + full-pipeline OK, profile tests 6 pass, asdd profile --json OK, v2.md converged. | 2026-12-03 re-verified after context-pack-adoption W1 (package.json scripts.test, project.schema.json drift keys): own verification unchanged, npm test 652/652, kit self --check 0, profile.test 6/6, profile --json 0 | Re-verified 2026-12-04 by asdd-implementation-agent (context-pack-adoption edits to shared files): own verification re-run unchanged: node --test cli/src/harness/profile.test.mjs exit 0; node cli/bin/asdd.mjs profile --json exit 0. | Re-verified 2026-12-04T03:05:57.808Z by asdd-implementation-agent (context-pack-adoption shared-file edits; TL standing rule): own verification re-run unchanged: profile.test.mjs 6/6; asdd profile --json exit 0 (.harness/config/project.json gained drift.context_refs_cutover). | 2026-12-08 re-verified after runtime-native-hooks changed shared files (DRIFT-02 reopened it): every verification command exit 0 (command-gate test files run with --test-concurrency=1 as npm test does; npm test 829 pass, 3 known codegraph env failures outside this slice; kit regen --check exit 0 after asdd kit versions, kit self, learn and knowledge sync regenerated their generated artifacts)."
+}

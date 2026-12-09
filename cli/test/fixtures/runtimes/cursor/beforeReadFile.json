@@ -1,0 +1,16 @@
+{
+  "conversation_id": "0274166d-5d94-4e82-9f36-3b66dec84c84",
+  "generation_id": "0274166d-5d94-4e82-9f36-3b66dec84c84",
+  "model": "default",
+  "content": "hello\n",
+  "file_path": "/workspace/project/src/a.txt",
+  "attachments": [],
+  "session_id": "0274166d-5d94-4e82-9f36-3b66dec84c84",
+  "hook_event_name": "beforeReadFile",
+  "cursor_version": "2026.10.01-e373342",
+  "workspace_roots": [
+    "/workspace/project"
+  ],
+  "user_email": "user@example.com",
+  "transcript_path": "/home/user/.cursor/projects/workspace-project/agent-transcripts/session.jsonl"
+}

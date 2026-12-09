@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-mcp-user-install-011",
+  "timestamp": "2026-12-09T03:21:00.000Z",
+  "agent": "asdd-implementation",
+  "human": "squad",
+  "slice_id": "mcp-user-install",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-002",
+  "scope_paths": [
+    "cli/test/mcp-bundles.test.mjs"
+  ],
+  "evidence": "node --test cli/test/mcp-bundles.test.mjs -> exit 0 (pass 4, fail 0, skipped 0): contents + size bounds, esbuild-metafile external imports only node built-ins/optional Nest peers, initialize+tools/list per bundle from an empty cwd on Node 24.22.3, client-roots case. RED seen: first text-scan version flagged ajv code-gen strings as imports (false positive) -> replaced by the metafile check.",
+  "concerns": []
+}

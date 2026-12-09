@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-followups",
+  "concerns": [],
+  "timestamp": "2026-12-09T00:59:30.000Z",
+  "session_id": "sess-runtime-followups-012",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-004",
+  "scope_paths": [
+    "cli/runtimes/kiro/README.md"
+  ],
+  "evidence": "DONE 2026-12-08: cli/runtimes/kiro/README.md rewritten from renderKiroAgents/kiroHooks in cli/src/install/runtimes.mjs and the live capture README: rendered V3 JSON agents (tools, permissions with write_paths, resources AGENTS.md + skill://, includeMcpJson for MCP agents), the four kit hooks with --owner=kiro in each agent only (default agent none), skills and MCP links, dispatch unverified. Stale 'links agents' and 'hooks not generated' text removed. Verification exits 0."
+}

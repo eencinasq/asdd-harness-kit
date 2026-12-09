@@ -1,6 +1,18 @@
 import path from 'node:path';
 import * as z from 'zod';
 
+// A client that does not expand its own variables (Claude Desktop with `${workspaceFolder}`) passes them through
+// literally. Such a value names no folder, so it counts as unset and the root is resolved at run time instead (the
+// rule of spec-drift's `optionalRoot`, AMB-004).
+const UNEXPANDED_PLACEHOLDER = /\$\{[^}]*\}/;
+
+const optionalRoot = z
+	.string()
+	.optional()
+	.transform((value) =>
+		value === undefined || value.trim() === '' || UNEXPANDED_PLACEHOLDER.test(value) ? undefined : path.resolve(value),
+	);
+
 const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);
 export const isLoopbackHost = (host: string): boolean => LOOPBACK_HOSTS.has(host);
 
@@ -16,7 +28,8 @@ const commaList = z
 
 /**
  * Every environment variable the server reads, validated once at startup.
- * `KNOWLEDGE_EMBEDDINGS_*` are not here: they are read on every search (env, then `.env` / `.env.local` in HARNESS_ROOT).
+ * `KNOWLEDGE_EMBEDDINGS_*` are not here: they are read on every search (env, then `.env` / `.env.local` in the resolved root of
+ * each call).
  */
 export const EnvSchema = z
 	.object({
@@ -29,12 +42,12 @@ export const EnvSchema = z
 		/** Extra browser origins allowed to call /mcp (comma-separated hostnames). Localhost is always allowed. */
 		MCP_ALLOWED_ORIGINS: commaList,
 
-		/** Repo with the asdd-harness-kit installed. Defaults to the working directory. */
-		HARNESS_ROOT: z
-			.string()
-			.min(1)
-			.default(process.cwd())
-			.transform((value) => path.resolve(value)),
+		/**
+		 * Repo with the asdd-harness-kit installed. When set it wins and client roots are not used (REQ-008 AC2); unset,
+		 * blank or an unexpanded `${…}` placeholder (REQ-008 AC4), the first `file://` MCP client root, else the
+		 * working directory.
+		 */
+		HARNESS_ROOT: optionalRoot,
 	})
 	.refine((env) => isLoopbackHost(env.HOST) || env.MCP_API_KEY !== undefined, {
 		path: ['MCP_API_KEY'],

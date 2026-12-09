@@ -1,0 +1,11 @@
+{
+  "hook_event_name": "PreToolUse",
+  "tool_name": "write",
+  "tool_input": {
+    "content": "b",
+    "file_path": "/workspace/project/src/b.txt"
+  },
+  "tool_use_id": "call_b2444b1111b6d8cc",
+  "session_id": "quiet-fixture-session",
+  "prompt_id": "00000000-0000-4000-8000-000000000002"
+}

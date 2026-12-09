@@ -2,7 +2,36 @@
 
 **Canonical for the kit repo:** [`mcp.json`](mcp.json) — knowledge (`tools/knowledge`) and spec-drift (`tools/spec-drift`). Both NestJS servers are built once with `pnpm install && pnpm build` in their folder (Node ≥ 24.22.1)., plus `jev-gate` (`tools/jev-gate`): System One gates for people in chat, not part of the harness or the ASDD pipeline.
 
-**Projects:** `asdd install` does **not** copy `tools/*` and seeds an empty `.agents/mcp/mcp.json`. Agents and skills run the same logic with the CLI (`asdd knowledge …`, `asdd drift`, `asdd audit`) and do not depend on MCP servers. Optional chat MCP stays in a kit checkout: for spec-drift, `node tools/spec-drift/bin/spec-drift.mjs config --client <cursor|claude-code|claude-desktop>` prints the client config with the paths resolved (see [its README](../../tools/spec-drift/README.md#install-in-5-minutes)).
+## User-level install: `asdd mcp install`
+
+The npm package ships `spec-drift`, `knowledge` and `qa-studio` as self-contained bundles (`cli/mcp/dist/<server>/`:
+the launcher, the code with every dependency inlined, the views and assets; built by `node cli/src/kit/mcp-bundle.mjs`
+at `prepack`). People who want them in chat register them once per machine, at **user level**:
+
+```bash
+asdd mcp install                          # Claude Desktop, Claude Code and Cursor
+asdd mcp install --client claude-code,cursor --node /abs/path/to/node24
+asdd mcp uninstall [--client …]           # removes only the kit's entries
+```
+
+- **Where.** The bundles are copied to `~/.asdd/mcp/<kit version>/<server>/`, never into a project or its
+  `node_modules`. Entries go to Claude Desktop `claude_desktop_config.json` (macOS `~/Library/Application Support/Claude/`,
+  Windows `%APPDATA%\Claude\`), Claude Code `~/.claude.json` user scope (through `claude mcp add-json --scope user` when
+  `claude` is on `PATH`; it also serves the desktop app's Code tab) and Cursor `~/.cursor/mcp.json`.
+- **Safe merge.** Other servers and settings are kept; a second run changes nothing; a same-name entry the kit did not
+  write (for example one pointing at a kit checkout) is never replaced without `--force`; an `env` you add to a kit
+  entry survives reinstalls and upgrades. Nothing is written when a check fails (unknown client, invalid JSON, missing
+  bundles, no Node). Older version folders no entry uses are removed; `uninstall` removes `~/.asdd/mcp` once unused.
+- **Node.** The servers need Node ≥ 24.22.1 (the CLI needs 22). The command registers an absolute Node of that
+  version: `--node`, else the running Node, `node` on `PATH`, or the newest nvm Node; otherwise it fails and says so.
+- **Which project.** One server serves every project its client opens, so each tool call asks the client for its MCP
+  roots and works on the first `file://` root. An explicit pin in the entry's `env` wins (`HARNESS_ROOT` for
+  spec-drift and knowledge, `QA_STUDIO_PROJECT_ROOT` for qa-studio); with neither, the server's working directory. A
+  client that sends no roots (Claude Desktop chat has no project) needs that `env` pin.
+- **Not for projects or other runtimes.** `asdd install` keeps the project MCP projection empty; Codex, OpenCode,
+  Kiro, Junie, Kimi and Devin are not registered. `jev-gate` is not shipped.
+
+**Projects:** `asdd install` does **not** copy `tools/*` and seeds an empty `.agents/mcp/mcp.json`. Agents and skills run the same logic with the CLI (`asdd knowledge …`, `asdd drift`, `asdd audit`) and do not depend on MCP servers. Optional chat MCP: `asdd mcp install` (above), or, in a kit checkout, for spec-drift `node tools/spec-drift/bin/spec-drift.mjs config --client <cursor|claude-code|claude-desktop>` prints the client config with the paths resolved (see [its README](../../tools/spec-drift/README.md#install-in-5-minutes)).
 
 The kit's `jev-gate` MCP server ([`tools/jev-gate/`](../../tools/jev-gate/README.md); `node tools/jev-gate/bin/jev-gate.mjs` after `pnpm install && pnpm build` there) is only for people in chat: no skill, agent, or hook calls it. It exposes:
 
@@ -32,13 +61,13 @@ The `knowledge` MCP server ([`tools/knowledge/`](../../tools/knowledge/README.md
 
 The `qa-studio` MCP server ([`tools/qa-studio/`](../../tools/qa-studio/README.md), launched with `node tools/qa-studio/bin/qa-studio.mjs` after `pnpm install && pnpm build` there) is for QA work in chat: testability review, test cases, automation briefs, coverage, and triage. It follows the `jev-gate` model:
 
-- **Kit checkout only.** `asdd install` copies nothing of it, and target projects get no `qa-studio` entry in their `.agents/mcp/mcp.json`.
+- **Not in projects.** `asdd install` copies nothing of it, and target projects get no `qa-studio` entry in their `.agents/mcp/mcp.json`; people register it at user level with `asdd mcp install` (above).
 - **Host-level registration.** Each host (Cursor, Claude Code, Claude Desktop) registers it in its own host config with the absolute Node binary and the absolute `bin/qa-studio.mjs`. One entry serves every project: the server works on `QA_STUDIO_PROJECT_ROOT` when it names a directory, else on the project the MCP client has open (its first `roots/list` root), else on the working directory, the same rule as `spec-drift`. `node tools/qa-studio/bin/qa-studio.mjs config --client <cursor|claude-code|claude-desktop> [--project <dir>]` prints that entry with the paths resolved; `--project` pins it to one project. `qa_project` reports the active root.
 - **The kit's own entry.** The `qa-studio` entry in this checkout's `.agents/mcp/mcp.json` has no root variable: opened from the kit, the project root is the kit checkout, reported by the client or taken from the working directory.
 
 Setup, tools, and per-host behaviour: [its README](../../tools/qa-studio/README.md).
 
-These servers are for people in chat in a kit checkout. Agents and skills run the same logic with the `asdd` CLI (`asdd knowledge …`, `asdd drift`, `asdd audit`) and do not depend on them.
+These servers are for people in chat (a kit checkout, or `asdd mcp install`). Agents and skills run the same logic with the `asdd` CLI (`asdd knowledge …`, `asdd drift`, `asdd audit`) and do not depend on them.
 
 The servers under `tools/` are self-contained: they never load the project's harness CLI at runtime. The harness libraries they share with the CLI are copied into each `tools/<name>/src/harness/` by `asdd kit vendor` (kit only); `npm test` fails while a copy is stale.
 

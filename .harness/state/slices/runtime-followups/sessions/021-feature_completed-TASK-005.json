@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-followups",
+  "concerns": [],
+  "timestamp": "2026-12-09T02:21:41.000Z",
+  "session_id": "sess-runtime-followups-021",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-005",
+  "scope_paths": [
+    "cli/runtimes/opencode/asdd-plugin.js",
+    ".opencode/plugins/asdd.js",
+    ".harness/config/installed-versions.json",
+    "cli/src/harness/hook-owner.mjs",
+    "tools/jev-gate/src/harness/hook-owner.mjs",
+    "cli/test/fixtures/runtimes/opencode/session.context.json",
+    "cli/test/fixtures/runtimes/opencode/README.md",
+    "cli/runtimes/opencode/README.md",
+    "README.md",
+    "cli/test/runtime-followups.test.mjs"
+  ],
+  "evidence": "GREEN 2026-12-08: live opencode v2.4.6 capture: plugins get session.hook('context') with system[] of {type:'text'} parts before every model call; a pushed part reached the model (code word answered); saved sanitized as cli/test/fixtures/runtimes/opencode/session.context.json + README row. Kit plugin: context hook runs asdd boot --owner=opencode once per root session (cached by sessionID), pushes the summary; subagent sessions and a missing asdd add nothing, no throw. OWN_HOOKS.opencode += boot (kit vendor --check OK). REQ-005 tests 3/3; three mutants (no cache, no subagent skip, push empty) each fail them. LIVE with the shipped plugin in an installed project: asked without tools, OpenCode named the active slice demo-boot and its phase discovery, which only the boot summary carries. Installed copy .opencode/plugins/asdd.js and its installed-versions hash updated. | Re-verified 2026-12-08 after runtime-followups TASK-005 and mcp-user-install (P-7) touched shared scope files: every verification command of this feature exits 0 (qa-studio typecheck/lint/test/e2e under Node 24.22.2)."
+}

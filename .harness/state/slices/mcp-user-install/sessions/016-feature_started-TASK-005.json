@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-mcp-user-install-016",
+  "timestamp": "2026-12-09T03:26:00.000Z",
+  "agent": "asdd-implementation",
+  "human": "squad",
+  "slice_id": "mcp-user-install",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-005",
+  "scope_paths": [
+    "cli/registry/contribution-points.json",
+    ".harness/config/contribution-points.json",
+    "cli/src/harness/commands.mjs",
+    "cli/src/main.mjs",
+    "cli/test/registry.test.mjs"
+  ],
+  "evidence": "Started",
+  "concerns": []
+}

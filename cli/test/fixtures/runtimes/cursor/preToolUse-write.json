@@ -1,0 +1,19 @@
+{
+  "conversation_id": "0274166d-5d94-4e82-9f36-3b66dec84c84",
+  "generation_id": "0274166d-5d94-4e82-9f36-3b66dec84c84",
+  "model": "default",
+  "tool_name": "Write",
+  "tool_input": {
+    "file_path": "/workspace/project/src/a.txt",
+    "content": "hello world\n"
+  },
+  "tool_use_id": "call-d9892515-55ea-4ddf-b4c7-65d09d6a128f-3\nfc_84541420-e0c8-965b-b0bb-623109401344_0",
+  "session_id": "0274166d-5d94-4e82-9f36-3b66dec84c84",
+  "hook_event_name": "preToolUse",
+  "cursor_version": "2026.10.01-e373342",
+  "workspace_roots": [
+    "/workspace/project"
+  ],
+  "user_email": "user@example.com",
+  "transcript_path": "/home/user/.cursor/projects/workspace-project/agent-transcripts/session.jsonl"
+}

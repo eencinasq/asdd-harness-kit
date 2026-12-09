@@ -1,0 +1,14 @@
+{
+  "event": {
+    "sessionID": "ses_0003",
+    "background": []
+  },
+  "session.get": {
+    "id": "ses_0003",
+    "outcome": "succeeded",
+    "title": "Reading src/b.txt via subagent",
+    "location": {
+      "directory": "/workspace/project"
+    }
+  }
+}

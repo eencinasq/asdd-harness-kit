@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-native-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-08T18:32:00.000Z",
+  "session_id": "sess-runtime-native-hooks-002",
+  "event_type": "phase_completed",
+  "phase": "spec",
+  "evidence": "spec.md: REQ-001…004 (live Kiro/OpenCode fixtures, Kiro native JSON agents, Claude-shaped owners + stop loop guard, OpenCode plugin). From live kiro-cli 3.9.0 and opencode v2.4.6 captures; authorized by the Tech Lead ('empecemos con la 3', 'Sí, instálalos', 2026-12-08).",
+  "context_refs": [
+    "spec:runtime-native-hooks:spec",
+    "req:runtime-native-hooks:REQ-001",
+    "req:runtime-native-hooks:REQ-002",
+    "req:runtime-native-hooks:REQ-003",
+    "req:runtime-native-hooks:REQ-004"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "name": "asdd-knowledge-agent",
+  "description": "Curates the system's memory: turns asdd learn patterns into steering proposals, records lessons and cross-slice conflicts, and keeps spike findings and ADRs. Use when a slice reaches its knowledge phase, asdd learn reports an open pattern, or a spike's findings must be recorded. Do NOT use for researching a spike's uncertainty factors — use asdd-spike-researcher; or for applying a proposal to code — use asdd-refactor-agent.",
+  "prompt": "file://../../.agents/agents/asdd-knowledge-agent.md",
+  "tools": [
+    "read",
+    "shell",
+    "write"
+  ],
+  "resources": [
+    "file://AGENTS.md",
+    "skill://.agents/skills/codegraph/SKILL.md",
+    "skill://.agents/skills/documentation-and-adrs/SKILL.md"
+  ],
+  "hooks": [
+    {
+      "name": "asdd-boot",
+      "trigger": "agentSpawn",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs boot --owner=kiro 2>/dev/null; exit 0"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "asdd-gate",
+      "trigger": "preToolUse",
+      "matcher": "shell",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs gate --owner=kiro"
+      },
+      "timeout": 30
+    },
+    {
+      "name": "asdd-gate-edit",
+      "trigger": "preToolUse",
+      "matcher": "write",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs gate-edit --owner=kiro"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "asdd-verify",
+      "trigger": "stop",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs verify --owner=kiro"
+      },
+      "timeout": 60
+    }
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "effect": "allow"
+      },
+      {
+        "capability": "fs_write",
+        "match": [
+          "./docs/knowledge-base/**",
+          "./docs/decisions/**",
+          "./docs/architecture/**",
+          "./docs/agent-failure-log.md",
+          "./.harness/state/slices/*/sessions/*"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "skill",
+        "effect": "allow"
+      }
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "name": "asdd-qa-agent",
+  "description": "Audits a finished slice for spec compliance: maps every requirement and EARS criterion to the tests that pin it, runs them, checks domain placement, and writes the coverage gate decision to spec-coverage-report.md without writing tests or code. Use when implementation finished and the slice needs its QA gate. Do NOT use for writing tests or fixes — use asdd-implementation-agent; or for reviewing requirements — use asdd-validation-agent.",
+  "prompt": "file://../../.agents/agents/asdd-qa-agent.md",
+  "tools": [
+    "read",
+    "shell",
+    "write"
+  ],
+  "resources": [
+    "file://AGENTS.md",
+    "skill://.agents/skills/codegraph/SKILL.md",
+    "skill://.agents/skills/test-driven-development/SKILL.md"
+  ],
+  "hooks": [
+    {
+      "name": "asdd-boot",
+      "trigger": "agentSpawn",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs boot --owner=kiro 2>/dev/null; exit 0"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "asdd-gate",
+      "trigger": "preToolUse",
+      "matcher": "shell",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs gate --owner=kiro"
+      },
+      "timeout": 30
+    },
+    {
+      "name": "asdd-gate-edit",
+      "trigger": "preToolUse",
+      "matcher": "write",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs gate-edit --owner=kiro"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "asdd-verify",
+      "trigger": "stop",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs verify --owner=kiro"
+      },
+      "timeout": 60
+    }
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "effect": "allow"
+      },
+      {
+        "capability": "fs_write",
+        "match": [
+          "./.harness/specs/*/spec-coverage-report.md",
+          "./.harness/state/slices/*/sessions/*"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "skill",
+        "effect": "allow"
+      }
+    ]
+  }
+}

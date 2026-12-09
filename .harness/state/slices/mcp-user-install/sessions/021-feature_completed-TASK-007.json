@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-mcp-user-install-021",
+  "timestamp": "2026-12-09T03:31:00.000Z",
+  "agent": "asdd-implementation",
+  "human": "squad",
+  "slice_id": "mcp-user-install",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-007",
+  "scope_paths": [
+    "cli/test/mcp-bundles.test.mjs"
+  ],
+  "evidence": "cd tools/qa-studio && pnpm test (Node 24.22.3, upstream main 1de8e60 ADR-010) -> exit 0 (tests 1420, pass 1420); node --test --test-name-pattern=\"client roots\" cli/test/mcp-bundles.test.mjs -> exit 0 (pass 1): from the MCP bundle with no QA_STUDIO_PROJECT_ROOT, qa_project returns project {root: <fixture>, source: client-roots}.",
+  "concerns": []
+}

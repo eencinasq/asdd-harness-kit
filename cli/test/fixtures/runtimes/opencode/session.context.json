@@ -1,0 +1,11 @@
+{
+  "sessionID": "ses_0001",
+  "agent": "build",
+  "system": [
+    { "type": "text", "text": "<OpenCode's own system prompt, elided>" },
+    { "type": "text", "text": "<environment and instructions parts, elided>" },
+    { "type": "text", "text": "<AGENTS.md instructions, elided>" },
+    { "type": "text", "text": "<identity part, elided>" }
+  ],
+  "tools": {}
+}

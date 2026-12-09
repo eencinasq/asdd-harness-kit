@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-cursor-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-08T18:02:00.000Z",
+  "session_id": "sess-runtime-cursor-hooks-002",
+  "event_type": "phase_completed",
+  "phase": "spec",
+  "evidence": "spec.md: REQ-001\u2026004 (live Cursor fixtures + owner-flag fix, Cursor edit gate, Cursor boot, installer wiring). From the live cursor-agent capture; authorized by the Tech Lead ('empecemos con la 3', 2026-12-08).",
+  "context_refs": [
+    "spec:runtime-cursor-hooks:spec",
+    "req:runtime-cursor-hooks:REQ-001",
+    "req:runtime-cursor-hooks:REQ-002",
+    "req:runtime-cursor-hooks:REQ-003",
+    "req:runtime-cursor-hooks:REQ-004"
+  ]
+}

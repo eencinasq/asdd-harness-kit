@@ -1,0 +1,81 @@
+{
+  "name": "asdd-implementation-agent",
+  "description": "Coordinates a slice's implementation: dispatches each ready task of tasks.md to a context-fresh sub-agent that runs TDD, audits the combined diff against the design, and alone updates the features tracker and sessions. Use when the task planning gate passed and features are ready. Do NOT use for judging spec coverage after implementation — use asdd-qa-agent; or for small work of three files or fewer — use asdd-lite-agent.",
+  "prompt": "file://../../.agents/agents/asdd-implementation-agent.md",
+  "tools": [
+    "read",
+    "shell",
+    "write",
+    "invoke_sub_agent"
+  ],
+  "resources": [
+    "file://AGENTS.md",
+    "skill://.agents/skills/codegraph/SKILL.md",
+    "skill://.agents/skills/documentation-and-adrs/SKILL.md",
+    "skill://.agents/skills/test-driven-development/SKILL.md"
+  ],
+  "hooks": [
+    {
+      "name": "asdd-boot",
+      "trigger": "agentSpawn",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs boot --owner=kiro 2>/dev/null; exit 0"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "asdd-gate",
+      "trigger": "preToolUse",
+      "matcher": "shell",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs gate --owner=kiro"
+      },
+      "timeout": 30
+    },
+    {
+      "name": "asdd-gate-edit",
+      "trigger": "preToolUse",
+      "matcher": "write",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs gate-edit --owner=kiro"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "asdd-verify",
+      "trigger": "stop",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs verify --owner=kiro"
+      },
+      "timeout": 60
+    }
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "effect": "allow"
+      },
+      {
+        "capability": "fs_write",
+        "effect": "allow"
+      },
+      {
+        "capability": "subagent",
+        "effect": "allow"
+      },
+      {
+        "capability": "skill",
+        "effect": "allow"
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "conversation_id": "a6713b66-f0fe-4010-9c2b-5dcfeb292c96",
+  "generation_id": "a6713b66-f0fe-4010-9c2b-5dcfeb292c96",
+  "model": "default",
+  "tool_name": "Read",
+  "tool_input": {
+    "file_path": "/workspace/project/src/b.txt"
+  },
+  "tool_use_id": "call-b1d028c3-e588-4650-b3fa-6e945cece805-0\nfc_52f47ade-b360-9f3a-b0dc-a4a076a9cde9_0",
+  "session_id": "a6713b66-f0fe-4010-9c2b-5dcfeb292c96",
+  "hook_event_name": "preToolUse",
+  "cursor_version": "2026.10.01-e373342",
+  "workspace_roots": [
+    "/workspace/project"
+  ],
+  "user_email": "user@example.com",
+  "transcript_path": null
+}

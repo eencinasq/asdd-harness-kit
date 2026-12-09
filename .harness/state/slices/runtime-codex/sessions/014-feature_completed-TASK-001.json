@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-codex",
+  "concerns": [],
+  "timestamp": "2026-12-08T20:55:24.000Z",
+  "session_id": "sess-runtime-codex-014",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-001",
+  "scope_paths": [
+    "cli/test/fixtures/runtimes/codex/",
+    "cli/src/harness/hook-owner.mjs",
+    "tools/jev-gate/src/harness/hook-owner.mjs",
+    "cli/test/runtime-codex.test.mjs"
+  ],
+  "evidence": "GREEN 2026-12-08: live codex 0.174.0 capture (codex exec -s workspace-write in a project the user trusted, hooks approved): 12 sanitized fixtures + README (method live-capture). Payloads are Claude-shaped with transcript_path/cwd/turn_id; Codex never ran .claude/settings.json. codex joins CLAUDE_SHAPED_OWNERS and OWN_HOOKS; REQ-001 test passes; kit vendor --check OK. | LIVE 2026-12-08, installed kit in a Codex 0.174.0 project the user trusted with the 4 kit hooks approved (doctor codex-trust ok): boot summary reached the model; readonly gate blocked touch; a normal-mode allow answers {} (Codex marks permissionDecision allow as a failed hook: found live, fixed, tested); edit gate denied an unmapped apply_patch (src/z.txt) and passed a mapped one (src/a.txt); a failing Stop continued the turn, the next Stop guard-skip; all spans runtime codex. Full npm test 846 pass, 3 fail only in codegraph env tests."
+}

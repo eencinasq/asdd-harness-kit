@@ -1,0 +1,21 @@
+{
+  "event": {
+    "sessionID": "ses_0003",
+    "background": [
+      {
+        "kind": "subagent",
+        "sessionID": "ses_0003",
+        "childSessionID": "ses_0004",
+        "agent": "Explore",
+        "description": "Read src/b.txt"
+      }
+    ]
+  },
+  "session.get": {
+    "id": "ses_0003",
+    "title": "Reading src/b.txt via subagent",
+    "location": {
+      "directory": "/workspace/project"
+    }
+  }
+}

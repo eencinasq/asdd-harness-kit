@@ -26,6 +26,9 @@ index tools are errors that name `asdd knowledge sync`.
 
 ## Run
 
+**Without a checkout:** the asdd-harness-kit npm package ships knowledge prebuilt; `asdd mcp install` registers it at user
+level in Claude Desktop, Claude Code and Cursor ([`cli/mcp/README.md`](../../cli/mcp/README.md#user-level-install-asdd-mcp-install)).
+
 ```bash
 nvm use && pnpm install && pnpm build    # once (Node >= 24.22.1)
 node bin/knowledge.mjs                   # stdio (what mcp.json launches)
@@ -37,18 +40,22 @@ launcher prints the build command on stderr and exits.
 
 ## Configuration
 
-| Variable                     | Default              | Purpose                                                                   |
-| ---------------------------- | -------------------- | ------------------------------------------------------------------------- |
-| `HARNESS_ROOT`               | working directory    | Harness repo; the server `chdir`s there and reads `.harness/knowledge/`   |
-| `KNOWLEDGE_EMBEDDINGS_URL`   | —                    | OpenAI-compatible embeddings endpoint for query vectors                   |
-| `KNOWLEDGE_EMBEDDINGS_MODEL` | —                    | Model name; must match the one the index was built with                   |
-| `KNOWLEDGE_EMBEDDINGS_KEY`   | —                    | Bearer token for the endpoint                                             |
-| `PORT` / `HOST`              | `3012` / `127.0.0.1` | HTTP transport                                                            |
-| `MCP_API_KEY`                | —                    | HTTP shared secret (≥ 16 chars); **required** when `HOST` is not loopback |
-| `MCP_ALLOWED_ORIGINS`        | —                    | Extra browser origins allowed on `/mcp` (comma-separated)                 |
+| Variable                     | Default                              | Purpose                                                                     |
+| ---------------------------- | ------------------------------------ | --------------------------------------------------------------------------- |
+| `HARNESS_ROOT`               | client roots, then working directory | Harness repo pin; the server `chdir`s there and reads `.harness/knowledge/` |
+| `KNOWLEDGE_EMBEDDINGS_URL`   | —                                    | OpenAI-compatible embeddings endpoint for query vectors                     |
+| `KNOWLEDGE_EMBEDDINGS_MODEL` | —                                    | Model name; must match the one the index was built with                     |
+| `KNOWLEDGE_EMBEDDINGS_KEY`   | —                                    | Bearer token for the endpoint                                               |
+| `PORT` / `HOST`              | `3012` / `127.0.0.1`                 | HTTP transport                                                              |
+| `MCP_API_KEY`                | —                                    | HTTP shared secret (≥ 16 chars); **required** when `HOST` is not loopback   |
+| `MCP_ALLOWED_ORIGINS`        | —                                    | Extra browser origins allowed on `/mcp` (comma-separated)                   |
 
-`KNOWLEDGE_EMBEDDINGS_*` are read from the environment, then `.env` / `.env.local` in `HARNESS_ROOT`, on every call,
-because MCP clients do not pass the shell environment.
+`KNOWLEDGE_EMBEDDINGS_*` are read from the environment, then `.env` / `.env.local` of the call's project, on every call,
+because MCP clients do not pass the shell environment. Values read for one project never apply to a call for another.
+
+**Which project.** Without `HARNESS_ROOT`, each tool call over stdio asks the client for its MCP roots and answers for
+the first `file://` root (one user-level server serves every project the client opens); a client that does not answer
+`roots/list` within 2 s is not asked again, and the working directory is used. Calls run one at a time.
 
 ## Develop
 

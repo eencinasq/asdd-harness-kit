@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-followups",
+  "concerns": [],
+  "timestamp": "2026-12-08T22:03:00.000Z",
+  "session_id": "sess-runtime-followups-003",
+  "event_type": "phase_completed",
+  "phase": "design",
+  "evidence": "design.md: decisions 1-4 (own test file with its own maps and a RENDERERS pin, Codex checked on its note, X-3 measured not changed, ADR-001 extended).",
+  "context_refs": [
+    "spec:runtime-followups:design"
+  ]
+}

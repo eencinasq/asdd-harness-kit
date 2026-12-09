@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-native-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-08T20:55:50.000Z",
+  "session_id": "sess-runtime-native-hooks-040",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-006",
+  "scope_paths": [
+    "cli/src/install/agent-frontmatter.mjs",
+    "cli/src/install/runtimes.mjs",
+    "cli/agents/asdd-implementation-agent.md",
+    ".agents/agents/asdd-implementation-agent.md",
+    "cli/agents/_runtime-template.md",
+    ".agents/agents/_runtime-template.md",
+    "cli/agents/README.md",
+    "README.md",
+    ".devin/agents/",
+    ".opencode/agents/",
+    "cli/test/install.sh",
+    "cli/test/install-lifecycle.test.mjs",
+    "cli/test/runtime-native-hooks.test.mjs"
+  ],
+  "evidence": "TASK-006 started."
+}

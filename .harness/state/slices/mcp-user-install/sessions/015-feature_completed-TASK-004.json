@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-mcp-user-install-015",
+  "timestamp": "2026-12-09T03:25:00.000Z",
+  "agent": "asdd-implementation",
+  "human": "squad",
+  "slice_id": "mcp-user-install",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-004",
+  "scope_paths": [
+    "cli/src/mcp/install.mjs",
+    "cli/src/mcp/clients.mjs",
+    "cli/src/mcp/node.mjs",
+    "cli/test/mcp-install.test.mjs"
+  ],
+  "evidence": "node --test cli/test/mcp-install.test.mjs -> exit 0 (pass 14, fail 0, skipped 0) with temp HOME/APPDATA/PATH and a fake claude CLI: per-client registration, other keys/servers kept and no token printed, second run not rewritten and no claude call, foreign entry blocks all writes unless --force, invalid JSON, claude-code failure keeps others (exit 1), uninstall only kit entries + root removal, env pin kept across upgrade, version pruning, unknown client exit 2, missing bundles, Supported Node order (--node final, shim -> real execPath, nvm newest), CLI end to end. Tests written after the code (no RED recorded).",
+  "concerns": []
+}

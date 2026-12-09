@@ -1,0 +1,211 @@
+{
+  "schema_version": "1.0",
+  "slice_id": "runtime-native-hooks",
+  "source_tasks": ".harness/specs/runtime-native-hooks/tasks.md",
+  "features": [
+    {
+      "id": "TASK-001",
+      "title": "Live Kiro and OpenCode fixtures",
+      "user_visible_behavior": "The kit's tests replay what Kiro and OpenCode really send.",
+      "status": "passing",
+      "priority": 1,
+      "owner": "claude",
+      "req_ids": [
+        "REQ-001"
+      ],
+      "depends_on": [],
+      "verification": [
+        "node --test --test-name-pattern=REQ-001 cli/test/runtime-native-hooks.test.mjs"
+      ],
+      "evidence": "GREEN 2026-12-08: live kiro-cli 3.9.0 and opencode v2.4.6 captures saved sanitized (method live-capture, READMEs with findings); REQ-001 test passes. | Re-verified 2026-12-08 after runtime-followups TASK-006 (Kiro nested dispatch: KIRO_PERMISSION subagent, dispatch.kiro nested, re-rendered installed Kiro orchestrator, Kiro READMEs): every verification command of this feature exits 0.",
+      "scope_paths": [
+        "cli/test/fixtures/runtimes/kiro/",
+        "cli/test/fixtures/runtimes/opencode/",
+        "cli/test/runtime-native-hooks.test.mjs"
+      ],
+      "evidence_hash": "7d0c651335d463230718c83bd5e64565faf16119d38a77c92d305f85e8d38640"
+    },
+    {
+      "id": "TASK-003",
+      "title": "Claude-shaped owners and the stop loop guard",
+      "user_visible_behavior": "Kiro and OpenCode calls are gated, labeled with their own runtime, and a failing stop cannot loop forever.",
+      "status": "passing",
+      "priority": 2,
+      "owner": "claude",
+      "req_ids": [
+        "REQ-003"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=REQ-003 cli/test/runtime-native-hooks.test.mjs",
+        "node cli/bin/asdd.mjs kit vendor --check"
+      ],
+      "evidence": "GREEN 2026-12-08: captured Kiro execute_bash/fs_write/Stop/agentSpawn replayed with --owner=kiro next to Claude Code: gate deny (readonly), edit-gate deny (enforce), verify block x3 then guard-skip, boot plain text, all spans runtime kiro; repoRelative fix for new files in new folders under a symlinked root (regression test); live Kiro run earlier: boot injected, command-gate kiro deny, verify-on-stop kiro pass. | Re-verified 2026-12-08 after runtime-followups TASK-005 (OpenCode boot: plugin context hook, OWN_HOOKS.opencode boot + vendored copy, opencode fixture/README, root README, installed plugin hash): every verification command of this feature exits 0.",
+      "scope_paths": [
+        "cli/src/harness/hook-owner.mjs",
+        "tools/jev-gate/src/harness/hook-owner.mjs",
+        "cli/src/harness/command-gate.mjs",
+        "tools/jev-gate/src/harness/command-gate.mjs",
+        "cli/src/harness/edit-gate.mjs",
+        "cli/src/harness/verify-on-stop.mjs",
+        "cli/test/runtime-native-hooks.test.mjs"
+      ],
+      "evidence_hash": "32d1288c6de61cdad0a200c5aedddc6d0df0d5f730e9d21eac514da114872ae9"
+    },
+    {
+      "id": "TASK-002",
+      "title": "Kiro native JSON agents with the kit hooks",
+      "user_visible_behavior": "Kiro loads every kit agent, with its tool envelope and the kit hooks.",
+      "status": "passing",
+      "priority": 3,
+      "owner": "claude",
+      "req_ids": [
+        "REQ-002"
+      ],
+      "depends_on": [
+        "TASK-003"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=REQ-002 cli/test/runtime-native-hooks.test.mjs",
+        "node cli/bin/asdd.mjs kit agents-lint",
+        "bash cli/test/install.sh"
+      ],
+      "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: node --test --test-name-pattern=REQ-002 cli/test/runtime-native-hooks.test.mjs ; node cli/bin/asdd.mjs kit agents-lint ; bash cli/test/install.sh -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3). | GREEN 2026-12-08: .kiro/agents/*.json rendered in V3 (no allowedTools), hooks agentSpawn/preToolUse shell+write/stop with --owner=kiro, kit .md links removed, edited agent kept, uninstall removes; kiro-cli 3.9.0 loaded the rendered agents unchanged (no .bak); this repo re-installed with all 7 runtimes. cli/test/install.sh asserts the rendered .kiro/agents/*.json (no .md link, no allowedTools, every hook --owner=kiro), the OpenCode plugin, and their removal on uninstall: OK. | Re-verified 2026-12-08 after runtime-followups TASK-006 (Kiro nested dispatch: KIRO_PERMISSION subagent, dispatch.kiro nested, re-rendered installed Kiro orchestrator, Kiro READMEs): every verification command of this feature exits 0.",
+      "scope_paths": [
+        "cli/src/install/agent-frontmatter.mjs",
+        "cli/src/install/runtimes.mjs",
+        "cli/agents/_runtime-template.md",
+        ".agents/agents/_runtime-template.md",
+        ".kiro/agents/",
+        "cli/test/runtime-native-hooks.test.mjs",
+        "cli/test/install.sh"
+      ],
+      "evidence_hash": "c304baaf777541b6a9c7579c63e67ec077dd23e18a2db5d19025183df187f989"
+    },
+    {
+      "id": "TASK-004",
+      "title": "OpenCode plugin",
+      "user_visible_behavior": "OpenCode sessions are gated and checked at stop like Claude Code's.",
+      "status": "passing",
+      "priority": 4,
+      "owner": "claude",
+      "req_ids": [
+        "REQ-004"
+      ],
+      "depends_on": [
+        "TASK-003"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=REQ-004 cli/test/runtime-native-hooks.test.mjs",
+        "node cli/bin/asdd.mjs kit versions --check"
+      ],
+      "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: node --test --test-name-pattern=REQ-004 cli/test/runtime-native-hooks.test.mjs ; node cli/bin/asdd.mjs kit versions --check -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3). | GREEN 2026-12-08: plugin installed to .opencode/plugins/asdd.js (kept when changed, --force restores, uninstall removes); unit tests on captured events: shell/write/edit gated, deny thrown, install hint without asdd, idle checks root only and continues via synthetic; live opencode v2.4.6 run: readonly shell write blocked, out-of-slice write blocked (file not created), failing check at idle continued the session until it passed, spans labeled opencode. | Re-verified 2026-12-09 after the 3.17.0 version bump (asdd kit versions bump 3.17.0, kit regen, kit self: versions.json/installed-versions.json/project.json/package.json restamped): every verification command exits 0 (kit versions --check and kit self --check exit 0; conformance, mcp-*, runtime-* test files pass in isolation), except npm test, which fails only in the known codegraph env tests (codegraph init: unknown option -y; degraded pack, no codegraph index) and p95 timing asserts after the machine slept: 861 pass.",
+      "scope_paths": [
+        "cli/runtimes/opencode/asdd-plugin.js",
+        "cli/src/install/runtimes.mjs",
+        "cli/src/kit/versions.mjs",
+        ".opencode/plugins/asdd.js",
+        "README.md",
+        "package.json",
+        "cli/test/runtime-native-hooks.test.mjs"
+      ],
+      "evidence_hash": "991c85b1ba37937ed39ff1e8a5a7fdd819601cbb7ae23a97529a93b8daf9d462"
+    },
+    {
+      "id": "TASK-005",
+      "title": "Devin hooks and payload detection",
+      "user_visible_behavior": "Devin sessions are gated, booted and checked at stop like Claude Code's, labeled devin, with one answer per event.",
+      "status": "passing",
+      "priority": 5,
+      "owner": "claude",
+      "req_ids": [
+        "REQ-005"
+      ],
+      "depends_on": [
+        "TASK-003"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=REQ-005 cli/test/runtime-native-hooks.test.mjs",
+        "node cli/bin/asdd.mjs kit vendor --check",
+        "bash cli/test/install.sh"
+      ],
+      "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: node --test --test-name-pattern=REQ-005 cli/test/runtime-native-hooks.test.mjs ; node cli/bin/asdd.mjs kit vendor --check ; bash cli/test/install.sh -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3). | GREEN 2026-12-08: live devin 3000.16.16 capture (workspace trusted by the user) saved sanitized in cli/test/fixtures/runtimes/devin/; .devin/hooks.v1.json flat map with exec / edit|write matchers (Claude Code's Bash/Write never match under Devin); isDevinPayload labels Devin calls and Claude Code's Stop/SessionStart copies step aside; boot answers JSON additionalContext (plain stdout dropped by Devin); live run of the installed kit (claude,devin): readonly shell write blocked, out-of-slice write blocked, mapped write allowed, boot summary quoted by the model, failing check at Stop continued the session, every span runtime devin, no duplicate claude span; with all 7 runtimes installed Devin loads only claude + devin hooks (not .cursor/hooks.json); runtime-native-hooks 17/17, runtime suites + verify-on-stop + stop-mode 77/77, command-gate 19/19, kit vendor --check OK. | Re-verified 2026-12-08 after runtime-followups TASK-005 (OpenCode boot: plugin context hook, OWN_HOOKS.opencode boot + vendored copy, opencode fixture/README, root README, installed plugin hash): every verification command of this feature exits 0.",
+      "scope_paths": [
+        "cli/test/fixtures/runtimes/devin/",
+        "cli/src/harness/hook-owner.mjs",
+        "tools/jev-gate/src/harness/hook-owner.mjs",
+        "cli/src/harness/command-gate.mjs",
+        "tools/jev-gate/src/harness/command-gate.mjs",
+        "cli/src/harness/edit-gate.mjs",
+        "cli/src/harness/verify-on-stop.mjs",
+        "cli/src/harness/boot.mjs",
+        "cli/src/install/runtimes.mjs",
+        "cli/src/uninstall.mjs",
+        ".devin/hooks.v1.json",
+        "README.md",
+        "cli/test/install.sh",
+        "cli/test/runtime-native-hooks.test.mjs"
+      ],
+      "evidence_hash": "2ed569103a9837eb47e7a12c67550d92561ada4992cefaade6d69240774e0170"
+    },
+    {
+      "id": "TASK-006",
+      "title": "Devin rendered agents and main-thread orchestrators",
+      "user_visible_behavior": "Devin agents keep their tool envelope, and Devin and OpenCode run the orchestrator in the main thread.",
+      "status": "passing",
+      "priority": 6,
+      "owner": "claude",
+      "req_ids": [
+        "REQ-006"
+      ],
+      "depends_on": [
+        "TASK-005"
+      ],
+      "verification": [
+        "node --test --test-name-pattern=REQ-006 cli/test/runtime-native-hooks.test.mjs",
+        "node --test cli/test/install-lifecycle.test.mjs"
+      ],
+      "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: node --test --test-name-pattern=REQ-006 cli/test/runtime-native-hooks.test.mjs ; node --test cli/test/install-lifecycle.test.mjs -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3). | GREEN 2026-12-08: live Devin 3000.16.16 run: .devin/agents/ wins over .agents/agents and its tools: allowlist is enforced (spike researcher could not write; native exec granted); Devin has no --agent flag and subagents get no run_subagent, so dispatch devin: main-thread. Live OpenCode 2.4.6: subagent depth limit 1, opencode run --agent works only for mode: all, so the orchestrator renders mode: all and dispatch opencode: main-thread. REQ-006 tests (renderDevin allowlists, rendered .devin/agents, OpenCode mode) pass; install-lifecycle passes; install.sh exit 0; repo re-installed with all 7 runtimes. | Re-verified 2026-12-08 after runtime-followups TASK-006 (Kiro nested dispatch: KIRO_PERMISSION subagent, dispatch.kiro nested, re-rendered installed Kiro orchestrator, Kiro READMEs): every verification command of this feature exits 0.",
+      "scope_paths": [
+        "cli/src/install/agent-frontmatter.mjs",
+        "cli/src/install/runtimes.mjs",
+        "cli/agents/asdd-implementation-agent.md",
+        ".agents/agents/asdd-implementation-agent.md",
+        "cli/agents/_runtime-template.md",
+        ".agents/agents/_runtime-template.md",
+        "cli/agents/README.md",
+        "README.md",
+        ".devin/agents/",
+        ".opencode/agents/",
+        "cli/test/install.sh",
+        "cli/test/install-lifecycle.test.mjs",
+        "cli/test/runtime-native-hooks.test.mjs"
+      ],
+      "evidence_hash": "f59e1b8af1cfd04d547c57332138c185c561232b205c94a8d0a39d9113782afa"
+    },
+    {
+      "id": "TASK-007",
+      "title": "Doctor instruction-shadow warning",
+      "user_visible_behavior": "asdd doctor warns when a runtime-local AGENTS.md hides the kit INIT.",
+      "status": "passing",
+      "priority": 7,
+      "owner": "claude",
+      "req_ids": [
+        "REQ-007"
+      ],
+      "depends_on": [],
+      "verification": [
+        "node --test --test-name-pattern=REQ-007 cli/test/runtime-native-hooks.test.mjs cli/test/runtime-boot-dispatch.test.mjs"
+      ],
+      "evidence": "GREEN 2026-12-08: asdd doctor warns agents-shadow for .junie/AGENTS.md (junie installed), .kimi-code/AGENTS.md (kimi installed) and AGENTS.override.md (always, Codex) when they do not reference AGENTS.md; the kit never edits them. ci-gate counts kiro, opencode and devin as verify-hook runtimes (runtime-boot-dispatch REQ-007 test now uses junie). REQ-007 tests pass in runtime-native-hooks and runtime-boot-dispatch; doctor on this repo shows no shadow. | Re-verified 2026-12-08 after runtime-codex (Codex as the eighth runtime: registry, installer, gates, doctor, docs) touched shared scope files: every verification command exits 0 (npm test 846 pass, 3 fail only in codegraph env tests).",
+      "scope_paths": [
+        "cli/src/doctor.mjs",
+        "cli/test/runtime-native-hooks.test.mjs",
+        "cli/test/runtime-boot-dispatch.test.mjs"
+      ],
+      "evidence_hash": "0f80cf5b72f377f5efaf99595174ce665aa709d3a0d48e3e3f6c6d45566b42b4"
+    }
+  ]
+}

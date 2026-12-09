@@ -19,7 +19,7 @@ It gives AI agents a governed pipeline — from shaping an idea through implemen
 | **Quality gates** | EARS templates, Harness invariants, shaping and delivery gates (human-decided, `decided_by`) | Test suites, failure logs |
 | **Spec drift and audit** | Drift checks in the invariants and CI, codebase auditor, `spec-drift` MCP server with a dashboard | Architecture gate command, audit commands, OpenAPI contract (optional bindings) |
 | **Knowledge** | Generated index of specs, requirements, features, and sessions, queried through the `knowledge` MCP server | Optional embeddings endpoint |
-| **Runtime adapters** | Agent files rendered with each agent's tool envelope for Claude Code, Cursor, and OpenCode; links for Kimi, Junie, Devin, Kiro; hooks and MCP config | Your IDE or agent runtime |
+| **Runtime adapters** | Agent files rendered with each agent's tool envelope for Claude Code, Cursor, OpenCode, Kiro, and Devin, and as TOML for Codex; links for Kimi and Junie; hooks and MCP config | Your IDE or agent runtime |
 
 **ASDD** answers *which phase* and *which spec artifact*.
 **Harness** answers *which feature* is under test now, which files may change, and what evidence is required before work is called done.
@@ -52,7 +52,7 @@ Steps 1 to 3 are once per machine (every developer does them); steps 4 and 5 are
 | Node.js 22 or newer | `node -v` | the `asdd` CLI runs on Node (22.5+ for the SQLite knowledge index) |
 | git | `git --version` | spec drift, `--pr`, `--from-git` |
 | A POSIX shell | macOS, Linux, WSL, or Git Bash | the Cursor and Claude Code hooks |
-| An agent runtime | Cursor, Claude Code, OpenCode, Kimi, Junie, Devin, or Kiro | the sessions the harness governs |
+| An agent runtime | Cursor, Claude Code, OpenCode, Kimi, Junie, Devin, Kiro, or Codex | the sessions the harness governs |
 | GitHub CLI, signed in (optional) | `gh auth status` | only for `asdd install --pr` |
 
 #### 2. Install the CLI (once per machine)
@@ -153,7 +153,7 @@ The pre-CLI form `npx asdd-harness-kit /path/to/repo …` still installs. How `a
 | `-i, --interactive` / `--no-interactive` | Prompt for target, runtimes, modules (default in a TTY) / never prompt |
 | `--modules=…` | `bruno`, `playwright-e2e`, `web-ui`, `http-api`, or `all` (Jev is not a module: [Jev MCP server](#jev-mcp-server-not-installable)) |
 | `--from-git` / `--kit-dir <path>` | Install from a fresh clone of the kit / from another kit checkout |
-| `--runtime=…` | `cursor`, `claude`, `opencode`, `kimi`, `junie`, `devin`, `kiro` |
+| `--runtime=…` | `cursor`, `claude`, `opencode`, `kimi`, `junie`, `devin`, `kiro`, `codex` |
 | `--force` | Refresh every kit-owned file, ignoring versions |
 | `--force-bindings` | Overwrite project binding files (**dangerous**) |
 | `--force-mcp` | Replace `.agents/mcp/mcp.json` with the empty project seed |
@@ -191,7 +191,7 @@ Do not copy from another product monorepo: specs, `PROGRESS.md` history, filled 
 9. Optional spec drift and audit bindings in `quality-gates.project.md` (`Test file globs`, `Drift base branch`, `Audit commands`, `Contract command`, `OpenAPI spec`) and the `Gate command` in `domain-layer.project.md`. Unfilled ones report `unconfigured`. Keep `drift.contract: "warn"` in `project.json` until every feature has `scope_paths` and `passing` features have `evidence`, then set `"fail"` ([spec drift](#spec-drift-and-codebase-audit)).
 10. Create the first slice via Discovery or ASDD-Lite.
 
-The knowledge index (spec/session/feature graph + searchable chunks) regenerates at the end of every `asdd sync` run, or manually with `asdd knowledge sync`. Agents query it with `asdd knowledge` (`search`, `trace`, `slice`, `status`, `patterns`). The optional `knowledge` MCP server lives only in this kit ([`tools/knowledge/`](tools/knowledge/README.md)); `asdd install` does not copy `tools/` into projects. The index lives under `.harness/knowledge/` (generated — keep it gitignored).
+The knowledge index (spec/session/feature graph + searchable chunks) regenerates at the end of every `asdd sync` run, or manually with `asdd knowledge sync`. Agents query it with `asdd knowledge` (`search`, `trace`, `slice`, `status`, `patterns`). The optional `knowledge` MCP server ([`tools/knowledge/`](tools/knowledge/README.md)) is registered per user with `asdd mcp install`; `asdd install` does not copy `tools/` into projects. The index lives under `.harness/knowledge/` (generated — keep it gitignored).
 
 ### Updates and versions
 
@@ -242,6 +242,19 @@ The clone carries the kit's own slices, features, and bindings; replace them wit
 
 ---
 
+### Chat MCP servers (optional, user level)
+
+Agents and skills never need MCP: they run `asdd`. People who want the `spec-drift`, `knowledge` and `qa-studio`
+servers in chat register them once per machine, in their own client config, from the bundles the package ships:
+
+```bash
+asdd mcp install            # Claude Desktop, Claude Code and Cursor; --client to choose, --node for Node ≥ 24.22.1
+asdd mcp uninstall          # removes only the kit's entries
+```
+
+The bundles go to `~/.asdd/mcp/<version>/`; each server works on the project the client has open (its MCP roots), an
+`env` pin in the entry winning. Projects keep an empty MCP projection. Details: [`cli/mcp/README.md`](cli/mcp/README.md#user-level-install-asdd-mcp-install).
+
 ## How a session works
 
 For what to do in each situation — a small change, a shaped bet, a hotfix, a red check, a pull request — see the [playbook](docs/PLAYBOOK.md).
@@ -257,13 +270,17 @@ Read [`AGENTS.md`](AGENTS.md) every session. The loop:
 7. **Record evidence** — no feature is `passing` without its verification result and `evidence`; `asdd sync` records its `evidence_hash`.
 8. **Escalate when evidence demands it** — open signals on a lite slice block `DONE` until `asdd slice escalate` acknowledges them.
 
-On **Cursor**, `.cursor/hooks.json` runs the command gate on `beforeShellExecution` (fail-closed) and `asdd verify` on `stop`. On **Claude Code**, `.claude/settings.json` wires the same scripts to `PreToolUse` (Bash) and `Stop`. Both stop gates run `asdd check --live`, and a failure comes back as the next prompt — unless the project sets `stop.mode: "advisory"` (or `HARNESS_STOP_MODE=advisory`), in which case the check still runs and learning signals are recorded, but the session is not blocked. Other runtimes are advisory and rely on CI:
+On **Cursor**, `.cursor/hooks.json` runs the command gate on `beforeShellExecution` (fail-closed) and `asdd verify` on `stop`. On **Claude Code**, `.claude/settings.json` wires the same scripts to `PreToolUse` (Bash) and `Stop`. Both stop gates run `asdd check --live`, and a failure comes back as the next prompt — unless the project sets `stop.mode: "advisory"` (or `HARNESS_STOP_MODE=advisory`), in which case the check still runs and learning signals are recorded, but the session is not blocked. Both also get the edit gate (`asdd gate-edit`, warn by default, `drift.edit_gate: enforce` to block: `PreToolUse` `Write|Edit|NotebookEdit` on Claude Code, `preToolUse` `Write` on Cursor) and a fail-open session boot summary (`asdd boot` on `SessionStart` / `sessionStart`). Cursor drops the message of an allowed tool call, so its warn mode only records telemetry; headless `cursor-agent -p` fires no `stop`, so CI stays the check there (live capture: `cli/test/fixtures/runtimes/cursor/`). **Kiro** gets the same four hooks inside each rendered agent in `.kiro/agents/*.json` (`agentSpawn` boot, `preToolUse` `shell`/`write`, `stop`), and **OpenCode** gets them from the plugin `.opencode/plugins/asdd.js` (tool `shell` → gate, `edit`/`write` → edit gate, session idle → verify, with a failure sent back as a message so the session continues, and session context → boot, whose summary joins the system prompt of a root session). Both send Claude Code-shaped payloads labeled with their own runtime, and Verify-on-Stop lets a stop through after 3 blocks in one session, as Cursor's loop limit does (live captures: `cli/test/fixtures/runtimes/kiro/`, `cli/test/fixtures/runtimes/opencode/`). Kiro runs hooks headless only with `--trust-all-tools`. **Devin** gets them in `.devin/hooks.v1.json` (`SessionStart` boot, `PreToolUse` `exec` → gate and `edit|write` → edit gate, `Stop`). Devin also runs `.claude/settings.json`, where Claude Code's matchers never match Devin's tool names; there, Claude Code's Stop and SessionStart copies step aside for a Devin call (live capture: `cli/test/fixtures/runtimes/devin/`). **Codex** gets them in `.codex/hooks.json` (`SessionStart` boot, `PreToolUse` `Bash` → gate and `apply_patch` → edit gate, which checks every file the patch names, `Stop` → verify). Codex sends Claude Code-shaped payloads, fires the gates inside subagents too, and never runs `.claude/settings.json`. It ignores `.codex/` until you trust the project, and runs a hook only after you approve it in `codex`; `asdd doctor` reports both (live capture: `cli/test/fixtures/runtimes/codex/`). Other runtimes are advisory and rely on CI:
 
 | Runtime | Command gate (pattern) | Verify-on-stop |
 |---------|------------------------|----------------|
 | Cursor | `beforeShellExecution` hook (fail-closed) | `stop` hook (fail-closed by default; advisory when configured) |
 | Claude Code | `PreToolUse`/`Bash` hook | `Stop` hook (loop-safe; advisory when configured) |
-| OpenCode, Kimi, Junie, Devin, Kiro | Advisory — run `asdd gate` before dangerous commands, or expose the `check_command_safety` MCP tool | Run `asdd check --live` before marking `passing`; a failing run is recorded as a learning signal |
+| Kiro | `preToolUse` `shell` hook in each agent | `stop` hook (3 blocks per session at most) |
+| OpenCode | plugin, tool `shell` | plugin, session idle (root session only; 3 blocks at most) |
+| Devin | `.devin/hooks.v1.json` `PreToolUse` `exec` | `Stop` hook (once per turn, Devin's own limit) |
+| Codex | `.codex/hooks.json` `PreToolUse` `Bash` (after you trust the project and approve the hooks) | `Stop` hook (loop-safe: the continued stop carries `stop_hook_active`) |
+| Kimi, Junie | Advisory — run `asdd gate` before dangerous commands, or expose the `check_command_safety` MCP tool | Run `asdd check --live` before marking `passing`; a failing run is recorded as a learning signal |
 
 | Command | Purpose |
 |---|---|
@@ -566,7 +583,7 @@ The inferential pass is the `codebase-audit` skill: for the top hotspots it trac
 
 ### MCP server `spec-drift`
 
-The audit tools are a feature module of the `spec-drift` MCP server ([`tools/spec-drift/`](tools/spec-drift/README.md), NestJS), which also hosts Semgrep architecture analysis, GitHub PR review, and a security verification based on [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill): `analyze_security` (a deterministic static baseline), the `security_audit_*` tools (methodology-driven audit whose findings must prove a trust boundary with source evidence), and a security lens in PR review. It is separate from `knowledge`: knowledge is process memory, spec-drift is governance. Every audit tool is read-only, returns JSON text, and runs the checks of the asdd CLI (vendored into the server, so it needs no scripts at runtime) on the repo at `HARNESS_ROOT` (default: the working directory). The server lives only in this kit (`asdd install` does not copy `tools/`); build it once with `pnpm install && pnpm build` there (Node ≥ 24.22.1) when you want chat MCP. Projects use `asdd drift`, `asdd audit`, and `asdd check` instead.
+The audit tools are a feature module of the `spec-drift` MCP server ([`tools/spec-drift/`](tools/spec-drift/README.md), NestJS), which also hosts Semgrep architecture analysis, GitHub PR review, and a security verification based on [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill): `analyze_security` (a deterministic static baseline), the `security_audit_*` tools (methodology-driven audit whose findings must prove a trust boundary with source evidence), and a security lens in PR review. It is separate from `knowledge`: knowledge is process memory, spec-drift is governance. Every audit tool is read-only, returns JSON text, and runs the checks of the asdd CLI (vendored into the server, so it needs no scripts at runtime) on the repo at `HARNESS_ROOT` (default: the working directory). `asdd install` does not copy it into projects; for chat MCP, register it at user level with `asdd mcp install` (the package ships it prebuilt), or build it in a kit checkout with `pnpm install && pnpm build` there (Node ≥ 24.22.1). Projects use `asdd drift`, `asdd audit`, and `asdd check` instead.
 
 | Tool | Does |
 |---|---|
@@ -720,7 +737,10 @@ Each agent declares a tier and what it may do in its frontmatter (`metadata.tier
 | Claude Code (`.claude/agents/`) | `tools` allowlist (auditors without `Edit`; `Agent` only for the orchestrator), or `disallowedTools` for agents that need MCP tools; `maxTurns` |
 | Cursor (`.cursor/agents/`) | `readonly: true` for agents that write nothing |
 | OpenCode (`.opencode/agents/`) | `permissions`: edits denied outside `write_paths`, sub-agents denied except for the orchestrator; `steps` |
-| Kimi, Junie, Devin, Kiro | A link to `.agents/agents/` (no per-agent tool field) |
+| Kiro (`.kiro/agents/*.json`) | Native JSON agent: `tools` and `permissions.rules` (writes limited to `write_paths`), skills as `skill://` resources, the kit hooks; the prompt is a `file://` reference to `.agents/agents/` |
+| Devin (`.devin/agents/`) | `tools` allowlist (Claude Code names plus Devin's `exec`, `run_subagent`, `mcp_*`); Devin ignores `capabilities` |
+| Codex (`.codex/agents/*.toml`) | `name`, `description`, and the agent body as `developer_instructions`, which opens with the envelope. Codex enforces no tool field (an agent's `sandbox_mode` did not stop its writes in a live run), so the kit hooks check its shell commands and edits |
+| Kimi, Junie | A link to `.agents/agents/` (no per-agent tool field) |
 
 Claude Code has no per-path write rule, so an auditor there keeps `Write` and `Bash`; its negative mutation check and `DRIFT-01` cover the rest. Details: [`cli/agents/_runtime-template.md`](cli/agents/_runtime-template.md).
 
@@ -744,11 +764,11 @@ Claude Code has no per-path write rule, so an auditor there keeps `Write` and `B
 
 **Harness** (`.harness/` in a project) — `config/`, `steering/`, `state/`, `specs/`, `features/`, `audits/`, `knowledge/` (generated), and `PROGRESS.md`. No npm packages are installed there, and no copy of the CLI (asdd is the `asdd-harness-kit` package).
 
-**MCP servers** (`tools/`, NestJS; never installed into projects, which get an empty `.agents/mcp/mcp.json`) — `knowledge` and `spec-drift` (also in the npm package), and `jev-gate` (only in a clone of this repository). Agents and skills do not depend on these servers: they run the same logic through the `asdd` CLI (`asdd knowledge`, `asdd drift`, `asdd audit`). Codegraph is a skill (`.agents/skills/codegraph`) on the codegraph CLI, not an MCP server.
+**MCP servers** (`tools/`, NestJS; never installed into projects, which get an empty `.agents/mcp/mcp.json`) — `knowledge`, `spec-drift` and `qa-studio` (shipped in the npm package as self-contained bundles that `asdd mcp install` registers at user level), and `jev-gate` (only in a clone of this repository). Agents and skills do not depend on these servers: they run the same logic through the `asdd` CLI (`asdd knowledge`, `asdd drift`, `asdd audit`). Codegraph is a skill (`.agents/skills/codegraph`) on the codegraph CLI, not an MCP server.
 
 **Modules** (`cli/modules/`, part of the CLI; opt-in) — `bruno` (integration testing agent + `bruno-api-testing` skill), `playwright-e2e` (end-to-end testing agent + `playwright-e2e-testing` skill), `web-ui` (UI skills), and `http-api` (API design skills and the `openapi` compliance adapter).
 
-**Runtime recipes** (`cli/runtimes/`) — Cursor, Claude Code, OpenCode, Kimi Code, Junie, Devin, and Kiro. The installer wires agents, skills, and MCP into each runtime; the recipes themselves stay in this kit.
+**Runtime recipes** (`cli/runtimes/`) — Cursor, Claude Code, OpenCode, Kimi Code, Junie, Devin, Kiro, and Codex. The installer wires agents, skills, and MCP into each runtime; the recipes themselves stay in this kit.
 
 ---
 
@@ -758,7 +778,7 @@ Claude Code has no per-path write rule, so an auditor there keeps `Write` and `B
 - **The `asdd-harness-kit` package** in each project (`npm i -D`) or globally (`npm i -g`): hooks, agents, and CI run it; `asdd doctor` fails while neither is installed
 - **A POSIX shell** for the Cursor and Claude Code hooks (macOS, Linux, WSL, or Git Bash)
 - **git** — drift checks, installer `--from-git` and `--pr` (plus a signed-in `gh` for `--pr`)
-- **Node.js 24.22+ and pnpm** — only to build and run the MCP servers in `tools/`
+- **Node.js 24.22.1+** — only to run the MCP servers (`asdd mcp install`); pnpm too to build them in `tools/`
 - **`JEV_API_KEY`** — only for the `jev-gate` MCP server, in a clone of this repository
 - **semgrep** — optional for architecture scans (`asdd audit`, `verify_architecture_rules`); `asdd doctor` checks it (fail when `capabilities.semgrep.required`)
 - **[codegraph](https://www.npmjs.com/package/codegraph)** — recommended (`npm i -g codegraph`, then `codegraph init`): agents use it through the `codegraph` skill (the CLI, no MCP server); `asdd doctor` checks it
@@ -779,7 +799,7 @@ Claude Code has no per-path write rule, so an auditor there keeps `Write` and `B
 | [`cli/runtimes/README.md`](cli/runtimes/README.md) | Per-runtime wiring |
 | [`.harness/steering/README.md`](.harness/steering/README.md) | Steering files and how agents load them |
 | [`tools/knowledge`](tools/knowledge/README.md), [`tools/spec-drift`](tools/spec-drift/README.md), [`tools/jev-gate`](tools/jev-gate/README.md) | The MCP servers |
-| [`tools/qa-studio`](tools/qa-studio/README.md) | The QA Studio MCP server (kit checkout only; registered per host with `qa-studio config`) |
+| [`tools/qa-studio`](tools/qa-studio/README.md) | The QA Studio MCP server (registered at user level with `asdd mcp install`, or per host from a kit checkout with `qa-studio config`) |
 
 ---
 

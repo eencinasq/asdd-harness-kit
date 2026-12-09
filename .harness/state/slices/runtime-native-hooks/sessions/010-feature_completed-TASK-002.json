@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-native-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-08T18:40:00.000Z",
+  "session_id": "sess-runtime-native-hooks-010",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-002",
+  "scope_paths": [
+    "cli/src/install/agent-frontmatter.mjs",
+    "cli/src/install/runtimes.mjs",
+    "cli/agents/_runtime-template.md",
+    ".agents/agents/_runtime-template.md",
+    ".kiro/agents/",
+    "cli/test/runtime-native-hooks.test.mjs",
+    "cli/test/install.sh"
+  ],
+  "evidence": "GREEN 2026-12-08: .kiro/agents/*.json rendered in V3 (no allowedTools), hooks agentSpawn/preToolUse shell+write/stop with --owner=kiro, kit .md links removed, edited agent kept, uninstall removes; kiro-cli 3.9.0 loaded the rendered agents unchanged (no .bak); this repo re-installed with all 7 runtimes."
+}

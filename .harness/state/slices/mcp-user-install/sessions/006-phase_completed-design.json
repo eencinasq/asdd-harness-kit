@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-mcp-user-install-006",
+  "timestamp": "2026-12-09T03:00:00.000Z",
+  "agent": "asdd-design",
+  "human": "squad",
+  "slice_id": "mcp-user-install",
+  "event_type": "phase_completed",
+  "phase": "design",
+  "evidence": "Verdict: CONVERGED. design.md 1.2.0 READY on requirements 1.2.0 (validation PASSED). ADR-001 self-contained bundles + user-level install (esbuild all deps inlined, Nest optional peers external, createRequire banner, keepNames; layout mirrors each tool; prepack/prepublishOnly; claude CLI for Claude Code; atomic merges; roots per call). ADR-002 superseded by qa-studio ADR-010. Spike evidence: three bundles answer initialize/tools/list from cwd / with no node_modules on Node 24.22.3. Design confidence 0.87. Uncertainty factors: size bounds from one spike; Claude Desktop roots unverified; claude CLI exit codes from --help.",
+  "concerns": []
+}

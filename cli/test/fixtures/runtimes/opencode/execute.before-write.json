@@ -1,0 +1,10 @@
+{
+  "tool": "write",
+  "agent": "build",
+  "sessionID": "ses_0001",
+  "input": {
+    "path": "src/b.txt",
+    "content": "b"
+  },
+  "codemode": false
+}

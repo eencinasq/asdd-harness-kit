@@ -1,0 +1,15 @@
+{
+  "event": {
+    "sessionID": "ses_0004",
+    "background": []
+  },
+  "session.get": {
+    "id": "ses_0004",
+    "parentID": "ses_0003",
+    "agent": "explore",
+    "title": "Read src/b.txt",
+    "location": {
+      "directory": "/workspace/project"
+    }
+  }
+}

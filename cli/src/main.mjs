@@ -31,10 +31,10 @@ const rows = (names) => names.map(([name, e]) => [synopsis(name), e.help]);
 export const HELP = () => `asdd ${VERSION}: ASDD + Harness Engineering kit
 
 Harness (in a project; agents, skills, and hooks run these):
-${lines(rows(allCommands().filter(([name]) => !name.startsWith('kit ') && !CONTROL_COMMANDS[name])))}
+${lines(rows(allCommands().filter(([name]) => !name.startsWith('kit ') && !CONTROL_COMMANDS[name.split(' ')[0]])))}
 
 Install and check:
-${lines(rows(Object.entries(CONTROL_COMMANDS)))}
+${lines(rows(allCommands().filter(([name]) => CONTROL_COMMANDS[name.split(' ')[0]])))}
 ${lines([['install --interactive', 'the same, as a wizard'], ['install <dir> --pr', 'the same on a new branch, as a pull request (git + gh)']])}
 
 Kit development (in the kit repo):
@@ -51,7 +51,7 @@ In a project: npm i -D asdd-harness-kit (pinned by the lockfile; a global asdd h
 Install and upgrade with npx: npx asdd-harness-kit install <dir>  (or npx github:eencinasq/asdd-harness-kit install <dir>)
 `;
 
-const FULL_ONLY = ['install', 'uninstall', 'kit'];
+const FULL_ONLY = ['install', 'uninstall', 'kit', 'mcp'];
 
 /** The project the command runs on: the nearest folder up from `cwd` that has .harness/, else `cwd`. */
 export function projectRoot(cwd = process.cwd()) {
@@ -74,7 +74,7 @@ const real = (p) => {
  * validates their command line instead. observe is fail-open and silent (profiling design §12.3): a bad command line
  * still answers the runtime and exits 0 with no output.
  */
-const PARSER_FREE_HOOKS = new Set(['gate', 'verify', 'span']);
+const PARSER_FREE_HOOKS = new Set(['gate', 'gate-edit', 'verify', 'span']);
 
 /** Signals passed on to a delegated asdd, so a hook timeout or Ctrl-C that reaches this one also stops it. */
 const FORWARDED = ['SIGINT', 'SIGTERM', 'SIGHUP'];
@@ -112,7 +112,7 @@ async function runHarness(args) {
     if (fit.level === 'fail') throw new CliError(fit.message);
     // The hooks' stderr is what the runtime shows: keep gate and verify quiet.
     // stderr: stdout may be JSON (asdd drift --json).
-    if (fit.level === 'warn' && !['gate', 'verify'].includes(args[0])) process.stderr.write(`⚠ ${fit.message}\n`);
+    if (fit.level === 'warn' && !['gate', 'gate-edit', 'verify', 'boot'].includes(args[0])) process.stderr.write(`⚠ ${fit.message}\n`);
   }
   if (wantsHelp(command.argv)) {
     process.stdout.write(commandHelp(command.name));
@@ -142,6 +142,22 @@ async function kit([name, ...args]) {
   return run(args);
 }
 
+/** `asdd mcp install|uninstall`: the kit's chat MCP servers at user level (mcp-user-install, ADR-001). */
+async function mcp([sub, ...args]) {
+  const subs = Object.keys(CONTROL_COMMANDS.mcp?.sub ?? {});
+  if (!subs.includes(sub)) {
+    if (!sub || wantsHelp([sub])) return help(['mcp']);
+    throw new CliError(`usage: asdd mcp ${subs.join('|')} [options] (got ${sub})`, 2);
+  }
+  if (wantsHelp(args)) {
+    process.stdout.write(commandHelp(`mcp ${sub}`));
+    return 0;
+  }
+  // Parsed here, as for install: the Installer layer depends on Shared only.
+  const { run } = await import('./mcp/install.mjs');
+  return run(sub, parseCommand(`mcp ${sub}`, args));
+}
+
 /** `asdd install --help`: the registry's help plus the modules and runtimes the kit ships. */
 async function installHelpText() {
   const { installHelp } = await import('./install/options.mjs');
@@ -157,7 +173,7 @@ async function help(words) {
   const name = words.join(' ');
   const text = name === 'install' ? await installHelpText() : commandHelp(name);
   if (!text) {
-    const group = HARNESS_COMMANDS[name]?.sub ?? (name === 'kit' ? KIT_COMMANDS : null);
+    const group = HARNESS_COMMANDS[name]?.sub ?? CONTROL_COMMANDS[name]?.sub ?? (name === 'kit' ? KIT_COMMANDS : null);
     if (!group) throw new CliError(`unknown command: ${name} (run: asdd help)`, 2);
     process.stdout.write(`asdd ${name}: ${Object.keys(group).join(' | ')}  (asdd help ${name} <command>)\n`);
     return 0;
@@ -182,13 +198,13 @@ export async function main(argv) {
     }
     if (Number(process.versions.node.split('.')[0]) < 22) throw new CliError(`asdd needs Node.js 22 or newer (found ${process.versions.node})`);
     if (HARNESS_COMMANDS[command]) return await runHarness([command, ...args]);
-    const known = ['install', 'uninstall', 'doctor', 'kit'];
+    const known = ['install', 'uninstall', 'doctor', 'kit', 'mcp'];
     // `npx asdd-harness-kit <dir> [options]` and `--interactive` (the pre-CLI form) still install.
     if (!known.includes(command) && (command.startsWith('-') || !/^[a-z-]+$/.test(command))) {
       args = [command, ...args];
       command = 'install';
     }
-    if (CONTROL_COMMANDS[command] && wantsHelp(args)) {
+    if (CONTROL_COMMANDS[command] && !CONTROL_COMMANDS[command].sub && wantsHelp(args)) {
       process.stdout.write(command === 'install' ? await installHelpText() : commandHelp(command));
       return 0;
     }
@@ -211,6 +227,8 @@ export async function main(argv) {
       }
       case 'kit':
         return await kit(args);
+      case 'mcp':
+        return await mcp(args);
       default:
         throw new CliError(`unknown command: ${command} (run: asdd help)`, 2);
     }

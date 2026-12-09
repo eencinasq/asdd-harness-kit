@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "ci-merge-gate",
+  "concerns": [],
+  "timestamp": "2026-12-08T17:37:42.000Z",
+  "session_id": "sess-ci-merge-gate-028",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-005",
+  "scope_paths": [
+    "README.md"
+  ],
+  "evidence": "TASK-005 started."
+}

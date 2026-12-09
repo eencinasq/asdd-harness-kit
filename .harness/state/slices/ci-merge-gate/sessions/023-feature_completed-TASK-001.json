@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "ci-merge-gate",
+  "concerns": [],
+  "timestamp": "2026-12-08T17:09:13.000Z",
+  "session_id": "sess-ci-merge-gate-023",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-001",
+  "scope_paths": [
+    "cli/templates/ci",
+    "cli/src/install/options.mjs",
+    "cli/src/install/index.mjs",
+    "cli/registry/contribution-points.json",
+    "cli/versions.json",
+    "cli/test/install.sh",
+    "cli/test/registry.test.mjs"
+  ],
+  "evidence": "Re-verified 2026-12-08 after runtime-coexistence/runtime-boot-dispatch/runtime-hooks touched shared scope files: every verification command of this feature exits 0 (npm test: 800 pass, 4 fail only in codegraph env tests \u2014 codegraph 1.3.1 rejects init -y; asdd check/kit regen --check re-run after re-stamp)."
+}

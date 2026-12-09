@@ -1,0 +1,256 @@
+{
+  "schema_version": "1.0",
+  "slice_id": "mcp-user-install",
+  "source_tasks": ".harness/specs/mcp-user-install/tasks.md",
+  "features": [
+    {
+      "id": "TASK-001",
+      "title": "Self-contained MCP bundler",
+      "user_visible_behavior": "node cli/src/kit/mcp-bundle.mjs writes cli/mcp/dist/{spec-drift,knowledge,qa-studio} with every dependency inlined and their assets; spec-drift generate_ci_gate reads templates/ci inside its bundle.",
+      "status": "passing",
+      "priority": 1,
+      "area": "mcp-user-install",
+      "req_ids": [
+        "REQ-001"
+      ],
+      "depends_on": [],
+      "scope_paths": [
+        "cli/src/kit/mcp-bundle.mjs",
+        "tools/spec-drift/src/audit/ci-templates.ts",
+        "tools/spec-drift/src/audit/ci-templates.spec.ts"
+      ],
+      "verification": [
+        "node cli/src/kit/mcp-bundle.mjs --strict",
+        "cd tools/spec-drift && PATH=/Users/eencinas/.nvm/versions/node/v24.22.3/bin:$PATH pnpm exec node --import tsx --test src/audit/ci-templates.spec.ts"
+      ],
+      "owner": "coordinator",
+      "source_tasks": ".harness/specs/mcp-user-install/tasks.md",
+      "evidence": "2026-12-09 Node 22 CLI / Node 24.22.3 tools: node cli/src/kit/mcp-bundle.mjs --strict -> exit 0 (OK spec-drift 4.1 MB, knowledge 2.0 MB, qa-studio 4.1 MB); tools/spec-drift pnpm exec node --import tsx --test src/audit/ci-templates.spec.ts -> exit 0 (tests 3, pass 3; new REQ-001 AC2 case). Spike: generate_ci_gate from the bundle at cwd / returns the github template (was 'template not found' before ci-templates.ts change).",
+      "evidence_hash": "34a7fb15accc156c1c1743f49fd56774b46a5f0a3a30e444bb2bab19a9da09e7"
+    },
+    {
+      "id": "TASK-002",
+      "title": "Bundle contents, size and handshake test",
+      "user_visible_behavior": "node --test cli/test/mcp-bundles.test.mjs builds into a temp dir and fails on a missing file, a bare npm import, a size over bound, or a server that does not answer initialize/tools/list from an empty folder.",
+      "status": "passing",
+      "priority": 2,
+      "area": "mcp-user-install",
+      "req_ids": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "scope_paths": [
+        "cli/test/mcp-bundles.test.mjs"
+      ],
+      "verification": [
+        "node --test cli/test/mcp-bundles.test.mjs"
+      ],
+      "owner": "coordinator",
+      "source_tasks": ".harness/specs/mcp-user-install/tasks.md",
+      "evidence": "node --test cli/test/mcp-bundles.test.mjs -> exit 0 (pass 4, fail 0, skipped 0): contents + size bounds, esbuild-metafile external imports only node built-ins/optional Nest peers, initialize+tools/list per bundle from an empty cwd on Node 24.22.3, client-roots case. RED seen: first text-scan version flagged ajv code-gen strings as imports (false positive) -> replaced by the metafile check.",
+      "evidence_hash": "ac56ae6f7f6b365fd62d513b9be007fcb5f6aa02fcee6b3b47825fd31ddc698e"
+    },
+    {
+      "id": "TASK-003",
+      "title": "Bundles ship in the npm package",
+      "user_visible_behavior": "npm pack --dry-run lists cli/mcp/dist/<server>/bin/<server>.mjs for the three servers and no tools/ path; prepack builds the bundles, prepublishOnly builds them strictly.",
+      "status": "passing",
+      "priority": 3,
+      "area": "mcp-user-install",
+      "req_ids": [
+        "REQ-002"
+      ],
+      "depends_on": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-005"
+      ],
+      "scope_paths": [
+        "package.json",
+        "cli/test/install.sh",
+        "cli/src/kit/versions.mjs"
+      ],
+      "verification": [
+        "bash cli/test/install.sh",
+        "node cli/bin/asdd.mjs kit versions --check"
+      ],
+      "owner": "coordinator",
+      "source_tasks": ".harness/specs/mcp-user-install/tasks.md",
+      "evidence": "npm run build -> OK; bash cli/test/install.sh -> exit 0 incl. 'OK packaged asdd mcp install/uninstall (fake HOME)' (npm pack tarball, global prefix install, asdd mcp install --client cursor,claude-desktop --node nvm v24, bundles exist, uninstall removes ~/.asdd/mcp of the fake HOME); pack check: no tools/ path, three cli/mcp/dist/<server>/bin files. node cli/bin/asdd.mjs kit versions --check -> exit 0 (145 artifacts; cli/mcp/dist excluded). Real ~/.asdd absent after the run. Note: this machine has npm ignore-scripts=true, so prepack does not run locally; npm test builds cli/dist first. | Re-verified 2026-12-09 after the 3.17.0 version bump (asdd kit versions bump 3.17.0, kit regen, kit self: versions.json/installed-versions.json/project.json/package.json restamped): every verification command exits 0 (kit versions --check and kit self --check exit 0; conformance, mcp-*, runtime-* test files pass in isolation), except npm test, which fails only in the known codegraph env tests (codegraph init: unknown option -y; degraded pack, no codegraph index) and p95 timing asserts after the machine slept: 861 pass.",
+      "evidence_hash": "a3c02733a2fe1f3262cf6b938f02d712c94bb9d03d7c4af2d21abd9ed38edabe"
+    },
+    {
+      "id": "TASK-004",
+      "title": "asdd mcp install / uninstall core",
+      "user_visible_behavior": "With a fake HOME/APPDATA/PATH, install registers the three servers per client (claude CLI or atomic merge), is idempotent, refuses foreign entries without --force and invalid JSON, needs a Node >= 24.22.1; uninstall removes only kit entries and the install root when unreferenced.",
+      "status": "passing",
+      "priority": 4,
+      "area": "mcp-user-install",
+      "req_ids": [
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "depends_on": [],
+      "scope_paths": [
+        "cli/src/mcp/install.mjs",
+        "cli/src/mcp/clients.mjs",
+        "cli/src/mcp/node.mjs",
+        "cli/test/mcp-install.test.mjs"
+      ],
+      "verification": [
+        "node --test cli/test/mcp-install.test.mjs"
+      ],
+      "owner": "coordinator",
+      "source_tasks": ".harness/specs/mcp-user-install/tasks.md",
+      "evidence": "node --test cli/test/mcp-install.test.mjs -> exit 0 (pass 14, fail 0, skipped 0) with temp HOME/APPDATA/PATH and a fake claude CLI: per-client registration, other keys/servers kept and no token printed, second run not rewritten and no claude call, foreign entry blocks all writes unless --force, invalid JSON, claude-code failure keeps others (exit 1), uninstall only kit entries + root removal, env pin kept across upgrade, version pruning, unknown client exit 2, missing bundles, Supported Node order (--node final, shim -> real execPath, nvm newest), CLI end to end. Tests written after the code (no RED recorded).",
+      "evidence_hash": "2b65c14b106b6e0144369dfc1e0a5b4d059da4bbabc950e3261da503c7945fc7"
+    },
+    {
+      "id": "TASK-005",
+      "title": "mcp command group in the registry, help and completion",
+      "user_visible_behavior": "asdd mcp install --help and asdd help mcp print generated help; asdd completion bash offers mcp install|uninstall; asdd mcp install --client nope exits 2.",
+      "status": "passing",
+      "priority": 5,
+      "area": "mcp-user-install",
+      "req_ids": [
+        "REQ-007"
+      ],
+      "depends_on": [
+        "TASK-004"
+      ],
+      "scope_paths": [
+        "cli/registry/contribution-points.json",
+        ".harness/config/contribution-points.json",
+        "cli/src/harness/commands.mjs",
+        "cli/src/main.mjs",
+        "cli/test/registry.test.mjs",
+        "cli/test/full-pipeline.sh"
+      ],
+      "verification": [
+        "node --test cli/test/registry.test.mjs cli/test/mcp-install.test.mjs",
+        "node cli/bin/asdd.mjs kit self --check",
+        "bash cli/test/full-pipeline.sh"
+      ],
+      "owner": "coordinator",
+      "source_tasks": ".harness/specs/mcp-user-install/tasks.md",
+      "evidence": "Reopened 2026-12-08: npm test failed in full-pipeline.sh section 3 (pipeline-e2e REQ-003: \"mcp install: no smoke run declared\"); added mcp install|uninstall to its SKIP set (they write user-level client config; mcp-install.test.mjs covers them with a fake HOME), --help still checked. bash cli/test/full-pipeline.sh -> exit 0 (55 commands: --help ok). | node --test cli/test/registry.test.mjs cli/test/mcp-install.test.mjs -> exit 0 (pass 49 incl. control group mcp {install, uninstall}); node cli/bin/asdd.mjs kit self --check -> exit 0 (OK installed copies match cli/). Manual: asdd mcp install --help prints generated options; asdd help mcp lists install|uninstall; asdd --help shows both under Install and check; asdd completion bash offers mcp; asdd mcp install --client nope -> exit 2.",
+      "evidence_hash": "7566ebc3d3c01f7960bb7f9b9e57af434ac51afbf4a8db7c24dacb5eef6b5326"
+    },
+    {
+      "id": "TASK-006",
+      "title": "knowledge answers for the client project",
+      "user_visible_behavior": "Without HARNESS_ROOT, a knowledge tool call over stdio answers for the first file:// root the client gives; HARNESS_ROOT wins; no roots keeps the working directory.",
+      "status": "passing",
+      "priority": 6,
+      "area": "mcp-user-install",
+      "req_ids": [
+        "REQ-008"
+      ],
+      "depends_on": [],
+      "scope_paths": [
+        "tools/knowledge/src/workspace",
+        "tools/knowledge/src/knowledge/knowledge.module.ts",
+        "tools/knowledge/src/knowledge/knowledge.service.ts",
+        "tools/knowledge/src/knowledge/knowledge.tools.ts",
+        "tools/knowledge/src/app.module.ts",
+        "tools/knowledge/src/main.ts",
+        "tools/knowledge/test"
+      ],
+      "verification": [
+        "cd tools/knowledge && PATH=/Users/eencinas/.nvm/versions/node/v24.22.3/bin:$PATH pnpm typecheck && pnpm lint && pnpm test"
+      ],
+      "owner": "roots-worker",
+      "source_tasks": ".harness/specs/mcp-user-install/tasks.md",
+      "evidence": "cd tools/knowledge (Node 24.22.3): pnpm typecheck && pnpm lint && pnpm test -> exit 0 (tests 19, pass 19, fail 0; 11 new in test/workspace.e2e-spec.ts: root order, HARNESS_ROOT pin never asks, roots timeout/unsupported, env isolation with real vendored loadEnv, serialised calls, stdio e2e with client roots). Worker RED: disabling env reset + interceptor -> 2 of 11 failed. node cli/bin/asdd.mjs kit vendor --check -> exit 0. Also via the bundle: pipeline_status answers for the client root (mcp-bundles.test.mjs). | Re-verified 2026-12-08 after AMB-004 (knowledge HARNESS_ROOT follows spec-drift's optionalRoot rule; REQ-008 AC4 tests, biome-ignore for the placeholder literals as in qa-studio): every verification command exits 0 (knowledge typecheck+lint+test, workspace e2e 16/16, mcp-bundles).",
+      "evidence_hash": "37c8b5068d91444ede5f7773c347725710c35b5932e14ade77cd13a7c81153fb"
+    },
+    {
+      "id": "TASK-007",
+      "title": "qa-studio follows the client project from the MCP bundle (upstream ADR-010)",
+      "user_visible_behavior": "From the MCP bundle, with no QA_STUDIO_PROJECT_ROOT, qa_project answers for the first file:// root the client gives (source client-roots); upstream qa-studio tests pass.",
+      "status": "passing",
+      "priority": 7,
+      "area": "mcp-user-install",
+      "req_ids": [
+        "REQ-009"
+      ],
+      "depends_on": [
+        "TASK-002"
+      ],
+      "scope_paths": [
+        "cli/test/mcp-bundles.test.mjs"
+      ],
+      "verification": [
+        "cd tools/qa-studio && PATH=/Users/eencinas/.nvm/versions/node/v24.22.3/bin:$PATH pnpm test",
+        "node --test --test-name-pattern=\"client roots\" cli/test/mcp-bundles.test.mjs"
+      ],
+      "owner": "coordinator",
+      "source_tasks": ".harness/specs/mcp-user-install/tasks.md",
+      "evidence": "cd tools/qa-studio && pnpm test (Node 24.22.3, upstream main 1de8e60 ADR-010) -> exit 0 (tests 1420, pass 1420); node --test --test-name-pattern=\"client roots\" cli/test/mcp-bundles.test.mjs -> exit 0 (pass 1): from the MCP bundle with no QA_STUDIO_PROJECT_ROOT, qa_project returns project {root: <fixture>, source: client-roots}.",
+      "evidence_hash": "ac56ae6f7f6b365fd62d513b9be007fcb5f6aa02fcee6b3b47825fd31ddc698e"
+    },
+    {
+      "id": "TASK-008",
+      "title": "Docs for the user-level install",
+      "user_visible_behavior": "cli/mcp/README.md and README.md document asdd mcp install|uninstall (clients, Node, project resolution); each tool README points to it; P-7 marked implemented.",
+      "status": "passing",
+      "priority": 8,
+      "area": "mcp-user-install",
+      "req_ids": [
+        "REQ-007"
+      ],
+      "depends_on": [
+        "TASK-003",
+        "TASK-006",
+        "TASK-007"
+      ],
+      "scope_paths": [
+        "cli/mcp/README.md",
+        "README.md",
+        "tools/spec-drift/README.md",
+        "tools/knowledge/README.md",
+        "tools/qa-studio/README.md",
+        "docs/knowledge-base/runtime-proposals/claude-code-layers-v1.md",
+        "docs/knowledge-base/runtime-proposals/README.md",
+        "docs/architecture/domain-model.md"
+      ],
+      "verification": [
+        "grep -q \"asdd mcp install\" cli/mcp/README.md README.md tools/spec-drift/README.md tools/knowledge/README.md tools/qa-studio/README.md",
+        "node cli/bin/asdd.mjs kit guidance --only stale ."
+      ],
+      "owner": "coordinator",
+      "source_tasks": ".harness/specs/mcp-user-install/tasks.md",
+      "evidence": "grep -q \"asdd mcp install\" cli/mcp/README.md README.md tools/spec-drift/README.md tools/knowledge/README.md tools/qa-studio/README.md -> exit 0; node cli/bin/asdd.mjs kit guidance --only stale . -> PASS. Runtime proposals mark P-7 implemented; domain-model section 'MCP user install'; .agents/mcp/README.md refreshed by kit self; tools/knowledge lint 0 after biome --write on README.md only. | Re-verified 2026-12-08 after runtime-followups updated the local runtime proposals (MCP rows for P-7, Kiro dispatch): its verification exits 0.",
+      "evidence_hash": "1a1ffb015158c88d9f41d1fb59ece1ecbdd4744b9a55a2a7b02e87956bdb389b"
+    },
+    {
+      "id": "TASK-009",
+      "title": "knowledge resolves its root like spec-drift (AMB-004)",
+      "user_visible_behavior": "A client that passes an unexpanded ${workspaceFolder} or a blank HARNESS_ROOT gets the project it reports, not a wrong folder.",
+      "status": "passing",
+      "priority": 9,
+      "owner": "claude",
+      "req_ids": [
+        "REQ-008"
+      ],
+      "depends_on": [],
+      "verification": [
+        "cd tools/knowledge && npx tsc --noEmit",
+        "cd tools/knowledge && node --import tsx --test test/workspace.e2e-spec.ts",
+        "node --test cli/test/mcp-bundles.test.mjs"
+      ],
+      "evidence": "AMB-004 decided by user 2026-12-08: as spec-drift. knowledge HARNESS_ROOT now uses spec-drift's optionalRoot rule (blank or unexpanded ${...} placeholder = unset, else path.resolve); qa-studio already did (ADR-010, REQ-007 c9). REQ-008 AC4 + AMB-004 resolution recorded in requirements.md. Verification: tsc --noEmit exit 0; workspace.e2e-spec.ts 16/16 (5 new AC4 tests); biome clean; knowledge bundle rebuilt (mcp-bundle.mjs --only knowledge) and contains the rule; mcp-bundles + mcp-install tests 18/18. | Re-verified 2026-12-08 after AMB-004 (knowledge HARNESS_ROOT follows spec-drift's optionalRoot rule; REQ-008 AC4 tests, biome-ignore for the placeholder literals as in qa-studio): every verification command exits 0 (knowledge typecheck+lint+test, workspace e2e 16/16, mcp-bundles).",
+      "scope_paths": [
+        "tools/knowledge/src/config/env.schema.ts",
+        "tools/knowledge/test/workspace.e2e-spec.ts",
+        ".harness/specs/mcp-user-install/requirements.md"
+      ],
+      "evidence_hash": "dbf60443a1a381d7a9eaecf0b9ed40a75a2b44f6c7f3e8708f6e39636d1412de"
+    }
+  ]
+}

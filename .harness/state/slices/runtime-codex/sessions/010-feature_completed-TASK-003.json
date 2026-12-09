@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-codex",
+  "concerns": [],
+  "timestamp": "2026-12-08T20:32:18.000Z",
+  "session_id": "sess-runtime-codex-010",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-003",
+  "scope_paths": [
+    "cli/src/harness/edit-gate.mjs",
+    "cli/test/runtime-codex.test.mjs"
+  ],
+  "evidence": "GREEN 2026-12-08: live: Codex obeyed JSON deny and exit 2 on PreToolUse (Bash and apply_patch), Stop decision:block continued the turn (next Stop stop_hook_active true), plain and JSON SessionStart context reached the model, subagent Bash calls fired PreToolUse with agent_type. patchPaths reads Add/Update/Delete/Move; decideEdit takes the strictest file decision; paths resolve against payload cwd. REQ-003 tests (4) pass: gate deny readonly (main + subagent), patch mapped/unmapped/mixed, cwd below root, verify block then guard-skip, plain boot; spans labeled codex with Claude installed too."
+}

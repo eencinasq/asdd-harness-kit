@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-08T15:20:40.000Z",
+  "session_id": "sess-runtime-hooks-010",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-003",
+  "scope_paths": [
+    "cli/src/harness/boot.mjs",
+    "cli/registry/contribution-points.json",
+    ".harness/config/contribution-points.json",
+    "cli/src/install/runtimes.mjs",
+    "cli/src/install/phases.mjs",
+    "cli/runtimes/claude/README.md",
+    ".claude/settings.json",
+    "cli/test/runtime-hooks.test.mjs",
+    "cli/src/main.mjs",
+    "cli/test/registry.test.mjs"
+  ],
+  "evidence": "GREEN 2026-12-08: RED first (missing boot.mjs), then runtime-hooks 15/15 + registry + install-lifecycle (64/64): asdd boot lists the always-loaded steering (title + first line), open slices with phase/mode, in-progress and next ready feature, cut at --budget (default 6000; kit repo 2.3k chars); installer wires a fail-open SessionStart hook (exit 0, no output without asdd), idempotent, removed by uninstall; Claude README documents gate-edit, boot, and the owner rule."
+}

@@ -1,0 +1,91 @@
+{
+  "name": "asdd-discovery-agent",
+  "description": "Turns one intent (one Shape Up scope or an ad-hoc fix) into capability.md through assumptions-first refinement with the PO, grounded in evidence from the current code. Use when a slice is in its discovery phase with an intent.md, or a bet pitch must be split first. Do NOT use for writing EARS requirements — use asdd-spec-agent; or for shaping a raw idea — use the shape-up skill.",
+  "prompt": "file://../../.agents/agents/asdd-discovery-agent.md",
+  "tools": [
+    "read",
+    "shell",
+    "write"
+  ],
+  "resources": [
+    "file://AGENTS.md",
+    "skill://.agents/skills/anti-pattern-detection/SKILL.md",
+    "skill://.agents/skills/business-model-canvas/SKILL.md",
+    "skill://.agents/skills/capability-discovery/SKILL.md",
+    "skill://.agents/skills/codegraph/SKILL.md",
+    "skill://.agents/skills/domain-language-extraction/SKILL.md",
+    "skill://.agents/skills/external-trackers/SKILL.md",
+    "skill://.agents/skills/product-delivery/SKILL.md",
+    "skill://.agents/skills/shape-up/SKILL.md"
+  ],
+  "hooks": [
+    {
+      "name": "asdd-boot",
+      "trigger": "agentSpawn",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs boot --owner=kiro 2>/dev/null; exit 0"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "asdd-gate",
+      "trigger": "preToolUse",
+      "matcher": "shell",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs gate --owner=kiro"
+      },
+      "timeout": 30
+    },
+    {
+      "name": "asdd-gate-edit",
+      "trigger": "preToolUse",
+      "matcher": "write",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs gate-edit --owner=kiro"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "asdd-verify",
+      "trigger": "stop",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs verify --owner=kiro"
+      },
+      "timeout": 60
+    }
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "effect": "allow"
+      },
+      {
+        "capability": "fs_write",
+        "match": [
+          "./.harness/specs/*/capability.md",
+          "./.harness/specs/*/intent.md",
+          "./.harness/specs/*/glossary.md",
+          "./.harness/specs/*/canvas.yaml",
+          "./.harness/specs/*/anti-patterns.md",
+          "./docs/pitches/**",
+          "./.harness/state/slices/*/sessions/*"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "skill",
+        "effect": "allow"
+      }
+    ]
+  },
+  "includeMcpJson": true
+}

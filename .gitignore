@@ -23,3 +23,6 @@ coverage/
 .harness/state/registry.json
 .harness/state/slices/*/manifest.json
 .harness/state/learning/patterns.json
+
+# Local runtime-layer proposals: working notes, never committed or published.
+docs/knowledge-base/runtime-proposals/

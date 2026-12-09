@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "mcp-user-install",
+  "concerns": [],
+  "timestamp": "2026-12-09T02:37:49.000Z",
+  "session_id": "sess-mcp-user-install-030",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-009",
+  "scope_paths": [
+    "tools/knowledge/src/config/env.schema.ts",
+    "tools/knowledge/test/workspace.e2e-spec.ts",
+    ".harness/specs/mcp-user-install/requirements.md"
+  ],
+  "evidence": "AMB-004 decided by user 2026-12-08: as spec-drift. knowledge HARNESS_ROOT now uses spec-drift's optionalRoot rule (blank or unexpanded ${...} placeholder = unset, else path.resolve); qa-studio already did (ADR-010, REQ-007 c9). REQ-008 AC4 + AMB-004 resolution recorded in requirements.md. Verification: tsc --noEmit exit 0; workspace.e2e-spec.ts 16/16 (5 new AC4 tests); biome clean; knowledge bundle rebuilt (mcp-bundle.mjs --only knowledge) and contains the rule; mcp-bundles + mcp-install tests 18/18."
+}

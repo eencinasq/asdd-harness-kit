@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-native-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-08T19:14:00.000Z",
+  "session_id": "sess-runtime-native-hooks-014",
+  "event_type": "phase_completed",
+  "phase": "spec",
+  "evidence": "spec.md amended: REQ-005 (Devin D-1) from the live devin 3000.16.16 capture, after the user trusted the sandbox ('continua con devin', 2026-12-08).",
+  "context_refs": [
+    "spec:runtime-native-hooks:spec",
+    "req:runtime-native-hooks:REQ-005"
+  ]
+}
