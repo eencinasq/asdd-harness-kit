@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "microkernel-polish",
+  "concerns": [],
+  "timestamp": "2026-12-09T14:17:39.000Z",
+  "session_id": "sess-microkernel-polish-034",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-002",
+  "scope_paths": [
+    "cli/src/install/registry.mjs",
+    "cli/registry/contribution-points.json",
+    "cli/test/registry.test.mjs"
+  ],
+  "evidence": "TASK-002 started."
+}

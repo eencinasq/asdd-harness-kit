@@ -406,34 +406,6 @@
   },
   "files": [
     {
-      "src": ".github/CODEOWNERS.harness.example",
-      "dest": ".harness/examples/CODEOWNERS.harness.example",
-      "class": "installed_copy",
-      "install": "refresh",
-      "self": false
-    },
-    {
-      "src": ".github/workflows/harness-audit.yml.example",
-      "dest": ".harness/examples/harness-audit.yml.example",
-      "class": "installed_copy",
-      "install": "refresh",
-      "self": false
-    },
-    {
-      "src": "cli/templates/ci/harness-gates.github.yml",
-      "dest": ".harness/examples/harness-gates.yml.example",
-      "class": "installed_copy",
-      "install": "refresh",
-      "self": false
-    },
-    {
-      "src": "cli/templates/ci/harness-gates.gitlab-ci.yml",
-      "dest": ".harness/examples/harness-gates.gitlab-ci.yml.example",
-      "class": "installed_copy",
-      "install": "refresh",
-      "self": false
-    },
-    {
       "src": "cli/scaffold/audits/README.md",
       "dest": ".harness/audits/README.md",
       "class": "installed_copy",
@@ -465,7 +437,7 @@
       "src": "cli/versions.json",
       "dest": ".harness/config/versions.json",
       "class": "version_stamp",
-      "install": "refresh",
+      "install": null,
       "self": true
     },
     {
@@ -479,7 +451,7 @@
       "src": "cli/scaffold/config/skill-profile-waivers.json",
       "dest": ".harness/config/skill-profile-waivers.json",
       "class": "managed_config",
-      "install": "refresh",
+      "install": null,
       "self": true
     },
     {
@@ -493,7 +465,7 @@
       "src": "cli/registry/contribution-points.json",
       "dest": ".harness/config/contribution-points.json",
       "class": "managed_config",
-      "install": "refresh",
+      "install": null,
       "self": true
     },
     {
@@ -613,21 +585,21 @@
       "src": "cli/mcp/bin",
       "dest": ".agents/mcp/bin",
       "class": "mcp_server",
-      "install": "refresh",
+      "install": null,
       "self": true
     },
     {
       "src": "cli/mcp/sync-runtime-mcp.cjs",
       "dest": ".agents/mcp/sync-runtime-mcp.cjs",
       "class": "mcp_server",
-      "install": "refresh",
+      "install": null,
       "self": true
     },
     {
       "src": "cli/mcp/README.md",
       "dest": ".agents/mcp/README.md",
       "class": "mcp_server",
-      "install": "refresh",
+      "install": null,
       "self": true
     },
     {
@@ -671,13 +643,6 @@
       "class": "seeded_scaffold",
       "install": "create",
       "self": false
-    },
-    {
-      "src": "cli/steering/templates",
-      "dest": ".harness/steering/templates",
-      "class": "steering",
-      "install": "refresh",
-      "self": true
     }
   ],
   "runtimes": {
@@ -759,7 +724,14 @@
       ".agents/mcp/bin/codegraph-mcp.cjs",
       ".agents/skills/open-code-review",
       ".harness/steering/codegraph.md",
-      ".harness/steering/codegraph-agents.md"
+      ".harness/steering/codegraph-agents.md",
+      ".harness/examples",
+      ".harness/config/versions.json",
+      ".harness/config/skill-profile-waivers.json",
+      ".harness/config/contribution-points.json",
+      ".agents/mcp/bin",
+      ".agents/mcp/sync-runtime-mcp.cjs",
+      ".agents/mcp/README.md"
     ]
   },
   "generators": {
@@ -1735,6 +1707,24 @@
         ],
         "stdin": "the runtime hook payload (JSON)"
       },
+      "template": {
+        "script": "template.mjs",
+        "help": "the ASDD artifact templates (capability, requirements, design, tasks, intent, reports): list, print, or write one",
+        "args": [
+          {
+            "name": "name",
+            "required": false,
+            "help": "a template, e.g. capability or intent (the extension is optional); none lists them"
+          }
+        ],
+        "flags": {
+          "out": {
+            "type": "string",
+            "value": "path",
+            "help": "write the template to this new file instead of printing it (never overwrites)"
+          }
+        }
+      },
       "span": {
         "script": "emit-span.mjs",
         "help": "append one telemetry span (the agent dispatch seam)",
@@ -1962,7 +1952,7 @@
           },
           "force-mcp": {
             "type": "boolean",
-            "help": "replace .agents/mcp/mcp.json with the empty project seed"
+            "help": "remove .agents/mcp/mcp.json (the project's MCP servers) and the runtime MCP links and projections"
           },
           "skip-bindings": {
             "type": "boolean",
@@ -1996,6 +1986,11 @@
             "type": "string",
             "value": "provider",
             "help": "github or gitlab: also write the merge-gate workflow (.github/workflows/harness-gates.yml or .gitlab-ci.yml) when the file is missing; never overwritten, then the project's"
+          },
+          "ci-extras": {
+            "type": "string",
+            "value": "list",
+            "help": "audit,codeowners: also write the scheduled audit workflow (.github/workflows/harness-audit.yml) and/or .github/CODEOWNERS when missing; never overwritten, then the project's"
           },
           "json": {
             "type": "boolean",

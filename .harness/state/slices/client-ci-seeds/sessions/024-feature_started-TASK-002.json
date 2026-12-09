@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "client-ci-seeds",
+  "concerns": [],
+  "timestamp": "2026-12-09T15:54:06.000Z",
+  "session_id": "sess-client-ci-seeds-024",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-002",
+  "scope_paths": [
+    "cli/src/install/options.mjs",
+    "cli/src/install/index.mjs",
+    "cli/src/doctor.mjs",
+    "cli/test/install.sh",
+    "README.md",
+    "cli/README.md",
+    "docs/PLAYBOOK.md",
+    "cli/steering/spec-drift.md",
+    ".harness/steering/spec-drift.md",
+    ".harness/steering/structure.md"
+  ],
+  "evidence": "TASK-002 started."
+}

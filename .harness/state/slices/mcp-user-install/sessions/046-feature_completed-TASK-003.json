@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "mcp-user-install",
+  "concerns": [],
+  "timestamp": "2026-12-09T14:32:12.000Z",
+  "session_id": "sess-mcp-user-install-046",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-003",
+  "scope_paths": [
+    "package.json",
+    "cli/test/install.sh",
+    "cli/src/kit/versions.mjs"
+  ],
+  "evidence": "npm run build -> OK; bash cli/test/install.sh -> exit 0 incl. 'OK packaged asdd mcp install/uninstall (fake HOME)' (npm pack tarball, global prefix install, asdd mcp install --client cursor,claude-desktop --node nvm v24, bundles exist, uninstall removes ~/.asdd/mcp of the fake HOME); pack check: no tools/ path, three cli/mcp/dist/<server>/bin files. node cli/bin/asdd.mjs kit versions --check -> exit 0 (145 artifacts; cli/mcp/dist excluded). Real ~/.asdd absent after the run. Note: this machine has npm ignore-scripts=true, so prepack does not run locally; npm test builds cli/dist first. | Re-verified 2026-12-09 after the 3.17.0 version bump (asdd kit versions bump 3.17.0, kit regen, kit self: versions.json/installed-versions.json/project.json/package.json restamped): every verification command exits 0 (kit versions --check and kit self --check exit 0; conformance, mcp-*, runtime-* test files pass in isolation), except npm test, which fails only in the known codegraph env tests (codegraph init: unknown option -y; degraded pack, no codegraph index) and p95 timing asserts after the machine slept: 861 pass. | Re-verified 2026-12-09 after client-ci-seeds (registry .harness/examples rows retired, --ci-extras, README/install.sh edits): each verification command re-run -> exit 0, bash cli/test/install.sh -> EXIT 0; npm test not re-run (its unit suites above pass). | Re-verified 2026-12-09 after client-ci-seeds REQ-003 (kit-internal config stays in the package): each verification command re-run -> exit 0 (runtime-hooks REQ-004 100 ms timing assert flaked once, 27/27 on two reruns), bash cli/test/install.sh -> EXIT 0; npm test not re-run."
+}

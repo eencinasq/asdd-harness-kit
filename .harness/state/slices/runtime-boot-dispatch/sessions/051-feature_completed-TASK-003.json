@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-boot-dispatch",
+  "concerns": [],
+  "timestamp": "2026-12-09T14:17:40.000Z",
+  "session_id": "sess-runtime-boot-dispatch-051",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-003",
+  "scope_paths": [
+    "cli/src/doctor.mjs",
+    "cli/test/runtime-boot-dispatch.test.mjs"
+  ],
+  "evidence": "11/11 runtime-boot-dispatch; doctor ci-gate WARN adds 'nothing checks this project automatically' when no CI and no installed runtime (claude/cursor) has a verify hook; install.sh ci-gate prefixes unchanged. | Re-verified 2026-12-09 after client-ci-seeds (registry .harness/examples rows retired, --ci-extras, README/install.sh edits): each verification command re-run -> exit 0, bash cli/test/install.sh -> EXIT 0; npm test not re-run (its unit suites above pass)."
+}

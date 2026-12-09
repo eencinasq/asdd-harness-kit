@@ -96,7 +96,7 @@ asdd install --interactive                      # or a wizard: target, runtimes,
 
 It writes `.harness/` (steering, bindings, config, state), `.agents/` (agents, skills, MCP config), `AGENTS.md`, the runtime wiring and hooks, and a few `.gitignore` lines. It refuses, before writing anything, when the repository's ignore rules would keep harness files out of git. Review the pull request (or `git diff`), then merge it.
 
-**Optional: a merge gate.** Add `--ci github` (or `--ci gitlab`) to write a workflow that runs the project's tests, then `asdd sync` and `asdd check`, on pull requests. It is written only when the file is missing and is the project's from then on (the kit never overwrites it; an existing `.gitlab-ci.yml` stays as it is, so add the job from the example). The tests step runs `npm test` and fails on a project without `package.json` until you set your test command. Without `--ci` the templates go to `.harness/examples/harness-gates.*.example` only. Make the job a required status check: the kit never changes branch protection, and `asdd doctor` warns (`ci-gate`) while no CI file runs `asdd check`.
+**Optional: a merge gate.** Add `--ci github` (or `--ci gitlab`) to write a workflow that runs the project's tests, then `asdd sync` and `asdd check`, on pull requests. It is written only when the file is missing and is the project's from then on (the kit never overwrites it; an existing `.gitlab-ci.yml` stays as it is, so add the job from the template the warning names). The tests step runs `npm test` and fails on a project without `package.json` until you set your test command. Without `--ci` no CI file is written: the kit installs nothing under `.github/` and no `.harness/examples/`. `--ci-extras audit,codeowners` writes the scheduled audit workflow (`.github/workflows/harness-audit.yml`) and a `.github/CODEOWNERS` the same way, once and only when missing. Make the job a required status check: the kit never changes branch protection, and `asdd doctor` warns (`ci-gate`) while no CI file runs `asdd check`.
 
 **Optional, for Node projects: pin the version.** `npm i -D asdd-harness-kit` in the repository makes the hooks, `npx asdd`, and any global `asdd` run that exact version (from the lockfile). Without it, each machine's global `asdd` runs, and it must fit the kit version the repository installed (`kit.version` in `.harness/config/project.json`): another major is refused, another minor warns.
 
@@ -156,7 +156,7 @@ The pre-CLI form `npx asdd-harness-kit /path/to/repo …` still installs. How `a
 | `--runtime=…` | `cursor`, `claude`, `opencode`, `kimi`, `junie`, `devin`, `kiro`, `codex` |
 | `--force` | Refresh every kit-owned file, ignoring versions |
 | `--force-bindings` | Overwrite project binding files (**dangerous**) |
-| `--force-mcp` | Replace `.agents/mcp/mcp.json` with the empty project seed |
+| `--force-mcp` | Remove `.agents/mcp/mcp.json` (the project's MCP servers), with the runtime links and projections |
 | `--skip-bindings` / `--skip-docs` | Skip binding stubs / `AGENTS.md` and docs (`--skip-deps` is accepted and does nothing: the harness installs no npm packages) |
 | `--dry-run` | Preview actions without applying them |
 | `--pr` | Install on a new branch from `origin/<default>`, commit, push, and open a pull request with `gh` |
@@ -195,7 +195,7 @@ The knowledge index (spec/session/feature graph + searchable chunks) regenerates
 
 ### Updates and versions
 
-The kit has **one version**: `package.json`. Every artifact the installer copies carries that version in `cli/versions.json` (installed as `.harness/config/versions.json`), and the target records what it received in `.harness/config/installed-versions.json`. Re-running the installer refreshes every kit-owned file whose version changed, so a release reaches every file — nothing stays stale because one file was not bumped.
+The kit has **one version**: `package.json`. Every artifact the installer copies carries that version in `cli/versions.json`, and the target records what it received in `.harness/config/installed-versions.json`. Re-running the installer refreshes every kit-owned file whose version changed, so a release reaches every file — nothing stays stale because one file was not bumped.
 
 ```bash
 node cli/bin/asdd.mjs kit versions bump 3.11.0  # set package.json + lock, restamp every artifact
@@ -253,7 +253,9 @@ asdd mcp uninstall          # removes only the kit's entries
 ```
 
 The bundles go to `~/.asdd/mcp/<version>/`; each server works on the project the client has open (its MCP roots), an
-`env` pin in the entry winning. Projects keep an empty MCP projection. Details: [`cli/mcp/README.md`](cli/mcp/README.md#user-level-install-asdd-mcp-install).
+`env` pin in the entry winning. Projects get no MCP files from the kit: to give a project its own servers, write them
+to `.agents/mcp/mcp.json` and rerun `asdd install`, which links that file into each runtime (and projects it for
+OpenCode and Codex). Details: [`cli/mcp/README.md`](cli/mcp/README.md#user-level-install-asdd-mcp-install).
 
 ## How a session works
 
@@ -579,7 +581,7 @@ The inferential pass is the `codebase-audit` skill: for the top hotspots it trac
 - Findings have stable IDs and occurrence counts. At three occurrences the finding becomes a [learning signal](#self-improving-harness): change the guide or sensor that let it through.
 - Inferential findings are advisory until the Tech Lead confirms them.
 - Dismissals live in `.harness/audits/triage.json` (finding ID, reason, who, when, and a hash of the files). Any change to that code brings the finding back. `asdd triage` records them; the MCP server never writes.
-- The runner is the project's choice. An example GitHub Actions workflow installs to `.harness/examples/harness-audit.yml.example`; whichever runner is used must commit or upload `.harness/audits/`.
+- The runner is the project's choice. `asdd install <dir> --ci-extras audit` writes a GitHub Actions workflow to `.github/workflows/harness-audit.yml`; whichever runner is used must commit or upload `.harness/audits/`.
 
 ### MCP server `spec-drift`
 
@@ -626,7 +628,7 @@ Resources: `spec://manifest`, `spec://rules/architecture`, `spec://drift/latest-
 4. The Tech Lead posts the review with their own tooling; the server has no GitHub token.
 5. The engineer fixes it in a normal session.
 
-Engineers work in separate slices, or in one slice with disjoint `scope_paths`. A check that is dismissed repeatedly is producing false positives — tune or remove it. Make the Tech Lead code owner of the gate files, bindings, `controls.md`, and hook config so an agent cannot loosen them without review (example: `.github/CODEOWNERS.harness.example`).
+Engineers work in separate slices, or in one slice with disjoint `scope_paths`. A check that is dismissed repeatedly is producing false positives — tune or remove it. Make the Tech Lead code owner of the gate files, bindings, `controls.md`, and hook config so an agent cannot loosen them without review (`asdd install <dir> --ci-extras codeowners` writes a starting `.github/CODEOWNERS`).
 
 ---
 
@@ -658,7 +660,7 @@ signals ──► asdd learn ──► LP-* pattern ──► SP-* proposal ─�
 
 An **escape** means a guide or sensor let a failure through; **noise** means a sensor fires without catching a defect, which is what teaches a team to ignore a harness. Noise proposals loosen, tune, or remove the sensor.
 
-**Storage.** A failing run writes a raw file to `.harness/state/learning/signals/` (gitignored). Every `asdd learn` run — so every `asdd sync` — folds those into `.harness/state/learning/summaries/<ISO-week>-<author>.json`, which is committed. Only that author writes that file, so summaries never conflict in git and the team shares one count. The author is `HARNESS_AUTHOR`, else your git user name. Pull-request CI records and prints patterns but cannot persist them; the scheduled audit workflow (`.harness/examples/harness-audit.yml.example`) records failures on the default branch as author `ci` and commits them.
+**Storage.** A failing run writes a raw file to `.harness/state/learning/signals/` (gitignored). Every `asdd learn` run — so every `asdd sync` — folds those into `.harness/state/learning/summaries/<ISO-week>-<author>.json`, which is committed. Only that author writes that file, so summaries never conflict in git and the team shares one count. The author is `HARNESS_AUTHOR`, else your git user name. Pull-request CI records and prints patterns but cannot persist them; the scheduled audit workflow (`--ci-extras audit`) records failures on the default branch as author `ci` and commits them.
 
 **Patterns.** `asdd learn` (also run by every `asdd sync`) groups signals by signature into `LP-*` patterns in `.harness/state/learning/patterns.json` (generated). A pattern is `open` at three occurrences.
 
@@ -760,13 +762,13 @@ Claude Code has no per-path write rule, so an auditor there keeps `Write` and `B
 | `spec-drift.md`, `knowledge.md` | Drift sensors, knowledge index (code intelligence: the `codegraph` skill) |
 | `controls.md` | Which guide or sensor wins on a conflict |
 | `security-rules.md`, `skills.md` | Security rules, skills index  |
-| `templates/` | Artifact templates for every phase |
+| `templates/` | Artifact templates for every phase (served by `asdd template`, not copied into projects) |
 
 **CLI** (`cli/`) — the `asdd` command and the harness itself: sources in `cli/src/`, compiled to `cli/dist/`, plus everything the installer ships (agents, skills, steering, scaffold, templates, modules, runtimes, MCP config). See [`cli/README.md`](cli/README.md).
 
 **Harness** (`.harness/` in a project) — `config/`, `steering/`, `state/`, `specs/`, `features/`, `audits/`, `knowledge/` (generated), and `PROGRESS.md`. No npm packages are installed there, and no copy of the CLI (asdd is the `asdd-harness-kit` package).
 
-**MCP servers** (`tools/`, NestJS; never installed into projects, which get an empty `.agents/mcp/mcp.json`) — `knowledge`, `spec-drift` and `qa-studio` (shipped in the npm package as self-contained bundles that `asdd mcp install` registers at user level), and `jev-gate` (only in a clone of this repository). Agents and skills do not depend on these servers: they run the same logic through the `asdd` CLI (`asdd knowledge`, `asdd drift`, `asdd audit`). Codegraph is a skill (`.agents/skills/codegraph`) on the codegraph CLI, not an MCP server.
+**MCP servers** (`tools/`, NestJS; never installed into projects, which get no `.agents/mcp/` unless they declare servers of their own) — `knowledge`, `spec-drift` and `qa-studio` (shipped in the npm package as self-contained bundles that `asdd mcp install` registers at user level), and `jev-gate` (only in a clone of this repository). Agents and skills do not depend on these servers: they run the same logic through the `asdd` CLI (`asdd knowledge`, `asdd drift`, `asdd audit`). Codegraph is a skill (`.agents/skills/codegraph`) on the codegraph CLI, not an MCP server.
 
 **Modules** (`cli/modules/`, part of the CLI; opt-in) — `bruno` (integration testing agent + `bruno-api-testing` skill), `playwright-e2e` (end-to-end testing agent + `playwright-e2e-testing` skill), `web-ui` (UI skills), and `http-api` (API design skills and the `openapi` compliance adapter).
 

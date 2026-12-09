@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "ci-merge-gate",
+  "concerns": [],
+  "timestamp": "2026-12-09T14:50:53.000Z",
+  "session_id": "sess-ci-merge-gate-078",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-003",
+  "scope_paths": [
+    "cli/steering/spec-drift.md",
+    "cli/README.md"
+  ],
+  "evidence": "2026-11-27 (docs, no behavioral RED): SPT-04 now names .harness/examples/harness-audit.yml.example and asdd install <dir> --ci github|gitlab (the old link pointed at a kit-only .github/ path); cli/README.md documents --ci and doctor ci-gate. node cli/bin/asdd.mjs kit self (copied .harness/steering/spec-drift.md, .harness/config/{versions,contribution-points}.json) then kit self --check exit 0; kit guidance PASS (always-loaded 36624 B). | 2026-12-05 re-verified by the main session after the corrected merge of origin/main (1d8a10d): own verification unchanged, all commands exit 0 (npm test exit 0 on 1d8a10d). | Re-verified 2026-12-09 after the README catch-up (root, cli, cli/mcp, cli/runtimes, tools/knowledge: asdd mcp, runtime rendering list, Kiro nested dispatch, HARNESS_ROOT placeholder rule) and kit self: every verification command exits 0 (kit self --check exit 0 after kit self copied .agents/mcp/README.md); npm test not rerun: docs-only change, its last full run had only the known codegraph env failures. | Re-verified 2026-12-09 after client-ci-seeds (registry .harness/examples rows retired, --ci-extras, README/install.sh edits): each verification command re-run -> exit 0, bash cli/test/install.sh -> EXIT 0; npm test not re-run (its unit suites above pass). | Re-verified 2026-12-09 after client-ci-seeds REQ-003 (kit-internal config stays in the package): each verification command re-run -> exit 0 (runtime-hooks REQ-004 100 ms timing assert flaked once, 27/27 on two reruns), bash cli/test/install.sh -> EXIT 0; npm test not re-run. | Re-verified 2026-12-09 after client-ci-seeds REQ-004 (project MCP files only on demand): each verification command re-run -> exit 0, bash cli/test/install.sh -> exit 0; npm test not re-run."
+}

@@ -46,7 +46,7 @@ Portability: [README → Adopter checklist](https://github.com/eencinasq/asdd-ha
 | `quality-gates.project.md` | Gate commands + findings |
 | `design-system.md` | Optional (module web-ui) |
 
-Optional: [`templates/slice-manifest.stub.json`](templates/slice-manifest.stub.json) for new slices.
+Artifact templates: `asdd template` lists them, `asdd template <name>` prints one.
 
 ## Prohibitions
 

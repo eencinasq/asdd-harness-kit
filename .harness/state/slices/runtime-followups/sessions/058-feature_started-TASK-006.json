@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-followups",
+  "concerns": [],
+  "timestamp": "2026-12-09T15:54:09.000Z",
+  "session_id": "sess-runtime-followups-058",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-006",
+  "scope_paths": [
+    "cli/src/install/agent-frontmatter.mjs",
+    "cli/agents/asdd-implementation-agent.md",
+    ".agents/agents/asdd-implementation-agent.md",
+    ".kiro/agents/asdd-implementation-agent.json",
+    ".harness/config/installed-versions.json",
+    "cli/runtimes/kiro/README.md",
+    "cli/test/fixtures/runtimes/kiro/README.md",
+    "cli/test/runtime-followups.test.mjs"
+  ],
+  "evidence": "TASK-006 started."
+}

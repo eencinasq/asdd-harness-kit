@@ -1,0 +1,199 @@
+{
+  "schema_version": "1.0",
+  "slice_id": "client-ci-seeds",
+  "source_tasks": ".harness/specs/client-ci-seeds/tasks.md",
+  "features": [
+    {
+      "id": "TASK-001",
+      "title": "Stop installing .harness/examples/ and retire it",
+      "user_visible_behavior": "A project's .harness/ holds no CI example copies, and an upgrade removes the old ones the kit wrote.",
+      "status": "passing",
+      "priority": 1,
+      "owner": "claude",
+      "req_ids": [
+        "REQ-001"
+      ],
+      "depends_on": [],
+      "verification": [
+        "node --test cli/test/registry.test.mjs",
+        "bash cli/test/install.sh"
+      ],
+      "scope_paths": [
+        "cli/registry/contribution-points.json",
+        ".harness/config/contribution-points.json",
+        "cli/templates/ci/CODEOWNERS.harness",
+        "cli/templates/ci/harness-audit.github.yml",
+        "package.json",
+        "cli/test/registry.test.mjs",
+        "cli/test/install.sh",
+        "cli/versions.json",
+        ".harness/config/versions.json"
+      ],
+      "evidence": "GREEN 2026-12-09: node --test cli/test/registry.test.mjs -> 35 pass 0 fail; bash cli/test/install.sh -> EXIT 0 (plain install has no .harness/examples, .github, .gitlab-ci.yml; upgrade removes kit-managed .harness/examples; npm pack lists cli/templates/ci/{harness-audit.github.yml,CODEOWNERS.harness}, no .github/). Node 22.23.3. | Re-verified 2026-12-09 after client-ci-seeds REQ-003 (kit-internal config stays in the package): each verification command re-run -> exit 0 (runtime-hooks REQ-004 100 ms timing assert flaked once, 27/27 on two reruns), bash cli/test/install.sh -> EXIT 0; npm test not re-run. | Re-verified 2026-12-09 after client-ci-seeds REQ-004 (project MCP files only on demand): each verification command re-run -> exit 0, bash cli/test/install.sh -> exit 0; npm test not re-run.client-ci-seeds REQ-005 (templates via asdd template) touched shared scope; reverify15: 39/39 commands exit 0; npm test install.sh/lifecycle/full-pipeline OK",
+      "evidence_hash": "14e2e1eb6389c7e68517429e0743d13218ec8af04c926d7d117ef3312b80518d"
+    },
+    {
+      "id": "TASK-002",
+      "title": "--ci-extras audit,codeowners and docs",
+      "user_visible_behavior": "A project asks asdd install --ci-extras audit,codeowners for the audit workflow and CODEOWNERS under .github/, written once.",
+      "status": "passing",
+      "priority": 2,
+      "owner": "claude",
+      "req_ids": [
+        "REQ-002"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "verification": [
+        "bash cli/test/install.sh"
+      ],
+      "scope_paths": [
+        "cli/src/install/options.mjs",
+        "cli/src/install/index.mjs",
+        "cli/src/doctor.mjs",
+        "cli/test/install.sh",
+        "README.md",
+        "cli/README.md",
+        "docs/PLAYBOOK.md",
+        "cli/steering/spec-drift.md",
+        ".harness/steering/spec-drift.md",
+        ".harness/steering/structure.md"
+      ],
+      "evidence": "GREEN 2026-12-09: bash cli/test/install.sh -> EXIT 0 ('CI extras' block: --ci-extras=audit,codeowners writes both templates as seeded_files only; existing CODEOWNERS kept, warning names cli/templates/ci/CODEOWNERS.harness; --ci-extras=audit,jenkins rejected before any write; gitlab warning names cli/templates/ci/harness-gates.gitlab-ci.yml). Node 22.23.3. | Re-verified 2026-12-09 after client-ci-seeds REQ-003 (kit-internal config stays in the package): each verification command re-run -> exit 0 (runtime-hooks REQ-004 100 ms timing assert flaked once, 27/27 on two reruns), bash cli/test/install.sh -> EXIT 0; npm test not re-run. | Re-verified 2026-12-09 after client-ci-seeds REQ-004 (project MCP files only on demand): each verification command re-run -> exit 0, bash cli/test/install.sh -> exit 0; npm test not re-run.client-ci-seeds REQ-005 (templates via asdd template) touched shared scope; reverify15: 39/39 commands exit 0; npm test install.sh/lifecycle/full-pipeline OK",
+      "evidence_hash": "4d3eabc38a5915f570bc932ee3b34f452ca303d7ed4ad66a61458fc60b95314a"
+    },
+    {
+      "id": "TASK-003",
+      "title": "Kit-internal config stays in the package",
+      "user_visible_behavior": "A project's .harness/config/ no longer holds the kit registry, version stamp or skill waivers; asdd reads its own.",
+      "status": "passing",
+      "priority": 3,
+      "owner": "claude",
+      "req_ids": [
+        "REQ-003"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "verification": [
+        "node --test cli/test/registry.test.mjs cli/test/versions.test.mjs cli/src/harness/sync-state.test.mjs",
+        "node cli/bin/asdd.mjs kit self --check",
+        "node cli/bin/asdd.mjs kit versions --check",
+        "node cli/bin/asdd.mjs kit vendor --check",
+        "bash cli/test/install.sh"
+      ],
+      "scope_paths": [
+        "cli/registry/contribution-points.json",
+        "cli/src/install/phases.mjs",
+        "cli/src/harness/check-skill-profile.mjs",
+        "cli/src/harness/check-skill-fleet.mjs",
+        "cli/src/harness/sync-state.mjs",
+        "tools/jev-gate/src/harness/sync-state.mjs",
+        "tools/knowledge/src/harness/sync-state.mjs",
+        "tools/spec-drift/src/harness/sync-state.mjs",
+        "cli/src/kit/versions.mjs",
+        "cli/test/registry.test.mjs",
+        "cli/test/install.sh",
+        "README.md",
+        "cli/README.md"
+      ],
+      "evidence": "GREEN 2026-12-09: node --test registry/versions/sync-state -> 69 pass 0 fail; kit self/versions/vendor --check -> 0; bash cli/test/install.sh -> EXIT 0 (plain install lacks contribution-points.json, versions.json, skill-profile-waivers.json; upgrade removes kit-managed copies, asdd sync passes, both loadWaivers read the package list). Node 22.23.3. | Re-verified 2026-12-09 after client-ci-seeds REQ-004 (project MCP files only on demand): each verification command re-run -> exit 0, bash cli/test/install.sh -> exit 0; npm test not re-run.client-ci-seeds REQ-005 (templates via asdd template) touched shared scope; reverify15: 39/39 commands exit 0; npm test install.sh/lifecycle/full-pipeline OK",
+      "evidence_hash": "2b2849b9f602fcecd7e67f3d4aa76697da12de9863a390311036efefb1a22fbd"
+    },
+    {
+      "id": "TASK-004",
+      "title": "Project MCP files only on demand",
+      "user_visible_behavior": "A project gets .agents/mcp/ and runtime MCP links only when it declares its own MCP servers.",
+      "status": "passing",
+      "priority": 4,
+      "owner": "claude",
+      "req_ids": [
+        "REQ-004"
+      ],
+      "depends_on": [
+        "TASK-003"
+      ],
+      "verification": [
+        "node --test cli/test/runtime-codex.test.mjs cli/test/registry.test.mjs cli/test/install-lifecycle.test.mjs",
+        "node cli/bin/asdd.mjs kit self --check",
+        "bash cli/test/install.sh"
+      ],
+      "scope_paths": [
+        "cli/registry/contribution-points.json",
+        "cli/src/install/phases.mjs",
+        "cli/src/install/index.mjs",
+        "cli/src/install/runtimes.mjs",
+        "cli/mcp/sync-runtime-mcp.cjs",
+        ".agents/mcp/sync-runtime-mcp.cjs",
+        "cli/mcp/README.md",
+        ".agents/mcp/README.md",
+        "cli/runtimes/README.md",
+        "cli/test/install.sh",
+        "cli/test/registry.test.mjs",
+        "cli/test/runtime-codex.test.mjs",
+        "cli/test/install-lifecycle.test.mjs",
+        "README.md",
+        "cli/README.md"
+      ],
+      "evidence": "GREEN 2026-12-09: node --test runtime-codex/registry/install-lifecycle + runtime suites -> 135 pass 0 fail; kit self/vendor/versions --check -> 0; bash cli/test/install.sh -> exit 0 (plain and all-runtime installs have no MCP files; matrix with a project server links and projects it; upgrade from the old layout removes seed, links, projections, helpers and empty dirs, keeps a project-owned .devin/mcp_config.json). Node 22.23.3.client-ci-seeds REQ-005 (templates via asdd template) touched shared scope; reverify15: 39/39 commands exit 0; npm test install.sh/lifecycle/full-pipeline OK",
+      "evidence_hash": "864cf8eac78146ab1f1f29a83e2b442b762ef27f18e56520eb72b70d83c631c4"
+    },
+    {
+      "id": "TASK-005",
+      "title": "Artifact templates served by the CLI",
+      "user_visible_behavior": "Projects get no .harness/steering/templates; asdd template lists, prints or writes a template, and a project's own copy wins.",
+      "status": "passing",
+      "priority": 5,
+      "owner": "claude",
+      "req_ids": [
+        "REQ-005"
+      ],
+      "depends_on": [
+        "TASK-003"
+      ],
+      "verification": [
+        "node --test cli/test/template.test.mjs cli/test/registry.test.mjs cli/test/guidance.test.mjs cli/test/context-pack-boot-scope-guidance.test.mjs cli/test/agents-lint.test.mjs",
+        "node cli/bin/asdd.mjs kit self --check",
+        "node cli/bin/asdd.mjs kit agents-lint",
+        "bash cli/test/install.sh"
+      ],
+      "scope_paths": [
+        "cli/src/harness/template.mjs",
+        "cli/src/harness/learn.mjs",
+        "cli/registry/contribution-points.json",
+        "cli/src/install/phases.mjs",
+        "cli/agents/asdd-discovery-agent.md",
+        ".agents/agents/asdd-discovery-agent.md",
+        "cli/agents/asdd-knowledge-agent.md",
+        ".agents/agents/asdd-knowledge-agent.md",
+        "cli/skills/product-delivery/SKILL.md",
+        ".agents/skills/product-delivery/SKILL.md",
+        "cli/skills/product-delivery/references/asdd-harness-handoff.md",
+        ".agents/skills/product-delivery/references/asdd-harness-handoff.md",
+        "cli/skills/external-trackers/references/intent-format.md",
+        ".agents/skills/external-trackers/references/intent-format.md",
+        "cli/steering/_template-profile.md",
+        ".harness/steering/_template-profile.md",
+        "cli/steering/README.md",
+        ".harness/steering/README.md",
+        "cli/steering/quality-gates.learn.md",
+        ".harness/steering/quality-gates.learn.md",
+        "cli/test/template.test.mjs",
+        "cli/test/install.sh",
+        "cli/test/registry.test.mjs",
+        "cli/test/full-pipeline.sh",
+        "package.json",
+        "README.md",
+        "cli/README.md",
+        "cli/src/harness/measure-boot-context.test.mjs",
+        ".harness/specs/egm-shaping/tasks.md",
+        ".harness/specs/egm-shaping/design.md",
+        ".harness/features/egm-shaping.features.json",
+        "cli/src/install/steering-collisions.mjs"
+      ],
+      "evidence": "npm test: install.sh, lifecycle.sh, full-pipeline.sh (template smoke) OK; 877 unit tests pass incl. cli/test/template.test.mjs (5), registry, guidance, boot-scope, measure-boot-context; 3 codegraph context-pack fails are the local codegraph CLI rejecting init -y (unrelated); kit self/vendor/versions --check 0; manual upgrade keeps edited intent.md + added adr.md, removes unchanged templates",
+      "evidence_hash": "d48b857460216dd845794ecd741ad3b087a34120838d0ae6160137863d2db4b8"
+    }
+  ]
+}

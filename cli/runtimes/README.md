@@ -51,8 +51,8 @@ project, and runs each hook only after you approve it: see [`codex/README.md`](c
 ## Other IDEs
 
 Same pattern: agents → .agents/agents, skills → .agents/skills, MCP →
-.agents/mcp/mcp.json. Codex and OpenCode projections are generated with
-node .agents/mcp/sync-runtime-mcp.cjs.
+.agents/mcp/mcp.json. That file exists only when the project declares its own servers; `asdd install` then links it
+into each runtime and generates the Codex and OpenCode projections.
 
 ## Enabling modules
 

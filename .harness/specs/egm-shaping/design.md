@@ -15,7 +15,7 @@
 | `cli/skills/shape-up/references/concepts-brief-template.md` | **New** — brief template |
 | `cli/skills/shape-up/references/brownfield-bootstrap.md` | **New** — optional P4 pack (or under product-delivery) |
 | `cli/skills/shape-up/references/pitch-template.md` | Optional pointer to concepts_brief when used |
-| `.harness/steering/templates/intent.md` | Optional `## Intent fitness` stub for authors |
+| `cli/steering/templates/intent.md` (`asdd template intent`) | Optional `## Intent fitness` stub for authors |
 | `docs/PLAYBOOK.md` / `cli/README.md` | Short mention of fitness + Goldfish split |
 | `docs/ASDD-ROADMAP.md` or short note | Track egm-shaping P0–P4 as shaping quality (optional) |
 

@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-native-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-09T14:32:14.000Z",
+  "session_id": "sess-runtime-native-hooks-083",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-002",
+  "scope_paths": [
+    "cli/src/install/agent-frontmatter.mjs",
+    "cli/src/install/runtimes.mjs",
+    "cli/agents/_runtime-template.md",
+    ".agents/agents/_runtime-template.md",
+    ".kiro/agents/",
+    "cli/test/runtime-native-hooks.test.mjs",
+    "cli/test/install.sh"
+  ],
+  "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: node --test --test-name-pattern=REQ-002 cli/test/runtime-native-hooks.test.mjs ; node cli/bin/asdd.mjs kit agents-lint ; bash cli/test/install.sh -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3). | GREEN 2026-12-08: .kiro/agents/*.json rendered in V3 (no allowedTools), hooks agentSpawn/preToolUse shell+write/stop with --owner=kiro, kit .md links removed, edited agent kept, uninstall removes; kiro-cli 3.9.0 loaded the rendered agents unchanged (no .bak); this repo re-installed with all 7 runtimes. cli/test/install.sh asserts the rendered .kiro/agents/*.json (no .md link, no allowedTools, every hook --owner=kiro), the OpenCode plugin, and their removal on uninstall: OK. | Re-verified 2026-12-09 after client-ci-seeds (registry .harness/examples rows retired, --ci-extras, README/install.sh edits): each verification command re-run -> exit 0, bash cli/test/install.sh -> EXIT 0; npm test not re-run (its unit suites above pass). | Re-verified 2026-12-09 after client-ci-seeds REQ-003 (kit-internal config stays in the package): each verification command re-run -> exit 0 (runtime-hooks REQ-004 100 ms timing assert flaked once, 27/27 on two reruns), bash cli/test/install.sh -> EXIT 0; npm test not re-run."
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-codex",
+  "concerns": [],
+  "timestamp": "2026-12-09T14:50:56.000Z",
+  "session_id": "sess-runtime-codex-047",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-004",
+  "scope_paths": [
+    "cli/src/doctor.mjs",
+    "cli/test/runtime-codex.test.mjs"
+  ],
+  "evidence": "GREEN 2026-12-08: codexTrust reads CODEX_HOME/config.toml (never writes): project trust_level and a hooks.state key for every kit hook position (event:group:hook); doctor codex-trust warns untrusted / unapproved kit hooks (live sandbox: 4 kit hooks listed as unapproved while the project's own capture hooks were approved). ci-gate counts codex as a verify-hook runtime. REQ-004 tests (2) pass. | LIVE 2026-12-08, installed kit in a Codex 0.174.0 project the user trusted with the 4 kit hooks approved (doctor codex-trust ok): boot summary reached the model; readonly gate blocked touch; a normal-mode allow answers {} (Codex marks permissionDecision allow as a failed hook: found live, fixed, tested); edit gate denied an unmapped apply_patch (src/z.txt) and passed a mapped one (src/a.txt); a failing Stop continued the turn, the next Stop guard-skip; all spans runtime codex. Full npm test 846 pass, 3 fail only in codegraph env tests. | Re-verified 2026-12-09 after client-ci-seeds (registry .harness/examples rows retired, --ci-extras, README/install.sh edits): each verification command re-run -> exit 0, bash cli/test/install.sh -> EXIT 0; npm test not re-run (its unit suites above pass). | Re-verified 2026-12-09 after client-ci-seeds REQ-004 (project MCP files only on demand): each verification command re-run -> exit 0, bash cli/test/install.sh -> exit 0; npm test not re-run."
+}

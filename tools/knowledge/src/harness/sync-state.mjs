@@ -64,8 +64,8 @@ function readSessions(sliceDir) {
 export { readSessions };
 
 /**
- * Phase + mode vocabulary comes from the platform registry (D-3), not constants. Lookup order: the project's
- * installed copy (pin fidelity — the kit version the project runs), then the registry bundled with this CLI copy
+ * Phase + mode vocabulary comes from the platform registry (D-3), not constants. Lookup order: a copy under the
+ * project's .harness/config/ (the kit repo's self copy, or one an older kit installed), then the registry bundled with this CLI copy
  * (kit repo, npm package; vendored tools/<name>/src/harness copies resolve tools/<name>/registry, which is absent).
  * Absent vocabulary falls back to the built-in pipeline literals so `asdd sync` never writes degraded phase/mode state.
  */
@@ -84,7 +84,7 @@ const VOCAB = platformVocabulary();
 // recordDenial, telemetry attribute()) must never write to stderr.
 function warnRegistryMissing() {
   if (!VOCAB && existsSync(join(root, '.harness'))) {
-    console.error('asdd: .harness/config/contribution-points.json missing — run `asdd install` to install the platform registry');
+    console.error('asdd: platform registry (cli/registry/contribution-points.json) not found next to this CLI — reinstall asdd-harness-kit');
   }
 }
 

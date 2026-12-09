@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "client-ci-seeds",
+  "concerns": [],
+  "timestamp": "2026-12-09T15:54:06.000Z",
+  "session_id": "sess-client-ci-seeds-026",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-003",
+  "scope_paths": [
+    "cli/registry/contribution-points.json",
+    "cli/src/install/phases.mjs",
+    "cli/src/harness/check-skill-profile.mjs",
+    "cli/src/harness/check-skill-fleet.mjs",
+    "cli/src/harness/sync-state.mjs",
+    "tools/jev-gate/src/harness/sync-state.mjs",
+    "tools/knowledge/src/harness/sync-state.mjs",
+    "tools/spec-drift/src/harness/sync-state.mjs",
+    "cli/src/kit/versions.mjs",
+    "cli/test/registry.test.mjs",
+    "cli/test/install.sh",
+    "README.md",
+    "cli/README.md"
+  ],
+  "evidence": "TASK-003 started."
+}

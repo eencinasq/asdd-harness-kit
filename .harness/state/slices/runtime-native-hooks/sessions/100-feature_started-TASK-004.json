@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-native-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-09T15:54:10.000Z",
+  "session_id": "sess-runtime-native-hooks-100",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-004",
+  "scope_paths": [
+    "cli/runtimes/opencode/asdd-plugin.js",
+    "cli/src/install/runtimes.mjs",
+    "cli/src/kit/versions.mjs",
+    ".opencode/plugins/asdd.js",
+    "README.md",
+    "package.json",
+    "cli/test/runtime-native-hooks.test.mjs"
+  ],
+  "evidence": "TASK-004 started."
+}

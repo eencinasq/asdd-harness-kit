@@ -35,6 +35,7 @@ import {
   writePatterns,
 } from './learning-lib.mjs';
 import { parseCommand, runMain } from './commands.mjs';
+import { resolveTemplate } from './template.mjs';
 
 export async function run(argv = process.argv.slice(2)) {
   const root = process.cwd();
@@ -97,9 +98,10 @@ export async function run(argv = process.argv.slice(2)) {
       console.error(`pattern ${id ?? '(missing)'} not found — run learn.mjs --all to list pattern IDs`);
       process.exit(1);
     }
-    const templatePath = join(root, PROPOSAL_TEMPLATE);
-    if (!existsSync(templatePath)) {
-      console.error(`missing template ${PROPOSAL_TEMPLATE}`);
+    // The project's own copy (PROPOSAL_TEMPLATE) when it keeps one, else the template shipped with the CLI
+    const templatePath = resolveTemplate(root, 'steering-proposal.md')?.path;
+    if (!templatePath) {
+      console.error('missing template steering-proposal.md (asdd template lists them)');
       process.exit(1);
     }
     const spId = nextProposalId(root);

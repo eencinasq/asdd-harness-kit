@@ -171,10 +171,16 @@ export function bundleDirs(root) {
   return dirs.sort();
 }
 
-/** Grandfathered-bundle waiver set (D-6) from .harness/config/skill-profile-waivers.json. */
+/**
+ * Grandfathered-bundle waiver set (D-6). The list names kit bundles and ships with the CLI (cli/scaffold/config/); the
+ * kit repo also keeps a self copy under .harness/config/, read first. Projects get no copy (client-ci-seeds REQ-003).
+ */
 export function loadWaivers(root) {
-  const p = join(root, '.harness/config/skill-profile-waivers.json');
-  if (!existsSync(p)) return new Set();
+  const p = [
+    join(root, '.harness/config/skill-profile-waivers.json'),
+    join(import.meta.dirname, '../../scaffold/config/skill-profile-waivers.json'),
+  ].find((f) => existsSync(f));
+  if (!p) return new Set();
   try {
     const doc = JSON.parse(readFileSync(p, 'utf8'));
     return new Set(Array.isArray(doc.waived) ? doc.waived : []);

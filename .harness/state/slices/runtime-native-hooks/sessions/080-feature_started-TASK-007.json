@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-native-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-09T14:17:42.000Z",
+  "session_id": "sess-runtime-native-hooks-080",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-007",
+  "scope_paths": [
+    "cli/src/doctor.mjs",
+    "cli/test/runtime-native-hooks.test.mjs",
+    "cli/test/runtime-boot-dispatch.test.mjs"
+  ],
+  "evidence": "TASK-007 started."
+}

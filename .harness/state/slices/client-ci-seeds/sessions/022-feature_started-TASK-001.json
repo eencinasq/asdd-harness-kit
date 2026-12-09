@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "client-ci-seeds",
+  "concerns": [],
+  "timestamp": "2026-12-09T15:54:06.000Z",
+  "session_id": "sess-client-ci-seeds-022",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-001",
+  "scope_paths": [
+    "cli/registry/contribution-points.json",
+    ".harness/config/contribution-points.json",
+    "cli/templates/ci/CODEOWNERS.harness",
+    "cli/templates/ci/harness-audit.github.yml",
+    "package.json",
+    "cli/test/registry.test.mjs",
+    "cli/test/install.sh",
+    "cli/versions.json",
+    ".harness/config/versions.json"
+  ],
+  "evidence": "TASK-001 started."
+}

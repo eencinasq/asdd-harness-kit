@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-09T15:54:10.000Z",
+  "session_id": "sess-runtime-hooks-063",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-002",
+  "scope_paths": [
+    "cli/src/harness/edit-gate.mjs",
+    "cli/registry/contribution-points.json",
+    ".harness/config/contribution-points.json",
+    "cli/src/install/runtimes.mjs",
+    "cli/src/uninstall.mjs",
+    "cli/scaffold/config/project.schema.json",
+    ".harness/config/project.schema.json",
+    ".claude/settings.json",
+    "cli/test/runtime-hooks.test.mjs",
+    "cli/src/main.mjs",
+    "cli/test/registry.test.mjs"
+  ],
+  "evidence": "TASK-002 started."
+}

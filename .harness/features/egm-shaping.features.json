@@ -21,14 +21,14 @@
         "grep -q 'lite-fit\\|lite_fit\\|self-contained\\|self_contained' cli/skills/product-delivery/references/asdd-harness-handoff.md",
         "node cli/bin/asdd.mjs kit skills-lint --only product-delivery"
       ],
-      "evidence": "egm-shaping P0–P4: skills-lint shape-up,product-delivery PASS; verification greps for intent_fit, scope-split-review, concepts_brief, critique-first, brownfield-bootstrap, PLAYBOOK all OK; kit self mirrored skills. | Re-verified post-rebase onto 3.12.0: npm test 195/195 PASS; kit linters + guidance + converge-eval PASS; tools/knowledge 8/8, tools/jev-gate typecheck+lint+test PASS.",
+      "evidence": "egm-shaping P0\u2013P4: skills-lint shape-up,product-delivery PASS; verification greps for intent_fit, scope-split-review, concepts_brief, critique-first, brownfield-bootstrap, PLAYBOOK all OK; kit self mirrored skills. | Re-verified post-rebase onto 3.12.0: npm test 195/195 PASS; kit linters + guidance + converge-eval PASS; tools/knowledge 8/8, tools/jev-gate typecheck+lint+test PASS.",
       "scope_paths": [
         "cli/skills/product-delivery/SKILL.md",
         "cli/skills/product-delivery/contracts/scope-map.schema.yaml",
         "cli/skills/product-delivery/references/asdd-harness-handoff.md",
         "cli/skills/product-delivery/references/shape-up-input.md",
         "cli/skills/product-delivery/examples/end-to-end-example.md",
-        ".harness/steering/templates/intent.md"
+        "cli/steering/templates/intent.md"
       ],
       "hill": "downhill",
       "evidence_hash": "4bc7f4d71bace768472b560fddadc410eebd370782b42a1819a3f230209da569"
@@ -53,7 +53,7 @@
         "grep -q 'appetite\\|lite-fit\\|demoable\\|critique' cli/skills/product-delivery/references/scope-split-review.md",
         "node cli/bin/asdd.mjs kit skills-lint --only product-delivery"
       ],
-      "evidence": "egm-shaping P0–P4: skills-lint shape-up,product-delivery PASS; verification greps for intent_fit, scope-split-review, concepts_brief, critique-first, brownfield-bootstrap, PLAYBOOK all OK; kit self mirrored skills. | Re-verified post-rebase onto 3.12.0: npm test 195/195 PASS; kit linters + guidance + converge-eval PASS; tools/knowledge 8/8, tools/jev-gate typecheck+lint+test PASS.",
+      "evidence": "egm-shaping P0\u2013P4: skills-lint shape-up,product-delivery PASS; verification greps for intent_fit, scope-split-review, concepts_brief, critique-first, brownfield-bootstrap, PLAYBOOK all OK; kit self mirrored skills. | Re-verified post-rebase onto 3.12.0: npm test 195/195 PASS; kit linters + guidance + converge-eval PASS; tools/knowledge 8/8, tools/jev-gate typecheck+lint+test PASS.",
       "scope_paths": [
         "cli/skills/product-delivery/SKILL.md",
         "cli/skills/product-delivery/references/scope-split-review.md",
@@ -82,7 +82,7 @@
         "grep -q 'concepts_brief\\|readiness' cli/skills/shape-up/references/flows.md",
         "node cli/bin/asdd.mjs kit skills-lint --only shape-up"
       ],
-      "evidence": "egm-shaping P0–P4: skills-lint shape-up,product-delivery PASS; verification greps for intent_fit, scope-split-review, concepts_brief, critique-first, brownfield-bootstrap, PLAYBOOK all OK; kit self mirrored skills. | Re-verified post-rebase onto 3.12.0: npm test 195/195 PASS; kit linters + guidance + converge-eval PASS; tools/knowledge 8/8, tools/jev-gate typecheck+lint+test PASS.",
+      "evidence": "egm-shaping P0\u2013P4: skills-lint shape-up,product-delivery PASS; verification greps for intent_fit, scope-split-review, concepts_brief, critique-first, brownfield-bootstrap, PLAYBOOK all OK; kit self mirrored skills. | Re-verified post-rebase onto 3.12.0: npm test 195/195 PASS; kit linters + guidance + converge-eval PASS; tools/knowledge 8/8, tools/jev-gate typecheck+lint+test PASS.",
       "scope_paths": [
         "cli/skills/shape-up/SKILL.md",
         "cli/skills/shape-up/references/flows.md",
@@ -110,7 +110,7 @@
         "grep -qi 'critique-first\\|no-glazing\\|no glazing' cli/skills/product-delivery/SKILL.md",
         "node cli/bin/asdd.mjs kit skills-lint --only shape-up,product-delivery"
       ],
-      "evidence": "egm-shaping P0–P4: skills-lint shape-up,product-delivery PASS; verification greps for intent_fit, scope-split-review, concepts_brief, critique-first, brownfield-bootstrap, PLAYBOOK all OK; kit self mirrored skills. | Re-verified post-rebase onto 3.12.0: npm test 195/195 PASS; kit linters + guidance + converge-eval PASS; tools/knowledge 8/8, tools/jev-gate typecheck+lint+test PASS.",
+      "evidence": "egm-shaping P0\u2013P4: skills-lint shape-up,product-delivery PASS; verification greps for intent_fit, scope-split-review, concepts_brief, critique-first, brownfield-bootstrap, PLAYBOOK all OK; kit self mirrored skills. | Re-verified post-rebase onto 3.12.0: npm test 195/195 PASS; kit linters + guidance + converge-eval PASS; tools/knowledge 8/8, tools/jev-gate typecheck+lint+test PASS.",
       "scope_paths": [
         "cli/skills/shape-up/SKILL.md",
         "cli/skills/product-delivery/SKILL.md"
@@ -138,7 +138,7 @@
         "grep -qE 'intent fitness|scope-split|Goldfish' docs/PLAYBOOK.md",
         "node cli/bin/asdd.mjs kit skills-lint --only shape-up,product-delivery"
       ],
-      "evidence": "egm-shaping P0–P4: skills-lint shape-up,product-delivery PASS; verification greps for intent_fit, scope-split-review, concepts_brief, critique-first, brownfield-bootstrap, PLAYBOOK all OK; kit self mirrored skills. | Re-verified post-rebase onto 3.12.0: npm test 195/195 PASS; kit linters + guidance + converge-eval PASS; tools/knowledge 8/8, tools/jev-gate typecheck+lint+test PASS.",
+      "evidence": "egm-shaping P0\u2013P4: skills-lint shape-up,product-delivery PASS; verification greps for intent_fit, scope-split-review, concepts_brief, critique-first, brownfield-bootstrap, PLAYBOOK all OK; kit self mirrored skills. | Re-verified post-rebase onto 3.12.0: npm test 195/195 PASS; kit linters + guidance + converge-eval PASS; tools/knowledge 8/8, tools/jev-gate typecheck+lint+test PASS.",
       "scope_paths": [
         "cli/skills/shape-up/references/brownfield-bootstrap.md",
         "docs/PLAYBOOK.md",

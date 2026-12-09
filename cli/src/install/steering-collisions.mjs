@@ -1,7 +1,7 @@
 // Steering collision guard: fail closed before the portable steering copy overwrites a consumer-authored
 // same-name file. File-level (skills guard at dir level). The install set derives from
-// steering.registry.json (kit block): portable/index/hybrid-index/contract-doc/artifact_template entries —
-// binding files are never shipped, and module-class files ship only with their module (none today).
+// steering.registry.json (kit block): portable/index/hybrid-index/contract-doc entries — binding files are never
+// shipped, artifact_template files ship with the CLI (asdd template; client-ci-seeds REQ-005), and module-class files ship only with their module (none today).
 // Runs before any steering copy; --force never bypasses; --dry-run reports;
 // --rehome-colliding-steering moves collisions to .harness/steering.local/.
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync } from 'node:fs';
@@ -11,7 +11,7 @@ import { CliError } from '../paths.mjs';
 import { log, warn } from '../ui.mjs';
 import { previousManaged } from './context.mjs';
 
-const INSTALLABLE = new Set(['portable', 'index', 'hybrid-index', 'contract-doc', 'artifact_template']);
+const INSTALLABLE = new Set(['portable', 'index', 'hybrid-index', 'contract-doc']);
 
 function report({ legacy, collisions }) {
   log('');

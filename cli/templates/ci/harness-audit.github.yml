@@ -1,0 +1,47 @@
+# Scheduled codebase audit (computational pass only).
+# Written by `asdd install --ci-extras audit` once; from then on this file is the project's (the kit never overwrites
+# it). The runner is the project's choice; see
+# https://github.com/eencinasq/asdd-harness-kit#codebase-auditor
+# The inferential pass (codebase-audit skill) needs an agent runtime and is not run here.
+# It also records failing invariants as learning signals (author `ci`) and commits the weekly summary.
+name: harness-audit
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # asdd is the asdd-harness-kit package, at the version this project installed (kit.version)
+      - name: Install asdd
+        run: npm i -g "asdd-harness-kit@$(node -p "require('./.harness/config/project.json').kit.version")"
+      - name: Sync state
+        run: asdd sync
+      - name: Audit
+        run: asdd audit
+      - name: Learning signals (CI failures on the default branch)
+        env:
+          HARNESS_RUNTIME: ci
+          HARNESS_AUTHOR: ci
+        run: |
+          asdd check --record || true
+          asdd learn --all
+      - name: Commit report
+        run: |
+          git config user.name 'harness-audit'
+          git config user.email 'harness-audit@users.noreply.github.com'
+          git add .harness/audits/ .harness/state/learning/
+          git diff --cached --quiet || git commit -m 'chore(audit): scheduled codebase audit'
+          git push

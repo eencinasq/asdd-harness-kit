@@ -167,7 +167,9 @@ assert_no_jev() {
     if [[ -e "$app/$f" ]]; then echo "Jev file in a project: $f" >&2; exit 1; fi
   done
   node -e '
-    const [project, mcp] = process.argv.slice(1).map((p) => require(p));
+    const [projectPath, mcpPath] = process.argv.slice(1);
+    const project = require(projectPath);
+    const mcp = require("fs").existsSync(mcpPath) ? require(mcpPath) : {};
     if (project.capabilities && "jev" in project.capabilities) throw new Error("capabilities.jev in a project");
     if (project.modules && "jev" in project.modules) throw new Error("modules.jev in a project");
     if ("jev-gate" in (mcp.mcpServers ?? {})) throw new Error("jev-gate MCP entry in a project");
@@ -186,8 +188,8 @@ for skill in shape-up product-delivery; do
     grep -q "$phrase" "$TMP/existing-app/.agents/skills/$skill/SKILL.md" || { echo "$skill skill misses: $phrase" >&2; exit 1; }
   done
 done
-# jev-module REQ-012: core guidance points to the command-gate CLI
-grep -q 'asdd gate' "$TMP/existing-app/.agents/mcp/README.md"
+# jev-module REQ-012: core guidance points to the command-gate CLI (the MCP README ships in the package, not in projects)
+grep -q 'asdd gate' "$ROOT/cli/mcp/README.md"
 # Knowledge index (vector/graph-lite projection of specs + state)
 # tools/* MCP servers stay in the kit; projects get the CLI + an empty mcp.json seed
 test ! -e "$TMP/existing-app/tools/knowledge"
@@ -195,27 +197,26 @@ test ! -e "$TMP/existing-app/tools/spec-drift"
 test ! -e "$TMP/existing-app/tools/jev-gate"
 test ! -e "$TMP/existing-app/tools/qa-studio"  # qa-studio REQ-007 c4: QA Studio stays in the kit
 test ! -e "$TMP/existing-app/.agents/mcp/knowledge-server.mjs"
-test -f "$TMP/existing-app/.agents/mcp/mcp.json"
-node -e '
-  const s = require(process.argv[1]).mcpServers || {};
-  for (const name of ["knowledge", "spec-drift", "jev-gate", "spec-drift-auditor", "qa-studio"])
-    if (name in s) throw new Error(`project mcp.json still has ${name}`);
-' "$TMP/existing-app/.agents/mcp/mcp.json"
+# client-ci-seeds REQ-004: no project MCP servers, so no seed, launchers, script or README (a module's adapters may stay)
+for f in mcp.json bin sync-runtime-mcp.cjs README.md mcp.opencode.json mcp.codex.toml; do test ! -e "$TMP/existing-app/.agents/mcp/$f"; done
 # Spec drift sensor lives in the project CLI (REQ-029); the Nest MCP App stays in the kit
 test ! -e "$TMP/existing-app/tools/drift-dashboard"
 test ! -e "$TMP/existing-app/.agents/mcp/spec-drift-auditor.mjs"
 test -f "$TMP/existing-app/.harness/audits/README.md"
-test -f "$TMP/existing-app/.harness/examples/CODEOWNERS.harness.example"
-test -f "$TMP/existing-app/.harness/examples/harness-audit.yml.example"
-# ci-merge-gate REQ-002: without --ci the merge-gate templates ship as examples only (no .github/, no .gitlab-ci.yml)
-cmp -s "$ROOT/cli/templates/ci/harness-gates.github.yml" "$TMP/existing-app/.harness/examples/harness-gates.yml.example"
-cmp -s "$ROOT/cli/templates/ci/harness-gates.gitlab-ci.yml" "$TMP/existing-app/.harness/examples/harness-gates.gitlab-ci.yml.example"
+# client-ci-seeds REQ-001 (supersedes ci-merge-gate REQ-002's examples): without --ci / --ci-extras no CI file is
+# written anywhere: no .harness/examples/, no .github/, no .gitlab-ci.yml
+test ! -e "$TMP/existing-app/.harness/examples"
+# client-ci-seeds REQ-003: the CLI reads its own registry, version stamp and skill waivers; projects get no copy
+for f in contribution-points.json versions.json skill-profile-waivers.json; do test ! -e "$TMP/existing-app/.harness/config/$f"; done
+test ! -e "$TMP/existing-app/.github"
 test ! -e "$TMP/existing-app/.gitlab-ci.yml"
 test -f "$TMP/existing-app/.agents/skills/codebase-audit/SKILL.md"
 (cd "$TMP/existing-app" && asdd audit --no-write >/dev/null)
 (cd "$TMP/existing-app" && asdd learn >/dev/null)
 test -f "$TMP/existing-app/.harness/state/learning/patterns.json"
-test -f "$TMP/existing-app/.harness/steering/templates/steering-proposal.md"
+# client-ci-seeds REQ-005: the templates ship with the CLI; asdd template serves them in the project
+test ! -e "$TMP/existing-app/.harness/steering/templates"
+grep -q '{{pattern}}' <<<"$(cd "$TMP/existing-app" && asdd template steering-proposal)"
 # The kit's own domain model never ships; projects get the stub (kit-hygiene REQ-011, AC-008)
 cmp -s "$ROOT/cli/templates/docs/domain-model.md" "$TMP/existing-app/docs/architecture/domain-model.md"
 # The kit's own failure and dissent logs (its slice history) never ship; projects get empty logs
@@ -255,10 +256,12 @@ done
   // telemetry-emitters REQ-024: no span stream and no rollup in the package
   const data = files.filter((f) => /spans\.jsonl$|profiling\.json$|(^|\/)telemetry\/slices\//.test(f));
   if (data.length) throw new Error(`npm package ships telemetry data: ${data.join(", ")}`);
-  for (const f of ["cli/templates/bindings/product.md", "cli/templates/ci/harness-gates.github.yml", "cli/templates/ci/harness-gates.gitlab-ci.yml", "cli/bin/asdd.mjs", "cli/scaffold/specs/README.md", "cli/steering/session-loop.md", "cli/versions.json", "cli/scaffold/state/telemetry/telemetry.schema.json", "cli/scaffold/state/telemetry/README.md"])
+  for (const f of ["cli/templates/bindings/product.md", "cli/templates/ci/harness-gates.github.yml", "cli/templates/ci/harness-gates.gitlab-ci.yml", "cli/templates/ci/harness-audit.github.yml", "cli/templates/ci/CODEOWNERS.harness", "cli/bin/asdd.mjs", "cli/scaffold/specs/README.md", "cli/steering/session-loop.md", "cli/versions.json", "cli/scaffold/state/telemetry/telemetry.schema.json", "cli/scaffold/state/telemetry/README.md"])
     if (!files.includes(f)) throw new Error(`npm package misses ${f}`);
   // Everything a project receives ships inside cli/; the kit .harness/ (its slices, state, bindings) never ships.
   // Jev is only the jev-gate MCP server in the kit repo (clone it to use Jev): never in the package
+  // client-ci-seeds REQ-001: the CI templates ship only under cli/templates/ci/, never as .github/ examples
+  if (files.some((f) => f.startsWith(".github/"))) throw new Error("npm package ships .github/ files");
   const dev = files.filter((f) => f.startsWith("cli/test/") || f.startsWith("scripts/") || f.startsWith(".harness/") || /jev/i.test(f));
   if (dev.length) throw new Error(`npm package ships kit tests or retired scripts: ${dev.join(", ")}`);
   // qa-studio REQ-007 c4: QA Studio is a kit tool; the package ships no tools/qa-studio/ path
@@ -327,7 +330,7 @@ test -z "$OBS_OUT"
 # kit-owned (refresh) files are recorded so spec drift exempts them; project-owned seeds are not
 node -e '
   const m = require(process.argv[1]).managed_files || [];
-  for (const f of [".harness/cli/bin/asdd.mjs", "scripts/install-into.sh", ".cursor/rules/asdd-steering.mdc", ".cursor/agents/asdd-discovery-agent.md", ".agents/mcp/mcp.json", ".harness/config/project.json", "opencode.json", ".harness/package.json", ".harness/scripts/knowledge-store-kuzu.mjs", ".harness/scripts/drift-lib.mjs"])
+  for (const f of [".harness/cli/bin/asdd.mjs", "scripts/install-into.sh", ".cursor/rules/asdd-steering.mdc", ".cursor/agents/asdd-discovery-agent.md", ".harness/config/project.json", "opencode.json", ".harness/package.json", ".harness/scripts/knowledge-store-kuzu.mjs", ".harness/scripts/drift-lib.mjs"])
     if (!m.includes(f)) throw new Error(`managed_files misses ${f}`);
   for (const f of ["AGENTS.md", ".harness/steering/product.md", "README.md"])
     if (m.includes(f)) throw new Error(`managed_files wrongly lists ${f}`);
@@ -368,7 +371,7 @@ if rg -n 'sprint-plan|user-story|Sprint Plan|EPIC-[0-9]|US-[0-9]|jev_slice_choic
   "$TMP/existing-app/.agents/skills/shape-up" \
   "$TMP/existing-app/.agents/skills/product-delivery" \
   "$TMP/existing-app/.agents/skills/external-trackers" \
-  "$TMP/existing-app/.harness/steering/templates/intent.md"; then
+  "$ROOT/cli/steering/templates/intent.md"; then
   echo "Scrum artifact found in the Shape Up workflow" >&2
   exit 1
 fi
@@ -471,21 +474,21 @@ fi
 test -f "$TMP/existing-app/opencode.json"
 test -L "$TMP/existing-app/.kimi-code/agents"
 test -L "$TMP/existing-app/.kimi-code/skills"
-test -L "$TMP/existing-app/.kimi-code/mcp.json"
+test ! -e "$TMP/existing-app/.kimi-code/mcp.json"  # client-ci-seeds REQ-004: no project MCP servers, no link
 test -L "$TMP/existing-app/.junie/skills"
 test -L "$TMP/existing-app/.junie/agents/asdd-discovery-agent.md"
-test -L "$TMP/existing-app/.junie/mcp/mcp.json"
+test ! -e "$TMP/existing-app/.junie/mcp/mcp.json"  # client-ci-seeds REQ-004: no project MCP servers, no link
 test -L "$TMP/existing-app/.devin/skills"
 # Devin ignores capabilities: rendered allowlists (runtime-native-hooks REQ-006)
 test -f "$TMP/existing-app/.devin/agents/asdd-discovery-agent.md" && test ! -L "$TMP/existing-app/.devin/agents/asdd-discovery-agent.md"
 grep -q "^tools: Read, Grep, Glob, exec$" "$TMP/existing-app/.devin/agents/asdd-spike-researcher.md"
-test -L "$TMP/existing-app/.devin/mcp_config.json"
+test ! -e "$TMP/existing-app/.devin/mcp_config.json"  # client-ci-seeds REQ-004: no project MCP servers, no link
 test -L "$TMP/existing-app/.kiro/skills"
 # Kiro reads JSON agents only: rendered native V3 agents carrying the kit hooks (runtime-native-hooks REQ-002)
 test -f "$TMP/existing-app/.kiro/agents/asdd-discovery-agent.json" && test ! -L "$TMP/existing-app/.kiro/agents/asdd-discovery-agent.json"
 test ! -e "$TMP/existing-app/.kiro/agents/asdd-discovery-agent.md"
 node -e 'const a=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));if(a.allowedTools||!a.hooks.every((h)=>/--owner=kiro/.test(h.action.command)))throw new Error("kiro agent: V2 key or hook without --owner=kiro")' "$TMP/existing-app/.kiro/agents/asdd-discovery-agent.json"
-test -L "$TMP/existing-app/.kiro/settings/mcp.json"
+test ! -e "$TMP/existing-app/.kiro/settings/mcp.json"  # client-ci-seeds REQ-004: no project MCP servers, no link
 
 # existing hooks.json gains verify-on-stop without dropping other hooks
 printf '%s\n' '{"version":1,"hooks":{"beforeShellExecution":[{"command":"echo keep-me"}]}}' >"$TMP/existing-app/.cursor/hooks.json"
@@ -495,6 +498,7 @@ hook_has "$TMP/existing-app/.cursor/hooks.json" "$EXPECT_VERIFY"
 hook_has "$TMP/existing-app/.cursor/hooks.json" "$EXPECT_GATE"
 
 # existing mcp.json keeps project servers; kit tools/*, retired auditor, and legacy knowledge-server go
+mkdir -p "$TMP/existing-app/.agents/mcp"
 printf '%s\n' '{"mcpServers":{"mine":{"type":"stdio","command":"echo"},"codegraph":{"type":"stdio","command":"node","args":[".agents/mcp/bin/codegraph-mcp.cjs"]},"spec-drift-auditor":{"type":"stdio","command":"node","args":[".agents/mcp/spec-drift-auditor.mjs"]},"knowledge":{"type":"stdio","command":"node","args":[".agents/mcp/knowledge-server.mjs"],"enabled":true},"spec-drift":{"type":"stdio","command":"node","args":["tools/spec-drift/bin/spec-drift.mjs"]}}}' >"$TMP/existing-app/.agents/mcp/mcp.json"
 mkdir -p "$TMP/existing-app/.agents/mcp/ui" "$TMP/existing-app/tools/knowledge" "$TMP/existing-app/tools/spec-drift"
 printf '%s\n' '{"name":"knowledge"}' >"$TMP/existing-app/tools/knowledge/package.json"
@@ -575,7 +579,9 @@ RTMP="$(mktemp -d "${TMPDIR:-/tmp}/asdd-rt-test.XXXXXX")"
 
 for rt in cursor claude opencode kimi junie devin kiro codex; do
   echo "== runtime $rt =="
-  mkdir -p "$RTMP/$rt-app"
+  # client-ci-seeds REQ-004: the links and projections exist only for a project that declares a server
+  mkdir -p "$RTMP/$rt-app/.agents/mcp"
+  printf '%s\n' '{"mcpServers":{"mine":{"type":"stdio","command":"echo","args":["hi"]}}}' >"$RTMP/$rt-app/.agents/mcp/mcp.json"
   asdd install "$RTMP/$rt-app" --runtime="$rt" --no-interactive --skip-deps >/dev/null 2>&1
   case "$rt" in
     cursor)
@@ -616,7 +622,7 @@ for rt in cursor claude opencode kimi junie devin kiro codex; do
       test -L "$RTMP/$rt-app/.opencode/skills"
       grep -q "export default { id: 'asdd', setup }" "$RTMP/$rt-app/.opencode/plugins/asdd.js" || { echo "OpenCode plugin missing" >&2; exit 1; }
       test -f "$RTMP/$rt-app/opencode.json"
-      node -e "const o=JSON.parse(require('fs').readFileSync('$RTMP/$rt-app/opencode.json','utf8')); if(!o.mcp||!o.mcp.servers) throw new Error('missing mcp.servers')" || {
+      node -e "const o=JSON.parse(require('fs').readFileSync('$RTMP/$rt-app/opencode.json','utf8')); if(!o.mcp||!o.mcp.servers||!o.mcp.servers.mine) throw new Error('missing mcp.servers.mine')" || {
         echo "OpenCode opencode.json missing embedded MCP" >&2; exit 1
       }
       echo "  MCP OK (embedded in opencode.json)"
@@ -682,6 +688,35 @@ test -f "$RTMP/all-app/.codex/agents/asdd-qa-agent.toml" || { echo "missing .cod
 ALL_AGAIN="$(asdd install "$RTMP/all-app" --runtime="$ALL_RT" --no-interactive --skip-deps 2>&1)"
 grep -qE ' 0 created, 0 updated, [0-9]+ unchanged, 0 skipped' <<<"$ALL_AGAIN" || { echo "second seven-runtime install was not a no-op:" >&2; grep -E 'created' <<<"$ALL_AGAIN" >&2; exit 1; }
 node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).runtimes;if([...r].sort().join()!==process.argv[2].split(",").sort().join())throw new Error(`project.json runtimes: ${r}`)' "$RTMP/all-app/.harness/config/project.json" "$ALL_RT"
+# client-ci-seeds REQ-004: no project MCP server, so no MCP file in any runtime
+MCP_PATHS=".agents/mcp .cursor/mcp.json .mcp.json .kimi-code/mcp.json .junie/mcp .devin/mcp_config.json .kiro/settings/mcp.json .codex/config.toml"
+for f in $MCP_PATHS; do test ! -e "$RTMP/all-app/$f" || { echo "MCP file without project servers: $f" >&2; exit 1; }; done
+node -e 'if ("mcp" in JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))) throw new Error("opencode.json has an mcp key")' "$RTMP/all-app/opencode.json"
+# Upgrade: the empty seed, kit links and projections an older kit wrote go; the project's own files stay
+cp -R "$RTMP/all-app" "$RTMP/old-mcp-app"
+mkdir -p "$RTMP/old-mcp-app/.agents/mcp/bin" "$RTMP/old-mcp-app/.kiro/settings" "$RTMP/old-mcp-app/.junie/mcp"
+printf '{\n  "mcpServers": {}\n}\n' >"$RTMP/old-mcp-app/.agents/mcp/mcp.json"
+printf 'x\n' >"$RTMP/old-mcp-app/.agents/mcp/mcp.codex.toml"
+printf 'x\n' >"$RTMP/old-mcp-app/.agents/mcp/mcp.opencode.json"
+for f in sync-runtime-mcp.cjs README.md bin/npx-mcp.cjs bin/resolve-node.cjs; do cp "$ROOT/cli/mcp/$f" "$RTMP/old-mcp-app/.agents/mcp/$f"; done
+ln -s ../.agents/mcp/mcp.json "$RTMP/old-mcp-app/.cursor/mcp.json"
+ln -s .agents/mcp/mcp.json "$RTMP/old-mcp-app/.mcp.json"
+ln -s ../../.agents/mcp/mcp.json "$RTMP/old-mcp-app/.kiro/settings/mcp.json"
+ln -s ../../.agents/mcp/mcp.json "$RTMP/old-mcp-app/.junie/mcp/mcp.json"
+printf '{"mcpServers":{"own":{"command":"echo"}}}\n' >"$RTMP/old-mcp-app/.devin/mcp_config.json"
+node -e '
+  const fs = require("fs"); const [oc, iv] = process.argv.slice(1);
+  const o = JSON.parse(fs.readFileSync(oc, "utf8")); o.mcp = { servers: {} }; fs.writeFileSync(oc, JSON.stringify(o));
+  const v = JSON.parse(fs.readFileSync(iv, "utf8"));
+  v.managed_files.push(".agents/mcp/sync-runtime-mcp.cjs", ".agents/mcp/README.md", ".agents/mcp/bin/npx-mcp.cjs", ".agents/mcp/bin/resolve-node.cjs", ".agents/mcp/mcp.json");
+  fs.writeFileSync(iv, JSON.stringify(v, null, 2));
+' "$RTMP/old-mcp-app/opencode.json" "$RTMP/old-mcp-app/.harness/config/installed-versions.json"
+asdd install "$RTMP/old-mcp-app" --runtime="$ALL_RT" --no-interactive --skip-deps >/dev/null 2>&1
+for f in .agents/mcp .cursor/mcp.json .mcp.json .kiro/settings/mcp.json .junie/mcp; do
+  test ! -e "$RTMP/old-mcp-app/$f" && test ! -L "$RTMP/old-mcp-app/$f" || { echo "upgrade left $f" >&2; exit 1; }
+done
+grep -q '"own"' "$RTMP/old-mcp-app/.devin/mcp_config.json"
+node -e 'if ("mcp" in JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))) throw new Error("opencode.json kept the empty mcp key")' "$RTMP/old-mcp-app/opencode.json"
 (cd "$RTMP/all-app" && asdd check >/dev/null) || { echo "asdd check failed with all runtimes installed" >&2; exit 1; }
 asdd uninstall "$RTMP/all-app" >/dev/null
 for d in .claude/agents .cursor/agents .opencode/agents .kiro/agents .devin/agents .junie/agents .kimi-code; do
@@ -800,8 +835,77 @@ mkdir -p "$MTMP/ci-gl"
 printf 'test:\n  script: [make test]\n' >"$MTMP/ci-gl/.gitlab-ci.yml"
 cp "$MTMP/ci-gl/.gitlab-ci.yml" "$MTMP/ci-gl.before"
 GL_OUT="$(asdd install "$MTMP/ci-gl" --ci=gitlab --no-interactive --skip-deps 2>&1)"
-grep -q '.harness/examples/harness-gates.gitlab-ci.yml.example' <<<"$GL_OUT"
+grep -q 'cli/templates/ci/harness-gates.gitlab-ci.yml' <<<"$GL_OUT"
 cmp -s "$MTMP/ci-gl.before" "$MTMP/ci-gl/.gitlab-ci.yml"
+# client-ci-seeds REQ-002: --ci-extras writes the audit workflow and CODEOWNERS once, as project seeds; a bad name
+# writes nothing; an existing CODEOWNERS stays and the warning names the kit template
+echo "== CI extras: --ci-extras audit,codeowners writes each file once =="
+mkdir -p "$MTMP/cx-bad"
+CX_OUT="$(asdd install "$MTMP/cx-bad" --ci-extras=audit,jenkins --no-interactive --skip-deps 2>&1 && echo ACCEPTED || true)"
+grep -q 'unknown --ci-extras: jenkins (expected audit, codeowners)' <<<"$CX_OUT"
+if grep -q ACCEPTED <<<"$CX_OUT"; then echo "--ci-extras=jenkins accepted" >&2; exit 1; fi
+test -z "$(ls -A "$MTMP/cx-bad")"
+mkdir -p "$MTMP/cx"
+asdd install "$MTMP/cx" --ci-extras=audit,codeowners --no-interactive --skip-deps >/dev/null
+cmp -s "$ROOT/cli/templates/ci/harness-audit.github.yml" "$MTMP/cx/.github/workflows/harness-audit.yml"
+cmp -s "$ROOT/cli/templates/ci/CODEOWNERS.harness" "$MTMP/cx/.github/CODEOWNERS"
+test ! -e "$MTMP/cx/.github/workflows/harness-gates.yml"
+node -e '
+  const v = require(process.argv[1]);
+  for (const rel of [".github/workflows/harness-audit.yml", ".github/CODEOWNERS"]) {
+    if (!(rel in (v.seeded_files || {}))) throw new Error(`${rel} not recorded as a seed`);
+    if ((v.managed_files || []).includes(rel)) throw new Error(`${rel} recorded as kit-owned`);
+  }
+' "$MTMP/cx/.harness/config/installed-versions.json"
+mkdir -p "$MTMP/cx-own/.github" && printf '* @someone\n' >"$MTMP/cx-own/.github/CODEOWNERS"
+CX_OUT="$(asdd install "$MTMP/cx-own" --ci-extras=codeowners --no-interactive --skip-deps 2>&1)"
+grep -q '.github/CODEOWNERS exists and stays as it is' <<<"$CX_OUT"
+grep -q 'cli/templates/ci/CODEOWNERS.harness' <<<"$CX_OUT"
+test "$(cat "$MTMP/cx-own/.github/CODEOWNERS")" = '* @someone'
+# Upgrade: a .harness/examples/ an older kit installed is removed (provably kit-owned)
+mkdir -p "$MTMP/cx-old"
+asdd install "$MTMP/cx-old" --no-interactive --skip-deps >/dev/null
+mkdir -p "$MTMP/cx-old/.harness/examples"
+printf 'example\n' >"$MTMP/cx-old/.harness/examples/harness-gates.yml.example"
+for f in contribution-points.json versions.json skill-profile-waivers.json; do cp "$ROOT/.harness/config/$f" "$MTMP/cx-old/.harness/config/$f"; done
+node -e '
+  const f = process.argv[1]; const v = require(f);
+  v.managed_files.push(".harness/examples/harness-gates.yml.example", ".harness/config/contribution-points.json",
+    ".harness/config/versions.json", ".harness/config/skill-profile-waivers.json");
+  require("fs").writeFileSync(f, JSON.stringify(v, null, 2));
+' "$MTMP/cx-old/.harness/config/installed-versions.json"
+asdd install "$MTMP/cx-old" --no-interactive --skip-deps >/dev/null
+test ! -e "$MTMP/cx-old/.harness/examples"
+for f in contribution-points.json versions.json skill-profile-waivers.json; do test ! -e "$MTMP/cx-old/.harness/config/$f"; done
+# The upgraded project still syncs and checks with the CLI's own registry and waivers
+(cd "$MTMP/cx-old" && asdd sync >/dev/null)
+ROOT="$ROOT" node --input-type=module -e '
+  const root = process.argv[1];
+  for (const m of ["check-skill-profile", "check-skill-fleet"]) {
+    const { loadWaivers } = await import(`${process.env.ROOT}/cli/src/harness/${m}.mjs`);
+    if (!loadWaivers(root).has(".agents/skills/codegraph")) throw new Error(`${m}: package waivers not read`);
+  }
+' "$MTMP/cx-old"
+# client-ci-seeds REQ-005: templates an older kit installed go when unchanged; an edited or added one stays and wins
+mkdir -p "$MTMP/cx-old/.harness/steering/templates"
+cp "$ROOT"/cli/steering/templates/* "$MTMP/cx-old/.harness/steering/templates/"
+node -e '
+  const fs = require("fs"); const crypto = require("crypto"); const [app, iv] = process.argv.slice(1);
+  const v = JSON.parse(fs.readFileSync(iv, "utf8")); v.kit_files ??= {};
+  for (const f of fs.readdirSync(`${app}/.harness/steering/templates`)) v.managed_files.push(`.harness/steering/templates/${f}`);
+  for (const f of fs.readdirSync(`${app}/.harness/steering/templates`))
+    v.kit_files[`.harness/steering/templates/${f}`] = crypto.createHash("sha256").update(fs.readFileSync(`${app}/.harness/steering/templates/${f}`)).digest("hex");
+  fs.writeFileSync(iv, JSON.stringify(v, null, 2));
+' "$MTMP/cx-old" "$MTMP/cx-old/.harness/config/installed-versions.json"
+printf '# Our intent\n' >"$MTMP/cx-old/.harness/steering/templates/intent.md"
+printf '# Our ADR\n' >"$MTMP/cx-old/.harness/steering/templates/adr.md"
+TPL_OUT="$(asdd install "$MTMP/cx-old" --no-interactive --skip-deps 2>&1)"
+grep -q "kept as the project's own templates" <<<"$TPL_OUT"
+test "$(ls "$MTMP/cx-old/.harness/steering/templates" | sort | tr '\n' ' ')" = 'adr.md intent.md '
+test "$(cd "$MTMP/cx-old" && asdd template intent)" = '# Our intent'
+grep -q 'Confidence Score' <<<"$(cd "$MTMP/cx-old" && asdd template capability)"
+grep -q 'adr.md  (project copy)' <<<"$(cd "$MTMP/cx-old" && asdd template)"
+echo "  OK"
 # ci-merge-gate REQ-004: doctor warns until a CI file runs asdd check, with the next step; then ok with the file
 DOC="$(asdd doctor "$MTMP/ci-gl" 2>&1 || true)"
 grep -q '^warn  ci-gate: no CI file runs asdd check' <<<"$DOC"
@@ -833,7 +937,7 @@ printf -- '---\ninclusion: auto\n---\n# Jev module\n' >"$MTMP/legacy-app/.harnes
 mkdir -p "$MTMP/legacy-app/.harness/cli/bin" "$MTMP/legacy-app/.cursor"
 printf '// old kit copy\n' >"$MTMP/legacy-app/.harness/cli/bin/asdd.mjs"
 printf '%s\n' '{"version":1,"hooks":{"beforeShellExecution":[{"command":"node .harness/cli/bin/asdd.mjs gate","timeout":30,"failClosed":true}],"stop":[{"command":"node .harness/cli/bin/asdd.mjs verify"}]}}' >"$MTMP/legacy-app/.cursor/hooks.json"
-printf 'old\n' >"$MTMP/legacy-app/.agents/mcp/jev-gate-server.mjs"
+mkdir -p "$MTMP/legacy-app/.agents/mcp" && printf 'old\n' >"$MTMP/legacy-app/.agents/mcp/jev-gate-server.mjs"
 # The retired files are provably kit-managed (an old kit recorded them) — the provenance-gated retires then remove them
 node -e '
   const fs = require("fs");
@@ -849,7 +953,7 @@ node -e '
   d.capabilities.jev = { enabled: true, required: false, required_by: ["shape-up", "product-delivery"], apiKey: "", endpoint: "https://api.typesafe.ai/v1", fallbackPolicy: "fail-closed" };
   d.modules = { ...(d.modules ?? {}), jev: true };
   fs.writeFileSync(p, JSON.stringify(d, null, 2) + "\n");
-  const mcp = JSON.parse(fs.readFileSync(m, "utf8"));
+  const mcp = fs.existsSync(m) ? JSON.parse(fs.readFileSync(m, "utf8")) : { mcpServers: {} };
   mcp.mcpServers["jev-gate"] = { type: "stdio", command: "node", args: [".agents/mcp/jev-gate-server.mjs"], enabled: true };
   fs.writeFileSync(m, JSON.stringify(mcp, null, 2) + "\n");
 ' "$MTMP/legacy-app/.harness/config/project.json" "$MTMP/legacy-app/.agents/mcp/mcp.json"

@@ -170,6 +170,32 @@ function linkUnlessOwned(ctx, path, source, label = path) {
   }
 }
 
+/** The project's MCP servers, one file every runtime links to: it exists only when the project declares a server. */
+export const PROJECT_MCP_FILE = '.agents/mcp/mcp.json';
+
+/** True when .agents/mcp/mcp.json declares at least one server (an unreadable file counts: it is the project's to fix). */
+export function hasProjectMcp(target) {
+  const file = join(target, PROJECT_MCP_FILE);
+  if (!existsSync(file)) return false;
+  try {
+    return Object.keys(JSON.parse(readFileSync(file, 'utf8')).mcpServers ?? {}).length > 0;
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * A runtime's MCP link to .agents/mcp/mcp.json, made only when the project declares servers (client-ci-seeds REQ-004).
+ * Without servers a link the kit made earlier (it still points at the canonical file) goes; anything else stays.
+ */
+function linkMcp(ctx, path, source, link = linkUnlessOwned) {
+  if (hasProjectMcp(ctx.target)) {
+    link(ctx, path, source);
+    return;
+  }
+  if (isSymlink(path) && readlinkSync(path) === source) ctx.remove(path, 'the project declares no MCP servers');
+}
+
 const linkSkills = (ctx, runtimeDir) => linkUnlessOwned(ctx, join(ctx.target, runtimeDir, 'skills'), '../.agents/skills');
 
 /** Link only when nothing is there (an existing file or link is kept). */
@@ -386,19 +412,36 @@ function installDevinHooks(ctx) {
   });
 }
 
+const MCP_PROJECTIONS = ['.agents/mcp/mcp.opencode.json', '.agents/mcp/mcp.codex.toml'];
+const CODEX_MCP_BLOCK = /\n*# --- MCP \(projected from \.agents\/mcp\/mcp\.json[\s\S]*?# --- end MCP ---\n?/;
+
 /**
- * OpenCode's and Codex's MCP projection (`.agents/mcp/sync-runtime-mcp.cjs`): opencode.json, mcp.codex.toml, and the
- * marked MCP block of `.codex/config.toml` when that file exists. Idempotent, so both runtimes may run it.
+ * OpenCode's and Codex's MCP projection: opencode.json, mcp.codex.toml, and the marked MCP block of `.codex/config.toml`
+ * when that file exists. The script runs from the kit (projects get no copy). Without project servers nothing is
+ * projected, and what an older install projected from the empty seed goes. Idempotent, so both runtimes may run it.
  */
 function syncRuntimeMcp(ctx) {
   const t = ctx.target;
-  if (!existsSync(join(t, '.agents/mcp/sync-runtime-mcp.cjs'))) {
-    warn('MCP projection script unavailable — skip the OpenCode and Codex MCP projection');
-    return;
+  const opencode = join(t, 'opencode.json');
+  if (hasProjectMcp(t)) {
+    ctx.run(process.execPath, [join(ctx.kit, 'cli/mcp/sync-runtime-mcp.cjs'), t]);
+    for (const f of MCP_PROJECTIONS) ctx.recordManaged(join(t, f));
+  } else {
+    for (const f of MCP_PROJECTIONS) if (existsSync(join(t, f))) ctx.remove(join(t, f), 'the project declares no MCP servers');
+    if (existsSync(opencode)) {
+      ctx.patchJson(opencode, (oc) => {
+        if (!oc.mcp || Object.keys(oc.mcp.servers ?? {}).length) return false;
+        delete oc.mcp;
+        return true;
+      });
+    }
+    const codex = join(t, '.codex/config.toml');
+    if (existsSync(codex)) {
+      const text = readFileSync(codex, 'utf8');
+      if (CODEX_MCP_BLOCK.test(text)) writeFileSync(codex, text.replace(CODEX_MCP_BLOCK, '\n').replace(/^\n+/, ''));
+    }
   }
-  ctx.run(process.execPath, ['.agents/mcp/sync-runtime-mcp.cjs']);
-  for (const f of ['.agents/mcp/mcp.opencode.json', '.agents/mcp/mcp.codex.toml']) ctx.recordManaged(join(t, f));
-  if (existsSync(join(t, 'opencode.json'))) ctx.recordManaged(join(t, 'opencode.json'));
+  if (existsSync(opencode)) ctx.recordManaged(opencode);
 }
 
 /**
@@ -466,7 +509,7 @@ const WIRE = {
     realAgentsDir(ctx, '.cursor');
     linkUnlessOwned(ctx, join(t, '.cursor/skills'), '../.agents/skills', `${join(t, '.cursor/skills')} → ../.agents/skills`);
     renderAgentFiles(ctx, '.cursor', 'cursor');
-    linkIfMissing(ctx, join(t, '.cursor/mcp.json'), '../.agents/mcp/mcp.json');
+    linkMcp(ctx, join(t, '.cursor/mcp.json'), '../.agents/mcp/mcp.json', linkIfMissing);
     ctx.copyFile(join(ctx.kit, 'cli/runtimes/cursor/asdd-steering.mdc'), join(t, '.cursor/rules/asdd-steering.mdc'), 'refresh');
     removeRuntimeModels(ctx, '.cursor');
     installCursorVerifyHook(ctx);
@@ -476,7 +519,7 @@ const WIRE = {
     realAgentsDir(ctx, '.claude');
     linkSkills(ctx, '.claude');
     renderAgentFiles(ctx, '.claude', 'claude');
-    linkIfMissing(ctx, join(t, '.mcp.json'), '.agents/mcp/mcp.json');
+    linkMcp(ctx, join(t, '.mcp.json'), '.agents/mcp/mcp.json', linkIfMissing);
     const claudeMd = join(t, 'CLAUDE.md');
     if (!existsSync(claudeMd)) {
       writeFileSync(claudeMd, `${CLAUDE_MD}\n`);
@@ -522,27 +565,27 @@ const WIRE = {
     mkdirSync(join(t, '.kimi-code'), { recursive: true });
     linkUnlessOwned(ctx, join(t, '.kimi-code/agents'), '../.agents/agents');
     linkSkills(ctx, '.kimi-code');
-    linkUnlessOwned(ctx, join(t, '.kimi-code/mcp.json'), '../.agents/mcp/mcp.json');
+    linkMcp(ctx, join(t, '.kimi-code/mcp.json'), '../.agents/mcp/mcp.json');
     removeRuntimeModels(ctx, '.kimi-code');
   },
   junie(ctx) {
     linkAgentFiles(ctx, '.junie');
     linkSkills(ctx, '.junie');
-    linkUnlessOwned(ctx, join(ctx.target, '.junie/mcp/mcp.json'), '../../.agents/mcp/mcp.json');
+    linkMcp(ctx, join(ctx.target, '.junie/mcp/mcp.json'), '../../.agents/mcp/mcp.json');
     removeRuntimeModels(ctx, '.junie');
   },
   devin(ctx) {
     // Devin ignores `capabilities` (live capture): render an allowlist per agent; .devin/agents wins over .agents/agents.
     renderAgentFiles(ctx, '.devin', 'devin');
     linkSkills(ctx, '.devin');
-    linkUnlessOwned(ctx, join(ctx.target, '.devin/mcp_config.json'), '../.agents/mcp/mcp.json');
+    linkMcp(ctx, join(ctx.target, '.devin/mcp_config.json'), '../.agents/mcp/mcp.json');
     removeRuntimeModels(ctx, '.devin');
     installDevinHooks(ctx);
   },
   codex(ctx) {
     // Codex reads AGENTS.md and .agents/skills itself: no rules file, no skills link (CX-1).
     const config = join(ctx.target, '.codex/config.toml');
-    if (!existsSync(config)) {
+    if (!existsSync(config) && hasProjectMcp(ctx.target)) {
       mkdirSync(join(ctx.target, '.codex'), { recursive: true });
       // Only the marked MCP block, which the projection fills; sandbox, approvals and model stay the project's.
       writeFileSync(config, '');
@@ -556,7 +599,7 @@ const WIRE = {
   kiro(ctx) {
     renderKiroAgents(ctx);
     linkSkills(ctx, '.kiro');
-    linkUnlessOwned(ctx, join(ctx.target, '.kiro/settings/mcp.json'), '../../.agents/mcp/mcp.json');
+    linkMcp(ctx, join(ctx.target, '.kiro/settings/mcp.json'), '../../.agents/mcp/mcp.json');
     removeRuntimeModels(ctx, '.kiro');
   },
 };
