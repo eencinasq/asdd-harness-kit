@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-cursor-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-08T19:09:56.000Z",
+  "session_id": "sess-runtime-cursor-hooks-016",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-003",
+  "scope_paths": [
+    "cli/src/harness/boot.mjs",
+    "cli/test/runtime-cursor-hooks.test.mjs"
+  ],
+  "evidence": "GREEN 2026-12-08: boot answers sessionStart with {additional_context} (live: cursor-agent quoted a code word only the hook gave), Claude SessionStart with plain text, and Claude's copy answers {} when Cursor owns boot. 27/27. | 2026-12-08 re-verified after runtime-native-hooks changed shared files (DRIFT-02 reopened it): every verification command exit 0 (command-gate test files run with --test-concurrency=1 as npm test does; npm test 829 pass, 3 known codegraph env failures outside this slice; kit regen --check exit 0 after asdd kit versions, kit self, learn and knowledge sync regenerated their generated artifacts)."
+}

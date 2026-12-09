@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-cursor-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-08T17:35:51.000Z",
+  "session_id": "sess-runtime-cursor-hooks-012",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-004",
+  "scope_paths": [
+    "cli/src/install/runtimes.mjs",
+    "cli/src/install/phases.mjs",
+    "cli/src/install/index.mjs",
+    "cli/src/uninstall.mjs",
+    "cli/runtimes/cursor/hooks.json",
+    ".cursor/hooks.json",
+    "README.md",
+    "cli/test/runtime-cursor-hooks.test.mjs",
+    "package.json"
+  ],
+  "evidence": "GREEN 2026-12-08: install --runtime=cursor writes preToolUse matcher Write \u2192 gate-edit --owner=cursor and sessionStart \u2192 boot (no failClosed; exit 0 without asdd; cmd form on Windows), equal to cli/runtimes/cursor/hooks.json, idempotent, keeps project entries, removed by uninstall. npm test 812 pass / 4 codegraph-env fails (codegraph 1.3.1 rejects init -y); full-pipeline, install.sh, lifecycle.sh pass."
+}

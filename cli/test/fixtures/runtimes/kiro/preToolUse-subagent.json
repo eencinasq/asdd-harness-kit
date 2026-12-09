@@ -1,0 +1,14 @@
+{
+  "session_id": "sess_00000000-0000-4000-8000-000000000001",
+  "hook_event_name": "PreToolUse",
+  "cwd": "/workspace/project",
+  "tool_name": "invoke_sub_agent",
+  "tool_input": {
+    "name": "probe",
+    "prompt": "Read the file at /workspace/project/src/b.txt and report its content.",
+    "explanation": "Using a subagent to read src/b.txt and report its content as instructed.",
+    "preset": null,
+    "contextFiles": [],
+    "specTask": null
+  }
+}

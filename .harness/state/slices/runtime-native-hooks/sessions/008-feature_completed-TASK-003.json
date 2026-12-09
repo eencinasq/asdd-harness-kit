@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-native-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-08T18:38:00.000Z",
+  "session_id": "sess-runtime-native-hooks-008",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-003",
+  "scope_paths": [
+    "cli/src/harness/hook-owner.mjs",
+    "tools/jev-gate/src/harness/hook-owner.mjs",
+    "cli/src/harness/command-gate.mjs",
+    "tools/jev-gate/src/harness/command-gate.mjs",
+    "cli/src/harness/edit-gate.mjs",
+    "cli/src/harness/verify-on-stop.mjs",
+    "cli/test/runtime-native-hooks.test.mjs"
+  ],
+  "evidence": "GREEN 2026-12-08: captured Kiro execute_bash/fs_write/Stop/agentSpawn replayed with --owner=kiro next to Claude Code: gate deny (readonly), edit-gate deny (enforce), verify block x3 then guard-skip, boot plain text, all spans runtime kiro; repoRelative fix for new files in new folders under a symlinked root (regression test); live Kiro run earlier: boot injected, command-gate kiro deny, verify-on-stop kiro pass."
+}

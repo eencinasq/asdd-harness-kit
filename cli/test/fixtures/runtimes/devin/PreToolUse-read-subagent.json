@@ -1,0 +1,10 @@
+{
+  "hook_event_name": "PreToolUse",
+  "tool_name": "read",
+  "tool_input": {
+    "file_path": "/workspace/project/src/b.txt"
+  },
+  "tool_use_id": "call_2fa05551126a4f57bd2eb9e6",
+  "session_id": "quiet-fixture-session",
+  "prompt_id": "00000000-0000-4000-8000-000000000002"
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-followups",
+  "concerns": [],
+  "timestamp": "2026-12-08T23:02:50.000Z",
+  "session_id": "sess-runtime-followups-009",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-002",
+  "scope_paths": [
+    "cli/runtimes/opencode/README.md"
+  ],
+  "evidence": "MEASURED 2026-12-08: sandbox with all 8 runtimes (asdd install --runtime=claude,cursor,opencode,kiro,devin,junie,kimi,codex). opencode v2.4.6 serve, GET /api/skill: each of the 18 kit skills listed once, from .opencode/skills, although .claude/skills, .agents/skills and 5 more links exist. No change per X-3 rule; recorded in cli/runtimes/opencode/README.md."
+}

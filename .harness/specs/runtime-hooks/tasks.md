@@ -1,0 +1,7 @@
+# runtime-hooks — Tasks (lite)
+
+| Task | Requirements | Scope |
+|------|--------------|-------|
+| TASK-001 Hooks name their owner runtime | REQ-001, REQ-002, REQ-003 | `cli/src/harness/hook-owner.mjs`, `tools/jev-gate/src/harness/hook-owner.mjs`, `cli/src/harness/command-gate.mjs`, `tools/jev-gate/src/harness/command-gate.mjs`, `cli/src/harness/verify-on-stop.mjs`, `cli/registry/contribution-points.json`, `.harness/config/contribution-points.json`, `cli/src/install/runtimes.mjs`, `cli/src/uninstall.mjs`, `cli/runtimes/cursor/hooks.json`, `.claude/settings.json`, `.cursor/hooks.json`, `cli/test/runtime-hooks.test.mjs`, `cli/test/install.sh`, `package.json` |
+| TASK-002 Edit gate at PreToolUse(Write\|Edit\|NotebookEdit) | REQ-004, REQ-005, REQ-006 | `cli/src/harness/edit-gate.mjs`, `cli/registry/contribution-points.json`, `.harness/config/contribution-points.json`, `cli/src/install/runtimes.mjs`, `cli/src/uninstall.mjs`, `cli/scaffold/config/project.schema.json`, `.harness/config/project.schema.json`, `.claude/settings.json`, `cli/src/main.mjs`, `cli/test/registry.test.mjs`, `cli/test/runtime-hooks.test.mjs` |
+| TASK-003 Session boot summary | REQ-007, REQ-008 | `cli/src/harness/boot.mjs`, `cli/registry/contribution-points.json`, `.harness/config/contribution-points.json`, `cli/src/install/runtimes.mjs`, `cli/src/install/phases.mjs`, `cli/runtimes/claude/README.md`, `.claude/settings.json`, `cli/src/main.mjs`, `cli/test/registry.test.mjs`, `cli/test/runtime-hooks.test.mjs`, `cli/test/full-pipeline.sh` |

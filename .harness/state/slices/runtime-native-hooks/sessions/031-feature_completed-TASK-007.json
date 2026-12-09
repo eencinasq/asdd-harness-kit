@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-native-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-08T19:43:01.000Z",
+  "session_id": "sess-runtime-native-hooks-031",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-007",
+  "scope_paths": [
+    "cli/src/doctor.mjs",
+    "cli/test/runtime-native-hooks.test.mjs",
+    "cli/test/runtime-boot-dispatch.test.mjs"
+  ],
+  "evidence": "GREEN 2026-12-08: asdd doctor warns agents-shadow for .junie/AGENTS.md (junie installed), .kimi-code/AGENTS.md (kimi installed) and AGENTS.override.md (always, Codex) when they do not reference AGENTS.md; the kit never edits them. ci-gate counts kiro, opencode and devin as verify-hook runtimes (runtime-boot-dispatch REQ-007 test now uses junie). REQ-007 tests pass in runtime-native-hooks and runtime-boot-dispatch; doctor on this repo shows no shadow."
+}

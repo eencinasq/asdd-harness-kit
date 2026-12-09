@@ -17,8 +17,11 @@ import { join, relative, resolve } from 'node:path';
 import { envelope, parseAgent } from '../install/agent-frontmatter.mjs';
 import { section } from './skills-lint.mjs';
 import { parseCommand } from '../harness/commands.mjs';
+import { RUNTIMES } from '../install/options.mjs';
 
 const TIERS = ['executor', 'researcher', 'specialist', 'auditor', 'orchestrator'];
+/** How an orchestrator reaches its sub-agents in one runtime (runtime-boot-dispatch REQ-004). */
+export const DISPATCH_MODES = ['main-thread', 'nested', 'unverified'];
 const VACUOUS = new Set(['agent', 'helper', 'assistant', 'default']);
 const ABSOLUTE_PATH_RE = /(?:^|[\s`'"(=])(\/(?:Users|home|tmp|var|private|root)\/[^\s`'")]*)/gm;
 const MANIFEST_WRITE_RE = /\(write phase\/gates\)|into manifest updates|\bin manifest if\b|update (the )?manifest\b/i;
@@ -99,6 +102,11 @@ export function lintAgent(a) {
     const env = envelope(data);
     if (env.subagents && tier !== 'orchestrator') e('AL-103', 'subagent_tools: true outside the orchestrator tier (A-024)');
     if (tier === 'orchestrator' && !env.subagents) e('AL-103', 'an orchestrator without subagent_tools');
+    if (tier === 'orchestrator') {
+      const dispatch = data.dispatch && typeof data.dispatch === 'object' ? data.dispatch : {};
+      const bad = RUNTIMES.filter((r) => !DISPATCH_MODES.includes(dispatch[r]));
+      if (bad.length) e('AL-104', `dispatch needs a mode (${DISPATCH_MODES.join(' | ')}) for ${bad.join(', ')}`);
+    }
     if (tier === 'researcher' && env.write) e('A-022', 'a researcher with write_tools: true');
     if (tier === 'auditor' && env.allow.has('edit_file')) e('A-022', 'an auditor allowed to edit_file (it may only write its report)');
     if (tier !== 'researcher' && !/\*\*Author:\*\*/.test(body)) e('A-022', 'no `**Author:**` / `**Model/Tool:**` provenance rule');

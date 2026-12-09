@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-cursor-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-08T19:42:58.000Z",
+  "session_id": "sess-runtime-cursor-hooks-021",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-004",
+  "scope_paths": [
+    "cli/src/install/runtimes.mjs",
+    "cli/src/install/phases.mjs",
+    "cli/src/install/index.mjs",
+    "cli/src/uninstall.mjs",
+    "cli/runtimes/cursor/hooks.json",
+    ".cursor/hooks.json",
+    "README.md",
+    "cli/test/runtime-cursor-hooks.test.mjs",
+    "package.json"
+  ],
+  "evidence": "GREEN 2026-12-08: install --runtime=cursor writes preToolUse matcher Write \u2192 gate-edit --owner=cursor and sessionStart \u2192 boot (no failClosed; exit 0 without asdd; cmd form on Windows), equal to cli/runtimes/cursor/hooks.json, idempotent, keeps project entries, removed by uninstall. npm test 812 pass / 4 codegraph-env fails (codegraph 1.3.1 rejects init -y); full-pipeline, install.sh, lifecycle.sh pass. | 2026-12-08 re-verified after runtime-native-hooks changed shared files (DRIFT-02 reopened it): every verification command exit 0 (command-gate test files run with --test-concurrency=1 as npm test does; npm test 829 pass, 3 known codegraph env failures outside this slice; kit regen --check exit 0 after asdd kit versions, kit self, learn and knowledge sync regenerated their generated artifacts). | Re-verified 2026-12-08 after runtime-native-hooks REQ-006/REQ-007 (Devin rendered agents, OpenCode mode all, doctor agents-shadow) touched shared scope files: every verification command exits 0 (npm test 833 pass, 3 fail only in codegraph env tests)."
+}

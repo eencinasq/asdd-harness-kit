@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "ci-merge-gate",
+  "concerns": [],
+  "timestamp": "2026-12-08T19:09:56.000Z",
+  "session_id": "sess-ci-merge-gate-032",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-005",
+  "scope_paths": [
+    "README.md"
+  ],
+  "evidence": "2026-11-27 (docs, no behavioral RED): README.md \u2014 merge-gate paragraph in install step 4 (--ci github|gitlab, create-once, Node-first tests step, examples without --ci, required status check, doctor ci-gate), --ci row in the options table, generate_ci_gate row says it returns the same template. asdd kit guidance PASS (36624 B); asdd check --live --slice ci-merge-gate exit 0. | 2026-12-08 re-verified after runtime-native-hooks changed shared files (DRIFT-02 reopened it): every verification command exit 0 (command-gate test files run with --test-concurrency=1 as npm test does; npm test 829 pass, 3 known codegraph env failures outside this slice; kit regen --check exit 0 after asdd kit versions, kit self, learn and knowledge sync regenerated their generated artifacts)."
+}

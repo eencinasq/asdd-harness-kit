@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-cursor-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-09T12:13:26.000Z",
+  "session_id": "sess-runtime-cursor-hooks-037",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-004",
+  "scope_paths": [
+    "cli/src/install/runtimes.mjs",
+    "cli/src/install/phases.mjs",
+    "cli/src/install/index.mjs",
+    "cli/src/uninstall.mjs",
+    "cli/runtimes/cursor/hooks.json",
+    ".cursor/hooks.json",
+    "README.md",
+    "cli/test/runtime-cursor-hooks.test.mjs",
+    "package.json"
+  ],
+  "evidence": "TASK-004 started."
+}

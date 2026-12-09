@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "platform-spec",
+  "concerns": [],
+  "timestamp": "2026-12-08T17:09:16.000Z",
+  "session_id": "sess-platform-spec-007",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-004",
+  "scope_paths": [
+    "cli/runtimes/cursor/",
+    "cli/scaffold/"
+  ],
+  "evidence": "TASK-004 started."
+}

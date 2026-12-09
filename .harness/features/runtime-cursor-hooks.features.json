@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.0",
+  "slice_id": "runtime-cursor-hooks",
+  "source_tasks": ".harness/specs/runtime-cursor-hooks/tasks.md",
+  "features": [
+    {
+      "id": "TASK-001",
+      "title": "Live Cursor fixtures and one owner flag per hook",
+      "user_visible_behavior": "The kit's tests replay what Cursor really sends; re-installing never stacks --owner flags.",
+      "status": "passing",
+      "priority": 1,
+      "owner": "claude",
+      "req_ids": [
+        "REQ-001"
+      ],
+      "depends_on": [],
+      "verification": [
+        "node --test cli/test/runtime-cursor-hooks.test.mjs cli/test/runtime-hooks.test.mjs",
+        "node cli/bin/asdd.mjs kit vendor --check"
+      ],
+      "scope_paths": [
+        "cli/test/fixtures/runtimes/cursor/",
+        "cli/src/install/runtimes.mjs",
+        "cli/test/runtime-cursor-hooks.test.mjs"
+      ],
+      "evidence": "GREEN 2026-12-08: live cursor-agent 2026.10.01 capture saved sanitized in cli/test/fixtures/runtimes/cursor/ (method live-capture); VERB_TAIL fix: this repo's .cursor/hooks.json went from 4 stacked --owner=cursor to 1 and stays at 1 across re-installs; runtime-cursor-hooks + runtime-hooks tests 27/27; kit vendor --check OK. | 2026-12-08 re-verified after runtime-native-hooks changed shared files (DRIFT-02 reopened it): every verification command exit 0 (command-gate test files run with --test-concurrency=1 as npm test does; npm test 829 pass, 3 known codegraph env failures outside this slice; kit regen --check exit 0 after asdd kit versions, kit self, learn and knowledge sync regenerated their generated artifacts). | Re-verified 2026-12-08 after runtime-codex (Codex as the eighth runtime: registry, installer, gates, doctor, docs) touched shared scope files: every verification command exits 0 (npm test 846 pass, 3 fail only in codegraph env tests).",
+      "evidence_hash": "dab28eeb5aa8a5560716a6151ca82e8abf505bd77c055ccc90157cdd5137944f"
+    },
+    {
+      "id": "TASK-002",
+      "title": "Edit gate answers Cursor's preToolUse(Write)",
+      "user_visible_behavior": "In enforce mode a Cursor write outside the slice is blocked with the reason; the verdict matches Claude Code.",
+      "status": "passing",
+      "priority": 2,
+      "owner": "claude",
+      "req_ids": [
+        "REQ-002"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "verification": [
+        "node --test cli/test/runtime-cursor-hooks.test.mjs cli/test/runtime-hooks.test.mjs",
+        "node cli/bin/asdd.mjs kit vendor --check"
+      ],
+      "scope_paths": [
+        "cli/src/harness/edit-gate.mjs",
+        "cli/src/harness/hook-owner.mjs",
+        "tools/jev-gate/src/harness/hook-owner.mjs",
+        "cli/test/runtime-hooks.test.mjs",
+        "cli/test/runtime-cursor-hooks.test.mjs"
+      ],
+      "evidence": "GREEN 2026-12-08: captured preToolUse(Write) replayed: enforce → {permission:deny,user_message,agent_message}, warn → no answer + span runtime=cursor, Read/Task/subagent Read → none; same verdict as Claude Code in warn/enforce/off; Claude copy steps aside when Cursor owns gate-edit. Live check: a deny from a preToolUse hook kept cursor-agent from creating the file. 27/27; vendor OK. | 2026-12-08 re-verified after runtime-native-hooks changed shared files (DRIFT-02 reopened it): every verification command exit 0 (command-gate test files run with --test-concurrency=1 as npm test does; npm test 829 pass, 3 known codegraph env failures outside this slice; kit regen --check exit 0 after asdd kit versions, kit self, learn and knowledge sync regenerated their generated artifacts). | Re-verified 2026-12-08 after runtime-followups TASK-005 (OpenCode boot: plugin context hook, OWN_HOOKS.opencode boot + vendored copy, opencode fixture/README, root README, installed plugin hash): every verification command of this feature exits 0.",
+      "evidence_hash": "b1b2dd0d0e7798f1f7f861857d96ade889d670e101d225540e325e03b9e90af0"
+    },
+    {
+      "id": "TASK-003",
+      "title": "Session boot answers Cursor's sessionStart",
+      "user_visible_behavior": "A Cursor session starts with the kernel and active slices in context, once even with Claude Code installed.",
+      "status": "passing",
+      "priority": 3,
+      "owner": "claude",
+      "req_ids": [
+        "REQ-003"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "verification": [
+        "node --test cli/test/runtime-cursor-hooks.test.mjs cli/test/runtime-hooks.test.mjs",
+        "node cli/bin/asdd.mjs kit vendor --check"
+      ],
+      "scope_paths": [
+        "cli/src/harness/boot.mjs",
+        "cli/test/runtime-cursor-hooks.test.mjs"
+      ],
+      "evidence": "GREEN 2026-12-08: boot answers sessionStart with {additional_context} (live: cursor-agent quoted a code word only the hook gave), Claude SessionStart with plain text, and Claude's copy answers {} when Cursor owns boot. 27/27. | 2026-12-08 re-verified after runtime-native-hooks changed shared files (DRIFT-02 reopened it): every verification command exit 0 (command-gate test files run with --test-concurrency=1 as npm test does; npm test 829 pass, 3 known codegraph env failures outside this slice; kit regen --check exit 0 after asdd kit versions, kit self, learn and knowledge sync regenerated their generated artifacts).",
+      "evidence_hash": "e88c68297bca5e5ea8ce89629a512a214ef8eaa6b23f1be90f2875c26dae5390"
+    },
+    {
+      "id": "TASK-004",
+      "title": "Installer wires Cursor gate-edit and boot",
+      "user_visible_behavior": "asdd install --runtime=cursor adds both hooks, fail-open and idempotent; uninstall removes them.",
+      "status": "passing",
+      "priority": 4,
+      "owner": "claude",
+      "req_ids": [
+        "REQ-004"
+      ],
+      "depends_on": [
+        "TASK-002",
+        "TASK-003"
+      ],
+      "verification": [
+        "node --test cli/test/runtime-cursor-hooks.test.mjs cli/test/runtime-hooks.test.mjs",
+        "node cli/bin/asdd.mjs kit vendor --check"
+      ],
+      "scope_paths": [
+        "cli/src/install/runtimes.mjs",
+        "cli/src/install/phases.mjs",
+        "cli/src/install/index.mjs",
+        "cli/src/uninstall.mjs",
+        "cli/runtimes/cursor/hooks.json",
+        ".cursor/hooks.json",
+        "README.md",
+        "cli/test/runtime-cursor-hooks.test.mjs",
+        "package.json"
+      ],
+      "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: node --test cli/test/runtime-cursor-hooks.test.mjs cli/test/runtime-hooks.test.mjs ; node cli/bin/asdd.mjs kit vendor --check -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3). | GREEN 2026-12-08: install --runtime=cursor writes preToolUse matcher Write → gate-edit --owner=cursor and sessionStart → boot (no failClosed; exit 0 without asdd; cmd form on Windows), equal to cli/runtimes/cursor/hooks.json, idempotent, keeps project entries, removed by uninstall. npm test 812 pass / 4 codegraph-env fails (codegraph 1.3.1 rejects init -y); full-pipeline, install.sh, lifecycle.sh pass. | 2026-12-08 re-verified after runtime-native-hooks changed shared files (DRIFT-02 reopened it): every verification command exit 0 (command-gate test files run with --test-concurrency=1 as npm test does; npm test 829 pass, 3 known codegraph env failures outside this slice; kit regen --check exit 0 after asdd kit versions, kit self, learn and knowledge sync regenerated their generated artifacts). | Re-verified 2026-12-09 after the 3.17.0 version bump (asdd kit versions bump 3.17.0, kit regen, kit self: versions.json/installed-versions.json/project.json/package.json restamped): every verification command exits 0 (kit versions --check and kit self --check exit 0; conformance, mcp-*, runtime-* test files pass in isolation), except npm test, which fails only in the known codegraph env tests (codegraph init: unknown option -y; degraded pack, no codegraph index) and p95 timing asserts after the machine slept: 861 pass. | Re-verified 2026-12-09 after the README catch-up (root, cli, cli/mcp, cli/runtimes, tools/knowledge: asdd mcp, runtime rendering list, Kiro nested dispatch, HARNESS_ROOT placeholder rule) and kit self: every verification command exits 0 (kit self --check exit 0 after kit self copied .agents/mcp/README.md); npm test not rerun: docs-only change, its last full run had only the known codegraph env failures.",
+      "evidence_hash": "c00b97450e6a6bf2823d6c702e28709084c2b05842c4e9383487f608986388b1"
+    }
+  ]
+}

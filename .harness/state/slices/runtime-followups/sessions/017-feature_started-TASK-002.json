@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-followups",
+  "concerns": [],
+  "timestamp": "2026-12-09T01:46:50.000Z",
+  "session_id": "sess-runtime-followups-017",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-002",
+  "scope_paths": [
+    "cli/runtimes/opencode/README.md"
+  ],
+  "evidence": "TASK-002 started."
+}

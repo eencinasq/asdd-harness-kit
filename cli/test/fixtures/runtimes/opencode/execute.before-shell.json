@@ -1,0 +1,9 @@
+{
+  "tool": "shell",
+  "agent": "build",
+  "sessionID": "ses_0001",
+  "input": {
+    "command": "echo captured"
+  },
+  "codemode": false
+}

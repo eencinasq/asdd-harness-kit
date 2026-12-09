@@ -11,15 +11,16 @@ import { KIT_TOOL_SERVERS } from './install/phases.mjs';
 import { gitignoreLines } from './install/registry.mjs';
 import { CliError, KIT_ROOT } from './paths.mjs';
 import { c, log, ok, setQuiet, warn } from './ui.mjs';
+import { isKitClaudeMd } from './install/claude-md.mjs';
 
 const VERSIONS = '.harness/config/installed-versions.json';
 const KIT_MCP_SERVERS = Object.fromEntries(KIT_TOOL_SERVERS.map((n) => [n, `tools/${n}/`]));
 // Pre-CLI scripts, the old project copy (.harness/cli), the project resolver (b=node_modules/.bin/asdd; … exec "$b" <verb>),
 // and the fail-open load hook (… "$b" observe <runtime> …; exit 0, or the kit's asdd.mjs observe).
 // Windows resolvers (cmd, PowerShell) are matched too.
-const KIT_HOOK = /\.harness\/scripts\/(verify-on-stop|command-gate|jev-command-gate)\.mjs|\.harness\/cli\/bin\/asdd\.mjs (verify|gate)\b|^(?:cd "\$\{CLAUDE_PROJECT_DIR:-\.\}" \|\| exit \d; )?b=node_modules\/\.bin\/asdd;.*exec "\$b" (verify|gate)$|"\$b" observe (claude|cursor)\b|asdd\.mjs observe\b|if exist "node_modules\\\.bin\\asdd\.cmd" \(call "node_modules\\\.bin\\asdd\.cmd" (verify|gate)\)|\$b='node_modules\\\.bin\\asdd\.cmd'; if\(Test-Path \$b\)\{& \$b (verify|gate)\}/;
+const KIT_HOOK = /\.harness\/scripts\/(verify-on-stop|command-gate|jev-command-gate)\.mjs|\.harness\/cli\/bin\/asdd\.mjs (verify|gate)\b|^(?:cd "\$\{CLAUDE_PROJECT_DIR:-\.\}" \|\| exit \d; )?b=node_modules\/\.bin\/asdd;.*exec "\$b" (verify|gate|gate-edit)(?: --owner=[a-z]+)?$|"\$b" (?:observe (claude|cursor)|boot)\b|asdd\.cmd" boot\b|asdd\.mjs (?:observe|boot)\b|if exist "node_modules\\\.bin\\asdd\.cmd" \(call "node_modules\\\.bin\\asdd\.cmd" (verify|gate|gate-edit)(?: --owner=[a-z]+)?\)|\$b='node_modules\\\.bin\\asdd\.cmd'; if\(Test-Path \$b\)\{& \$b (verify|gate|gate-edit)(?: --owner=[a-z]+)?\}/;
 /** Merged with the project's own content: the kit's entries are taken out, the file stays. */
-const MERGED = ['.agents/mcp/mcp.json', '.cursor/hooks.json', '.claude/settings.json'];
+const MERGED = ['.agents/mcp/mcp.json', '.cursor/hooks.json', '.claude/settings.json', '.devin/hooks.v1.json', '.codex/hooks.json', '.codex/config.toml'];
 /** Project state the kit created but the project now owns. */
 const PROJECT_STATE = ['.harness/config/project.json', 'opencode.json'];
 /** .gitignore lines the installer adds for its own generated folders (.env.local stays: it guards secrets).
@@ -28,7 +29,6 @@ const KIT_IGNORES = ['.harness/node_modules', ...gitignoreLines(KIT_ROOT)];
 
 /** Written by the installer (not copied), so not in kit_files. */
 const GENERATED = ['.agents/mcp/mcp.opencode.json', '.agents/mcp/mcp.codex.toml'];
-const CLAUDE_MD = 'Follow [`AGENTS.md`](AGENTS.md) (ASDD + Harness INIT, SoT under `.harness/`).';
 
 const isLink = (p) => {
   try {
@@ -63,7 +63,7 @@ export function planUninstall(target, record) {
   for (const rel of GENERATED) if (existsSync(join(target, rel))) add(rel, 'remove');
   const claudeMd = join(target, 'CLAUDE.md');
   if (existsSync(claudeMd) && !isLink(claudeMd)) {
-    if (readFileSync(claudeMd, 'utf8').trim() === CLAUDE_MD) add('CLAUDE.md', 'remove');
+    if (isKitClaudeMd(readFileSync(claudeMd, 'utf8').trim())) add('CLAUDE.md', 'remove');
     else add('CLAUDE.md', 'keep', 'changed since the kit wrote it');
   }
   for (const rel of MERGED) if (existsSync(join(target, rel))) add(rel, 'unmerge');
@@ -87,7 +87,19 @@ function unmerge(file) {
     else writeFileSync(file, `${text}\n`);
     return true;
   }
-  const data = readJson(file);
+  // Codex's config.toml: only the marked MCP block is the kit's (sync-runtime-mcp.cjs); the file goes when nothing else is left.
+  if (file.endsWith('.codex/config.toml')) {
+    const text = readFileSync(file, 'utf8');
+    const next = text.replace(/\n*# --- MCP \(projected from \.agents\/mcp\/mcp\.json[\s\S]*?# --- end MCP ---\n?/, '\n');
+    if (next === text) return false;
+    if (!next.trim()) rmSync(file);
+    else writeFileSync(file, `${next.replace(/^\n+/, '').replace(/\n+$/, '')}\n`);
+    return true;
+  }
+  // Devin's hooks file is the event map itself (live capture): no "hooks" wrapper.
+  const flat = file.endsWith('.devin/hooks.v1.json');
+  const raw = readJson(file);
+  const data = flat && raw ? { hooks: raw } : raw;
   if (!data) return false;
   let changed = false;
   if (data.mcpServers) {
@@ -115,7 +127,7 @@ function unmerge(file) {
   if (data.hooks && !Object.keys(data.hooks).length) delete data.hooks;
   const empty = Object.keys(data).every((k) => k === 'version' || (k === 'mcpServers' && !Object.keys(data.mcpServers).length));
   if (empty) rmSync(file);
-  else if (changed) writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
+  else if (changed) writeFileSync(file, `${JSON.stringify(flat ? data.hooks : data, null, 2)}\n`);
   return changed || empty;
 }
 

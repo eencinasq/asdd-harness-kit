@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-native-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-08T20:55:50.000Z",
+  "session_id": "sess-runtime-native-hooks-037",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-004",
+  "scope_paths": [
+    "cli/runtimes/opencode/asdd-plugin.js",
+    "cli/src/install/runtimes.mjs",
+    "cli/src/kit/versions.mjs",
+    ".opencode/plugins/asdd.js",
+    "README.md",
+    "package.json",
+    "cli/test/runtime-native-hooks.test.mjs"
+  ],
+  "evidence": "GREEN 2026-12-08: plugin installed to .opencode/plugins/asdd.js (kept when changed, --force restores, uninstall removes); unit tests on captured events: shell/write/edit gated, deny thrown, install hint without asdd, idle checks root only and continues via synthetic; live opencode v2.4.6 run: readonly shell write blocked, out-of-slice write blocked (file not created), failing check at idle continued the session until it passed, spans labeled opencode. | Re-verified 2026-12-08 after runtime-codex (Codex as the eighth runtime: registry, installer, gates, doctor, docs) touched shared scope files: every verification command exits 0 (npm test 846 pass, 3 fail only in codegraph env tests)."
+}

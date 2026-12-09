@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-mcp-user-install-017",
+  "timestamp": "2026-12-09T03:27:00.000Z",
+  "agent": "asdd-implementation",
+  "human": "squad",
+  "slice_id": "mcp-user-install",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-005",
+  "scope_paths": [
+    "cli/registry/contribution-points.json",
+    ".harness/config/contribution-points.json",
+    "cli/src/harness/commands.mjs",
+    "cli/src/main.mjs",
+    "cli/test/registry.test.mjs"
+  ],
+  "evidence": "node --test cli/test/registry.test.mjs cli/test/mcp-install.test.mjs -> exit 0 (pass 49 incl. control group mcp {install, uninstall}); node cli/bin/asdd.mjs kit self --check -> exit 0 (OK installed copies match cli/). Manual: asdd mcp install --help prints generated options; asdd help mcp lists install|uninstall; asdd --help shows both under Install and check; asdd completion bash offers mcp; asdd mcp install --client nope -> exit 2.",
+  "concerns": []
+}

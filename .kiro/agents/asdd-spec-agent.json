@@ -1,0 +1,83 @@
+{
+  "name": "asdd-spec-agent",
+  "description": "Turns a slice's capability.md into EARS requirements (requirements.md) with acceptance criteria, checked by the anti-pattern gate. Use when the discovery gate passed and the slice needs requirements. Do NOT use for reviewing requirements someone else wrote — use asdd-validation-agent; or for scoping the capability — use asdd-discovery-agent.",
+  "prompt": "file://../../.agents/agents/asdd-spec-agent.md",
+  "tools": [
+    "read",
+    "shell",
+    "write"
+  ],
+  "resources": [
+    "file://AGENTS.md",
+    "skill://.agents/skills/anti-pattern-detection/SKILL.md",
+    "skill://.agents/skills/codegraph/SKILL.md",
+    "skill://.agents/skills/domain-language-extraction/SKILL.md",
+    "skill://.agents/skills/product-delivery/SKILL.md"
+  ],
+  "hooks": [
+    {
+      "name": "asdd-boot",
+      "trigger": "agentSpawn",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs boot --owner=kiro 2>/dev/null; exit 0"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "asdd-gate",
+      "trigger": "preToolUse",
+      "matcher": "shell",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs gate --owner=kiro"
+      },
+      "timeout": 30
+    },
+    {
+      "name": "asdd-gate-edit",
+      "trigger": "preToolUse",
+      "matcher": "write",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs gate-edit --owner=kiro"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "asdd-verify",
+      "trigger": "stop",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs verify --owner=kiro"
+      },
+      "timeout": 60
+    }
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "effect": "allow"
+      },
+      {
+        "capability": "fs_write",
+        "match": [
+          "./.harness/specs/*/requirements.md",
+          "./.harness/specs/*/anti-patterns.md",
+          "./.harness/specs/*/glossary.md",
+          "./.harness/state/slices/*/sessions/*"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "skill",
+        "effect": "allow"
+      }
+    ]
+  }
+}

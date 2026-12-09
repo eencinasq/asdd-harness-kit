@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-native-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-08T19:42:59.000Z",
+  "session_id": "sess-runtime-native-hooks-020",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-003",
+  "scope_paths": [
+    "cli/src/harness/hook-owner.mjs",
+    "tools/jev-gate/src/harness/hook-owner.mjs",
+    "cli/src/harness/command-gate.mjs",
+    "tools/jev-gate/src/harness/command-gate.mjs",
+    "cli/src/harness/edit-gate.mjs",
+    "cli/src/harness/verify-on-stop.mjs",
+    "cli/test/runtime-native-hooks.test.mjs"
+  ],
+  "evidence": "TASK-003 started."
+}

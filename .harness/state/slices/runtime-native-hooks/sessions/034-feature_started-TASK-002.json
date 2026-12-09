@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-native-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-08T20:55:50.000Z",
+  "session_id": "sess-runtime-native-hooks-034",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-002",
+  "scope_paths": [
+    "cli/src/install/agent-frontmatter.mjs",
+    "cli/src/install/runtimes.mjs",
+    "cli/agents/_runtime-template.md",
+    ".agents/agents/_runtime-template.md",
+    ".kiro/agents/",
+    "cli/test/runtime-native-hooks.test.mjs",
+    "cli/test/install.sh"
+  ],
+  "evidence": "TASK-002 started."
+}

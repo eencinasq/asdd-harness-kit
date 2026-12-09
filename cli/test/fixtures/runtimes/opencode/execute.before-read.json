@@ -1,0 +1,9 @@
+{
+  "tool": "read",
+  "agent": "build",
+  "sessionID": "ses_0001",
+  "input": {
+    "path": "src/a.txt"
+  },
+  "codemode": false
+}

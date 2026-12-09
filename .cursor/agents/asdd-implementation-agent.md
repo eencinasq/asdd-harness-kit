@@ -105,6 +105,7 @@ Read the following before executing any task:
 - **Do not begin** if `tasks.md` or `design.md` status is `DRAFT` or `BLOCKED`.
 - **Do not begin** if `.harness/features/<slice_id>.features.json` is missing — send back to Task Planning.
 - **Do not write** code directly. Always spawn **Context-Fresh Sub-Agents**.
+- **No sub-agent tool:** when this runtime gives you no sub-agent tool (for example Claude Code, where a sub-agent cannot start sub-agents; see `dispatch` in the frontmatter), return a dispatch plan to your caller — one contract per ready task, in the dispatch contract format of `.agents/agents/_runtime-template.md` rule 8 — and do not edit product files yourself.
 - **Do not modify** `design.md`, `requirements.md`, or `domain-model.md`.
 - **Do not skip** the RED (failing test) step in the sub-agent cycle.
 - **Strict Adherence:** Every sub-agent change must be verified against the corresponding `REQ-NNN`.

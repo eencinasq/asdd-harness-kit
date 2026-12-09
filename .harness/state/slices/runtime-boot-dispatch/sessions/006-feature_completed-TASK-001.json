@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-boot-dispatch",
+  "concerns": [],
+  "timestamp": "2026-12-08T14:57:03.000Z",
+  "session_id": "sess-runtime-boot-dispatch-006",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-001",
+  "scope_paths": [
+    "cli/src/install/claude-md.mjs",
+    "cli/src/install/runtimes.mjs",
+    "cli/src/uninstall.mjs",
+    "cli/src/doctor.mjs",
+    "CLAUDE.md",
+    "cli/test/runtime-boot-dispatch.test.mjs",
+    "cli/test/install.sh",
+    "package.json"
+  ],
+  "evidence": "GREEN 2026-12-08: RED first (4/6), then node --test cli/test/runtime-boot-dispatch.test.mjs 6/6 (new CLAUDE.md, legacy upgrade, project file kept, uninstall, doctor warn/ok/silent); install-lifecycle 14/14; npm run build OK; kit self --check and kit versions --check OK; this repo's CLAUDE.md now imports AGENTS.md and doctor reports claude-md ok."
+}

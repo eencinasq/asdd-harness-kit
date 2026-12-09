@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-codex",
+  "concerns": [],
+  "timestamp": "2026-12-08T20:55:24.000Z",
+  "session_id": "sess-runtime-codex-016",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-003",
+  "scope_paths": [
+    "cli/src/harness/edit-gate.mjs",
+    "cli/src/harness/command-gate.mjs",
+    "tools/jev-gate/src/harness/command-gate.mjs",
+    "cli/test/runtime-codex.test.mjs"
+  ],
+  "evidence": "GREEN 2026-12-08: live: Codex obeyed JSON deny and exit 2 on PreToolUse (Bash and apply_patch), Stop decision:block continued the turn (next Stop stop_hook_active true), plain and JSON SessionStart context reached the model, subagent Bash calls fired PreToolUse with agent_type. patchPaths reads Add/Update/Delete/Move; decideEdit takes the strictest file decision; paths resolve against payload cwd. REQ-003 tests (4) pass: gate deny readonly (main + subagent), patch mapped/unmapped/mixed, cwd below root, verify block then guard-skip, plain boot; spans labeled codex with Claude installed too. | LIVE 2026-12-08, installed kit in a Codex 0.174.0 project the user trusted with the 4 kit hooks approved (doctor codex-trust ok): boot summary reached the model; readonly gate blocked touch; a normal-mode allow answers {} (Codex marks permissionDecision allow as a failed hook: found live, fixed, tested); edit gate denied an unmapped apply_patch (src/z.txt) and passed a mapped one (src/a.txt); a failing Stop continued the turn, the next Stop guard-skip; all spans runtime codex. Full npm test 846 pass, 3 fail only in codegraph env tests."
+}

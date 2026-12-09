@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-runtime-native-hooks-055",
+  "timestamp": "2026-12-09T02:08:33.078Z",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-native-hooks",
+  "concerns": [],
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-004",
+  "scope_paths": [
+    "cli/runtimes/opencode/asdd-plugin.js",
+    "cli/src/install/runtimes.mjs",
+    "cli/src/kit/versions.mjs",
+    ".opencode/plugins/asdd.js",
+    "README.md",
+    "package.json",
+    "cli/test/runtime-native-hooks.test.mjs"
+  ],
+  "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: node --test --test-name-pattern=REQ-004 cli/test/runtime-native-hooks.test.mjs ; node cli/bin/asdd.mjs kit versions --check -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3)."
+}

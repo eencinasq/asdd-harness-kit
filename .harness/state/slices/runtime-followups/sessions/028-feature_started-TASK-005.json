@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-followups",
+  "concerns": [],
+  "timestamp": "2026-12-09T02:33:07.000Z",
+  "session_id": "sess-runtime-followups-028",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-005",
+  "scope_paths": [
+    "cli/runtimes/opencode/asdd-plugin.js",
+    ".opencode/plugins/asdd.js",
+    ".harness/config/installed-versions.json",
+    "cli/src/harness/hook-owner.mjs",
+    "tools/jev-gate/src/harness/hook-owner.mjs",
+    "cli/test/fixtures/runtimes/opencode/session.context.json",
+    "cli/test/fixtures/runtimes/opencode/README.md",
+    "cli/runtimes/opencode/README.md",
+    "README.md",
+    "cli/test/runtime-followups.test.mjs"
+  ],
+  "evidence": "TASK-005 started."
+}

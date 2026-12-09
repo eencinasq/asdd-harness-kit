@@ -106,6 +106,27 @@ export function renderClaude({ data, body }, source) {
   return `${lines.join('\n')}\n---\n\n${body}`;
 }
 
+/**
+ * Devin's tool names for what Claude Code's list cannot say (live capture, devin 3000.16.16): Devin reads a `tools:`
+ * allowlist in `.devin/agents/<name>.md` (that folder wins over `.agents/agents/`), maps Claude Code's `Read`, `Grep`,
+ * `Glob`, `Write`, `Edit`, and ignores names it does not know; its shell is `exec` and its sub-agent tool `run_subagent`.
+ */
+const DEVIN_EXTRA = { Bash: ['exec'], Agent: ['run_subagent'] };
+const DEVIN_MCP = ['mcp_call_tool', 'mcp_list_servers', 'mcp_list_tools', 'mcp_read_resource'];
+
+/**
+ * `.devin/agents/<name>.md` (runtime-native-hooks REQ-006, Devin D-2): the canonical `capabilities` ignored by Devin
+ * (a read-only agent got `write`), so every agent gets an allowlist — MCP agents too, with Devin's MCP tools.
+ */
+export function renderDevin({ data, body }, source) {
+  const env = envelope(data);
+  const tools = claudeTools(env).flatMap((t) => DEVIN_EXTRA[t] ?? [t]);
+  if (env.mcp) tools.push(...DEVIN_MCP);
+  const lines = ['---', header(source, 'Devin'), `name: ${data.name}`, `description: ${JSON.stringify(data.description ?? '')}`, `tools: ${tools.join(', ')}`, 'model: inherit'];
+  if (env.maxTurns) lines.push(`maxTurns: ${env.maxTurns}`);
+  return `${lines.join('\n')}\n---\n\n${body}`;
+}
+
 /** `.cursor/agents/<name>.md`: Cursor has one switch, `readonly` (no edits, no state-changing shell). */
 export function renderCursor({ data, body }, source) {
   const env = envelope(data);
@@ -127,7 +148,10 @@ export function renderOpenCode({ data, body }, source) {
     if (editAllowed) for (const p of env.writePaths) rules.push(['edit', p, 'allow']);
   }
   if (!env.subagents) rules.push(['subagent', '*', 'deny']);
-  const lines = ['---', header(source, 'OpenCode'), `description: ${JSON.stringify(data.description ?? '')}`, 'mode: subagent'];
+  // OpenCode stops a sub-agent at depth 1 (live run: "Subagent depth limit reached (1)"), so the orchestrator must also be
+  // a primary agent: `opencode --agent asdd-implementation-agent` (runtime-native-hooks REQ-006, O-3).
+  const mode = env.subagents ? 'all' : 'subagent';
+  const lines = ['---', header(source, 'OpenCode'), `description: ${JSON.stringify(data.description ?? '')}`, `mode: ${mode}`];
   if (rules.length) {
     lines.push('permissions:');
     for (const [action, resource, effect] of rules) lines.push(`  - action: ${action}`, `    resource: ${quote(resource)}`, `    effect: ${effect}`);
@@ -136,4 +160,66 @@ export function renderOpenCode({ data, body }, source) {
   return `${lines.join('\n')}\n---\n\n${body}`;
 }
 
-export const RENDERERS = { claude: renderClaude, cursor: renderCursor, opencode: renderOpenCode };
+/** Kiro V3 tool names per canonical capability (live capture, kiro-cli 3.9.0: cli/test/fixtures/runtimes/kiro/). */
+const KIRO_TOOLS = { read_file: 'read', run_command: 'shell', write_file: 'write', edit_file: 'write' };
+// `subagent` lets the orchestrator dispatch without an approval prompt (live kiro-cli 3.9.0: without it a headless run
+// rejects invoke_sub_agent).
+const KIRO_PERMISSION = { read: 'fs_read', write: 'fs_write', shell: 'shell', invoke_sub_agent: 'subagent' };
+
+/**
+ * `.kiro/agents/<name>.json` (runtime-native-hooks REQ-002/003, Kiro K-1/K-2/K-3): Kiro CLI reads JSON agents only and
+ * ignores the linked `.md`. Written in the V3 shape Kiro keeps as is (a V2 `allowedTools` makes Kiro rewrite the file):
+ * the prompt is the canonical file (`file://`, relative to the agent), tools and permissions come from the envelope
+ * (writes limited to `write_paths` when declared), resources declare AGENTS.md and the agent's skills, and `hooks` are
+ * the kit's V3 hook entries (the installer passes them: commands depend on the install target).
+ */
+export function renderKiro({ data }, source, { hooks = [] } = {}) {
+  const env = envelope(data);
+  const tools = [...new Set([...env.allow].map((a) => KIRO_TOOLS[a]).filter(Boolean))];
+  if (env.subagents) tools.push('invoke_sub_agent');
+  const rules = [];
+  for (const tool of tools) {
+    const capability = KIRO_PERMISSION[tool];
+    if (!capability) continue;
+    if (tool === 'write' && env.writePaths.length) rules.push({ capability, match: env.writePaths.map((p) => `./${p}`), effect: 'allow' });
+    else rules.push({ capability, effect: 'allow' });
+  }
+  rules.push({ capability: 'skill', effect: 'allow' });
+  const skills = Array.isArray(data.capabilities?.skills) ? data.capabilities.skills : [];
+  const agent = {
+    name: data.name,
+    description: data.description ?? '',
+    prompt: `file://../../${source}`,
+    tools,
+    resources: ['file://AGENTS.md', ...skills.map((s) => `skill://.agents/skills/${s}/SKILL.md`)],
+    hooks,
+    permissions: { rules },
+  };
+  if (env.mcp) agent.includeMcpJson = true;
+  return `${JSON.stringify(agent, null, 2)}\n`;
+}
+
+/** A TOML string for `text`: a multi-line literal string when it can be one (no escapes), else a basic one. */
+const tomlText = (text) => (text.includes("'''") ? `"""\n${text.replace(/\\/g, '\\\\').replace(/"""/g, '""\\"')}"""` : `'''\n${text}'''`);
+
+/**
+ * `.codex/agents/<name>.toml` (runtime-codex, Codex CX-3): Codex reads TOML agents only (`name`, `description`,
+ * `developer_instructions`). It enforces no tool envelope: a live run showed `sandbox_mode = "read-only"` in an agent
+ * file did not stop its writes, so no such key is rendered. The envelope is written into the instructions instead, and
+ * the kit's hooks (which fire inside Codex subagents) check shell commands and edits.
+ */
+export function renderCodex({ data, body }, source) {
+  const env = envelope(data);
+  const tools = claudeTools(env);
+  if (env.mcp) tools.push('MCP tools');
+  const note = `Tool envelope (from ${source}; Codex does not enforce it, so keep to it): ${tools.join(', ') || 'none'}.\n\n`;
+  return [
+    header(source, 'Codex'),
+    `name = ${JSON.stringify(data.name)}`,
+    `description = ${JSON.stringify(data.description ?? '')}`,
+    `developer_instructions = ${tomlText(`${note}${body}`)}`,
+    '',
+  ].join('\n');
+}
+
+export const RENDERERS = { claude: renderClaude, cursor: renderCursor, opencode: renderOpenCode, devin: renderDevin, codex: renderCodex };

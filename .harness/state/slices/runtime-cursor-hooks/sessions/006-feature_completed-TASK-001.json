@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-cursor-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-08T17:35:50.000Z",
+  "session_id": "sess-runtime-cursor-hooks-006",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-001",
+  "scope_paths": [
+    "cli/test/fixtures/runtimes/cursor/",
+    "cli/src/install/runtimes.mjs",
+    "cli/test/runtime-cursor-hooks.test.mjs"
+  ],
+  "evidence": "GREEN 2026-12-08: live cursor-agent 2026.10.01 capture saved sanitized in cli/test/fixtures/runtimes/cursor/ (method live-capture); VERB_TAIL fix: this repo's .cursor/hooks.json went from 4 stacked --owner=cursor to 1 and stays at 1 across re-installs; runtime-cursor-hooks + runtime-hooks tests 27/27; kit vendor --check OK."
+}

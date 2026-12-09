@@ -17,13 +17,18 @@
  * guarded import of telemetry-lib.mjs (ADR-001); a telemetry failure never changes stdout, stderr, or the exit code.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isAdvisoryStop } from './stop-mode.mjs';
 
-/** A hook: no arguments, and no import of the argument parser (it must answer whatever else is broken). */
-export async function run() {
+/**
+ * A hook: only `--owner=<runtime>` (validated by the dispatcher), and no import of the argument parser (it must answer
+ * whatever else is broken).
+ */
+export async function run(argv = []) {
   const MAX_OUTPUT = 12000;
   const startedAt = Date.now();
 
@@ -79,7 +84,7 @@ export async function run() {
       const span = tel.buildSpan(tel.startTrace(), {
         kind: 'hook',
         process_name: 'verify-on-stop',
-        runtime: hookRuntime(input),
+        runtime: callRuntime,
         slice_id,
         phase,
         start: startedAt,
@@ -156,6 +161,21 @@ export async function run() {
   }
 
   const input = readStdin();
+  // Owner rule (runtime-hooks REQ-002): another installed runtime's own verify hook runs `asdd check` for this stop;
+  // this copy answers {} with no span. Missing or broken lib: run as before.
+  const ownerLib = await import('./hook-owner.mjs').catch(() => null);
+  let owner = null;
+  let callRuntime = hookRuntime(input);
+  try {
+    owner = ownerLib?.ownerArg(argv) ?? null;
+    callRuntime = ownerLib?.callRuntime?.(callRuntime, owner, input) ?? callRuntime;
+    if (owner && ownerLib.defersToOwner({ root: repoRoot(), owner, detected: hookRuntime(input), hook: 'verify', input })) {
+      emit({});
+      process.exit(0);
+    }
+  } catch {
+    // run the hook
+  }
   if (input.status === 'aborted' || input.status === 'error') {
     await finish('guard-skip', {});
   }
@@ -169,6 +189,36 @@ export async function run() {
   const isClaude = input.hook_event_name === 'Stop';
   if (isClaude && input.stop_hook_active) {
     // Already blocked once — avoid an infinite stop-hook loop.
+    await finish('guard-skip', {});
+  }
+
+  // runtime-native-hooks REQ-005: Kiro and the OpenCode plugin send a Claude-shaped Stop with no stop_hook_active, so
+  // the loop limit lives here: after STOP_LIMIT blocks in one session the stop is let through (Cursor's loop_limit 3).
+  const STOP_LIMIT = 3;
+  const guardFile =
+    ownerLib?.CLAUDE_SHAPED_OWNERS?.has(owner) && typeof input.session_id === 'string' && input.session_id
+      ? join(tmpdir(), 'asdd-stop-guard', createHash('sha1').update(`${repoRoot()}\0${owner}\0${input.session_id}`).digest('hex'))
+      : null;
+  const guardCount = () => {
+    try {
+      return Number(readFileSync(guardFile, 'utf8')) || 0;
+    } catch {
+      return 0;
+    }
+  };
+  const guardSet = (n) => {
+    try {
+      if (n <= 0) rmSync(guardFile, { force: true });
+      else {
+        mkdirSync(dirname(guardFile), { recursive: true });
+        writeFileSync(guardFile, String(n));
+      }
+    } catch {
+      // best-effort: without the file the hook still answers
+    }
+  };
+  if (guardFile && guardCount() >= STOP_LIMIT) {
+    guardSet(0);
     await finish('guard-skip', {});
   }
 
@@ -186,7 +236,7 @@ export async function run() {
     cwd: root,
     encoding: 'utf8',
     timeout: 30000,
-    env: { ...process.env, HARNESS_RUNTIME: isClaude ? 'claude' : 'cursor' },
+    env: { ...process.env, HARNESS_RUNTIME: isClaude ? callRuntime : 'cursor' },
   });
 
   if (result.error || result.status === null) {
@@ -195,6 +245,7 @@ export async function run() {
   }
 
   if (result.status === 0) {
+    if (guardFile) guardSet(0);
     await finish('pass', {}, checkAttrs(result));
   }
 
@@ -208,6 +259,7 @@ export async function run() {
     await finish('advisory', {}, checkAttrs(result));
   }
 
+  if (guardFile) guardSet(guardCount() + 1);
   await finish('block', blockPayload([
     'Verify-on-Stop failed. Do not mark the task passing and do not end the session.',
     'Fix every FAIL from `asdd check`. The stop hook runs that command again when you finish.',

@@ -40,7 +40,7 @@ const RECURRING = 3;
 
 /** Harness, runtime, and documentation files are not product code. */
 const NOT_PRODUCT = [
-  /^\.(harness|agents|cursor|claude|github|gitlab|devin|kiro|junie|kimi-code|opencode|idea|vscode)\//,
+  /^\.(harness|agents|cursor|claude|github|gitlab|devin|kiro|junie|kimi-code|opencode|codex|idea|vscode)\//,
   /^(docs|runtimes)\//,
   /\.md$/i,
   /^[^/]+\.(json|ya?ml|toml|lock)$/i,

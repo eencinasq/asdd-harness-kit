@@ -28,6 +28,9 @@ function agent(name, over = {}) {
   return `---\nname: ${name}\ndescription: >-\n  ${o.description}\nmodel: inherit\nmode: subagent\nmetadata:\n  tier: ${o.tier}\n  workspace_mode: inherit\n  model_profile: inherit\ncapabilities:\n  ${o.caps}\n${o.limits}\n---\n\n# ${name}\n\n${o.charter}\n\n${[o.ground, o.io, o.negative, o.gate, o.escalation, o.extra].filter(Boolean).join('\n\n')}\n`;
 }
 
+/** A dispatch map for all eight runtimes (runtime-boot-dispatch REQ-004; codex from runtime-codex). */
+const DISPATCH = 'dispatch:\n  claude: main-thread\n  cursor: nested\n  opencode: unverified\n  kiro: unverified\n  devin: unverified\n  codex: unverified\n  junie: unverified\n  kimi: unverified';
+
 function withKit(fn) {
   return () => {
     const root = mkdtempSync(join(tmpdir(), 'agents-lint-'));
@@ -82,12 +85,24 @@ test('agents-spec REQ-002 AC-002: sub-agents outside the orchestrator, an editin
   write('cli/agents/asdd-spawner.md', agent('asdd-spawner', { caps: 'write_tools: true\n  subagent_tools: true\n  allow: [read_file, write_file]' }));
   write('cli/agents/asdd-editor.md', agent('asdd-editor', { tier: 'auditor', caps: 'write_tools: true\n  allow: [read_file, write_file, edit_file]' }));
   write('cli/agents/asdd-writer.md', agent('asdd-writer', { tier: 'researcher', caps: 'write_tools: true\n  allow: [read_file, write_file]' }));
-  write('cli/agents/asdd-boss.md', agent('asdd-boss', { tier: 'orchestrator', caps: 'write_tools: true\n  subagent_tools: true\n  allow: [read_file, write_file, edit_file]' }));
+  write('cli/agents/asdd-boss.md', agent('asdd-boss', { tier: 'orchestrator', caps: 'write_tools: true\n  subagent_tools: true\n  allow: [read_file, write_file, edit_file]', limits: `limits:\n  max_turns: 30\n${DISPATCH}` }));
   const found = ids(root);
   assert.ok(found.includes('AL-103 asdd-spawner'), found.join(', '));
   assert.ok(found.includes('A-022 asdd-editor'), found.join(', '));
   assert.ok(found.includes('A-022 asdd-writer'), found.join(', '));
   assert.ok(!found.some((f) => f.endsWith(' asdd-boss')), 'an orchestrator may spawn sub-agents');
+}));
+
+test('runtime-boot-dispatch REQ-004: an orchestrator declares a valid dispatch mode for every runtime (AL-104)', withKit((root, write) => {
+  const boss = (name, dispatch) =>
+    write(`cli/agents/${name}.md`, agent(name, { tier: 'orchestrator', caps: 'write_tools: true\n  subagent_tools: true\n  allow: [read_file, write_file, edit_file]', limits: `limits:\n  max_turns: 30\n${dispatch}` }));
+  boss('asdd-ok', DISPATCH);
+  boss('asdd-none', '');
+  boss('asdd-partial', 'dispatch:\n  claude: main-thread\n  cursor: nested');
+  boss('asdd-bad', DISPATCH.replace('cursor: nested', 'cursor: sometimes'));
+  const found = ids(root);
+  assert.ok(!found.some((f) => f.endsWith(' asdd-ok')), found.join(', '));
+  for (const name of ['asdd-none', 'asdd-partial', 'asdd-bad']) assert.ok(found.includes(`AL-104 ${name}`), `${name}: ${found.join(', ')}`);
 }));
 
 test('agents-spec REQ-001 AC-001: a manifest-write instruction and an absolute path fail', withKit((root, write) => {

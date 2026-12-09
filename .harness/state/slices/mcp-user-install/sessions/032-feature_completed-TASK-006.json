@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "mcp-user-install",
+  "concerns": [],
+  "timestamp": "2026-12-09T02:38:36.000Z",
+  "session_id": "sess-mcp-user-install-032",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-006",
+  "scope_paths": [
+    "tools/knowledge/src/workspace",
+    "tools/knowledge/src/knowledge/knowledge.module.ts",
+    "tools/knowledge/src/knowledge/knowledge.service.ts",
+    "tools/knowledge/src/knowledge/knowledge.tools.ts",
+    "tools/knowledge/src/app.module.ts",
+    "tools/knowledge/src/main.ts",
+    "tools/knowledge/test"
+  ],
+  "evidence": "cd tools/knowledge (Node 24.22.3): pnpm typecheck && pnpm lint && pnpm test -> exit 0 (tests 19, pass 19, fail 0; 11 new in test/workspace.e2e-spec.ts: root order, HARNESS_ROOT pin never asks, roots timeout/unsupported, env isolation with real vendored loadEnv, serialised calls, stdio e2e with client roots). Worker RED: disabling env reset + interceptor -> 2 of 11 failed. node cli/bin/asdd.mjs kit vendor --check -> exit 0. Also via the bundle: pipeline_status answers for the client root (mcp-bundles.test.mjs). | Re-verified 2026-12-08 after AMB-004 (knowledge HARNESS_ROOT follows spec-drift's optionalRoot rule; REQ-008 AC4 tests, biome-ignore for the placeholder literals as in qa-studio): every verification command exits 0 (knowledge typecheck+lint+test, workspace e2e 16/16, mcp-bundles)."
+}

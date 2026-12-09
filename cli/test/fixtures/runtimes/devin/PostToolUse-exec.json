@@ -1,0 +1,15 @@
+{
+  "hook_event_name": "PostToolUse",
+  "tool_name": "exec",
+  "tool_input": {
+    "command": "echo captured"
+  },
+  "tool_use_id": "call_a4f3547d834021d6",
+  "tool_response": {
+    "success": true,
+    "output": "Output from command in shell 9a2418:\ncaptured\n\n\nExit code: 0",
+    "error": null
+  },
+  "session_id": "quiet-fixture-session",
+  "prompt_id": "00000000-0000-4000-8000-000000000002"
+}

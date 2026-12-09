@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "telemetry-phase2",
+  "concerns": [],
+  "timestamp": "2026-12-09T12:13:26.000Z",
+  "session_id": "sess-telemetry-phase2-045",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-004",
+  "scope_paths": [
+    "cli/src/harness/profile.mjs",
+    "cli/src/harness/learning-lib.mjs",
+    "cli/scaffold/config/project.schema.json",
+    ".harness/config/project.json",
+    "cli/test/lifecycle.sh"
+  ],
+  "evidence": "TASK-004 started."
+}

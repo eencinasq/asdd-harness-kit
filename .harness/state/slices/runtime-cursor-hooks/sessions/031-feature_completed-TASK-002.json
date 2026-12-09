@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-cursor-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-09T01:46:49.000Z",
+  "session_id": "sess-runtime-cursor-hooks-031",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-002",
+  "scope_paths": [
+    "cli/src/harness/edit-gate.mjs",
+    "cli/src/harness/hook-owner.mjs",
+    "tools/jev-gate/src/harness/hook-owner.mjs",
+    "cli/test/runtime-hooks.test.mjs",
+    "cli/test/runtime-cursor-hooks.test.mjs"
+  ],
+  "evidence": "GREEN 2026-12-08: captured preToolUse(Write) replayed: enforce \u2192 {permission:deny,user_message,agent_message}, warn \u2192 no answer + span runtime=cursor, Read/Task/subagent Read \u2192 none; same verdict as Claude Code in warn/enforce/off; Claude copy steps aside when Cursor owns gate-edit. Live check: a deny from a preToolUse hook kept cursor-agent from creating the file. 27/27; vendor OK. | 2026-12-08 re-verified after runtime-native-hooks changed shared files (DRIFT-02 reopened it): every verification command exit 0 (command-gate test files run with --test-concurrency=1 as npm test does; npm test 829 pass, 3 known codegraph env failures outside this slice; kit regen --check exit 0 after asdd kit versions, kit self, learn and knowledge sync regenerated their generated artifacts). | Re-verified 2026-12-08 after runtime-followups TASK-005 (OpenCode boot: plugin context hook, OWN_HOOKS.opencode boot + vendored copy, opencode fixture/README, root README, installed plugin hash): every verification command of this feature exits 0."
+}

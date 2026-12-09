@@ -6,7 +6,16 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 2; node cli/bin/asdd.mjs gate"
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 2; node cli/bin/asdd.mjs gate --owner=claude"
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 2; node cli/bin/asdd.mjs gate-edit --owner=claude"
           }
         ]
       }
@@ -16,7 +25,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 2; node cli/bin/asdd.mjs verify"
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 2; node cli/bin/asdd.mjs verify --owner=claude"
           }
         ]
       }
@@ -26,7 +35,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 2; node cli/bin/asdd.mjs verify"
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 2; node cli/bin/asdd.mjs verify --owner=claude"
           }
         ]
       }
@@ -38,6 +47,17 @@
           {
             "type": "command",
             "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 0; node cli/bin/asdd.mjs observe claude >/dev/null 2>&1; exit 0",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" || exit 0; node cli/bin/asdd.mjs boot --owner=claude 2>/dev/null; exit 0",
             "timeout": 10
           }
         ]

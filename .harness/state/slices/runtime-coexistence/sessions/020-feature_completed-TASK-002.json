@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-coexistence",
+  "concerns": [],
+  "timestamp": "2026-12-08T19:09:56.000Z",
+  "session_id": "sess-runtime-coexistence-020",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-002",
+  "scope_paths": [
+    "cli/test/runtime-coexistence.test.mjs",
+    "cli/test/install.sh",
+    "package.json"
+  ],
+  "evidence": "Re-verified 2026-12-08 after runtime-cursor-hooks touched shared scope files (README.md, package.json, cli/src/install/runtimes.mjs, Cursor hooks): every verification command of this feature exits 0 (units 150/150; install.sh, lifecycle.sh, full-pipeline pass; npm test 812 pass, 4 fail only in codegraph env tests \u2014 codegraph 1.3.1 rejects init -y; asdd check re-run after re-stamp). | 2026-12-08 re-verified after runtime-native-hooks changed shared files (DRIFT-02 reopened it): every verification command exit 0 (command-gate test files run with --test-concurrency=1 as npm test does; npm test 829 pass, 3 known codegraph env failures outside this slice; kit regen --check exit 0 after asdd kit versions, kit self, learn and knowledge sync regenerated their generated artifacts)."
+}

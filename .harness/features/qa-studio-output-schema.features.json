@@ -20,13 +20,13 @@
       "verification": [
         "cd tools/qa-studio && nvm exec 24.22.2 pnpm typecheck && nvm exec 24.22.2 pnpm lint && nvm exec 24.22.2 pnpm test && nvm exec 24.22.2 pnpm test:e2e"
       ],
-      "evidence": "cd tools/qa-studio && nvm exec 24.22.2: typecheck 0, lint 0 (183 files, no fixes), test 1371/1371, build OK, test:e2e 73/73 on the rebuilt dist (SDK output validation on every call, no 'Output validation' errors).",
+      "evidence": "cd tools/qa-studio && nvm exec 24.22.2: typecheck 0, lint 0 (183 files, no fixes), test 1371/1371, build OK, test:e2e 73/73 on the rebuilt dist (SDK output validation on every call, no 'Output validation' errors). | Re-verified 2026-12-08 after runtime-followups TASK-005 and mcp-user-install (P-7) touched shared scope files: every verification command of this feature exits 0 (qa-studio typecheck/lint/test/e2e under Node 24.22.2).",
       "scope_paths": [
         "tools/qa-studio/src/mcp/output-schemas.ts",
         "tools/qa-studio/src/mcp/output-schemas.spec.ts",
         "tools/qa-studio/src/mcp"
       ],
-      "evidence_hash": "d723277d077be1f38f998f6be2a541eb3e14f0dc340dd5a248f32e631376ca22"
+      "evidence_hash": "2460d70bf5dc451d0f640bee33c0383a74c978919ef44eb63b698464065b726e"
     },
     {
       "id": "TASK-002",
@@ -44,11 +44,11 @@
       "verification": [
         "cd tools/qa-studio && nvm exec 24.22.2 pnpm typecheck && nvm exec 24.22.2 pnpm lint && nvm exec 24.22.2 pnpm test && nvm exec 24.22.2 pnpm test:e2e"
       ],
-      "evidence": "cd tools/qa-studio && nvm exec 24.22.2: typecheck 0, lint 0 (183 files, no fixes), test 1371/1371, build OK, test:e2e 73/73 on the rebuilt dist (SDK output validation on every call, no 'Output validation' errors).",
+      "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: cd tools/qa-studio && nvm exec 24.22.2 pnpm typecheck && nvm exec 24.22.2 pnpm lint && nvm exec 24.22.2 pnpm test && nvm exec 24.22.2 pnpm test:e2e -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3). | cd tools/qa-studio && nvm exec 24.22.2: typecheck 0, lint 0 (183 files, no fixes), test 1371/1371, build OK, test:e2e 73/73 on the rebuilt dist (SDK output validation on every call, no 'Output validation' errors).",
       "scope_paths": [
         "tools/qa-studio/README.md"
       ],
-      "evidence_hash": "245010e0b7744b8974c6a5fd26b03672b0f2b7d4d99a866153ac64e9767fc1fa"
+      "evidence_hash": "e4d5c2b34c465767912e8ad5a0ec8bd2daea44fcfe0410b11deebd491f5babf7"
     }
   ]
 }

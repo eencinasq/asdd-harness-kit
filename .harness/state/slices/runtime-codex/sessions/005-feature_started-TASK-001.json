@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-codex",
+  "concerns": [],
+  "timestamp": "2026-12-08T20:32:18.000Z",
+  "session_id": "sess-runtime-codex-005",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-001",
+  "scope_paths": [
+    "cli/test/fixtures/runtimes/codex/",
+    "cli/src/harness/hook-owner.mjs",
+    "tools/jev-gate/src/harness/hook-owner.mjs",
+    "cli/test/runtime-codex.test.mjs"
+  ],
+  "evidence": "TASK-001 started."
+}

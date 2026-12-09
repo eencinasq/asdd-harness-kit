@@ -1,0 +1,11 @@
+{
+  "session_id": "01a2574c-a935-7120-9b83-6e7976b8afef",
+  "turn_id": "01a2574c-bbea-7b03-91ae-f4efcbfe390c",
+  "transcript_path": "/Users/user/.codex/sessions/2026/12/08/rollout-2026-12-08T16-16-16-01a2574c-bbb5-7b91-8235-0393839af409.jsonl",
+  "cwd": "/path/to/project",
+  "hook_event_name": "SubagentStart",
+  "model": "gpt-6-luna",
+  "permission_mode": "default",
+  "agent_id": "01a2574c-bbb5-7b91-8235-0393839af409",
+  "agent_type": "probe"
+}

@@ -1,0 +1,76 @@
+{
+  "name": "asdd-refactor-agent",
+  "description": "Finds and corrects structural degradation without changing behavior, as PR-ready proposals: post-implementation scans or Self-Healing PRs for accepted steering proposals. Use when QA reports structural findings, a scan is due, or a steering proposal with change: product-code is accepted. Do NOT use for new behavior or bug fixes — use asdd-implementation-agent; or for judging spec coverage — use asdd-qa-agent.",
+  "prompt": "file://../../.agents/agents/asdd-refactor-agent.md",
+  "tools": [
+    "read",
+    "shell",
+    "write"
+  ],
+  "resources": [
+    "file://AGENTS.md",
+    "skill://.agents/skills/codegraph/SKILL.md",
+    "skill://.agents/skills/documentation-and-adrs/SKILL.md",
+    "skill://.agents/skills/test-driven-development/SKILL.md"
+  ],
+  "hooks": [
+    {
+      "name": "asdd-boot",
+      "trigger": "agentSpawn",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs boot --owner=kiro 2>/dev/null; exit 0"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "asdd-gate",
+      "trigger": "preToolUse",
+      "matcher": "shell",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs gate --owner=kiro"
+      },
+      "timeout": 30
+    },
+    {
+      "name": "asdd-gate-edit",
+      "trigger": "preToolUse",
+      "matcher": "write",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs gate-edit --owner=kiro"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "asdd-verify",
+      "trigger": "stop",
+      "action": {
+        "type": "command",
+        "command": "node cli/bin/asdd.mjs verify --owner=kiro"
+      },
+      "timeout": 60
+    }
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "effect": "allow"
+      },
+      {
+        "capability": "fs_write",
+        "effect": "allow"
+      },
+      {
+        "capability": "skill",
+        "effect": "allow"
+      }
+    ]
+  }
+}

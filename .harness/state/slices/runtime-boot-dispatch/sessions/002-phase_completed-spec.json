@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-boot-dispatch",
+  "concerns": [],
+  "timestamp": "2026-12-08T14:55:07.000Z",
+  "session_id": "sess-runtime-boot-dispatch-002",
+  "event_type": "phase_completed",
+  "phase": "spec",
+  "evidence": "spec.md: REQ-001\u2026007 (CLAUDE.md import, dispatch mode per runtime, dispatch plan, doctor wording). Authorized by the Tech Lead ('empieza a implementar todas las propuestas', 2026-12-08)."
+}

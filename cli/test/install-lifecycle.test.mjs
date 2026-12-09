@@ -147,14 +147,14 @@ test('a rendered runtime agent file with no recorded render is kept unless --for
 test('a real file where a runtime wants a link is kept unless the kit recorded it', () => {
   const dir = app('linked');
   assert.equal(asdd(['install', dir, '--skip-deps', '--json']).status, 0);
-  const rel = '.devin/agents/asdd-spec-agent.md';
-  mkdirSync(join(dir, '.devin/agents'), { recursive: true });
+  const rel = '.junie/agents/asdd-spec-agent.md';
+  mkdirSync(join(dir, '.junie/agents'), { recursive: true });
   writeFileSync(join(dir, rel), '# our agent\n');
-  // devin links its agent files — a real file the kit cannot prove it wrote stays.
-  const res = json(asdd(['install', dir, '--runtime=devin', '--skip-deps', '--json']));
+  // junie links its agent files — a real file the kit cannot prove it wrote stays.
+  const res = json(asdd(['install', dir, '--runtime=junie', '--skip-deps', '--json']));
   assert.deepEqual(res.skipped, [rel]);
   assert.equal(readFileSync(join(dir, rel), 'utf8'), '# our agent\n');
-  const forced = json(asdd(['install', dir, '--runtime=devin', '--skip-deps', '--force', '--json']));
+  const forced = json(asdd(['install', dir, '--runtime=junie', '--skip-deps', '--force', '--json']));
   assert.deepEqual(forced.skipped, []);
   assert.equal(lstatSync(join(dir, rel)).isSymbolicLink(), true);
 });

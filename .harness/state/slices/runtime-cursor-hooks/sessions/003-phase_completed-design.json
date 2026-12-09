@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-cursor-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-08T18:03:00.000Z",
+  "session_id": "sess-runtime-cursor-hooks-003",
+  "event_type": "phase_completed",
+  "phase": "design",
+  "evidence": "design.md: payload-detected shape, decide only on captured tools, warn has no Cursor channel, fail-open, owner rule extended, VERB_TAIL fix.",
+  "context_refs": [
+    "spec:runtime-cursor-hooks:spec",
+    "spec:runtime-cursor-hooks:design",
+    "req:runtime-cursor-hooks:REQ-001",
+    "req:runtime-cursor-hooks:REQ-002",
+    "req:runtime-cursor-hooks:REQ-003",
+    "req:runtime-cursor-hooks:REQ-004"
+  ]
+}

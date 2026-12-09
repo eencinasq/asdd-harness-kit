@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-mcp-user-install-004",
+  "timestamp": "2026-12-09T02:50:00.000Z",
+  "agent": "asdd-validation",
+  "human": "squad",
+  "slice_id": "mcp-user-install",
+  "event_type": "phase_completed",
+  "phase": "validation",
+  "evidence": "spec-validation-report.md (.harness/specs/mcp-user-install/spec-validation-report.md) PASSED (QG-VAL-04) on requirements.md 1.2.0, after a 1.0.0 run PASSED_WITH_WARNINGS (1 HIGH CON-001 resolved by qa-studio ADR-010 pulled from main 1de8e60 and REQ-009 1.2.0). Independent asdd-validation-agent sub-agent. 0 BLOCKING, 0 HIGH, 4 MEDIUM (AMB-004 open user decision; AMB-007 -> REQ-004 AC6 env pins kept; CON-006 -> REQ-002 AC4; TRC-003 -> design 1.2.0 section 4), 6 LOW. Validation confidence 0.82. Uncertainty factors: Claude Desktop roots unverified; codegraph not initialized (reads and grep only).",
+  "concerns": [
+    "AMB-004 open: clients without roots (Claude Desktop) give qa-studio/knowledge their working directory; recommended default kept, documented env pin; user to confirm"
+  ]
+}

@@ -10,6 +10,56 @@ import { computePipelineMetrics, formatPipelineMetrics } from './pipeline-metric
 import { renderPipelineHtml } from './pipeline-html.mjs';
 import { parseCommand, runMain } from './commands.mjs';
 
+const ORCHESTRATOR = '.agents/agents/asdd-implementation-agent.md';
+const HOW = {
+  'main-thread': (rt) => (rt === 'claude' ? 'run it as the main agent: claude --agent asdd-implementation-agent' : 'run it as the session\'s main agent'),
+  nested: () => 'invoke @asdd-implementation-agent from the session',
+  unverified: () => 'not checked here: run it as the session\'s main agent unless it can start sub-agents',
+};
+
+/**
+ * runtime-boot-dispatch REQ-005: while a slice is in implementation, how the orchestrator runs in each runtime of
+ * .harness/config/project.json → runtimes (its `dispatch` frontmatter). Empty when no slice is in implementation.
+ */
+/**
+ * The `dispatch:` map of an agent's frontmatter (`  <runtime>: <mode>` lines). Read here rather than through the
+ * installer's parser: cli/src/harness imports only its own files (dep-layer).
+ */
+function dispatchMap(text) {
+  const fm = /^---\n([\s\S]*?)\n---/.exec(text);
+  const block = fm ? /^dispatch:\n((?:[ \t]+[\w-]+:[^\n]*\n?)+)/m.exec(fm[1]) : null;
+  if (!block) return {};
+  return Object.fromEntries([...block[1].matchAll(/^[ \t]+([\w-]+):\s*([\w-]+)/gm)].map((m) => [m[1], m[2]]));
+}
+
+export function orchestratorLines(root) {
+  const read = (rel) => {
+    try {
+      return readFileSync(join(root, rel), 'utf8');
+    } catch {
+      return null;
+    }
+  };
+  let registry;
+  let project;
+  try {
+    registry = JSON.parse(read('.harness/state/registry.json') ?? 'null');
+    project = JSON.parse(read('.harness/config/project.json') ?? 'null');
+  } catch {
+    return [];
+  }
+  const implementing = (registry?.slices ?? []).filter((s) => s.phase === 'implementation' && s.status !== 'ABANDONED');
+  const runtimes = Array.isArray(project?.runtimes) ? project.runtimes : [];
+  const text = read(ORCHESTRATOR);
+  if (!implementing.length || !runtimes.length || !text) return [];
+  const dispatch = dispatchMap(text);
+  const width = Math.max(10, ...runtimes.map((r) => r.length + 1));
+  return runtimes.map((rt) => {
+    const mode = dispatch[rt] ?? 'unverified';
+    return `  ${rt.padEnd(width)} ${mode.padEnd(12)} ${(HOW[mode] ?? HOW.unverified)(rt)}`;
+  });
+}
+
 export async function run(argv = process.argv.slice(2)) {
   const root = process.cwd();
   const { values } = parseCommand('status', argv);
@@ -86,6 +136,13 @@ export async function run(argv = process.argv.slice(2)) {
     }
   }
   if (!anyActive) console.log('  (none)');
+
+  const orchestrator = orchestratorLines(root);
+  if (orchestrator.length) {
+    console.log('');
+    console.log('== Orchestrator by runtime (implementation) ==');
+    for (const line of orchestrator) console.log(line);
+  }
 
   console.log('');
   console.log('== Contributors ==');

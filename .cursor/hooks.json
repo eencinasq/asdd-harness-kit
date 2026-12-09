@@ -3,17 +3,30 @@
   "hooks": {
     "beforeShellExecution": [
       {
-        "command": "node cli/bin/asdd.mjs gate",
+        "command": "node cli/bin/asdd.mjs gate --owner=cursor",
         "timeout": 30,
         "failClosed": true
       }
     ],
     "stop": [
       {
-        "command": "node cli/bin/asdd.mjs verify",
+        "command": "node cli/bin/asdd.mjs verify --owner=cursor",
         "timeout": 60,
         "loop_limit": 3,
         "failClosed": true
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "node cli/bin/asdd.mjs gate-edit --owner=cursor",
+        "matcher": "Write",
+        "timeout": 10
+      }
+    ],
+    "sessionStart": [
+      {
+        "command": "node cli/bin/asdd.mjs boot --owner=cursor 2>/dev/null; exit 0",
+        "timeout": 10
       }
     ]
   }

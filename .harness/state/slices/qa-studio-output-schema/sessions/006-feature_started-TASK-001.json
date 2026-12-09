@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "qa-studio-output-schema",
+  "concerns": [],
+  "timestamp": "2026-12-09T02:21:41.000Z",
+  "session_id": "sess-qa-studio-output-schema-006",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-001",
+  "scope_paths": [
+    "tools/qa-studio/src/mcp/output-schemas.ts",
+    "tools/qa-studio/src/mcp/output-schemas.spec.ts",
+    "tools/qa-studio/src/mcp"
+  ],
+  "evidence": "TASK-001 started."
+}

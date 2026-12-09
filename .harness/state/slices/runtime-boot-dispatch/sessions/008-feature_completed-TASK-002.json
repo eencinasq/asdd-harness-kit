@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-boot-dispatch",
+  "concerns": [],
+  "timestamp": "2026-12-08T15:01:05.000Z",
+  "session_id": "sess-runtime-boot-dispatch-008",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-002",
+  "scope_paths": [
+    "cli/agents/asdd-implementation-agent.md",
+    "cli/agents/_runtime-template.md",
+    ".agents/agents/asdd-implementation-agent.md",
+    ".agents/agents/_runtime-template.md",
+    ".claude/agents/asdd-implementation-agent.md",
+    ".cursor/agents/asdd-implementation-agent.md",
+    ".harness/config/installed-versions.json",
+    ".harness/config/project.json",
+    "cli/src/kit/agents-lint.mjs",
+    "cli/src/harness/harness-status.mjs",
+    "cli/runtimes/claude/README.md",
+    "cli/test/runtime-boot-dispatch.test.mjs",
+    "cli/test/agents-lint.test.mjs"
+  ],
+  "evidence": "24/24 node --test runtime-boot-dispatch + agents-lint; kit agents-lint PASS (15 agents); dispatch map for 7 runtimes (AL-104), dispatch-plan rule, status 'Orchestrator by runtime', Claude README main-thread; .claude/.cursor renders regenerated."
+}

@@ -12,7 +12,9 @@
  *     → stdout {"permission": "allow"|"deny", "user_message": "...", "agent_message": "..."}
  *   Claude Code `PreToolUse` (Bash): stdin {"hook_event_name": "PreToolUse", "tool_input": {"command": "..."}, ...}
  *     → stdout {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow"|"deny", "permissionDecisionReason": "..."}}
- *   Always exits 0 with a JSON verdict; hooks should set failClosed: true
+ *   Any other event with `tool_input.command` (Cursor's camelCase `preToolUse`, also sent to imported Claude hooks)
+ *     → stdout with both shapes above; a deny also exits 2 (runtime-coexistence REQ-003).
+ *   Otherwise exits 0 with a JSON verdict; hooks should set failClosed: true
  *   so a gate crash blocks the command instead of letting it through.
  *   A hook denial is recorded as a learning signal by pattern label (never the command text).
  *   After the verdict is written, each hook call appends one `command` span (verdict + command_label, never the
@@ -123,12 +125,27 @@ export function commandLabel(command, verdict) {
   return ALLOWED_COMMANDS.some((pattern) => pattern.test(text)) ? 'allowlist' : 'unmatched';
 }
 
-/** Span runtime (ACT-002, D-2): claude for PreToolUse, cursor for a Cursor-shaped payload, else cli. */
+/**
+ * Span runtime (ACT-002, D-2): claude for PreToolUse, cursor for a Cursor-shaped payload (beforeShellExecution, or a
+ * camelCase preToolUse that Cursor sends to its own and to imported Claude hooks), else cli.
+ */
 export function gateRuntime(input) {
   if (!input || typeof input !== 'object') return 'cli';
   if (input.hook_event_name === 'PreToolUse') return 'claude';
   if (Object.hasOwn(input, 'command') || input.hook_event_name === 'beforeShellExecution') return 'cursor';
+  if (input.hook_event_name === 'preToolUse') return 'cursor';
   return 'cli';
+}
+
+/**
+ * Payload shape (runtime-coexistence REQ-003): `claude` (PreToolUse), `shell` (Cursor beforeShellExecution, top-level
+ * `command`), or `generic` — any other event that carries `tool_input.command` (Cursor's camelCase preToolUse reaching
+ * an imported Claude hook). A generic payload is gated like the others; its caller's response contract is unknown.
+ */
+function payloadShape(input) {
+  if (input.hook_event_name === 'PreToolUse') return 'claude';
+  if (typeof input.command === 'string' || input.hook_event_name === 'beforeShellExecution') return 'shell';
+  return typeof input.tool_input?.command === 'string' ? 'generic' : 'shell';
 }
 
 // Telemetry is best-effort and runs only after the verdict is written (ADR-001): a missing or broken lib, a throw,
@@ -223,21 +240,59 @@ const writeStdout = (line) => process.stdout.write(line);
  * Seam for tests: `readInput`, `write`, `safety` (defaults: stdin, stdout, checkCommandSafety), `root` for the
  * telemetry stream (default cwd), and `state`, which runHookCli reads on its error path.
  */
-export async function runHook({ readInput = readStdin, write = writeStdout, safety = checkCommandSafety, root, state = {} } = {}) {
+export async function runHook({ readInput = readStdin, write = writeStdout, safety = checkCommandSafety, root, state = {}, owner = null } = {}) {
   state.start = Date.now();
   const input = readInput();
   state.input = input;
-  const isClaude = input.hook_event_name === 'PreToolUse';
-  const command = isClaude
-    ? String(input.tool_input?.command ?? '')
-    : typeof input.command === 'string' ? input.command : '';
+  state.runtime = gateRuntime(input);
+  const shape = payloadShape(input);
+  // Owner rule (runtime-hooks REQ-002): another installed runtime's own gate answers this call; this copy allows, with
+  // no span and no signal. The lib loads lazily: missing or broken, the gate runs as before (toward checking).
+  if (owner) {
+    const lib = await import('./hook-owner.mjs').catch(() => null);
+    let defer = false;
+    try {
+      // A Claude-shaped payload from a Kiro or OpenCode hook is that runtime's own call, and a Devin payload Devin's
+      // (runtime-native-hooks REQ-003/REQ-005).
+      state.runtime = lib?.callRuntime?.(state.runtime, owner, input) ?? state.runtime;
+      defer = Boolean(lib?.defersToOwner({ root: root ?? process.cwd(), owner, detected: gateRuntime(input), hook: 'gate', input }));
+    } catch {
+      defer = false;
+    }
+    if (defer) {
+      const claudeAllow = { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'allow' } };
+      write(`${JSON.stringify(shape === 'claude' ? claudeAllow : shape === 'generic' ? { permission: 'allow', ...claudeAllow } : { permission: 'allow' })}\n`);
+      return;
+    }
+  }
+  const isClaude = shape === 'claude';
+  const command = shape === 'shell'
+    ? typeof input.command === 'string' ? input.command : ''
+    : String(input.tool_input?.command ?? '');
   const verdict = command
     ? await safety(command, { override: input.override === true })
     : { allowed: true, method: 'no-command', reason: 'no command in hook payload' };
   if (!verdict.allowed) await recordDenial(command, isClaude ? 'claude' : 'cursor', root);
 
   let output;
-  if (isClaude) {
+  if (shape === 'generic') {
+    // Both verdict shapes, and exit 2 on deny: every supported runtime blocks a hook that exits 2.
+    const reason = `Blocked by harness command gate (${verdict.method}): ${verdict.reason || 'unsafe command'}`;
+    output = {
+      permission: verdict.allowed ? 'allow' : 'deny',
+      hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: verdict.allowed ? 'allow' : 'deny' },
+    };
+    if (!verdict.allowed) {
+      output.user_message = reason;
+      output.agent_message = `Command denied by the asdd command gate (${verdict.method}). Ask the user to confirm and retry with an explicit override if it is intentional.`;
+      output.hookSpecificOutput.permissionDecisionReason = `${reason}. Ask the user to confirm before retrying.`;
+      state.exitCode = 2;
+      state.stderr = reason;
+    }
+  } else if (isClaude && verdict.allowed && state.runtime === 'codex') {
+    // Codex marks `permissionDecision: "allow"` as a failed hook (live run, runtime-codex REQ-003); `{}` is a pass.
+    output = {};
+  } else if (isClaude) {
     output = {
       hookSpecificOutput: {
         hookEventName: 'PreToolUse',
@@ -261,7 +316,7 @@ export async function runHook({ readInput = readStdin, write = writeStdout, safe
 
   const runner = command && TEST_LABEL.test(String(command).trim()) ? testRunner(String(command).trim()) : null;
   await emitGateSpan(root, {
-    runtime: gateRuntime(input),
+    runtime: state.runtime,
     start: state.start,
     end,
     status: 'OK',
@@ -275,11 +330,19 @@ export async function runHook({ readInput = readStdin, write = writeStdout, safe
   });
 }
 
-/** Hook entrypoint: read the payload on stdin, print the verdict JSON. Never exits non-zero. Accepts runHook's seam. */
+/**
+ * Hook entrypoint: read the payload on stdin, print the verdict JSON. Exits 0, except a deny on a generic payload
+ * (runtime-coexistence REQ-003), which exits 2 with the reason on stderr. Accepts runHook's seam.
+ */
 export async function runHookCli(deps = {}) {
   const write = deps.write ?? writeStdout;
   const state = {};
-  await runHook({ ...deps, write, state }).catch(async (error) => {
+  await runHook({ ...deps, write, state }).then(() => {
+    if (state.exitCode) {
+      process.stderr.write(`${state.stderr}\n`);
+      process.exitCode = state.exitCode;
+    }
+  }).catch(async (error) => {
     const claudeDeny = {
       hookSpecificOutput: {
         hookEventName: 'PreToolUse',
@@ -293,7 +356,7 @@ export async function runHookCli(deps = {}) {
     process.exitCode = 0;
     // REQ-007: the error path still emits its span, after the deny is written (fail-closed first).
     await emitGateSpan(deps.root, {
-      runtime: gateRuntime(state.input),
+      runtime: state.runtime ?? gateRuntime(state.input),
       start: state.start,
       end: Date.now(),
       status: 'ERROR',
@@ -307,11 +370,12 @@ import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 /**
- * `asdd gate`: the hook payload comes on stdin; the command takes no arguments. A hook imports nothing it does not
- * need (not even the argument parser): it must deny on its own whatever else in the package is broken.
+ * `asdd gate [--owner=<runtime>]`: the hook payload comes on stdin. A hook imports nothing it does not need (not even
+ * the argument parser; the dispatcher validated the command line): it must deny on its own whatever else is broken.
  */
-export async function run() {
-  await runHookCli();
+export async function run(argv = []) {
+  const { ownerArg } = await import('./hook-owner.mjs').catch(() => ({ ownerArg: () => null }));
+  await runHookCli({ owner: ownerArg(argv) });
 }
 
 const isEntry = () => {

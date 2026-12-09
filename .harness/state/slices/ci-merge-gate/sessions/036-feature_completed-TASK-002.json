@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "ci-merge-gate",
+  "concerns": [],
+  "timestamp": "2026-12-08T19:42:57.000Z",
+  "session_id": "sess-ci-merge-gate-036",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-002",
+  "scope_paths": [
+    "cli/src/doctor.mjs",
+    "cli/test/install.sh"
+  ],
+  "evidence": "RED 2026-11-27: install.sh stopped in the merge-gate block (doctor printed no ci-gate line). GREEN 2026-11-27: bash cli/test/install.sh OK \u2014 doctor ci-gate WARN on a project whose .gitlab-ci.yml does not run asdd check (names --ci github|gitlab and required status check), ok with .github/workflows/harness-gates.yml and with .gitlab-ci.yml, warn for asdd check-config only, ok for node cli/bin/asdd.mjs check --record; kit repo doctor --json ci-gate ok (.github/workflows/harness-invariants.yml); node --test registry.test.mjs cli.test.mjs 52/52. | 2026-12-05 re-verified by the main session after the corrected merge of origin/main (1d8a10d): own verification unchanged, all commands exit 0 (npm test exit 0 on 1d8a10d). | 2026-12-08 re-verified after runtime-native-hooks changed shared files (DRIFT-02 reopened it): every verification command exit 0 (command-gate test files run with --test-concurrency=1 as npm test does; npm test 829 pass, 3 known codegraph env failures outside this slice; kit regen --check exit 0 after asdd kit versions, kit self, learn and knowledge sync regenerated their generated artifacts). | Re-verified 2026-12-08 after runtime-native-hooks REQ-006/REQ-007 (Devin rendered agents, OpenCode mode all, doctor agents-shadow) touched shared scope files: every verification command exits 0 (npm test 833 pass, 3 fail only in codegraph env tests)."
+}

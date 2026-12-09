@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-native-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-09T02:33:08.000Z",
+  "session_id": "sess-runtime-native-hooks-059",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-001",
+  "scope_paths": [
+    "cli/test/fixtures/runtimes/kiro/",
+    "cli/test/fixtures/runtimes/opencode/",
+    "cli/test/runtime-native-hooks.test.mjs"
+  ],
+  "evidence": "GREEN 2026-12-08: live kiro-cli 3.9.0 and opencode v2.4.6 captures saved sanitized (method live-capture, READMEs with findings); REQ-001 test passes. | Re-verified 2026-12-08 after runtime-followups TASK-006 (Kiro nested dispatch: KIRO_PERMISSION subagent, dispatch.kiro nested, re-rendered installed Kiro orchestrator, Kiro READMEs): every verification command of this feature exits 0."
+}

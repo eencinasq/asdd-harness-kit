@@ -1,6 +1,6 @@
 # Runtime adapters
 
-IDE folders (`.cursor`, `.claude`, `.kiro`, …) are **not** the SoT: `.agents/` and `.harness/` are. `asdd install <dir> --runtime=<names>` wires each runtime. Claude Code, Cursor, and OpenCode get agent files **rendered** from each agent's `capabilities` (their tool envelope); the other runtimes get links. Edit `.agents/agents/`, then re-run the installer; a rendered file you edit is kept (SKIP) until `--force`.
+IDE folders (`.cursor`, `.claude`, `.kiro`, …) are **not** the SoT: `.agents/` and `.harness/` are. `asdd install <dir> --runtime=<names>` wires each runtime. Claude Code, Cursor, OpenCode, Kiro, Devin, and Codex get agent files **rendered** from each agent's `capabilities` (their tool envelope); Kimi Code and Junie get links. Edit `.agents/agents/`, then re-run the installer; a rendered file you edit is kept (SKIP) until `--force`.
 
 ## Cursor
 
@@ -32,13 +32,21 @@ The installer creates Junie agent and skill links plus
 
 ## Devin
 
-The installer creates Devin agent and skill links plus
-.devin/mcp_config.json. Existing Devin configuration is preserved.
+The installer renders `.devin/agents/asdd-*.md` (a `tools` allowlist), links `.devin/skills` and
+`.devin/mcp_config.json`, and merges the kit hooks into `.devin/hooks.v1.json` (boot, gate, edit gate, verify). Existing
+Devin configuration is preserved.
 
 ## Kiro
 
-The installer creates Kiro agent and skill links plus
-.kiro/settings/mcp.json. Kiro hooks remain project-specific.
+The installer renders `.kiro/agents/asdd-*.json` (native JSON agents that carry the kit hooks), and links `.kiro/skills`
+and `.kiro/settings/mcp.json`. The orchestrator dispatches nested (`dispatch.kiro: nested`). Headless runs need
+`--agent-engine v3` to load these agents. Details: [`kiro/README.md`](kiro/README.md).
+
+## Codex
+
+The installer renders `.codex/agents/asdd-*.toml`, writes the MCP block of `.codex/config.toml`, and merges the kit hooks
+into `.codex/hooks.json`. Codex reads `AGENTS.md` and `.agents/skills/` itself. It ignores `.codex/` until you trust the
+project, and runs each hook only after you approve it: see [`codex/README.md`](codex/README.md).
 
 ## Other IDEs
 

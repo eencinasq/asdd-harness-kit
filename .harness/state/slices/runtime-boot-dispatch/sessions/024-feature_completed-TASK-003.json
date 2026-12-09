@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-boot-dispatch",
+  "concerns": [],
+  "timestamp": "2026-12-08T19:42:58.000Z",
+  "session_id": "sess-runtime-boot-dispatch-024",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-003",
+  "scope_paths": [
+    "cli/src/doctor.mjs",
+    "cli/test/runtime-boot-dispatch.test.mjs"
+  ],
+  "evidence": "11/11 runtime-boot-dispatch; doctor ci-gate WARN adds 'nothing checks this project automatically' when no CI and no installed runtime (claude/cursor) has a verify hook; install.sh ci-gate prefixes unchanged. | Re-verified 2026-12-08 after runtime-native-hooks REQ-006/REQ-007 (Devin rendered agents, OpenCode mode all, doctor agents-shadow) touched shared scope files: every verification command exits 0 (npm test 833 pass, 3 fail only in codegraph env tests)."
+}

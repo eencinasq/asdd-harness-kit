@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0",
+  "slice_id": "runtime-hooks",
+  "source_tasks": ".harness/specs/runtime-hooks/tasks.md",
+  "features": [
+    {
+      "id": "TASK-001",
+      "title": "Hooks name their owner runtime",
+      "user_visible_behavior": "With Claude Code and Cursor installed, a Cursor stop runs asdd check once; the gate verdict is the same in every payload shape.",
+      "status": "passing",
+      "priority": 1,
+      "owner": "claude",
+      "req_ids": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "depends_on": [],
+      "verification": [
+        "node --test cli/test/runtime-hooks.test.mjs cli/test/install-lifecycle.test.mjs cli/src/harness/command-gate.test.mjs cli/src/harness/verify-on-stop.test.mjs"
+      ],
+      "scope_paths": [
+        "cli/src/harness/hook-owner.mjs",
+        "tools/jev-gate/src/harness/hook-owner.mjs",
+        "cli/src/harness/command-gate.mjs",
+        "tools/jev-gate/src/harness/command-gate.mjs",
+        "cli/src/harness/verify-on-stop.mjs",
+        "cli/registry/contribution-points.json",
+        ".harness/config/contribution-points.json",
+        "cli/src/install/runtimes.mjs",
+        "cli/src/uninstall.mjs",
+        "cli/runtimes/cursor/hooks.json",
+        ".claude/settings.json",
+        ".cursor/hooks.json",
+        "cli/test/runtime-hooks.test.mjs",
+        "cli/test/install.sh",
+        "package.json"
+      ],
+      "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: node --test cli/test/runtime-hooks.test.mjs cli/test/install-lifecycle.test.mjs cli/src/harness/command-gate.test.mjs cli/src/harness/verify-on-stop.test.mjs -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3). | Re-verified 2026-12-09 after the 3.17.0 version bump (asdd kit versions bump 3.17.0, kit regen, kit self: versions.json/installed-versions.json/project.json/package.json restamped): every verification command exits 0 (kit versions --check and kit self --check exit 0; conformance, mcp-*, runtime-* test files pass in isolation), except npm test, which fails only in the known codegraph env tests (codegraph init: unknown option -y; degraded pack, no codegraph index) and p95 timing asserts after the machine slept: 861 pass.",
+      "evidence_hash": "de0242007265c062776d87cc1f50bda33fd7e4804419685928bf1890720d329a"
+    },
+    {
+      "id": "TASK-002",
+      "title": "Edit gate at PreToolUse(Write|Edit|NotebookEdit)",
+      "user_visible_behavior": "An edit outside the active slice is warned (or denied in enforce mode) when it happens, not at Stop.",
+      "status": "passing",
+      "priority": 2,
+      "owner": "claude",
+      "req_ids": [
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "verification": [
+        "node --test cli/test/runtime-hooks.test.mjs cli/test/registry.test.mjs cli/test/install-lifecycle.test.mjs"
+      ],
+      "scope_paths": [
+        "cli/src/harness/edit-gate.mjs",
+        "cli/registry/contribution-points.json",
+        ".harness/config/contribution-points.json",
+        "cli/src/install/runtimes.mjs",
+        "cli/src/uninstall.mjs",
+        "cli/scaffold/config/project.schema.json",
+        ".harness/config/project.schema.json",
+        ".claude/settings.json",
+        "cli/test/runtime-hooks.test.mjs",
+        "cli/src/main.mjs",
+        "cli/test/registry.test.mjs"
+      ],
+      "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: node --test cli/test/runtime-hooks.test.mjs cli/test/registry.test.mjs cli/test/install-lifecycle.test.mjs -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3). | Re-verified 2026-12-08 after runtime-cursor-hooks touched shared scope files (README.md, package.json, cli/src/install/runtimes.mjs, Cursor hooks): every verification command of this feature exits 0 (units 150/150; install.sh, lifecycle.sh, full-pipeline pass; npm test 812 pass, 4 fail only in codegraph env tests — codegraph 1.3.1 rejects init -y; asdd check re-run after re-stamp). | 2026-12-08 re-verified after runtime-native-hooks changed shared files (DRIFT-02 reopened it): every verification command exit 0 (command-gate test files run with --test-concurrency=1 as npm test does; npm test 829 pass, 3 known codegraph env failures outside this slice; kit regen --check exit 0 after asdd kit versions, kit self, learn and knowledge sync regenerated their generated artifacts). | Re-verified 2026-12-08 after runtime-codex (Codex as the eighth runtime: registry, installer, gates, doctor, docs) touched shared scope files: every verification command exits 0 (npm test 846 pass, 3 fail only in codegraph env tests).",
+      "evidence_hash": "729f70ba0e76518d4cb9cb09e5de131b477129788c20245b1caae90dbd1daf0e"
+    },
+    {
+      "id": "TASK-003",
+      "title": "Session boot summary",
+      "user_visible_behavior": "A Claude Code session starts with the kernel, the active slices and the next ready feature in context.",
+      "status": "passing",
+      "priority": 3,
+      "owner": "claude",
+      "req_ids": [
+        "REQ-007",
+        "REQ-008"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "verification": [
+        "node --test cli/test/runtime-hooks.test.mjs cli/test/registry.test.mjs cli/test/install-lifecycle.test.mjs"
+      ],
+      "scope_paths": [
+        "cli/src/harness/boot.mjs",
+        "cli/registry/contribution-points.json",
+        ".harness/config/contribution-points.json",
+        "cli/src/install/runtimes.mjs",
+        "cli/src/install/phases.mjs",
+        "cli/runtimes/claude/README.md",
+        ".claude/settings.json",
+        "cli/test/runtime-hooks.test.mjs",
+        "cli/src/main.mjs",
+        "cli/test/registry.test.mjs",
+        "cli/test/full-pipeline.sh"
+      ],
+      "evidence": "DRIFT-02 re-verification 2026-12-09 after mcp-user-install (P-7: asdd mcp install, self-contained MCP bundles) edited shared scope files: node --test cli/test/runtime-hooks.test.mjs cli/test/registry.test.mjs cli/test/install-lifecycle.test.mjs -> exit 0 (CLI on Node 22.23.3, tools on Node 24.22.3). | Re-verified 2026-12-08 after runtime-cursor-hooks touched shared scope files (README.md, package.json, cli/src/install/runtimes.mjs, Cursor hooks): every verification command of this feature exits 0 (units 150/150; install.sh, lifecycle.sh, full-pipeline pass; npm test 812 pass, 4 fail only in codegraph env tests — codegraph 1.3.1 rejects init -y; asdd check re-run after re-stamp). | 2026-12-08 re-verified after runtime-native-hooks changed shared files (DRIFT-02 reopened it): every verification command exit 0 (command-gate test files run with --test-concurrency=1 as npm test does; npm test 829 pass, 3 known codegraph env failures outside this slice; kit regen --check exit 0 after asdd kit versions, kit self, learn and knowledge sync regenerated their generated artifacts). | Re-verified 2026-12-08 after runtime-codex (Codex as the eighth runtime: registry, installer, gates, doctor, docs) touched shared scope files: every verification command exits 0 (npm test 846 pass, 3 fail only in codegraph env tests).",
+      "evidence_hash": "f24378cf0dd34e8ba6241f6344859a00b7058f39e65dec090c61b90477f2c8a2"
+    }
+  ]
+}

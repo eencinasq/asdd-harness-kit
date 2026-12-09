@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-runtime-cursor-hooks-001",
+  "timestamp": "2026-12-08T17:22:05.129Z",
+  "agent": "human",
+  "human": "squad",
+  "slice_id": "runtime-cursor-hooks",
+  "event_type": "phase_started",
+  "phase": "discovery",
+  "mode": "lite",
+  "evidence": "Slice initialized",
+  "concerns": []
+}

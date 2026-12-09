@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-mcp-user-install-005",
+  "timestamp": "2026-12-09T02:55:00.000Z",
+  "agent": "asdd-domain",
+  "human": "squad",
+  "slice_id": "mcp-user-install",
+  "event_type": "phase_completed",
+  "phase": "domain",
+  "evidence": "Verdict: CONVERGED. docs/architecture/domain-model.md section 'MCP user install' adds MCP bundle, Install folder, Client, Kit entry (validation DOM-001: 'Bundle' collides with Slice bundle -> term to avoid). No entity renamed or deleted. Domain confidence 0.88. Uncertainty factor: inline coordinator pass, not a separate domain sub-agent.",
+  "concerns": []
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-boot-dispatch",
+  "concerns": [],
+  "timestamp": "2026-12-09T02:21:41.000Z",
+  "session_id": "sess-runtime-boot-dispatch-036",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-002",
+  "scope_paths": [
+    "cli/agents/asdd-implementation-agent.md",
+    "cli/agents/_runtime-template.md",
+    ".agents/agents/asdd-implementation-agent.md",
+    ".agents/agents/_runtime-template.md",
+    ".claude/agents/asdd-implementation-agent.md",
+    ".cursor/agents/asdd-implementation-agent.md",
+    ".harness/config/installed-versions.json",
+    ".harness/config/project.json",
+    "cli/src/kit/agents-lint.mjs",
+    "cli/src/harness/harness-status.mjs",
+    "cli/runtimes/claude/README.md",
+    "cli/test/runtime-boot-dispatch.test.mjs",
+    "cli/test/agents-lint.test.mjs",
+    "cli/test/context-pack-boot-scope-guidance.test.mjs"
+  ],
+  "evidence": "TASK-002 started."
+}

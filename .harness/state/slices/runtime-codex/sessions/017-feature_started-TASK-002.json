@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-codex",
+  "concerns": [],
+  "timestamp": "2026-12-08T20:55:24.000Z",
+  "session_id": "sess-runtime-codex-017",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-002",
+  "scope_paths": [
+    "cli/registry/contribution-points.json",
+    "cli/src/install/runtimes.mjs",
+    "cli/src/install/agent-frontmatter.mjs",
+    "cli/src/uninstall.mjs",
+    "cli/agents/asdd-implementation-agent.md",
+    ".agents/agents/asdd-implementation-agent.md",
+    "cli/agents/_runtime-template.md",
+    ".agents/agents/_runtime-template.md",
+    "cli/agents/README.md",
+    "cli/runtimes/codex/README.md",
+    "cli/runtimes/README.md",
+    "README.md",
+    "cli/src/harness/audit-codebase.mjs",
+    "cli/test/agents-lint.test.mjs",
+    "cli/test/registry.test.mjs",
+    "cli/test/install.sh",
+    "package.json",
+    "cli/test/runtime-codex.test.mjs"
+  ],
+  "evidence": "TASK-002 started."
+}

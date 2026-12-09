@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-followups",
+  "concerns": [],
+  "timestamp": "2026-12-08T23:02:50.000Z",
+  "session_id": "sess-runtime-followups-010",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-003",
+  "scope_paths": [
+    ".harness/specs/runtime-boot-dispatch/adr/ADR-001-defer-agent-teams.md"
+  ],
+  "evidence": "DONE 2026-12-08: runtime-boot-dispatch ADR-001 now records P-8 and C-8; drivers name Cursor async sub-agents and background agents and count eight runtimes; decision covers both; one revisit condition in either runtime reopens it for both."
+}

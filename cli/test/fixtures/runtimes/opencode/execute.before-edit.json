@@ -1,0 +1,11 @@
+{
+  "tool": "edit",
+  "agent": "build",
+  "sessionID": "ses_0001",
+  "input": {
+    "path": "src/a.txt",
+    "oldString": "hello",
+    "newString": "hello world"
+  },
+  "codemode": false
+}

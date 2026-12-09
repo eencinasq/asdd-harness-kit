@@ -113,7 +113,7 @@
     "runtime_adapter": {
       "schema": "cli/runtimes/<name>/ recipe",
       "source_root": "cli/runtimes",
-      "mount": "runtime dirs (.cursor, .claude, .opencode, .kimi-code, .junie, .devin, .kiro)",
+      "mount": "runtime dirs (.cursor, .claude, .opencode, .kimi-code, .junie, .devin, .kiro, .codex)",
       "generator": "install",
       "freshness_check": null,
       "merge": {
@@ -712,6 +712,12 @@
     "kiro": {
       "dir": ".kiro",
       "committed": []
+    },
+    "codex": {
+      "dir": ".codex",
+      "committed": [
+        ".codex/hooks.json"
+      ]
     }
   },
   "committed_checks": {
@@ -974,12 +980,38 @@
       "verify": {
         "script": "verify-on-stop.mjs",
         "help": "the Stop hook: runs check --live, blocks the session on FAIL",
-        "stdin": "the runtime hook payload (JSON)"
+        "stdin": "the runtime hook payload (JSON)",
+        "flags": {
+          "owner": {
+            "type": "string",
+            "value": "runtime",
+            "help": "the runtime whose hook this is (claude, cursor): it steps aside when another installed runtime's own hook answers"
+          }
+        }
       },
       "gate": {
         "script": "command-gate.mjs",
         "help": "the shell command hook: allow / deny",
-        "stdin": "the runtime hook payload (JSON)"
+        "stdin": "the runtime hook payload (JSON)",
+        "flags": {
+          "owner": {
+            "type": "string",
+            "value": "runtime",
+            "help": "the runtime whose hook this is (claude, cursor): it steps aside when another installed runtime's own hook answers"
+          }
+        }
+      },
+      "gate-edit": {
+        "script": "edit-gate.mjs",
+        "help": "the edit hook: warns on (or, with drift.edit_gate=enforce, denies) an edit outside the editing slices",
+        "stdin": "the runtime hook payload (JSON)",
+        "flags": {
+          "owner": {
+            "type": "string",
+            "value": "runtime",
+            "help": "the runtime whose hook this is (claude, cursor): it steps aside when another installed runtime's own hook answers"
+          }
+        }
       },
       "drift": {
         "script": "check-spec-drift.mjs",
@@ -1413,6 +1445,23 @@
                 "help": "only patterns with this status"
               }
             }
+          }
+        }
+      },
+      "boot": {
+        "script": "boot.mjs",
+        "help": "the session boot summary (the SessionStart hook): kernel, open slices, next ready feature",
+        "flags": {
+          "budget": {
+            "type": "string",
+            "value": "n",
+            "default": "6000",
+            "help": "character budget"
+          },
+          "owner": {
+            "type": "string",
+            "value": "runtime",
+            "help": "the runtime whose hook this is (claude, cursor): it steps aside when another installed runtime's own hook answers"
           }
         }
       },
@@ -1987,6 +2036,45 @@
           "json": {
             "type": "boolean",
             "help": "print JSON instead of text"
+          }
+        }
+      },
+      "mcp": {
+        "help": "the kit's chat MCP servers (spec-drift, knowledge, qa-studio) at user level",
+        "sub": {
+          "install": {
+            "module": "./mcp/install.mjs",
+            "help": "copy the MCP bundles to ~/.asdd/mcp/<version>/ and register them in your MCP clients (user level)",
+            "description": "Registers spec-drift, knowledge and qa-studio in the USER config of Claude Desktop, Claude Code (CLI and the\ndesktop app's Code tab; through `claude mcp add-json --scope user` when `claude` is on PATH) and Cursor. Projects are\nnot touched: their MCP projection stays empty. Each server takes the project from the client's MCP roots; an env\npin in the entry (HARNESS_ROOT, QA_STUDIO_PROJECT_ROOT) wins. Other servers and settings are kept; a same-name entry\nthe kit did not write is never replaced without --force; a second run changes nothing. The servers need Node >=\n24.22.1: the command registers an absolute one (--node, the running Node, PATH, nvm) or fails, writing nothing.\nUndo with: asdd mcp uninstall.",
+            "flags": {
+              "client": {
+                "type": "string",
+                "value": "list",
+                "help": "comma-separated clients: claude-desktop, claude-code, cursor",
+                "default": "all three"
+              },
+              "node": {
+                "type": "string",
+                "value": "path",
+                "help": "the Node >= 24.22.1 the clients launch the servers with"
+              },
+              "force": {
+                "type": "boolean",
+                "help": "replace a same-name server entry the kit did not write"
+              }
+            }
+          },
+          "uninstall": {
+            "module": "./mcp/install.mjs",
+            "help": "remove the kit's MCP entries from your MCP clients (other servers stay)",
+            "flags": {
+              "client": {
+                "type": "string",
+                "value": "list",
+                "help": "comma-separated clients: claude-desktop, claude-code, cursor",
+                "default": "all three"
+              }
+            }
           }
         }
       }

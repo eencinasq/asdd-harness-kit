@@ -624,3 +624,23 @@ Terms to avoid:
   <slice-id>` query is meant; a query-mode Context pack is any `asdd context "<query>"` output.
 - **"Longest prefix"** for how a Context pack is cut: say **Fit rule** (since `context-pack` 1.5.0).
 - **"crowded"** without a size: state the Knowledge query pack size in estimated tokens.
+
+## MCP user install (added by `mcp-user-install`, Domain phase)
+
+> **Author:** asdd-domain-agent (coordinator session, inline) · **Model/Tool:** claude-opus-5-5 · 2026-12-08. Bounded
+> context: **Kit distribution (shipped)**. Source: `.harness/specs/mcp-user-install/requirements.md` 1.2.0 Definitions
+> (validation DOM-001).
+
+| Term | Definition | Key attributes | Relationships |
+|---|---|---|---|
+| **MCP bundle** | The self-contained build of one kit server (`spec-drift`, `knowledge`, `qa-studio`) in `cli/mcp/dist/<server>/`: launcher, code with every npm dependency inlined, views and assets | server name, kit version, size | built by `cli/src/kit/mcp-bundle.mjs`; shipped in the npm package; copied to the Install folder. Not a **Slice bundle** (knowledge output) |
+| **Install folder** | `~/.asdd/mcp/<kit version>/`: the user's copy of the MCP bundles the clients launch | kit version | written by `asdd mcp install`; removed when no Client entry references it |
+| **Client** | An MCP host registered at user level: `claude-desktop`, `claude-code`, `cursor` | user config file | holds Client entries |
+| **Kit entry** | A Client's `mcpServers.<server>` entry whose first argument lies inside `~/.asdd/mcp/` | command (absolute Node ≥ 24.22.1), args, optional env pin | the only entries `asdd mcp` changes or removes |
+
+Invariants: a project's MCP projection stays empty (no Kit entry is ever written into a project); a non-kit entry is
+never replaced without `--force`; an `env` pin in a Kit entry survives reinstalls. State ownership: Install folder and
+Kit entries — user machine, outside any repository; MCP bundles — generated, gitignored.
+
+### Terms to avoid
+- **"Bundle"** alone: say **MCP bundle** (server build) or **Slice bundle** (`asdd knowledge slice` output).

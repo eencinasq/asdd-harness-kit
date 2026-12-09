@@ -1,0 +1,11 @@
+{
+  "tool": "subagent",
+  "agent": "build",
+  "sessionID": "ses_0001",
+  "input": {
+    "agent": "general",
+    "description": "Read src/b.txt content",
+    "prompt": "Read the file src/b.txt (path relative to working directory /workspace/project) and report its exact content. Use your read tool. Do not modify anything. Reply with the content only."
+  },
+  "codemode": false
+}

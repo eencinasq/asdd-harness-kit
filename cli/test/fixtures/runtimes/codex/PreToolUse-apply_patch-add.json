@@ -1,0 +1,14 @@
+{
+  "session_id": "01a2574b-a13e-7783-9e17-4ce47e48088e",
+  "turn_id": "01a2574b-a5c9-7da0-9e4c-1a683cbdf368",
+  "transcript_path": "/Users/user/.codex/sessions/2026/12/08/rollout-2026-12-08T16-15-04-01a2574b-a13e-7783-9e17-4ce47e48088e.jsonl",
+  "cwd": "/path/to/project",
+  "hook_event_name": "PreToolUse",
+  "model": "gpt-6-luna",
+  "permission_mode": "default",
+  "tool_name": "apply_patch",
+  "tool_input": {
+    "command": "*** Begin Patch\n*** Add File: src/b.txt\n+hello\n*** End Patch"
+  },
+  "tool_use_id": "exec-152206c9-d65c-4dc4-9d96-75c27891b138"
+}

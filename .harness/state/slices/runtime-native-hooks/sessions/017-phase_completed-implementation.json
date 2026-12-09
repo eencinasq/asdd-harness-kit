@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-native-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-08T19:17:00.000Z",
+  "session_id": "sess-runtime-native-hooks-017",
+  "event_type": "phase_completed",
+  "phase": "implementation",
+  "evidence": "TASK-001…005 passing (Kiro, OpenCode and Devin native hooks from live captures; stop loop guard; repoRelative fix). Not here: Junie J-2 (account out of quota, 477), Kimi K2-1 (verified, no change).",
+  "context_refs": [
+    "spec:runtime-native-hooks:spec",
+    "spec:runtime-native-hooks:design",
+    "spec:runtime-native-hooks:tasks",
+    "feature:runtime-native-hooks:TASK-001",
+    "feature:runtime-native-hooks:TASK-002",
+    "feature:runtime-native-hooks:TASK-003",
+    "feature:runtime-native-hooks:TASK-004",
+    "feature:runtime-native-hooks:TASK-005"
+  ]
+}

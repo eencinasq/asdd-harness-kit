@@ -48,7 +48,8 @@
         "contract": { "enum": ["warn", "fail"], "description": "Severity of DRIFT-06 (every feature has scope_paths; passing features have evidence)." },
         "intent_evidence": { "enum": ["warn", "fail"], "description": "Severity of INTENT-EVIDENCE: unresolvable grounding refs in an in-progress slice's intent.md (asdd intake)." },
         "context_refs": { "enum": ["info", "warn", "fail"], "description": "Severity of CTX-REFS findings (sessions without valid context_refs). Default warn." },
-        "context_refs_cutover": { "type": "string", "format": "date-time", "description": "Sessions at or after this instant are checked for context_refs; absent = no per-session finding." }
+        "context_refs_cutover": { "type": "string", "format": "date-time", "description": "Sessions at or after this instant are checked for context_refs; absent = no per-session finding." },
+        "edit_gate": { "enum": ["off", "warn", "enforce"], "description": "The Claude Code edit hook (asdd gate-edit) for an edit outside the editing slices: warn (default) allows it with a warning, enforce denies it, off answers nothing. HARNESS_EDIT_GATE overrides it per session." }
       }
     },
     "tracker": {

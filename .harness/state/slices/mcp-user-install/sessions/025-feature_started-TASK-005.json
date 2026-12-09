@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "mcp-user-install",
+  "concerns": [],
+  "phase": "implementation",
+  "feature_id": "TASK-005",
+  "scope_paths": [
+    "cli/registry/contribution-points.json",
+    ".harness/config/contribution-points.json",
+    "cli/src/harness/commands.mjs",
+    "cli/src/main.mjs",
+    "cli/test/registry.test.mjs",
+    "cli/test/full-pipeline.sh"
+  ],
+  "session_id": "sess-mcp-user-install-025",
+  "timestamp": "2026-12-09T02:11:12.727Z",
+  "event_type": "feature_started",
+  "evidence": "Reopened: npm test full-pipeline.sh section 3 requires a smoke run or SKIP entry for every registry command; mcp install|uninstall had none."
+}

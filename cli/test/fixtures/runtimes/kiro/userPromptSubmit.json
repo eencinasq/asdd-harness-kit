@@ -1,0 +1,6 @@
+{
+  "session_id": "sess_00000000-0000-4000-8000-000000000001",
+  "hook_event_name": "UserPromptSubmit",
+  "cwd": "/workspace/project",
+  "prompt": "Do exactly these steps: 1) read src/a.txt; 2) run the shell command: echo captured; 3) edit src/a.txt so it says 'hello world'; 4) create src/b.txt with content 'b'. Then use a subagent to read src/b.txt and report its content. Reply DONE."
+}

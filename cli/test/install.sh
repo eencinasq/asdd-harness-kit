@@ -4,11 +4,11 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 asdd() { node "$ROOT/cli/bin/asdd.mjs" "$@"; }
 # Projects get no copy of the CLI: their hooks run the asdd package through a resolver (devDependency, else global).
-export EXPECT_GATE="$(node --input-type=module -e "import { projectAsdd } from '$ROOT/cli/src/install/phases.mjs'; process.stdout.write(projectAsdd('gate'))")"
-export EXPECT_VERIFY="$(node --input-type=module -e "import { projectAsdd } from '$ROOT/cli/src/install/phases.mjs'; process.stdout.write(projectAsdd('verify'))")"
+export EXPECT_GATE="$(node --input-type=module -e "import { projectAsdd } from '$ROOT/cli/src/install/phases.mjs'; process.stdout.write(projectAsdd('gate --owner=cursor'))")"
+export EXPECT_VERIFY="$(node --input-type=module -e "import { projectAsdd } from '$ROOT/cli/src/install/phases.mjs'; process.stdout.write(projectAsdd('verify --owner=cursor'))")"
 # telemetry-emitters REQ-025 (design §12.2): the Claude load hook is fail-open; it never exits 2 like the gate resolver.
-export EXPECT_CLAUDE_GATE="$(node --input-type=module -e "import { claudeHook, projectAsdd } from '$ROOT/cli/src/install/phases.mjs'; process.stdout.write(claudeHook(projectAsdd('gate')))")"
-export EXPECT_CLAUDE_VERIFY="$(node --input-type=module -e "import { claudeHook, projectAsdd } from '$ROOT/cli/src/install/phases.mjs'; process.stdout.write(claudeHook(projectAsdd('verify')))")"
+export EXPECT_CLAUDE_GATE="$(node --input-type=module -e "import { claudeHook, projectAsdd } from '$ROOT/cli/src/install/phases.mjs'; process.stdout.write(claudeHook(projectAsdd('gate --owner=claude')))")"
+export EXPECT_CLAUDE_VERIFY="$(node --input-type=module -e "import { claudeHook, projectAsdd } from '$ROOT/cli/src/install/phases.mjs'; process.stdout.write(claudeHook(projectAsdd('verify --owner=claude')))")"
 export EXPECT_OBSERVE_CLAUDE="$(node --input-type=module -e "import { claudeHook, observeCommand } from '$ROOT/cli/src/install/phases.mjs'; process.stdout.write(claudeHook(observeCommand({ self: false }, 'claude'), 0))")"
 TEL_IGNORES=(.harness/state/telemetry/spans.jsonl .harness/state/telemetry/slices/)
 # REQ-025: each telemetry gitignore line is in the project's .gitignore exactly once.
@@ -264,7 +264,13 @@ done
   // qa-studio REQ-007 c4: QA Studio is a kit tool; the package ships no tools/qa-studio/ path
   const qa = files.filter((f) => f.startsWith("tools/qa-studio/"));
   if (qa.length) throw new Error(`npm package ships tools/qa-studio: ${qa.join(", ")}`);
-'
+  // mcp-user-install REQ-002 AC1: no server sources (tools/**); the self-contained bundles ship under cli/mcp/dist/
+  const tools = files.filter((f) => f.startsWith("tools/"));
+  if (tools.length) throw new Error(`npm package ships tools/ sources: ${tools.slice(0, 5).join(", ")}`);
+  if (require("fs").existsSync(process.argv[1] + "/cli/mcp/dist/qa-studio/bin/qa-studio.mjs"))
+    for (const s of ["spec-drift", "knowledge", "qa-studio"])
+      if (!files.includes(`cli/mcp/dist/${s}/bin/${s}.mjs`)) throw new Error(`npm package misses the ${s} MCP bundle`);
+' "$ROOT"
 # The CLI as people install it (once per machine): npm pack, then a global install, then asdd install in a repository.
 # Installs from the kit checkout never notice a file the package forgot; this does.
 PKG_DIR="$TMP/pack" && mkdir -p "$PKG_DIR/prefix" "$PKG_DIR/app"
@@ -277,6 +283,24 @@ grep -qx 'tools: Read, Grep, Glob, Bash, Write, Edit, Agent' "$PKG_DIR/app/.clau
 grep -qx 'disallowedTools: Agent' "$PKG_DIR/app/.claude/agents/asdd-e2e-tester.md"
 grep -qx 'maxTurns: 40' "$PKG_DIR/app/.claude/agents/asdd-validation-agent.md"
 test ! -e "$PKG_DIR/app/.harness/cli"
+# mcp-user-install REQ-003/REQ-006: the packaged asdd registers its own bundles at user level (fake HOME only), when
+# the package carries them (prepack built them: the tools are built here) and a Node >= 24.22.1 exists on this machine.
+PKG_KIT="$(find "$PKG_DIR/prefix" -path '*/asdd-harness-kit/cli/mcp/dist' -type d | head -1)"
+NODE24="$(ls -d "${NVM_DIR:-$HOME/.nvm}"/versions/node/v2[4-9].*/bin/node 2>/dev/null | tail -1)"
+if [[ -n "$PKG_KIT" && -f "$PKG_KIT/qa-studio/bin/qa-studio.mjs" && -n "$NODE24" ]]; then
+  MCP_HOME="$TMP/mcp-home" && mkdir -p "$MCP_HOME"
+  env HOME="$MCP_HOME" PATH="$PKG_DIR/prefix/bin:$(dirname "$(command -v node)")" asdd mcp install --client cursor,claude-desktop --node "$NODE24" >/dev/null
+  node -e '
+    const fs = require("fs"); const f = process.argv[1] + "/.cursor/mcp.json";
+    const s = JSON.parse(fs.readFileSync(f, "utf8")).mcpServers;
+    for (const n of ["spec-drift", "knowledge", "qa-studio"]) if (!fs.existsSync(s[n].args[0])) throw new Error(`${n} not copied: ${s[n].args[0]}`);
+  ' "$MCP_HOME"
+  env HOME="$MCP_HOME" PATH="$PKG_DIR/prefix/bin:$(dirname "$(command -v node)")" asdd mcp uninstall >/dev/null
+  test ! -e "$MCP_HOME/.asdd/mcp"
+  echo "OK packaged asdd mcp install/uninstall (fake HOME)"
+else
+  echo "SKIP packaged asdd mcp install: no MCP bundles in the package or no Node >= 24 under nvm"
+fi
 # ui-assets-dist REQ-003: the package ships the asdd ui static assets in cli/dist (the package has no cli/src)
 for f in index.html app.js styles.css; do
   test -f "$(find "$PKG_DIR/prefix" -path '*/asdd-harness-kit/cli/dist/harness/ui' -type d | head -1)/$f" || { echo "package misses cli/dist/harness/ui/$f" >&2; exit 1; }
@@ -452,10 +476,15 @@ test -L "$TMP/existing-app/.junie/skills"
 test -L "$TMP/existing-app/.junie/agents/asdd-discovery-agent.md"
 test -L "$TMP/existing-app/.junie/mcp/mcp.json"
 test -L "$TMP/existing-app/.devin/skills"
-test -L "$TMP/existing-app/.devin/agents/asdd-discovery-agent.md"
+# Devin ignores capabilities: rendered allowlists (runtime-native-hooks REQ-006)
+test -f "$TMP/existing-app/.devin/agents/asdd-discovery-agent.md" && test ! -L "$TMP/existing-app/.devin/agents/asdd-discovery-agent.md"
+grep -q "^tools: Read, Grep, Glob, exec$" "$TMP/existing-app/.devin/agents/asdd-spike-researcher.md"
 test -L "$TMP/existing-app/.devin/mcp_config.json"
 test -L "$TMP/existing-app/.kiro/skills"
-test -L "$TMP/existing-app/.kiro/agents/asdd-discovery-agent.md"
+# Kiro reads JSON agents only: rendered native V3 agents carrying the kit hooks (runtime-native-hooks REQ-002)
+test -f "$TMP/existing-app/.kiro/agents/asdd-discovery-agent.json" && test ! -L "$TMP/existing-app/.kiro/agents/asdd-discovery-agent.json"
+test ! -e "$TMP/existing-app/.kiro/agents/asdd-discovery-agent.md"
+node -e 'const a=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));if(a.allowedTools||!a.hooks.every((h)=>/--owner=kiro/.test(h.action.command)))throw new Error("kiro agent: V2 key or hook without --owner=kiro")' "$TMP/existing-app/.kiro/agents/asdd-discovery-agent.json"
 test -L "$TMP/existing-app/.kiro/settings/mcp.json"
 
 # existing hooks.json gains verify-on-stop without dropping other hooks
@@ -516,7 +545,7 @@ node -e '
   const cursor = JSON.parse(fs.readFileSync(cursorPath, "utf8")).hooks.beforeShellExecution.map((e) => e.command);
   const claude = JSON.parse(fs.readFileSync(claudePath, "utf8")).hooks.PreToolUse.flatMap((e) => e.hooks.map((h) => h.command));
   for (const [name, cmds, want] of [["cursor", cursor, process.env.EXPECT_GATE], ["claude", claude, process.env.EXPECT_CLAUDE_GATE]]) {
-    const gates = cmds.filter((c) => c.includes(".harness/scripts/") || c.includes("asdd.mjs gate") || / gate$/.test(c));
+    const gates = cmds.filter((c) => c.includes(".harness/scripts/") || c.includes("asdd.mjs gate") || / gate( --owner=[a-z]+)?$/.test(c));
     if (gates.length !== 1 || gates[0] !== want)
       throw new Error(`${name}: expected one gate entry calling command-gate.mjs, got ${JSON.stringify(cmds)}`);
   }
@@ -544,7 +573,7 @@ validate_runtime_mcp() {
 
 RTMP="$(mktemp -d "${TMPDIR:-/tmp}/asdd-rt-test.XXXXXX")"
 
-for rt in cursor claude opencode kimi junie devin kiro; do
+for rt in cursor claude opencode kimi junie devin kiro codex; do
   echo "== runtime $rt =="
   mkdir -p "$RTMP/$rt-app"
   asdd install "$RTMP/$rt-app" --runtime="$rt" --no-interactive --skip-deps >/dev/null 2>&1
@@ -585,6 +614,7 @@ for rt in cursor claude opencode kimi junie devin kiro; do
       ;;
     opencode)
       test -L "$RTMP/$rt-app/.opencode/skills"
+      grep -q "export default { id: 'asdd', setup }" "$RTMP/$rt-app/.opencode/plugins/asdd.js" || { echo "OpenCode plugin missing" >&2; exit 1; }
       test -f "$RTMP/$rt-app/opencode.json"
       node -e "const o=JSON.parse(require('fs').readFileSync('$RTMP/$rt-app/opencode.json','utf8')); if(!o.mcp||!o.mcp.servers) throw new Error('missing mcp.servers')" || {
         echo "OpenCode opencode.json missing embedded MCP" >&2; exit 1
@@ -604,12 +634,23 @@ for rt in cursor claude opencode kimi junie devin kiro; do
     devin)
       test -L "$RTMP/$rt-app/.devin/skills"
       test -L "$RTMP/$rt-app/.devin/mcp_config.json"
+      # Devin's own hooks: the flat event map, Devin's matchers (runtime-native-hooks REQ-005)
+      node -e 'const h=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));if(h.hooks||h.PreToolUse[0].matcher!=="exec"||!/verify --owner=devin/.test(h.Stop[0].hooks[0].command))throw new Error("devin hooks")' "$RTMP/$rt-app/.devin/hooks.v1.json"
       validate_runtime_mcp "$RTMP/$rt-app" "$rt" ".devin/mcp_config.json"
       ;;
     kiro)
       test -L "$RTMP/$rt-app/.kiro/skills"
+      test -f "$RTMP/$rt-app/.kiro/agents/asdd-qa-agent.json"
       test -L "$RTMP/$rt-app/.kiro/settings/mcp.json"
       validate_runtime_mcp "$RTMP/$rt-app" "$rt" ".kiro/settings/mcp.json"
+      ;;
+    codex)
+      # runtime-codex: TOML agents, Claude-shaped hooks with Codex matchers, MCP block only, no skills link
+      test -f "$RTMP/$rt-app/.codex/agents/asdd-qa-agent.toml"
+      test ! -e "$RTMP/$rt-app/.codex/skills"
+      test -f "$RTMP/$rt-app/.agents/mcp/mcp.codex.toml"
+      grep -q '^# --- end MCP ---$' "$RTMP/$rt-app/.codex/config.toml"
+      node -e 'const h=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).hooks;if(h.PreToolUse[0].matcher!=="Bash"||!/apply_patch/.test(h.PreToolUse[1].matcher)||!/verify --owner=codex/.test(h.Stop[0].hooks[0].command))throw new Error("codex hooks")' "$RTMP/$rt-app/.codex/hooks.json"
       ;;
   esac
   # REQ-025: every install provisions the telemetry location without data; only Claude gets a load hook (D-3)
@@ -621,6 +662,33 @@ for rt in cursor claude opencode kimi junie devin kiro; do
   if [[ "$rt" != claude ]]; then
     if grep -rqsE ' observe |PostToolUse' "$RTMP/$rt-app/.claude/settings.json" "$RTMP/$rt-app/opencode.json"; then echo "$rt install wired a load hook" >&2; exit 1; fi
   fi
+done
+
+# ------------------------------------------------------------------
+# runtime-coexistence REQ-001: all runtimes in one project (eight with runtime-codex)
+# ------------------------------------------------------------------
+echo "== all runtimes in one project =="
+ALL_RT="claude,cursor,opencode,kiro,devin,junie,kimi,codex"
+mkdir -p "$RTMP/all-app"
+(cd "$RTMP/all-app" && git init -q && printf '{"name":"all-app","version":"1.0.0"}\n' >package.json)
+ALL_OUT="$(asdd install "$RTMP/all-app" --runtime="$ALL_RT" --no-interactive --skip-deps 2>&1)"
+grep -qE ' [0-9]+ created, 0 updated, 0 unchanged, 0 skipped' <<<"$ALL_OUT" || { echo "seven-runtime install skipped or rewrote files:" >&2; grep -E 'created|SKIP' <<<"$ALL_OUT" >&2; exit 1; }
+for d in .claude/agents .cursor/agents .opencode/agents .devin/agents .junie/agents .kimi-code/agents; do
+  test -e "$RTMP/all-app/$d/asdd-qa-agent.md" || { echo "missing $d/asdd-qa-agent.md with all runtimes" >&2; exit 1; }
+done
+test -f "$RTMP/all-app/.kiro/agents/asdd-qa-agent.json" || { echo "missing .kiro/agents/asdd-qa-agent.json with all runtimes" >&2; exit 1; }
+test -f "$RTMP/all-app/.opencode/plugins/asdd.js" || { echo "missing .opencode/plugins/asdd.js with all runtimes" >&2; exit 1; }
+test -f "$RTMP/all-app/.codex/agents/asdd-qa-agent.toml" || { echo "missing .codex/agents/asdd-qa-agent.toml with all runtimes" >&2; exit 1; }
+ALL_AGAIN="$(asdd install "$RTMP/all-app" --runtime="$ALL_RT" --no-interactive --skip-deps 2>&1)"
+grep -qE ' 0 created, 0 updated, [0-9]+ unchanged, 0 skipped' <<<"$ALL_AGAIN" || { echo "second seven-runtime install was not a no-op:" >&2; grep -E 'created' <<<"$ALL_AGAIN" >&2; exit 1; }
+node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).runtimes;if([...r].sort().join()!==process.argv[2].split(",").sort().join())throw new Error(`project.json runtimes: ${r}`)' "$RTMP/all-app/.harness/config/project.json" "$ALL_RT"
+(cd "$RTMP/all-app" && asdd check >/dev/null) || { echo "asdd check failed with all runtimes installed" >&2; exit 1; }
+asdd uninstall "$RTMP/all-app" >/dev/null
+for d in .claude/agents .cursor/agents .opencode/agents .kiro/agents .devin/agents .junie/agents .kimi-code; do
+  test ! -e "$RTMP/all-app/$d/asdd-qa-agent.md" || { echo "uninstall left $d/asdd-qa-agent.md" >&2; exit 1; }
+done
+for f in .kiro/agents/asdd-qa-agent.json .opencode/plugins/asdd.js .codex/agents/asdd-qa-agent.toml .codex/hooks.json .codex/config.toml; do
+  test ! -e "$RTMP/all-app/$f" || { echo "uninstall left $f" >&2; exit 1; }
 done
 
 # ------------------------------------------------------------------
@@ -799,7 +867,7 @@ echo "== versions: one project version; every refreshed file has an entry =="
 VTMP="$(mktemp -d "${TMPDIR:-/tmp}/asdd-versions-test.XXXXXX")"
 mkdir -p "$VTMP/app"
 HARNESS_TRACE_REFRESH="$VTMP/refresh.log" asdd install "$VTMP/app" \
-  --runtime=cursor,claude,opencode,kimi,junie,devin,kiro --modules=all --no-interactive --skip-deps >/dev/null
+  --runtime=cursor,claude,opencode,kimi,junie,devin,kiro,codex --modules=all --no-interactive --skip-deps >/dev/null
 node -e '
   const fs = require("fs");
   const [pkgPath, versionsPath, tracePath] = process.argv.slice(1);

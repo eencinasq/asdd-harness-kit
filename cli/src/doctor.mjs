@@ -1,6 +1,7 @@
 // `asdd doctor [dir] [--json]`: what the kit needs on this machine and, in a project, the state of its install.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { delimiter, join, resolve } from 'node:path';
 
 import { parseCommand } from './harness/commands.mjs';
@@ -8,6 +9,32 @@ import { describe, ignoreReport } from './install/ignored.mjs';
 import { fileHash, filesUnder } from './install/context.mjs';
 import { isKit, VERSION } from './paths.mjs';
 import { localAsdd, versionFit } from './pin.mjs';
+import { CLAUDE_MD_IMPORT } from './install/claude-md.mjs';
+
+/** Runtimes whose install wires a kit verify hook (Claude Code and Devin Stop, Cursor and Kiro stop, OpenCode idle). */
+const VERIFY_HOOK_RUNTIMES = ['claude', 'cursor', 'kiro', 'opencode', 'devin', 'codex'];
+
+/**
+ * Instruction files a runtime reads instead of the root AGENTS.md (runtime-native-hooks REQ-007).
+ * `runtime` null: Codex reads AGENTS.override.md whether or not the kit installed a Codex layer.
+ */
+const AGENTS_SHADOWS = [
+  { file: '.junie/AGENTS.md', runtime: 'junie', who: 'Junie' },
+  { file: '.kimi-code/AGENTS.md', runtime: 'kimi', who: 'Kimi Code' },
+  { file: 'AGENTS.override.md', runtime: null, who: 'Codex' },
+];
+
+/** Shadow files present in `dir` that never point at the root AGENTS.md, so the runtime skips the kit INIT. */
+export function agentsShadows(dir, runtimes = []) {
+  return AGENTS_SHADOWS.filter(({ file, runtime }) => (runtime === null || runtimes.includes(runtime)) && existsSync(join(dir, file)))
+    .filter(({ file }) => {
+      try {
+        return !/AGENTS\.md/.test(readFileSync(join(dir, file), 'utf8'));
+      } catch {
+        return true;
+      }
+    });
+}
 
 const MIN_NODE = 22;
 
@@ -46,6 +73,35 @@ export function ciGateFile(dir) {
       return false;
     }
   }) ?? null;
+}
+
+/**
+ * Codex trust (runtime-codex, CX-1): Codex ignores a project's .codex/ until the user trusts it, and runs each hook only
+ * after the user approves it; both live in the user's ~/.codex/config.toml (CODEX_HOME), which the kit only reads.
+ * An approval is keyed `<root>/.codex/hooks.json:<event>:<group>:<hook>` (live capture). A key present for every kit
+ * hook counts as approved; Codex also re-asks when a hook's command changes, which only Codex can tell.
+ * @returns {{ trusted: boolean, hooksApproved: boolean, unapproved: string[] }}
+ */
+export function codexTrust(dir, env = process.env) {
+  let text = '';
+  try {
+    text = readFileSync(join(env.CODEX_HOME || join(homedir(), '.codex'), 'config.toml'), 'utf8');
+  } catch {
+    text = '';
+  }
+  const roots = [...new Set([dir, (() => { try { return realpathSync(dir); } catch { return dir; } })()])];
+  const esc = (p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const trusted = roots.some((r) => new RegExp(`^\\[projects\\."${esc(r)}"\\]\\s*\\n(?:[^\\[].*\\n)*?\\s*trust_level\\s*=\\s*"trusted"`, 'm').test(text));
+  const snake = (event) => event.replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase();
+  const kit = [];
+  for (const [event, groups] of Object.entries(readJson(join(dir, '.codex/hooks.json'))?.hooks ?? {})) {
+    (Array.isArray(groups) ? groups : []).forEach((g, i) =>
+      (g?.hooks ?? []).forEach((h, j) => {
+        if (/ --owner=codex\b/.test(String(h?.command ?? ''))) kit.push(`${snake(event)}:${i}:${j}`);
+      }));
+  }
+  const unapproved = kit.filter((key) => !roots.some((r) => text.includes(`[hooks.state."${r}/.codex/hooks.json:${key}"]`)));
+  return { trusted, hooksApproved: unapproved.length === 0, unapproved };
 }
 
 /** @returns {{ id: string, level: 'ok'|'warn'|'fail', detail: string }[]} */
@@ -172,14 +228,46 @@ export function checks(dir) {
   }
   if (existsSync(join(dir, '.harness/scripts'))) add('legacy', 'warn', '.harness/scripts/ is still there (pre-CLI layout); asdd install removes the kit files there');
   add('kit', installed === VERSION ? 'ok' : 'warn', installed === VERSION ? `installed ${installed}` : `installed ${installed ?? 'unknown'}, this CLI is ${VERSION}; run: asdd install ${dir}`);
+  // runtime-boot-dispatch REQ-003: Claude Code loads AGENTS.md (the INIT) only when CLAUDE.md imports it.
+  if (Array.isArray(project.runtimes) && project.runtimes.includes('claude')) {
+    const claudeMd = join(dir, 'CLAUDE.md');
+    const text = existsSync(claudeMd) ? readFileSync(claudeMd, 'utf8') : '';
+    const imports = text.split('\n').some((line) => line.trim() === CLAUDE_MD_IMPORT);
+    add(
+      'claude-md',
+      imports ? 'ok' : 'warn',
+      imports
+        ? 'CLAUDE.md imports AGENTS.md, so Claude Code loads the INIT every session'
+        : `CLAUDE.md does not import AGENTS.md, so Claude Code reads the INIT only if the model chooses to: add a line ${CLAUDE_MD_IMPORT}`,
+    );
+  }
+  // runtime-codex: without trust Codex ignores .codex/ (MCP, agents, hooks); without approval its hooks never run.
+  if ((project.runtimes ?? []).includes('codex')) {
+    const { trusted, hooksApproved, unapproved } = codexTrust(dir);
+    add(
+      'codex-trust',
+      trusted && hooksApproved ? 'ok' : 'warn',
+      !trusted
+        ? 'Codex does not trust this project, so it ignores .codex/ (MCP, agents, hooks): run codex here, choose to trust it, then approve the hooks'
+        : !hooksApproved
+          ? `Codex trusts this project but ${unapproved.length} kit hook(s) are not approved (${unapproved.join(', ')}), so they never run: open codex here and approve them`
+          : 'Codex trusts this project and the kit hooks are approved',
+    );
+  }
+  // REQ-007: a runtime-local instruction file that wins over AGENTS.md hides the INIT. The kit never edits it.
+  for (const { file, who } of agentsShadows(dir, project.runtimes ?? [])) {
+    add('agents-shadow', 'warn', `${file} exists and does not reference AGENTS.md, so ${who} reads it instead of the kit INIT: add a line that points to the root AGENTS.md`);
+  }
   // Merge gate: without a CI job that runs asdd check, nothing blocks a merge. The kit reports; branch protection stays the adopter's.
   const gate = ciGateFile(dir);
+  // Runtimes in VERIFY_HOOK_RUNTIMES get a kit verify hook (→ asdd verify); the others rely on CI alone.
+  const verifyHook = (project.runtimes ?? []).some((r) => VERIFY_HOOK_RUNTIMES.includes(r));
   add(
     'ci-gate',
     gate ? 'ok' : 'warn',
     gate
       ? `${gate} runs asdd check (make that job a required status check so a failure blocks the merge)`
-      : `no CI file runs asdd check, so nothing blocks a merge: asdd install ${dir} --ci github|gitlab (or copy .harness/examples/harness-gates.*.example), then make the job a required status check`,
+      : `no CI file runs asdd check, so nothing blocks a merge${verifyHook ? '' : ', and no installed runtime has a kit verify hook, so nothing checks this project automatically'}: asdd install ${dir} --ci github|gitlab (or copy .harness/examples/harness-gates.*.example), then make the job a required status check`,
   );
   add('bindings', project.bindings_complete ? 'ok' : 'warn', project.bindings_complete ? 'complete' : 'still stubs; fill .harness/steering/{product,structure,tech,domain-layer.project,quality-gates.project}.md');
 

@@ -20,6 +20,9 @@
 
 ## Install in 5 minutes
 
+**Without a checkout:** the asdd-harness-kit npm package ships spec-drift prebuilt; `asdd mcp install` registers it at user
+level in Claude Desktop, Claude Code and Cursor ([`cli/mcp/README.md`](../../cli/mcp/README.md#user-level-install-asdd-mcp-install)).
+
 From a checkout of [asdd-harness-kit](https://github.com/eencinasq/asdd-harness-kit) (the server is not published as a
 package; it runs from the checkout):
 

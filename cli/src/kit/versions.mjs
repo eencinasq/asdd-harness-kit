@@ -86,9 +86,10 @@ function collectArtifacts(root = KIT) {
     record(relative(root, path));
   }
 
-  // MCP launchers + README (projects get an empty mcp.json seed; tools/* servers stay in the kit)
+  // MCP launchers + README (projects get an empty mcp.json seed). cli/mcp/dist/ holds the generated, gitignored server
+  // bundles `asdd mcp install` copies to ~/.asdd (mcp-user-install): never a project artifact, so never recorded.
   for (const path of walk(join(root, 'cli/mcp'))) {
-    record(relative(root, path));
+    if (relative(join(root, 'cli/mcp/dist'), path).startsWith('..')) record(relative(root, path));
   }
 
   // Contribution-point registry (installed as .harness/config/contribution-points.json)
@@ -106,6 +107,7 @@ function collectArtifacts(root = KIT) {
     }
   }
   record('cli/runtimes/cursor/hooks.json');
+  record('cli/runtimes/opencode/asdd-plugin.js');
 
   // Modules
   for (const path of walk(join(root, 'cli/modules'))) {

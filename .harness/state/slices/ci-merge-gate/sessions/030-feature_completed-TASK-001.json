@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "ci-merge-gate",
+  "concerns": [],
+  "timestamp": "2026-12-08T19:09:55.000Z",
+  "session_id": "sess-ci-merge-gate-030",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-001",
+  "scope_paths": [
+    "cli/templates/ci",
+    "cli/src/install/options.mjs",
+    "cli/src/install/index.mjs",
+    "cli/registry/contribution-points.json",
+    "cli/versions.json",
+    "cli/test/install.sh",
+    "cli/test/registry.test.mjs"
+  ],
+  "evidence": "RED 2026-11-27: install.sh failed at `asdd install --help | grep -- \"--ci <provider>\"`. GREEN 2026-11-27: npm run build OK; bash cli/test/install.sh OK (merge gate block: tests\u2192sync\u2192check order on PRs for both templates, --ci=jenkins fails with nothing written, --ci=github creates .github/workflows/harness-gates.yml == template and records it in seeded_files not kit_files, project edit survives rerun with --force, --ci=gitlab creates .gitlab-ci.yml on a new project and leaves an existing one unchanged with a warning; no --ci: examples only, no .github/); node --test registry.test.mjs cli.test.mjs 52/52 (files table 37\u219239 rows); YAML parses (yaml pkg); asdd check --live --slice ci-merge-gate exit 0. Re-verified 2026-11-27 after TASK-002 changed cli/test/install.sh (DRIFT-02): npm test \u2014 build, kit vendor --check, kit self --check, install.sh (OK asdd install smoke test), lifecycle.sh, full-pipeline.sh (OK), skills-lint, agents-lint OK; node --test 502/505, the 3 failures are p99<=50ms latency asserts in command-gate/telemetry-lib/telemetry-observe tests that pass 135/135 in isolation (machine load, files outside this slice); registry.test.mjs inside the run passes. | 2026-12-05 re-verified by the main session after the corrected merge of origin/main (1d8a10d): own verification unchanged, all commands exit 0 (npm test exit 0 on 1d8a10d). | 2026-12-08 re-verified after runtime-native-hooks changed shared files (DRIFT-02 reopened it): every verification command exit 0 (command-gate test files run with --test-concurrency=1 as npm test does; npm test 829 pass, 3 known codegraph env failures outside this slice; kit regen --check exit 0 after asdd kit versions, kit self, learn and knowledge sync regenerated their generated artifacts)."
+}

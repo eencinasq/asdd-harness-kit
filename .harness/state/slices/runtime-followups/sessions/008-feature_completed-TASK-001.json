@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-followups",
+  "concerns": [],
+  "timestamp": "2026-12-08T23:02:50.000Z",
+  "session_id": "sess-runtime-followups-008",
+  "event_type": "feature_completed",
+  "phase": "implementation",
+  "feature_id": "TASK-001",
+  "scope_paths": [
+    "cli/test/runtime-followups.test.mjs",
+    "package.json"
+  ],
+  "evidence": "GREEN 2026-12-08: cli/test/runtime-followups.test.mjs, 4 tests pass: Kiro tools/permissions/write_paths/MCP, Devin non-empty allowlist, Codex envelope note, RENDERERS keys pinned. The test keeps its own capability maps; three widened renderers (Kiro shell always, Devin MCP always, Codex Write in note) each fail it, then restored. Registered in package.json npm test."
+}

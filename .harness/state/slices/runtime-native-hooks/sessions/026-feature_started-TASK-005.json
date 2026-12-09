@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "runtime-native-hooks",
+  "concerns": [],
+  "timestamp": "2026-12-08T19:43:00.000Z",
+  "session_id": "sess-runtime-native-hooks-026",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-005",
+  "scope_paths": [
+    "cli/test/fixtures/runtimes/devin/",
+    "cli/src/harness/hook-owner.mjs",
+    "tools/jev-gate/src/harness/hook-owner.mjs",
+    "cli/src/harness/command-gate.mjs",
+    "tools/jev-gate/src/harness/command-gate.mjs",
+    "cli/src/harness/edit-gate.mjs",
+    "cli/src/harness/verify-on-stop.mjs",
+    "cli/src/harness/boot.mjs",
+    "cli/src/install/runtimes.mjs",
+    "cli/src/uninstall.mjs",
+    ".devin/hooks.v1.json",
+    "README.md",
+    "cli/test/install.sh",
+    "cli/test/runtime-native-hooks.test.mjs"
+  ],
+  "evidence": "TASK-005 started."
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "agent": "claude",
+  "human": "eencinas",
+  "slice_id": "mcp-user-install",
+  "concerns": [],
+  "timestamp": "2026-12-09T02:38:36.000Z",
+  "session_id": "sess-mcp-user-install-033",
+  "event_type": "feature_started",
+  "phase": "implementation",
+  "feature_id": "TASK-009",
+  "scope_paths": [
+    "tools/knowledge/src/config/env.schema.ts",
+    "tools/knowledge/test/workspace.e2e-spec.ts",
+    ".harness/specs/mcp-user-install/requirements.md"
+  ],
+  "evidence": "TASK-009 started."
+}

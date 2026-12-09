@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "session_id": "sess-mcp-user-install-002",
+  "timestamp": "2026-12-09T02:20:00.000Z",
+  "agent": "asdd-discovery",
+  "human": "squad",
+  "slice_id": "mcp-user-install",
+  "event_type": "phase_completed",
+  "phase": "discovery",
+  "evidence": "Discovery Gate PASS (QG-DIS-04): confidence 0.86. capability.md CAP-001 BEH-01..07 from the user's P-7 decision (2026-12-08, relayed by the coordinating session). Spike evidence: esbuild with all deps inlined (Nest optional peers external, createRequire banner) builds spec-drift/knowledge/qa-studio; from an empty folder at cwd / each answers initialize + tools/list (48/6/13 tools) on Node 24.22.3; minified 2.5/2.1/2.8+2.8 MB, 3.9 MB gzipped; gap: spec-drift CI templates path. Uncertainty factors: Q1-Q4 taken as recommended defaults (foreign entry needs --force; qa-studio fails closed without roots outside a kit checkout; claude CLI preferred for Claude Code; prune unreferenced versions); Claude Desktop roots behaviour unverified.",
+  "concerns": []
+}

@@ -24,6 +24,14 @@ const ROW = (phase) =>
   phase +
   '`, and the steering files named in this profile; not `structure.md`, `product.md` (Boot step) | Mandatory |';
 const OLD = '| Steering rules | `.harness/steering/` | Mandatory |';
+
+/**
+ * Lines a later slice added on purpose, dropped before the baseline comparison so this check keeps pinning only its
+ * own change: runtime-boot-dispatch REQ-004 (the orchestrator's `dispatch:` frontmatter map) and REQ-006 (the
+ * "No sub-agent tool" rule).
+ */
+const withoutLaterSlices = (text) =>
+  text.replace(/^dispatch:\n(?:[ \t]+[\w-]+:[^\n]*\n)+/m, '').replace(/^- \*\*No sub-agent tool:\*\*[^\n]*\n/m, '');
 const WHOLE_DIR_START = /^\| `\.harness\/steering\/` *\|/m;
 const WHOLE_DIR_CELL = /\| `\.harness\/steering\/` *\|/;
 
@@ -128,7 +136,7 @@ function wholeDirGroup(prefix, profiles) {
         const base = atBase(file);
         assert.notEqual(base, null, `${file} did not exist at ${BASE}`);
         assert.equal(base.split(OLD).length, 2, `${file} has exactly one OLD row at baseline`);
-        assert.equal(read(file), base.replace(OLD, ROW(phase)));
+        assert.equal(withoutLaterSlices(read(file)), base.replace(OLD, ROW(phase)));
       });
       test(`${prefix} ${name} installed copies match the source`, () => {
         assertCopies(name);
